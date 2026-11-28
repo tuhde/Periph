@@ -1,0 +1,1 @@
+_periph_bq32000.clear_oscillator_fail()

@@ -1,0 +1,80 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('bq32000-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '0x68', required: true }
+        },
+        label: function() {
+            return this.name || 'BQ32000';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="bq32000-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="BQ32000">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(fixed 0x68 on the chip)
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('bq32000', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'bq32000-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-clock-o',
+        label:   function() { return this.name || 'BQ32000'; },
+        paletteLabel: 'BQ32000'
+    });
+</script>
+
+<script type="text/html" data-template-name="bq32000">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="BQ32000">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="bq32000">
+    <p>Reads and sets the calendar clock of a TI BQ32000 real-time clock with backup switchover (coin cell or supercap on VBACK). Address <code>0x68</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a read of the clock and the oscillator-fail flag.</dd>
+        <dt>payload.set <span class="property-type">object</span> (optional)</dt>
+        <dd>If set (<code>{year, month, day, weekday, hour, minute, second}</code>, <code>year</code> 2000–2099, <code>weekday</code> 0=Sunday..6=Saturday), sets the clock instead of reading it; this also clears the oscillator-fail flag. Nothing is sent.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.year / month / day / weekday / hour / minute / second <span class="property-type">number</span></dt>
+        <dd>Current calendar clock (24-hour). <code>weekday</code> is 0=Sunday..6=Saturday.</dd>
+        <dt>payload.oscillator_failed <span class="property-type">boolean</span></dt>
+        <dd>True after the first power-up or an oscillator dropout — the time is invalid until it is set.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number and the address (the chip is fixed at <code>0x68</code>). Calibration, the IRQ test signal and the trickle charger are not exposed here; use the <code>periph</code> driver (<code>BQ32000Full</code>) from a Function node for those. The time registers cannot be read while the chip runs from its backup supply — such reads fail with a bus error.</p>
+</script>
