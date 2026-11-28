@@ -167,7 +167,7 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "sht31", driver: Some("sht31"), write_sensitive: true, aliased: false, addresses: &[0x44, 0x45], probe: None },
     ChipEntry { id: "shtc3", driver: Some("shtc3"), write_sensitive: true, aliased: false, addresses: &[0x70], probe: Some(IdProbe { register: 0xEFC8, reg_bytes: 2, length: 2, little_endian: false, mask: 0x083F, expected: &[0x0807] }) },
     ChipEntry { id: "tsl2561", driver: Some("tsl2561"), write_sensitive: false, aliased: false, addresses: &[0x29, 0x39, 0x49], probe: Some(IdProbe { register: 0x8A, reg_bytes: 1, length: 1, little_endian: false, mask: 0xF0, expected: &[0x10] }) },
-    ChipEntry { id: "bq32000", driver: None, write_sensitive: false, aliased: false, addresses: &[0x68], probe: None },
+    ChipEntry { id: "bq32000", driver: Some("bq32000"), write_sensitive: false, aliased: false, addresses: &[0x68], probe: None },
     ChipEntry { id: "bme688", driver: Some("bme688"), write_sensitive: false, aliased: false, addresses: &[0x76, 0x77], probe: Some(IdProbe { register: 0xF0, reg_bytes: 1, length: 1, little_endian: false, mask: 0xFF, expected: &[0x01] }) },
     ChipEntry { id: "htu21df", driver: Some("htu21df"), write_sensitive: false, aliased: false, addresses: &[0x40], probe: None },
     ChipEntry { id: "hdc1008", driver: Some("hdc1008"), write_sensitive: false, aliased: false, addresses: &[0x40, 0x41, 0x42, 0x43], probe: None },
