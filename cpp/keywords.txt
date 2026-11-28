@@ -105,6 +105,8 @@ BMP581Full	KEYWORD1
 BMP581Minimal	KEYWORD1
 BNO055Full	KEYWORD1
 BNO055Minimal	KEYWORD1
+BQ32000Full	KEYWORD1
+BQ32000Minimal	KEYWORD1
 BatteryMode	KEYWORD1
 BlockDevice	KEYWORD1
 BlockError	KEYWORD1
@@ -576,6 +578,7 @@ calibrateCrosstalk	KEYWORD2
 calibrateOffset	KEYWORD2
 calibrate_gyro	KEYWORD2
 calibrate_offset	KEYWORD2
+calibrationToPpm	KEYWORD2
 calibration_status	KEYWORD2
 canRead	KEYWORD2
 can_read	KEYWORD2
@@ -600,6 +603,7 @@ clearEncoderStatus	KEYWORD2
 clearFault	KEYWORD2
 clearGlobalStatus	KEYWORD2
 clearInterrupt	KEYWORD2
+clearOscillatorFail	KEYWORD2
 clearOscillatorStop	KEYWORD2
 clearOscillatorStopped	KEYWORD2
 clearRampEvents	KEYWORD2
@@ -766,6 +770,7 @@ disableSquareWave	KEYWORD2
 disableTimer	KEYWORD2
 disableTimerA	KEYWORD2
 disableTimerB	KEYWORD2
+disableTrickleCharge	KEYWORD2
 disable_dac	KEYWORD2
 disable_fifo	KEYWORD2
 disable_hibernate	KEYWORD2
@@ -801,6 +806,7 @@ enableInterrupt	KEYWORD2
 enableSquareWave	KEYWORD2
 enableStallStop	KEYWORD2
 enableTemperature	KEYWORD2
+enableTrickleCharge	KEYWORD2
 enable_activity_detection	KEYWORD2
 enable_ad2	KEYWORD2
 enable_adc	KEYWORD2
@@ -894,6 +900,7 @@ getAlarm1	KEYWORD2
 getAlarm2	KEYWORD2
 getAttenuation	KEYWORD2
 getCalibration	KEYWORD2
+getCentury	KEYWORD2
 getConfig	KEYWORD2
 getControl	KEYWORD2
 getCriticalLimit	KEYWORD2
@@ -1175,6 +1182,7 @@ oor_status	KEYWORD2
 operation_off	KEYWORD2
 operation_on	KEYWORD2
 opticalCenter	KEYWORD2
+oscillatorFailed	KEYWORD2
 oscillatorStopped	KEYWORD2
 otpProgrammed	KEYWORD2
 overflow	KEYWORD2
@@ -1209,6 +1217,7 @@ power_peak	KEYWORD2
 power_reset_flag	KEYWORD2
 power_up	KEYWORD2
 power_valid	KEYWORD2
+ppmToCalibration	KEYWORD2
 present	KEYWORD2
 present_password	KEYWORD2
 pressure	KEYWORD2
@@ -1551,6 +1560,8 @@ setBeep	KEYWORD2
 setBidirectional	KEYWORD2
 setBoth	KEYWORD2
 setCalibration	KEYWORD2
+setCalibrationOutput	KEYWORD2
+setCentury	KEYWORD2
 setChannel	KEYWORD2
 setChargeCurrent	KEYWORD2
 setChargePumpFrequency	KEYWORD2
@@ -1628,6 +1639,7 @@ setInterruptPins	KEYWORD2
 setInterruptPolarity	KEYWORD2
 setInterruptThresholds	KEYWORD2
 setIrCompensation	KEYWORD2
+setIrq	KEYWORD2
 setLatch	KEYWORD2
 setLibrary	KEYWORD2
 setLimiter	KEYWORD2
@@ -2108,6 +2120,7 @@ start	KEYWORD2
 startClock	KEYWORD2
 startContinuous	KEYWORD2
 startManual	KEYWORD2
+startOscillator	KEYWORD2
 start_auto_play	KEYWORD2
 start_autonomous	KEYWORD2
 start_cleaning	KEYWORD2
@@ -2136,6 +2149,7 @@ stopBeep	KEYWORD2
 stopClock	KEYWORD2
 stopContinuous	KEYWORD2
 stopManual	KEYWORD2
+stopOscillator	KEYWORD2
 stop_auto_play	KEYWORD2
 stop_continuous	KEYWORD2
 stop_continuous_als	KEYWORD2
@@ -2360,6 +2374,8 @@ BUS_SPI	LITERAL1
 BUS_UART	LITERAL1
 BW_BAND_PASS	LITERAL1
 BW_HIGH_PASS_1HZ	LITERAL1
+CALIBRATION_MAX_PPM	LITERAL1
+CALIBRATION_MIN_PPM	LITERAL1
 CANSTAT_OPMOD_CONFIG	LITERAL1
 CANSTAT_OPMOD_LISTEN_ONLY	LITERAL1
 CANSTAT_OPMOD_LOOPBACK	LITERAL1
