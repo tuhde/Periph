@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/rtc/bq32000.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/bq32000.py"
+    ],
+    [
       "periph/chips/rtc/ds3231.py",
       "github:tuhde/Periph/python/periph/chips/rtc/ds3231.py"
     ],
