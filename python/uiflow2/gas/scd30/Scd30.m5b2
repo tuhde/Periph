@@ -1,0 +1,557 @@
+{
+  "category": "Scd30",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_SCD30_LANGUAGES = {\n  \"CUSTOM_SCD30_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_SCD30_READ\": {\n    \"en\": \"%1 wait for new sample\"\n  },\n  \"CUSTOM_SCD30_CO2\": {\n    \"en\": \"%1 CO2 (ppm)\"\n  },\n  \"CUSTOM_SCD30_TEMPERATURE\": {\n    \"en\": \"%1 temperature (C)\"\n  },\n  \"CUSTOM_SCD30_HUMIDITY\": {\n    \"en\": \"%1 humidity (%RH)\"\n  },\n  \"CUSTOM_SCD30_READ_CO2\": {\n    \"en\": \"%1 fresh CO2 (ppm)\"\n  },\n  \"CUSTOM_SCD30_READ_TEMPERATURE\": {\n    \"en\": \"%1 fresh temperature (C)\"\n  },\n  \"CUSTOM_SCD30_READ_HUMIDITY\": {\n    \"en\": \"%1 fresh humidity (%RH)\"\n  },\n  \"CUSTOM_SCD30_DATA_READY\": {\n    \"en\": \"%1 data ready\"\n  },\n  \"CUSTOM_SCD30_READ_MEASUREMENT\": {\n    \"en\": \"%1 read current sample\"\n  },\n  \"CUSTOM_SCD30_START\": {\n    \"en\": \"%1 start, pressure (Pa, 0 = off) %2\"\n  },\n  \"CUSTOM_SCD30_STOP\": {\n    \"en\": \"%1 stop\"\n  },\n  \"CUSTOM_SCD30_SET_INTERVAL\": {\n    \"en\": \"%1 interval (2-1800 s) %2\"\n  },\n  \"CUSTOM_SCD30_GET_INTERVAL\": {\n    \"en\": \"%1 interval (s)\"\n  },\n  \"CUSTOM_SCD30_SET_AUTO_CALIBRATION\": {\n    \"en\": \"%1 auto calibration (0/1) %2\"\n  },\n  \"CUSTOM_SCD30_GET_AUTO_CALIBRATION\": {\n    \"en\": \"%1 auto calibration on\"\n  },\n  \"CUSTOM_SCD30_SET_FORCED_CALIBRATION\": {\n    \"en\": \"%1 forced recalibration (400-2000 ppm) %2\"\n  },\n  \"CUSTOM_SCD30_GET_FORCED_CALIBRATION\": {\n    \"en\": \"%1 forced recalibration value (ppm)\"\n  },\n  \"CUSTOM_SCD30_SET_TEMPERATURE_OFFSET\": {\n    \"en\": \"%1 temperature offset (K) %2\"\n  },\n  \"CUSTOM_SCD30_GET_TEMPERATURE_OFFSET\": {\n    \"en\": \"%1 temperature offset (K)\"\n  },\n  \"CUSTOM_SCD30_SET_ALTITUDE\": {\n    \"en\": \"%1 altitude (m) %2\"\n  },\n  \"CUSTOM_SCD30_GET_ALTITUDE\": {\n    \"en\": \"%1 altitude (m)\"\n  },\n  \"CUSTOM_SCD30_FIRMWARE_VERSION\": {\n    \"en\": \"%1 firmware version\"\n  },\n  \"CUSTOM_SCD30_SOFT_RESET\": {\n    \"en\": \"%1 soft reset\"\n  },\n  \"CUSTOM_SCD30_READ_WORD\": {\n    \"en\": \"%1 raw read, command %2\"\n  },\n  \"CUSTOM_SCD30_WRITE_WORD\": {\n    \"en\": \"%1 raw write, command %2 value %3\"\n  }\n};\n\nconst initType = 'custom_scd30_init';\nBlockly.BlockRegExpList['custom_scd30'] = {\n  regexp: new RegExp(/^custom_scd30_/),\n  code: \"from Scd30 import Scd30\",\n  initBlockType: initType,\n  categoryId: 'custom_scd30',\n}\nBlockly.utils.registerLanguages(CUSTOM_SCD30_LANGUAGES)\n\nBlockly.Msg.CUSTOM_SCD30_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_SCD30 = 'Scd30'\n\nBlockly.utils.getcustom_scd30Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['scd30_0', 'scd30_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_scd30_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_scd30Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'scd30_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Scd30(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.read()\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_co2\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_CO2,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_co2\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.co2()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_humidity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_HUMIDITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_humidity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.humidity()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_read_co2\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ_CO2,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read_co2\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_co2()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_read_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_read_humidity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ_HUMIDITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read_humidity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_humidity()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_read_measurement\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ_MEASUREMENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read_measurement\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.read_measurement()\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_start\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_START,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'pressure_pa'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_start\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var pressure_pa = Blockly.Python.valueToCode(block, 'pressure_pa', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.start(${pressure_pa})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_stop\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_STOP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_stop\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop()\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_set_interval\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SET_INTERVAL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_set_interval\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_interval(${seconds})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_get_interval\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_GET_INTERVAL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_get_interval\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_interval()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_set_auto_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SET_AUTO_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_set_auto_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_auto_calibration(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_get_auto_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_GET_AUTO_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_get_auto_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_auto_calibration()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_set_forced_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SET_FORCED_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ppm'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_set_forced_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ppm = Blockly.Python.valueToCode(block, 'ppm', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_forced_calibration(${ppm})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_get_forced_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_GET_FORCED_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_get_forced_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_forced_calibration()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_set_temperature_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SET_TEMPERATURE_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'kelvin'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_set_temperature_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var kelvin = Blockly.Python.valueToCode(block, 'kelvin', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_temperature_offset(${kelvin})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_get_temperature_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_GET_TEMPERATURE_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_get_temperature_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_temperature_offset()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_set_altitude\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SET_ALTITUDE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'metres'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_set_altitude\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var metres = Blockly.Python.valueToCode(block, 'metres', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_altitude(${metres})\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_get_altitude\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_GET_ALTITUDE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_get_altitude\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_altitude()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_firmware_version\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_FIRMWARE_VERSION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_firmware_version\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.firmware_version()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_soft_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_SOFT_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_soft_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.soft_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_scd30_read_word\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_READ_WORD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'command'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_read_word\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var command = Blockly.Python.valueToCode(block, 'command', Blockly.Python.ORDER_FUNCTION_CALL);\n  return [`${varname}.read_word(${command})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_scd30_write_word\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SCD30_WRITE_WORD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_scd30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'command'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_scd30_write_word\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var command = Blockly.Python.valueToCode(block, 'command', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_word(${command}, ${value})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Scd30\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_scd30\">\n<title text=\"Scd30\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_scd30_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">97</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_read\"/><block type=\"custom_scd30_co2\"/><block type=\"custom_scd30_temperature\"/><block type=\"custom_scd30_humidity\"/><block type=\"custom_scd30_read_co2\"/><block type=\"custom_scd30_read_temperature\"/><block type=\"custom_scd30_read_humidity\"/><block type=\"custom_scd30_data_ready\"/><block type=\"custom_scd30_read_measurement\"/><block type=\"custom_scd30_start\">\n  <value name=\"pressure_pa\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_stop\"/><block type=\"custom_scd30_set_interval\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_get_interval\"/><block type=\"custom_scd30_set_auto_calibration\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_get_auto_calibration\"/><block type=\"custom_scd30_set_forced_calibration\">\n  <value name=\"ppm\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">400</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_get_forced_calibration\"/><block type=\"custom_scd30_set_temperature_offset\">\n  <value name=\"kelvin\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_get_temperature_offset\"/><block type=\"custom_scd30_set_altitude\">\n  <value name=\"metres\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_get_altitude\"/><block type=\"custom_scd30_firmware_version\"/><block type=\"custom_scd30_soft_reset\"/><block type=\"custom_scd30_read_word\">\n  <value name=\"command\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_scd30_write_word\">\n  <value name=\"command\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_scd30",
+    "block_type": [
+      "custom_scd30___init__",
+      "custom_scd30_read",
+      "custom_scd30_co2",
+      "custom_scd30_temperature",
+      "custom_scd30_humidity",
+      "custom_scd30_read_co2",
+      "custom_scd30_read_temperature",
+      "custom_scd30_read_humidity",
+      "custom_scd30_data_ready",
+      "custom_scd30_read_measurement",
+      "custom_scd30_start",
+      "custom_scd30_stop",
+      "custom_scd30_set_interval",
+      "custom_scd30_get_interval",
+      "custom_scd30_set_auto_calibration",
+      "custom_scd30_get_auto_calibration",
+      "custom_scd30_set_forced_calibration",
+      "custom_scd30_get_forced_calibration",
+      "custom_scd30_set_temperature_offset",
+      "custom_scd30_get_temperature_offset",
+      "custom_scd30_set_altitude",
+      "custom_scd30_get_altitude",
+      "custom_scd30_firmware_version",
+      "custom_scd30_soft_reset",
+      "custom_scd30_read_word",
+      "custom_scd30_write_word"
+    ]
+  },
+  "data": {
+    "name": "Scd30",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Scd30",
+      "time": "2026-11-28",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.scd30 import SCD30Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "97",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = SCD30Full(connection)\n        self._m = {}",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 wait for new sample"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "co2",
+        "note": {},
+        "label": {
+          "en": "%1 CO2 (ppm)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('co2_ppm', 0)",
+        "ast_return": {
+          "code": "self._m.get('co2_ppm', 0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "temperature",
+        "note": {},
+        "label": {
+          "en": "%1 temperature (C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('temperature_c', 0)",
+        "ast_return": {
+          "code": "self._m.get('temperature_c', 0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "humidity",
+        "note": {},
+        "label": {
+          "en": "%1 humidity (%RH)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('humidity_rh', 0)",
+        "ast_return": {
+          "code": "self._m.get('humidity_rh', 0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_co2",
+        "note": {},
+        "label": {
+          "en": "%1 fresh CO2 (ppm)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_co2()",
+        "ast_return": {
+          "code": "self._driver.read_co2()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 fresh temperature (C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_temperature()",
+        "ast_return": {
+          "code": "self._driver.read_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_humidity",
+        "note": {},
+        "label": {
+          "en": "%1 fresh humidity (%RH)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_humidity()",
+        "ast_return": {
+          "code": "self._driver.read_humidity()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_measurement",
+        "note": {},
+        "label": {
+          "en": "%1 read current sample"
+        },
+        "params": [],
+        "return": "",
+        "source": "        co2, t, rh = self._driver.read_measurement()\n        self._m = {'co2_ppm': co2, 'temperature_c': t, 'humidity_rh': rh}",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start",
+        "note": {},
+        "label": {
+          "en": "%1 start, pressure (Pa, 0 = off) %2"
+        },
+        "params": [
+          {
+            "name": "pressure_pa",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "140000",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.start(pressure_pa)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop",
+        "note": {},
+        "label": {
+          "en": "%1 stop"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_interval",
+        "note": {},
+        "label": {
+          "en": "%1 interval (2-1800 s) %2"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "max": "1800",
+            "min": "2"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_interval(seconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_interval",
+        "note": {},
+        "label": {
+          "en": "%1 interval (s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_interval()",
+        "ast_return": {
+          "code": "self._driver.get_interval()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_auto_calibration",
+        "note": {},
+        "label": {
+          "en": "%1 auto calibration (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_auto_calibration(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_auto_calibration",
+        "note": {},
+        "label": {
+          "en": "%1 auto calibration on"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_auto_calibration()",
+        "ast_return": {
+          "code": "self._driver.get_auto_calibration()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_forced_calibration",
+        "note": {},
+        "label": {
+          "en": "%1 forced recalibration (400-2000 ppm) %2"
+        },
+        "params": [
+          {
+            "name": "ppm",
+            "type": "int",
+            "default": "400",
+            "note": {},
+            "field": "number",
+            "max": "2000",
+            "min": "400"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_forced_calibration(ppm)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_forced_calibration",
+        "note": {},
+        "label": {
+          "en": "%1 forced recalibration value (ppm)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_forced_calibration()",
+        "ast_return": {
+          "code": "self._driver.get_forced_calibration()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_temperature_offset",
+        "note": {},
+        "label": {
+          "en": "%1 temperature offset (K) %2"
+        },
+        "params": [
+          {
+            "name": "kelvin",
+            "type": "float",
+            "default": "0.0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_temperature_offset(kelvin)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_temperature_offset",
+        "note": {},
+        "label": {
+          "en": "%1 temperature offset (K)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_temperature_offset()",
+        "ast_return": {
+          "code": "self._driver.get_temperature_offset()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_altitude",
+        "note": {},
+        "label": {
+          "en": "%1 altitude (m) %2"
+        },
+        "params": [
+          {
+            "name": "metres",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_altitude(metres)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_altitude",
+        "note": {},
+        "label": {
+          "en": "%1 altitude (m)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_altitude()",
+        "ast_return": {
+          "code": "self._driver.get_altitude()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "firmware_version",
+        "note": {},
+        "label": {
+          "en": "%1 firmware version"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return '%d.%d' % self._driver.firmware_version()",
+        "ast_return": {
+          "code": "'%d.%d' % self._driver.firmware_version()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "soft_reset",
+        "note": {},
+        "label": {
+          "en": "%1 soft reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.soft_reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_word",
+        "note": {},
+        "label": {
+          "en": "%1 raw read, command %2"
+        },
+        "params": [
+          {
+            "name": "command",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_word(command)",
+        "ast_return": {
+          "code": "self._driver.read_word(command)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_word",
+        "note": {},
+        "label": {
+          "en": "%1 raw write, command %2 value %3"
+        },
+        "params": [
+          {
+            "name": "command",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_word(command, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "scd30"
+  },
+  "pyCode": "\"\"\"\nfile     Scd30\ntime     2026-11-28\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.scd30 import SCD30Full\n\n\nclass Scd30:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 97):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '97'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = SCD30Full(connection)\n        self._m = {}\n\n    def read(self):\n        \"\"\"\n        label:\n            en: '%1 wait for new sample'\n        \"\"\"\n        self._m = self._driver.read()\n\n    def co2(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 CO2 (ppm)'\n        \"\"\"\n        return self._m.get('co2_ppm', 0)\n\n    def temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 temperature (C)'\n        \"\"\"\n        return self._m.get('temperature_c', 0)\n\n    def humidity(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 humidity (%RH)'\n        \"\"\"\n        return self._m.get('humidity_rh', 0)\n\n    def read_co2(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 fresh CO2 (ppm)'\n        \"\"\"\n        return self._driver.read_co2()\n\n    def read_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 fresh temperature (C)'\n        \"\"\"\n        return self._driver.read_temperature()\n\n    def read_humidity(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 fresh humidity (%RH)'\n        \"\"\"\n        return self._driver.read_humidity()\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data ready'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def read_measurement(self):\n        \"\"\"\n        label:\n            en: '%1 read current sample'\n        \"\"\"\n        co2, t, rh = self._driver.read_measurement()\n        self._m = {'co2_ppm': co2, 'temperature_c': t, 'humidity_rh': rh}\n\n    def start(self, pressure_pa: int):\n        \"\"\"\n        label:\n            en: '%1 start, pressure (Pa, 0 = off) %2'\n        params:\n            pressure_pa:\n                name: pressure_pa\n                type: int\n                default: '0'\n                field: number\n                max: '140000'\n                min: '0'\n        \"\"\"\n        self._driver.start(pressure_pa)\n\n    def stop(self):\n        \"\"\"\n        label:\n            en: '%1 stop'\n        \"\"\"\n        self._driver.stop()\n\n    def set_interval(self, seconds: int):\n        \"\"\"\n        label:\n            en: '%1 interval (2-1800 s) %2'\n        params:\n            seconds:\n                name: seconds\n                type: int\n                default: '2'\n                field: number\n                max: '1800'\n                min: '2'\n        \"\"\"\n        self._driver.set_interval(seconds)\n\n    def get_interval(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 interval (s)'\n        \"\"\"\n        return self._driver.get_interval()\n\n    def set_auto_calibration(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 auto calibration (0/1) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_auto_calibration(bool(enabled))\n\n    def get_auto_calibration(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 auto calibration on'\n        \"\"\"\n        return self._driver.get_auto_calibration()\n\n    def set_forced_calibration(self, ppm: int):\n        \"\"\"\n        label:\n            en: '%1 forced recalibration (400-2000 ppm) %2'\n        params:\n            ppm:\n                name: ppm\n                type: int\n                default: '400'\n                field: number\n                max: '2000'\n                min: '400'\n        \"\"\"\n        self._driver.set_forced_calibration(ppm)\n\n    def get_forced_calibration(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 forced recalibration value (ppm)'\n        \"\"\"\n        return self._driver.get_forced_calibration()\n\n    def set_temperature_offset(self, kelvin: float):\n        \"\"\"\n        label:\n            en: '%1 temperature offset (K) %2'\n        params:\n            kelvin:\n                name: kelvin\n                type: float\n                default: '0.0'\n                field: number\n        \"\"\"\n        self._driver.set_temperature_offset(kelvin)\n\n    def get_temperature_offset(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 temperature offset (K)'\n        \"\"\"\n        return self._driver.get_temperature_offset()\n\n    def set_altitude(self, metres: int):\n        \"\"\"\n        label:\n            en: '%1 altitude (m) %2'\n        params:\n            metres:\n                name: metres\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_altitude(metres)\n\n    def get_altitude(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 altitude (m)'\n        \"\"\"\n        return self._driver.get_altitude()\n\n    def firmware_version(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 firmware version'\n        \"\"\"\n        return '%d.%d' % self._driver.firmware_version()\n\n    def soft_reset(self):\n        \"\"\"\n        label:\n            en: '%1 soft reset'\n        \"\"\"\n        self._driver.soft_reset()\n\n    def read_word(self, command: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw read, command %2'\n        params:\n            command:\n                name: command\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        return self._driver.read_word(command)\n\n    def write_word(self, command: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 raw write, command %2 value %3'\n        params:\n            command:\n                name: command\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.write_word(command, value)\n",
+  "version": "alpha2"
+}

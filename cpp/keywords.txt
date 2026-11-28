@@ -405,6 +405,9 @@ Readings	KEYWORD1
 RegisterConnection	KEYWORD1
 SAA1064Full	KEYWORD1
 SAA1064Minimal	KEYWORD1
+SCD30Full	KEYWORD1
+SCD30Measurement	KEYWORD1
+SCD30Minimal	KEYWORD1
 SDSPIFull	KEYWORD1
 SDSPIMinimal	KEYWORD1
 SDSPIOptions	KEYWORD1
@@ -938,9 +941,11 @@ get_accel_offset	KEYWORD2
 get_alarm_rsoc	KEYWORD2
 get_alarm_voltage	KEYWORD2
 get_alert_soc	KEYWORD2
+get_altitude	KEYWORD2
 get_apa	KEYWORD2
 get_apt	KEYWORD2
 get_area_protection	KEYWORD2
+get_auto_calibration	KEYWORD2
 get_averaging	KEYWORD2
 get_b_constant	KEYWORD2
 get_baseline	KEYWORD2
@@ -952,6 +957,7 @@ get_current_direction	KEYWORD2
 get_direction	KEYWORD2
 get_fan_speed	KEYWORD2
 get_firmware_version	KEYWORD2
+get_forced_calibration	KEYWORD2
 get_frequency	KEYWORD2
 get_gain	KEYWORD2
 get_gain_calibration	KEYWORD2
@@ -961,6 +967,7 @@ get_gpo	KEYWORD2
 get_gyro_gains	KEYWORD2
 get_hibernate_thresholds	KEYWORD2
 get_integration_time	KEYWORD2
+get_interval	KEYWORD2
 get_limits	KEYWORD2
 get_measurement_time_register	KEYWORD2
 get_mic_gain	KEYWORD2
@@ -986,6 +993,7 @@ get_resolution	KEYWORD2
 get_scale	KEYWORD2
 get_sense_resistor	KEYWORD2
 get_tcon	KEYWORD2
+get_temperature_offset	KEYWORD2
 get_terminals	KEYWORD2
 get_voltage_alert	KEYWORD2
 get_volume	KEYWORD2
@@ -1350,6 +1358,7 @@ read_channel_raw	KEYWORD2
 read_channel_voltage	KEYWORD2
 read_channels	KEYWORD2
 read_click_source	KEYWORD2
+read_co2	KEYWORD2
 read_compensation_actuals	KEYWORD2
 read_config	KEYWORD2
 read_continuous	KEYWORD2
@@ -1386,6 +1395,7 @@ read_low_power	KEYWORD2
 read_lpf_raw	KEYWORD2
 read_lux	KEYWORD2
 read_manufacturer_code	KEYWORD2
+read_measurement	KEYWORD2
 read_min_max	KEYWORD2
 read_mode	KEYWORD2
 read_motion_source	KEYWORD2
@@ -1456,6 +1466,7 @@ read_voltage	KEYWORD2
 read_weight	KEYWORD2
 read_white	KEYWORD2
 read_with_crc	KEYWORD2
+read_word	KEYWORD2
 reboot	KEYWORD2
 recalibrate	KEYWORD2
 recalibrate_vhv	KEYWORD2
@@ -1781,6 +1792,7 @@ set_als_gain	KEYWORD2
 set_als_integration_time	KEYWORD2
 set_als_scaler	KEYWORD2
 set_als_thresholds	KEYWORD2
+set_altitude	KEYWORD2
 set_ambient_temperature	KEYWORD2
 set_antenna_gain	KEYWORD2
 set_any_motion	KEYWORD2
@@ -1793,6 +1805,7 @@ set_audio_gain	KEYWORD2
 set_audio_mode	KEYWORD2
 set_audio_rate	KEYWORD2
 set_audio_sync	KEYWORD2
+set_auto_calibration	KEYWORD2
 set_auto_sleep	KEYWORD2
 set_autorifp	KEYWORD2
 set_autosleep	KEYWORD2
@@ -1877,6 +1890,7 @@ set_filter_mode	KEYWORD2
 set_fixed_lines	KEYWORD2
 set_flip	KEYWORD2
 set_follower	KEYWORD2
+set_forced_calibration	KEYWORD2
 set_frame_rate	KEYWORD2
 set_free_fall	KEYWORD2
 set_freefall_motion	KEYWORD2
@@ -2058,6 +2072,7 @@ set_target	KEYWORD2
 set_temperature	KEYWORD2
 set_temperature_compensation	KEYWORD2
 set_temperature_config	KEYWORD2
+set_temperature_offset	KEYWORD2
 set_temperature_sensor	KEYWORD2
 set_temperature_source	KEYWORD2
 set_terminals	KEYWORD2
@@ -2272,6 +2287,7 @@ write_ultralight_page	KEYWORD2
 write_user_register	KEYWORD2
 write_user_registers	KEYWORD2
 write_virtual	KEYWORD2
+write_word	KEYWORD2
 zero_position	KEYWORD2
 
 #######################################
@@ -2300,6 +2316,7 @@ ADC_AVG_32	LITERAL1
 ADC_AVG_4	LITERAL1
 ADC_AVG_64	LITERAL1
 ADC_AVG_8	LITERAL1
+ADDRESS	LITERAL1
 ADDR_HORIZONTAL	LITERAL1
 ADDR_PAGE	LITERAL1
 ADDR_SA0_HIGH	LITERAL1
@@ -2411,8 +2428,10 @@ CLICK_AXIS_Y	LITERAL1
 CLICK_AXIS_Z	LITERAL1
 CMD_ADDR_MODE	LITERAL1
 CMD_ALL_ON	LITERAL1
+CMD_ALTITUDE	LITERAL1
 CMD_AREA_COLOR	LITERAL1
 CMD_ARGVER	LITERAL1
+CMD_ASC	LITERAL1
 CMD_AUTO	LITERAL1
 CMD_BANK_17_32	LITERAL1
 CMD_BANK_1_16	LITERAL1
@@ -2440,6 +2459,7 @@ CMD_CONTRAST_C	LITERAL1
 CMD_COPY	LITERAL1
 CMD_CSTATUS	LITERAL1
 CMD_DATA	LITERAL1
+CMD_DATA_READY	LITERAL1
 CMD_DCDC	LITERAL1
 CMD_DDRAM	LITERAL1
 CMD_DEVICE_SELECT	LITERAL1
@@ -2460,15 +2480,18 @@ CMD_DTM1	LITERAL1
 CMD_DTM2	LITERAL1
 CMD_ENTRY	LITERAL1
 CMD_FILL	LITERAL1
+CMD_FIRMWARE	LITERAL1
 CMD_FIXED	LITERAL1
 CMD_FLG	LITERAL1
 CMD_FOLLOWER	LITERAL1
+CMD_FRC	LITERAL1
 CMD_FUNCTION	LITERAL1
 CMD_FWVER	LITERAL1
 CMD_GRAY_LINEAR	LITERAL1
 CMD_GRAY_TABLE	LITERAL1
 CMD_HOME	LITERAL1
 CMD_ICONADDR	LITERAL1
+CMD_INTERVAL	LITERAL1
 CMD_INT_PTR	LITERAL1
 CMD_INVERSE	LITERAL1
 CMD_INVERT	LITERAL1
@@ -2536,6 +2559,7 @@ CMD_PWS	LITERAL1
 CMD_RAM_ACCESS	LITERAL1
 CMD_RAM_ADDR	LITERAL1
 CMD_READ	LITERAL1
+CMD_READ_MEASUREMENT	LITERAL1
 CMD_RECT	LITERAL1
 CMD_REMAP	LITERAL1
 CMD_RESET	LITERAL1
@@ -2556,12 +2580,16 @@ CMD_SET_MODE	LITERAL1
 CMD_SET_START_BANK	LITERAL1
 CMD_SHIFT	LITERAL1
 CMD_SLEEP	LITERAL1
+CMD_SOFT_RESET	LITERAL1
 CMD_SPEEDFAN	LITERAL1
+CMD_START	LITERAL1
 CMD_START_LINE	LITERAL1
+CMD_STOP	LITERAL1
 CMD_SYSTEM	LITERAL1
 CMD_TCLEAN	LITERAL1
 CMD_TCON	LITERAL1
 CMD_TEMP	LITERAL1
+CMD_TEMPERATURE_OFFSET	LITERAL1
 CMD_TINTC_H	LITERAL1
 CMD_TINTC_L	LITERAL1
 CMD_TRES	LITERAL1

@@ -1,0 +1,1 @@
+_periph_scd30.write_word(int(${_command}), int(${_value}))

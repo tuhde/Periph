@@ -1,0 +1,322 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "scd30_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SCD30",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 wait for new sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 fresh CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 fresh temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 fresh humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read_measurement",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 read current sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_start",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 start, pressure (Pa, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_pressure_pa",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_stop",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 stop",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_set_interval",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 interval (2-1800 s)",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_get_interval",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 interval (s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_set_auto_calibration",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 auto calibration (1 = on, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_get_auto_calibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 auto calibration on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_set_forced_calibration",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 forced recalibration (400-2000 ppm)",
+          "type": "label"
+        },
+        {
+          "name": "_ppm",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_get_forced_calibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 forced recalibration value (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_set_temperature_offset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 temperature offset (K)",
+          "type": "label"
+        },
+        {
+          "name": "_kelvin",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_get_temperature_offset",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 temperature offset (K)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_set_altitude",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 altitude (m)",
+          "type": "label"
+        },
+        {
+          "name": "_metres",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_get_altitude",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 altitude (m)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_firmware_version",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 firmware version",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_soft_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 soft reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd30_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD30 raw read, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd30_write_word",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD30 raw write, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

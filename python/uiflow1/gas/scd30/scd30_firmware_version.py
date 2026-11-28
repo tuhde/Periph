@@ -1,0 +1,1 @@
+'%d.%d' % _periph_scd30.firmware_version()

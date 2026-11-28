@@ -1,0 +1,194 @@
+[
+  {
+    "id": "scd30-tab",
+    "type": "tab",
+    "label": "SCD30 CO2 monitor",
+    "disabled": false,
+    "info": "Room CO2 monitor with a Sensirion SCD30. An inject node fires every 5 s and asks for the next sample (the module measures every 2 s by default). A function node classifies the CO2 level (good below 1000 ppm, moderate up to 1500 ppm, poor above) and feeds dashboard gauges for CO2, temperature and humidity; the debug node shows the whole sample with the rating. Set the measurement interval and the altitude in the device configuration; both are stored in the module and only written when they change."
+  },
+  {
+    "id": "scd30-inject",
+    "type": "inject",
+    "z": "scd30-tab",
+    "name": "every 5 s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 2,
+    "topic": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "scd30-node"
+      ]
+    ]
+  },
+  {
+    "id": "scd30-device-1",
+    "type": "scd30-device",
+    "name": "SCD30",
+    "bus": "1",
+    "interval": "2",
+    "altitude": "0"
+  },
+  {
+    "id": "scd30-node",
+    "type": "scd30",
+    "z": "scd30-tab",
+    "name": "SCD30",
+    "device": "scd30-device-1",
+    "x": 340,
+    "y": 160,
+    "wires": [
+      [
+        "scd30-label"
+      ]
+    ]
+  },
+  {
+    "id": "scd30-label",
+    "type": "function",
+    "z": "scd30-tab",
+    "name": "CO2 rating",
+    "func": "const p = msg.payload;\np.rating = p.co2_ppm < 1000 ? 'good' : p.co2_ppm <= 1500 ? 'moderate' : 'poor';\nreturn [msg, { payload: Math.round(p.co2_ppm) }, { payload: p.temperature_c.toFixed(1) }, { payload: p.humidity_rh.toFixed(0) }];",
+    "outputs": 4,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 160,
+    "wires": [
+      [
+        "scd30-debug"
+      ],
+      [
+        "scd30-gauge-co2"
+      ],
+      [
+        "scd30-gauge-t"
+      ],
+      [
+        "scd30-gauge-rh"
+      ]
+    ]
+  },
+  {
+    "id": "scd30-debug",
+    "type": "debug",
+    "z": "scd30-tab",
+    "name": "Sample",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 760,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "scd30-gauge-co2",
+    "type": "ui_gauge",
+    "z": "scd30-tab",
+    "name": "CO2 gauge",
+    "group": "scd30-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "CO2",
+    "label": "ppm",
+    "format": "{{value}}",
+    "min": 400,
+    "max": 3000,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "1000",
+    "seg2": "1500",
+    "x": 760,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "scd30-gauge-t",
+    "type": "ui_gauge",
+    "z": "scd30-tab",
+    "name": "Temperature gauge",
+    "group": "scd30-group-1",
+    "order": 2,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "Temperature",
+    "label": "C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 40,
+    "colors": [
+      "#2e86de",
+      "#00b500",
+      "#ca3838"
+    ],
+    "seg1": "26",
+    "seg2": "30",
+    "x": 760,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "scd30-gauge-rh",
+    "type": "ui_gauge",
+    "z": "scd30-tab",
+    "name": "Humidity gauge",
+    "group": "scd30-group-1",
+    "order": 3,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "Humidity",
+    "label": "%RH",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#e6e600",
+      "#00b500",
+      "#2e86de"
+    ],
+    "seg1": "30",
+    "seg2": "60",
+    "x": 760,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "scd30-group-1",
+    "type": "ui_group",
+    "name": "SCD30 CO2",
+    "tab": "scd30-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "scd30-ui-tab-1",
+    "type": "ui_tab",
+    "name": "SCD30 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]

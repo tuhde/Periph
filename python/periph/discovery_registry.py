@@ -522,7 +522,7 @@ CHIPS = (
     {"id": "tsl2591", "driver": None, "write_sensitive": True, "aliased": False,
      "addresses": (0x29,),
      "probe": {"register": 0xB2, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0x50,)}},
-    {"id": "scd30", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "scd30", "driver": "scd30", "write_sensitive": True, "aliased": False,
      "addresses": (0x61,),
      "probe": None},
     {"id": "rrh46410", "driver": "rrh46410", "write_sensitive": True, "aliased": False,

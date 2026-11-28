@@ -181,6 +181,7 @@ Each chip exposes two classes:
 | RRH46410 | Gas sensor | Indoor air quality sensor |
 | RRH62000 | Gas sensor | Air-quality module |
 | SAA1064 | LED driver | 4-digit LED driver |
+| SCD30 | Gas sensor | CO₂ sensor module |
 | SD_SPI | Memory | SD card in SPI mode |
 | SH1106 | Display driver | 132 x 64 OLED controller-driver — minimal interface (I²C). |
 | SHT31 | Humidity sensor | Temperature and humidity sensor |

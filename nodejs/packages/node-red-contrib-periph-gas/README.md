@@ -1,8 +1,8 @@
 # node-red-contrib-periph-gas
 
-Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (4):** CCS811, ENS160, RRH46410, RRH62000.
+**Supported chips (5):** CCS811, ENS160, RRH46410, RRH62000, SCD30.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-gas/examples).
 
@@ -28,6 +28,8 @@ npm install node-red-contrib-periph-gas
 | `rrh46410` | input | Reads the indoor air quality (IAQ index, TVOC, ethanol equivalent, eCO₂ and relative IAQ) from a Renesas RRH46410 gas sensor module over I²C (address 0x38), one result per message. |
 | `rrh62000-device` | config | Bus configuration for a RRH62000 |
 | `rrh62000` | input | Reads particulate matter, temperature, humidity, TVOC, estimated CO₂ and the IAQ index from a Renesas RRH62000 air-quality module over I²C (address 0x69), one sample per message. |
+| `scd30-device` | config | Bus configuration for a SCD30 |
+| `scd30` | input | Reads CO₂, temperature and humidity from a Sensirion SCD30 NDIR CO₂ sensor module over I²C (address 0x61), one sample per message. |
 
 ## Links
 

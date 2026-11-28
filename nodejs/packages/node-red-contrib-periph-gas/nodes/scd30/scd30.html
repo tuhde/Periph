@@ -1,0 +1,95 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('scd30-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            bus:      { value: '1', required: true, validate: RED.validators.number() },
+            interval: { value: '2', validate: RED.validators.number() },
+            altitude: { value: '0', validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('SCD30 @ 0x61 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="scd30-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="SCD30">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x61)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-interval"><i class="fa fa-clock-o"></i> Interval</label>
+        <input type="number" id="node-config-input-interval" min="2" max="1800" style="width:80px"> &nbsp;s (2–1800)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-altitude"><i class="fa fa-area-chart"></i> Altitude</label>
+        <input type="number" id="node-config-input-altitude" min="0" max="65535" style="width:80px"> &nbsp;m above sea level
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('scd30', {
+        category:  'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'scd30-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bridge.svg',
+        label:   function() { return this.name || 'SCD30'; },
+        paletteLabel: 'SCD30'
+    });
+</script>
+
+<script type="text/html" data-template-name="scd30">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="SCD30">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="scd30">
+    <p>Reads CO₂, temperature and humidity from a Sensirion SCD30 NDIR CO₂ sensor module over I²C (address 0x61),
+    one sample per message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message waits for the next sample (one per measurement interval) and returns it.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.co2_ppm <span class="property-type">number</span></dt>
+        <dd>CO₂ concentration in ppm (0–40 000).</dd>
+        <dt>payload.temperature_c <span class="property-type">number</span></dt>
+        <dd>Temperature in °C (temperature offset applied).</dd>
+        <dt>payload.humidity_rh <span class="property-type">number</span></dt>
+        <dd>Relative humidity in %RH.</dd>
+    </dl>
+    <h3>Configuration</h3>
+    <dl class="message-properties">
+        <dt>I²C bus <span class="property-type">number</span></dt>
+        <dd>Linux bus number N of <code>/dev/i2c-N</code>. The address is fixed at 0x61.</dd>
+        <dt>Interval <span class="property-type">number</span></dt>
+        <dd>Measurement interval in s, 2–1800 (module default 2); written at deploy when it differs.</dd>
+        <dt>Altitude <span class="property-type">number</span></dt>
+        <dd>Altitude above sea level in m for the pressure compensation (default 0); written at deploy when it differs.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The module stretches the I²C clock for up to about 150 ms; on a Raspberry Pi lower the bus to 50 kHz or use a
+    bit-banged bus if reads fail. Interval and altitude are stored in the module's non-volatile memory. A read polls
+    the data-ready status and waits at most the interval plus 1 s. Automatic self-calibration stays as it is (module
+    default off).</p>
+</script>

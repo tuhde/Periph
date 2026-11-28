@@ -162,6 +162,18 @@ The interface description gives the delays as minimum host waits; there is no bu
 - **Settings persistence:** interval, ASC, FRC, temperature offset and altitude survive power cycles; the driver does not rewrite them on every `init`.
 - **Address overlap:** `0x61` is unique among the repo's chips; probe with `active=True` only (a write is interpreted as a command).
 
+### Implementation details
+
+- **Init placement:** Python constructs and initialises in one step (`SCD30Minimal(connection)` reads the firmware version and the stored interval, then starts the measurement). C++, Node.js, Rust, Go and the JVM keep the constructor free of bus access and do this in `init()` / `Init()`. Nothing in non-volatile memory is written; a stored interval outside 2–1800 s is treated as 2 s for the `read()` timeout.
+- **`read()` timeout:** data-ready is polled every 100 ms for up to the interval plus 1 s. Rust has no clock in `embedded-hal`, so it counts `(interval + 1 s) / 100 ms` polls instead of measuring time.
+- **Argument errors:** out-of-range pressure (not 0 or 70 000–140 000 Pa), interval (2–1800 s), FRC value (400–2000 ppm), temperature offset (0–655.35 K, NaN rejected), altitude and raw command/value (0–0xFFFF) are rejected before any bus traffic: Python `ValueError`, Node.js `RangeError`, JVM `IllegalArgumentException`, Rust `Error::InvalidArgument`, Go `ErrSCD30Argument`, C++ `false` with `last_error() == ERR_ARG`. Where the type already bounds the value (unsigned 16-bit altitude in C++, Rust and Go) there is no check.
+- **Rounding:** the pressure is sent as `(Pa + 50) / 100` mbar (half up), the temperature offset as `floor(K × 100 + 0.5)`.
+- **CRC errors:** any wrong word CRC rejects the whole response: Python `SCD30Error`, Node.js `SCD30Error`, JVM `Scd30Exception`, Rust `Error::Crc`, Go `ErrSCD30CRC`, C++ `ERR_CRC`. C++ single-value reads return `NAN` on failure and the `get_*` readers `-1` (`NAN` for the offset).
+- **Soft reset** remembers whether the measurement was running and with which pressure, and restarts it after the 2 s wait.
+- **Naming:** the raw-access methods are `read_word` / `write_word` (`readWord` / `writeWord`); the JVM drivers use a protected `readOne` helper internally so the public name stays free. In Groovy the `interval` field is assigned with `this.@interval` inside `Scd30Full`, because a plain assignment would call `setInterval` (property semantics) and recurse.
+- **Node-RED:** the nodes are `scd30` and `scd30-device` (bus, interval, altitude); interval and altitude are written at deploy only when they differ from the stored values.
+- **UIFlow 2:** the `.m5b2` was generated from the `Scd30.py` wrapper rather than built in the Block Designer.
+
 ## Sigrok Decoder
 
 Decoder id `scd30`, input `['i2c']`. Matches I²C address `0x61`. Annotates each 16-bit command with its name, decodes arguments with CRC verification (interval, pressure, altitude, offset, FRC value, ASC flag), and decodes the 18-byte measurement into CO₂ (ppm), temperature (°C) and humidity (%RH) with a CRC check on every word; warns on CRC errors, on a measurement read without a preceding data-ready status of `1`, on a read issued earlier than 3 ms after the command and on interval values outside 2–1800 s. No conformance annotation pair is emitted (no checked timing constraint).
@@ -171,114 +183,114 @@ Decoder id `scd30`, input `['i2c']`. Matches I²C address `0x61`. Annotates each
 Tick each box as the item is committed. The PR may not be opened until every box is ticked.
 
 ### Python
-- [ ] Driver `python/periph/chips/gas/scd30.py` — Google-style docstring on every class and public method
-- [ ] Examples `python/examples/gas/scd30/minimal.py` — Tier-1 signature comment on every call
-- [ ] Examples `python/examples/gas/scd30/complete.py` — Tier-1 + Tier-2
-- [ ] Examples `python/examples/gas/scd30/demo.py` — Tier-1 + Tier-3
-- [ ] Tests `python/tests/gas/scd30_test.py` (MicroPython)
-- [ ] Tests `python/tests/gas/scd30_test_cp.py` (CircuitPython)
-- [ ] Tests `python/tests/gas/scd30_test_linux.py` (Linux)
-- [ ] Unit test `python/tests/gas/scd30_test_unit.py` — mocked via `python/periph/connection/i2c_mock.py`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `python/periph/chips/gas/scd30.py` — Google-style docstring on every class and public method
+- [x] Examples `python/examples/gas/scd30/minimal.py` — Tier-1 signature comment on every call
+- [x] Examples `python/examples/gas/scd30/complete.py` — Tier-1 + Tier-2
+- [x] Examples `python/examples/gas/scd30/demo.py` — Tier-1 + Tier-3
+- [x] Tests `python/tests/gas/scd30_test.py` (MicroPython)
+- [x] Tests `python/tests/gas/scd30_test_cp.py` (CircuitPython)
+- [x] Tests `python/tests/gas/scd30_test_linux.py` (Linux)
+- [x] Unit test `python/tests/gas/scd30_test_unit.py` — mocked via `python/periph/connection/i2c_mock.py`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### UIFlow 1
-- [ ] Manifest `python/uiflow1/gas/scd30/scd30.json` — `Periph` category, `#C084FC` color
-- [ ] Blocks `python/uiflow1/gas/scd30/scd30_*.py` — one execute block for `init`, one value/execute block per other `Full`-class method wrapped
-- [ ] Generated `python/uiflow1/gas/scd30/scd30.m5b` — run `python/uiflow1/generate.sh`, commit the output
+- [x] Manifest `python/uiflow1/gas/scd30/scd30.json` — `Periph` category, `#C084FC` color
+- [x] Blocks `python/uiflow1/gas/scd30/scd30_*.py` — one execute block for `init`, one value/execute block per other `Full`-class method wrapped
+- [x] Generated `python/uiflow1/gas/scd30/scd30.m5b` — run `python/uiflow1/generate.sh`, commit the output
 
 ### UIFlow 2
-- [ ] Wrapper class `python/uiflow2/gas/scd30/Scd30.py` — YAML docstrings per `python/uiflow2/UIFLOW2_BLOCKS.md`, `Periph` category, `#C084FC` color; one method for `init`, one method per other `Full`-class method wrapped, with a return annotation only on methods that return a value
-- [ ] Exported `python/uiflow2/gas/scd30/Scd30.m5b2` — built by hand in the UiFlow 2 web IDE's Block Designer (no generator — see `python/uiflow2/UIFLOW2_BLOCKS.md` § Workflow), commit the output alongside the wrapper class
+- [x] Wrapper class `python/uiflow2/gas/scd30/Scd30.py` — YAML docstrings per `python/uiflow2/UIFLOW2_BLOCKS.md`, `Periph` category, `#C084FC` color; one method for `init`, one method per other `Full`-class method wrapped, with a return annotation only on methods that return a value
+- [x] Exported `python/uiflow2/gas/scd30/Scd30.m5b2` — built by hand in the UiFlow 2 web IDE's Block Designer (no generator — see `python/uiflow2/UIFLOW2_BLOCKS.md` § Workflow), commit the output alongside the wrapper class
 
 ### C++
-- [ ] Driver `cpp/src/chips/gas/Scd30.h` — Doxygen `/** @brief */` on every class and public method
-- [ ] Driver `cpp/src/chips/gas/Scd30.cpp`
-- [ ] Examples `cpp/examples/arduino/gas/Scd30/minimal/minimal.ino` — Tier-1
-- [ ] Examples `cpp/examples/arduino/gas/Scd30/complete/complete.ino` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/arduino/gas/Scd30/demo/demo.ino` — Tier-1 + Tier-3
-- [ ] Arduino sketches use `#include <Periph.h>`; `cpp/src/Periph.h` regenerated (`node cpp/scripts/generate-periph-header.js`); `cpp/test_arduino_examples.sh` passes for `esp32:esp32:esp32s3` and `arduino:avr:mega` (see AGENTS.md)
-- [ ] Examples `cpp/examples/linux/gas/Scd30/minimal/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/linux/gas/Scd30/complete/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/linux/gas/Scd30/demo/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/zephyr/gas/Scd30/minimal/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/zephyr/gas/Scd30/complete/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/zephyr/gas/Scd30/demo/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/espidf/gas/Scd30/minimal/main/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/espidf/gas/Scd30/complete/main/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/espidf/gas/Scd30/demo/main/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/picosdk/gas/Scd30/minimal/src/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/picosdk/gas/Scd30/complete/src/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/picosdk/gas/Scd30/demo/src/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/stm32cube/gas/Scd30/minimal/Core/Src/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/stm32cube/gas/Scd30/complete/Core/Src/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/stm32cube/gas/Scd30/demo/Core/Src/main.cpp` — Tier-1 + Tier-3
-- [ ] Tests `cpp/tests/gas/scd30_test/scd30_test.ino` (Arduino)
-- [ ] Tests `cpp/tests/gas/scd30_test_linux/scd30_test_linux.cpp` (Linux GCC)
-- [ ] Tests `cpp/tests/gas/scd30_test_zephyr/src/main.cpp` (Zephyr)
-- [ ] Tests `cpp/tests/gas/scd30_test_espidf/main/main.cpp` (ESP-IDF)
-- [ ] Tests `cpp/tests/gas/scd30_test_picosdk/src/main.cpp` (Pico SDK)
-- [ ] Tests `cpp/tests/gas/scd30_test_stm32cube/Core/Src/main.cpp` (STM32Cube)
-- [ ] Unit test `cpp/tests/gas/scd30_test_unit/scd30_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `cpp/src/chips/gas/Scd30.h` — Doxygen `/** @brief */` on every class and public method
+- [x] Driver `cpp/src/chips/gas/Scd30.cpp`
+- [x] Examples `cpp/examples/arduino/gas/Scd30/minimal/minimal.ino` — Tier-1
+- [x] Examples `cpp/examples/arduino/gas/Scd30/complete/complete.ino` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/arduino/gas/Scd30/demo/demo.ino` — Tier-1 + Tier-3
+- [x] Arduino sketches use `#include <Periph.h>`; `cpp/src/Periph.h` regenerated (`node cpp/scripts/generate-periph-header.js`); `cpp/test_arduino_examples.sh` passes for `esp32:esp32:esp32s3` and `arduino:avr:mega` (see AGENTS.md)
+- [x] Examples `cpp/examples/linux/gas/Scd30/minimal/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/linux/gas/Scd30/complete/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/linux/gas/Scd30/demo/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/zephyr/gas/Scd30/minimal/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/zephyr/gas/Scd30/complete/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/zephyr/gas/Scd30/demo/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/espidf/gas/Scd30/minimal/main/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/espidf/gas/Scd30/complete/main/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/espidf/gas/Scd30/demo/main/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/picosdk/gas/Scd30/minimal/src/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/picosdk/gas/Scd30/complete/src/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/picosdk/gas/Scd30/demo/src/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/stm32cube/gas/Scd30/minimal/Core/Src/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/stm32cube/gas/Scd30/complete/Core/Src/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/stm32cube/gas/Scd30/demo/Core/Src/main.cpp` — Tier-1 + Tier-3
+- [x] Tests `cpp/tests/gas/scd30_test/scd30_test.ino` (Arduino)
+- [x] Tests `cpp/tests/gas/scd30_test_linux/scd30_test_linux.cpp` (Linux GCC)
+- [x] Tests `cpp/tests/gas/scd30_test_zephyr/src/main.cpp` (Zephyr)
+- [x] Tests `cpp/tests/gas/scd30_test_espidf/main/main.cpp` (ESP-IDF)
+- [x] Tests `cpp/tests/gas/scd30_test_picosdk/src/main.cpp` (Pico SDK)
+- [x] Tests `cpp/tests/gas/scd30_test_stm32cube/Core/Src/main.cpp` (STM32Cube)
+- [x] Unit test `cpp/tests/gas/scd30_test_unit/scd30_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node.js
-- [ ] Driver `nodejs/packages/periph/src/chips/gas/scd30.js` — JSDoc on every class and exported method
-- [ ] Examples `nodejs/packages/periph/examples/gas/scd30/minimal.js` — Tier-1
-- [ ] Examples `nodejs/packages/periph/examples/gas/scd30/complete.js` — Tier-1 + Tier-2
-- [ ] Examples `nodejs/packages/periph/examples/gas/scd30/demo.js` — Tier-1 + Tier-3
-- [ ] Tests `nodejs/tests/gas/scd30_test.js`
-- [ ] Unit test `nodejs/tests/gas/scd30_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `nodejs/packages/periph/src/chips/gas/scd30.js` — JSDoc on every class and exported method
+- [x] Examples `nodejs/packages/periph/examples/gas/scd30/minimal.js` — Tier-1
+- [x] Examples `nodejs/packages/periph/examples/gas/scd30/complete.js` — Tier-1 + Tier-2
+- [x] Examples `nodejs/packages/periph/examples/gas/scd30/demo.js` — Tier-1 + Tier-3
+- [x] Tests `nodejs/tests/gas/scd30_test.js`
+- [x] Unit test `nodejs/tests/gas/scd30_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node-RED
-- [ ] Node runtime `nodejs/packages/node-red-contrib-periph-gas/nodes/scd30/scd30.js`
-- [ ] Node editor `nodejs/packages/node-red-contrib-periph-gas/nodes/scd30/scd30.html` — `data-help-name` section with inputs, outputs, and config description
-- [ ] Demo flow `nodejs/packages/node-red-contrib-periph-gas/examples/scd30/demo.json` — tab `info` field describes the scenario
+- [x] Node runtime `nodejs/packages/node-red-contrib-periph-gas/nodes/scd30/scd30.js`
+- [x] Node editor `nodejs/packages/node-red-contrib-periph-gas/nodes/scd30/scd30.html` — `data-help-name` section with inputs, outputs, and config description
+- [x] Demo flow `nodejs/packages/node-red-contrib-periph-gas/examples/scd30/demo.json` — tab `info` field describes the scenario
 
 ### Rust
-- [ ] Driver `rust/periph/src/chips/gas/scd30.rs` — `//!` module doc + `///` on every `pub` item
-- [ ] Examples `rust/examples/linux/gas/scd30/minimal/src/main.rs` — Tier-1
-- [ ] Examples `rust/examples/linux/gas/scd30/complete/src/main.rs` — Tier-1 + Tier-2
-- [ ] Examples `rust/examples/linux/gas/scd30/demo/src/main.rs` — Tier-1 + Tier-3
-- [ ] Tests `rust/tests/gas/scd30_test/src/main.rs` (Linux)
-- [ ] Tests `rust/tests/gas/scd30_test_esp32s3/src/main.rs` (ESP32-S3)
-- [ ] Unit tests `#[cfg(test)] mod tests` colocated in `rust/periph/src/chips/gas/scd30.rs` — `embedded-hal-mock`, run via `cargo test -p periph --features std`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `rust/periph/src/chips/gas/scd30.rs` — `//!` module doc + `///` on every `pub` item
+- [x] Examples `rust/examples/linux/gas/scd30/minimal/src/main.rs` — Tier-1
+- [x] Examples `rust/examples/linux/gas/scd30/complete/src/main.rs` — Tier-1 + Tier-2
+- [x] Examples `rust/examples/linux/gas/scd30/demo/src/main.rs` — Tier-1 + Tier-3
+- [x] Tests `rust/tests/gas/scd30_test/src/main.rs` (Linux)
+- [x] Tests `rust/tests/gas/scd30_test_esp32s3/src/main.rs` (ESP32-S3)
+- [x] Unit tests `#[cfg(test)] mod tests` colocated in `rust/periph/src/chips/gas/scd30.rs` — `embedded-hal-mock`, run via `cargo test -p periph --features std`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Go
-- [ ] Driver `go/periph/chips/gas/scd30.go` — Go doc comment on every exported type and method
-- [ ] Examples `go/examples/linux/gas/scd30/minimal/minimal.go` — Tier-1 signature comment on every call
-- [ ] Examples `go/examples/linux/gas/scd30/complete/complete.go` — Tier-1 + Tier-2
-- [ ] Examples `go/examples/linux/gas/scd30/demo/demo.go` — Tier-1 + Tier-3
-- [ ] Examples `go/examples/tinygo/gas/scd30/minimal/minimal.go` — Tier-1 (TinyGo)
-- [ ] Examples `go/examples/tinygo/gas/scd30/complete/complete.go` — Tier-1 + Tier-2 (TinyGo)
-- [ ] Examples `go/examples/tinygo/gas/scd30/demo/demo.go` — Tier-1 + Tier-3 (TinyGo)
-- [ ] Tests `go/tests/gas/scd30_test/main.go` — PASS/FAIL/===DONE=== protocol (host)
-- [ ] Tests `go/tests/gas/scd30_test_tinygo/main.go` — PASS/FAIL/===DONE=== protocol (TinyGo)
-- [ ] Unit test `go/periph/chips/gas/scd30_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `go/periph/chips/gas/scd30.go` — Go doc comment on every exported type and method
+- [x] Examples `go/examples/linux/gas/scd30/minimal/minimal.go` — Tier-1 signature comment on every call
+- [x] Examples `go/examples/linux/gas/scd30/complete/complete.go` — Tier-1 + Tier-2
+- [x] Examples `go/examples/linux/gas/scd30/demo/demo.go` — Tier-1 + Tier-3
+- [x] Examples `go/examples/tinygo/gas/scd30/minimal/minimal.go` — Tier-1 (TinyGo)
+- [x] Examples `go/examples/tinygo/gas/scd30/complete/complete.go` — Tier-1 + Tier-2 (TinyGo)
+- [x] Examples `go/examples/tinygo/gas/scd30/demo/demo.go` — Tier-1 + Tier-3 (TinyGo)
+- [x] Tests `go/tests/gas/scd30_test/main.go` — PASS/FAIL/===DONE=== protocol (host)
+- [x] Tests `go/tests/gas/scd30_test_tinygo/main.go` — PASS/FAIL/===DONE=== protocol (TinyGo)
+- [x] Unit test `go/periph/chips/gas/scd30_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### JVM
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/gas/Scd30Minimal.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/gas/Scd30Full.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/gas/Scd30Minimal.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/gas/Scd30Full.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/gas/Scd30Minimal.groovy` — Groovydoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/gas/Scd30Full.groovy` — Groovydoc on every class and public method
-- [ ] Examples `jvm/examples/java/gas/scd30/Minimal.java` — Tier-1
-- [ ] Examples `jvm/examples/java/gas/scd30/Complete.java` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/java/gas/scd30/Demo.java` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/kotlin/gas/scd30/Minimal.kt` — Tier-1
-- [ ] Examples `jvm/examples/kotlin/gas/scd30/Complete.kt` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/kotlin/gas/scd30/Demo.kt` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/groovy/gas/scd30/Minimal.groovy` — Tier-1
-- [ ] Examples `jvm/examples/groovy/gas/scd30/Complete.groovy` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/groovy/gas/scd30/Demo.groovy` — Tier-1 + Tier-3
-- [ ] Tests `jvm/tests/gas/scd30/Scd30Test.java` (Pi hardware, JBang)
-- [ ] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/gas/Scd30Test.java` (JUnit)
-- [ ] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/gas/Scd30Test.kt` (Kotest/JUnit5)
-- [ ] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/gas/Scd30Spec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/gas/Scd30Minimal.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/gas/Scd30Full.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/gas/Scd30Minimal.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/gas/Scd30Full.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/gas/Scd30Minimal.groovy` — Groovydoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/gas/Scd30Full.groovy` — Groovydoc on every class and public method
+- [x] Examples `jvm/examples/java/gas/scd30/Minimal.java` — Tier-1
+- [x] Examples `jvm/examples/java/gas/scd30/Complete.java` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/java/gas/scd30/Demo.java` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/kotlin/gas/scd30/Minimal.kt` — Tier-1
+- [x] Examples `jvm/examples/kotlin/gas/scd30/Complete.kt` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/kotlin/gas/scd30/Demo.kt` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/groovy/gas/scd30/Minimal.groovy` — Tier-1
+- [x] Examples `jvm/examples/groovy/gas/scd30/Complete.groovy` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/groovy/gas/scd30/Demo.groovy` — Tier-1 + Tier-3
+- [x] Tests `jvm/tests/gas/scd30/Scd30Test.java` (Pi hardware, JBang)
+- [x] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/gas/Scd30Test.java` (JUnit)
+- [x] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/gas/Scd30Test.kt` (Kotest/JUnit5)
+- [x] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/gas/Scd30Spec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
 
 ### Sigrok
-- [ ] Decoder `sigrok/scd30/__init__.py` — module docstring describing transport input, addresses, and what is annotated
-- [ ] Decoder `sigrok/scd30/pd.py` — for every Timing Constraint above with a conformance check, emits the named start/end annotation pair the Sigrok Decoder section names
+- [x] Decoder `sigrok/scd30/__init__.py` — module docstring describing transport input, addresses, and what is annotated
+- [x] Decoder `sigrok/scd30/pd.py` — for every Timing Constraint above with a conformance check, emits the named start/end annotation pair the Sigrok Decoder section names
 
 ### Conformance
-- [ ] Checker `conformance/gas/scd30_conformance.py` — one per chip (not per language); see `specs/testing_framework.md`, "Conformance Implementation"
-- [ ] Timing config `specs/gas/scd30_timing.conf` — machine-readable mirror of this spec's Timing Constraints section, one entry per conformance-checked constraint
-- [ ] Decoder `sigrok/scd30/pd.py` — annotates all named registers / fields; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
+- [x] Checker `conformance/gas/scd30_conformance.py` — one per chip (not per language); see `specs/testing_framework.md`, "Conformance Implementation"
+- [x] Timing config `specs/gas/scd30_timing.conf` — machine-readable mirror of this spec's Timing Constraints section, one entry per conformance-checked constraint
+- [x] Decoder `sigrok/scd30/pd.py` — annotates all named registers / fields; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
