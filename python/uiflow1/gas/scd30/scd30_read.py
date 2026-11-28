@@ -1,0 +1,1 @@
+_periph_scd30.m = _periph_scd30.read()

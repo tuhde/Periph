@@ -1,0 +1,1 @@
+_periph_scd30.get_auto_calibration()

@@ -1,0 +1,1 @@
+_periph_scd30.set_interval(int(${_seconds}))
