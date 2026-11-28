@@ -1,0 +1,590 @@
+{
+  "category": "BQ32000",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_BQ32000_LANGUAGES = {\n  \"CUSTOM_BQ32000_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_BQ32000_SET_DATETIME\": {\n    \"en\": \"%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8\"\n  },\n  \"CUSTOM_BQ32000_YEAR\": {\n    \"en\": \"%1 year\"\n  },\n  \"CUSTOM_BQ32000_MONTH\": {\n    \"en\": \"%1 month\"\n  },\n  \"CUSTOM_BQ32000_DAY\": {\n    \"en\": \"%1 day\"\n  },\n  \"CUSTOM_BQ32000_WEEKDAY\": {\n    \"en\": \"%1 weekday\"\n  },\n  \"CUSTOM_BQ32000_HOUR\": {\n    \"en\": \"%1 hour\"\n  },\n  \"CUSTOM_BQ32000_MINUTE\": {\n    \"en\": \"%1 minute\"\n  },\n  \"CUSTOM_BQ32000_SECOND\": {\n    \"en\": \"%1 second\"\n  },\n  \"CUSTOM_BQ32000_OSCILLATOR_FAILED\": {\n    \"en\": \"%1 oscillator failed\"\n  },\n  \"CUSTOM_BQ32000_CLEAR_OSCILLATOR_FAIL\": {\n    \"en\": \"%1 clear oscillator-fail flag\"\n  },\n  \"CUSTOM_BQ32000_STOP_OSCILLATOR\": {\n    \"en\": \"%1 stop oscillator\"\n  },\n  \"CUSTOM_BQ32000_START_OSCILLATOR\": {\n    \"en\": \"%1 start oscillator\"\n  },\n  \"CUSTOM_BQ32000_SET_CENTURY\": {\n    \"en\": \"%1 set century tracking (0/1) %2 century bit (0/1) %3\"\n  },\n  \"CUSTOM_BQ32000_CENTURY_ENABLED\": {\n    \"en\": \"%1 century tracking enabled\"\n  },\n  \"CUSTOM_BQ32000_CENTURY_BIT\": {\n    \"en\": \"%1 century bit\"\n  },\n  \"CUSTOM_BQ32000_SET_CALIBRATION\": {\n    \"en\": \"%1 set calibration (ppm, + slows) %2\"\n  },\n  \"CUSTOM_BQ32000_CALIBRATION\": {\n    \"en\": \"%1 calibration (ppm)\"\n  },\n  \"CUSTOM_BQ32000_SET_IRQ\": {\n    \"en\": \"%1 IRQ level (0/1) %2\"\n  },\n  \"CUSTOM_BQ32000_SET_CALIBRATION_OUTPUT\": {\n    \"en\": \"%1 calibration output on IRQ (Hz: 512, 1, 0 = off) %2\"\n  },\n  \"CUSTOM_BQ32000_ENABLE_TRICKLE_CHARGE\": {\n    \"en\": \"%1 enable trickle charge (supercap only) FET bypass (0/1) %2\"\n  },\n  \"CUSTOM_BQ32000_DISABLE_TRICKLE_CHARGE\": {\n    \"en\": \"%1 disable trickle charge\"\n  },\n  \"CUSTOM_BQ32000_READ_REGISTER\": {\n    \"en\": \"%1 read register (0x00-0x09) %2\"\n  },\n  \"CUSTOM_BQ32000_WRITE_REGISTER\": {\n    \"en\": \"%1 write register (0x00-0x09) %2 value %3\"\n  }\n};\n\nconst initType = 'custom_bq32000_init';\nBlockly.BlockRegExpList['custom_bq32000'] = {\n  regexp: new RegExp(/^custom_bq32000_/),\n  code: \"from BQ32000 import BQ32000\",\n  initBlockType: initType,\n  categoryId: 'custom_bq32000',\n}\nBlockly.utils.registerLanguages(CUSTOM_BQ32000_LANGUAGES)\n\nBlockly.Msg.CUSTOM_BQ32000_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_BQ32000 = 'BQ32000'\n\nBlockly.utils.getcustom_bq32000Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['bq32000_0', 'bq32000_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_bq32000_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_bq32000Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'bq32000_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = BQ32000(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_set_datetime\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SET_DATETIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_set_datetime\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_datetime(${year}, ${month}, ${day}, ${weekday}, ${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_month\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_MONTH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_month\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.month()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_second\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SECOND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_second\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.second()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_oscillator_failed\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_OSCILLATOR_FAILED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_oscillator_failed\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.oscillator_failed()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_clear_oscillator_fail\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_CLEAR_OSCILLATOR_FAIL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_clear_oscillator_fail\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_oscillator_fail()\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_stop_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_STOP_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_stop_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_start_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_START_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_start_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_set_century\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SET_CENTURY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n        {\n          'type': 'input_value',\n          'name': 'century'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_set_century\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  var century = Blockly.Python.valueToCode(block, 'century', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_century(${enable}, ${century})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_century_enabled\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_CENTURY_ENABLED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_century_enabled\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.century_enabled()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_century_bit\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_CENTURY_BIT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_century_bit\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.century_bit()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_set_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SET_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ppm'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_set_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ppm = Blockly.Python.valueToCode(block, 'ppm', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_calibration(${ppm})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_calibration\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_CALIBRATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_calibration\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.calibration()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_set_irq\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SET_IRQ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_set_irq\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_irq(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_set_calibration_output\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_SET_CALIBRATION_OUTPUT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_set_calibration_output\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hz = Blockly.Python.valueToCode(block, 'hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_calibration_output(${hz})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_enable_trickle_charge\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_ENABLE_TRICKLE_CHARGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'fet_bypass'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_enable_trickle_charge\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var fet_bypass = Blockly.Python.valueToCode(block, 'fet_bypass', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_trickle_charge(${fet_bypass})\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_disable_trickle_charge\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_DISABLE_TRICKLE_CHARGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_disable_trickle_charge\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable_trickle_charge()\\n`\n}\n\nBlockly.Blocks[\"custom_bq32000_read_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_READ_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'reg'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_read_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var reg = Blockly.Python.valueToCode(block, 'reg', Blockly.Python.ORDER_FUNCTION_CALL);\n  return [`${varname}.read_register(${reg})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bq32000_write_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BQ32000_WRITE_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bq32000Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'reg'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bq32000_write_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var reg = Blockly.Python.valueToCode(block, 'reg', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_register(${reg}, ${value})\\n`\n}\n",
+    "toolbox": "\n<category name=\"BQ32000\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_bq32000\">\n<title text=\"BQ32000\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_bq32000_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">104</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_set_datetime\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2026</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_year\"/><block type=\"custom_bq32000_month\"/><block type=\"custom_bq32000_day\"/><block type=\"custom_bq32000_weekday\"/><block type=\"custom_bq32000_hour\"/><block type=\"custom_bq32000_minute\"/><block type=\"custom_bq32000_second\"/><block type=\"custom_bq32000_oscillator_failed\"/><block type=\"custom_bq32000_clear_oscillator_fail\"/><block type=\"custom_bq32000_stop_oscillator\"/><block type=\"custom_bq32000_start_oscillator\"/><block type=\"custom_bq32000_set_century\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"century\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_century_enabled\"/><block type=\"custom_bq32000_century_bit\"/><block type=\"custom_bq32000_set_calibration\">\n  <value name=\"ppm\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_calibration\"/><block type=\"custom_bq32000_set_irq\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_set_calibration_output\">\n  <value name=\"hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_enable_trickle_charge\">\n  <value name=\"fet_bypass\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_disable_trickle_charge\"/><block type=\"custom_bq32000_read_register\">\n  <value name=\"reg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">7</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bq32000_write_register\">\n  <value name=\"reg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">7</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_bq32000",
+    "block_type": [
+      "custom_bq32000___init__",
+      "custom_bq32000_set_datetime",
+      "custom_bq32000_year",
+      "custom_bq32000_month",
+      "custom_bq32000_day",
+      "custom_bq32000_weekday",
+      "custom_bq32000_hour",
+      "custom_bq32000_minute",
+      "custom_bq32000_second",
+      "custom_bq32000_oscillator_failed",
+      "custom_bq32000_clear_oscillator_fail",
+      "custom_bq32000_stop_oscillator",
+      "custom_bq32000_start_oscillator",
+      "custom_bq32000_set_century",
+      "custom_bq32000_century_enabled",
+      "custom_bq32000_century_bit",
+      "custom_bq32000_set_calibration",
+      "custom_bq32000_calibration",
+      "custom_bq32000_set_irq",
+      "custom_bq32000_set_calibration_output",
+      "custom_bq32000_enable_trickle_charge",
+      "custom_bq32000_disable_trickle_charge",
+      "custom_bq32000_read_register",
+      "custom_bq32000_write_register"
+    ]
+  },
+  "data": {
+    "name": "BQ32000",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "BQ32000",
+      "time": "2026-11-28",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.bq32000 import BQ32000Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "104",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = BQ32000Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_datetime",
+        "note": {},
+        "label": {
+          "en": "%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2026",
+            "note": {},
+            "field": "number",
+            "max": "2099",
+            "min": "2000"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "6",
+            "min": "0"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "year",
+        "note": {},
+        "label": {
+          "en": "%1 year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[0]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "month",
+        "note": {},
+        "label": {
+          "en": "%1 month"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[1]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "day",
+        "note": {},
+        "label": {
+          "en": "%1 day"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[2]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[2]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "weekday",
+        "note": {},
+        "label": {
+          "en": "%1 weekday"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[3]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[3]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "hour",
+        "note": {},
+        "label": {
+          "en": "%1 hour"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[4]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[4]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "minute",
+        "note": {},
+        "label": {
+          "en": "%1 minute"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[5]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[5]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "second",
+        "note": {},
+        "label": {
+          "en": "%1 second"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[6]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[6]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "oscillator_failed",
+        "note": {},
+        "label": {
+          "en": "%1 oscillator failed"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.oscillator_failed()",
+        "ast_return": {
+          "code": "self._driver.oscillator_failed()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_oscillator_fail",
+        "note": {},
+        "label": {
+          "en": "%1 clear oscillator-fail flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_oscillator_fail()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 stop oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 start oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_century",
+        "note": {},
+        "label": {
+          "en": "%1 set century tracking (0/1) %2 century bit (0/1) %3"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "century",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_century(bool(enable), century)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "century_enabled",
+        "note": {},
+        "label": {
+          "en": "%1 century tracking enabled"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_century()[0]",
+        "ast_return": {
+          "code": "self._driver.get_century()[0]",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "century_bit",
+        "note": {},
+        "label": {
+          "en": "%1 century bit"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_century()[1]",
+        "ast_return": {
+          "code": "self._driver.get_century()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_calibration",
+        "note": {},
+        "label": {
+          "en": "%1 set calibration (ppm, + slows) %2"
+        },
+        "params": [
+          {
+            "name": "ppm",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "63",
+            "min": "-126"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_calibration(ppm)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "calibration",
+        "note": {},
+        "label": {
+          "en": "%1 calibration (ppm)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_calibration()",
+        "ast_return": {
+          "code": "self._driver.get_calibration()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_irq",
+        "note": {},
+        "label": {
+          "en": "%1 IRQ level (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_irq(bool(level))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_calibration_output",
+        "note": {},
+        "label": {
+          "en": "%1 calibration output on IRQ (Hz: 512, 1, 0 = off) %2"
+        },
+        "params": [
+          {
+            "name": "hz",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "512",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_calibration_output(hz or None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_trickle_charge",
+        "note": {},
+        "label": {
+          "en": "%1 enable trickle charge (supercap only) FET bypass (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "fet_bypass",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_trickle_charge(bool(fet_bypass))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_trickle_charge",
+        "note": {},
+        "label": {
+          "en": "%1 disable trickle charge"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable_trickle_charge()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_register",
+        "note": {},
+        "label": {
+          "en": "%1 read register (0x00-0x09) %2"
+        },
+        "params": [
+          {
+            "name": "reg",
+            "type": "int",
+            "default": "7",
+            "note": {},
+            "field": "number",
+            "max": "9",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_register(reg)",
+        "ast_return": {
+          "code": "self._driver.read_register(reg)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_register",
+        "note": {},
+        "label": {
+          "en": "%1 write register (0x00-0x09) %2 value %3"
+        },
+        "params": [
+          {
+            "name": "reg",
+            "type": "int",
+            "default": "7",
+            "note": {},
+            "field": "number",
+            "max": "9",
+            "min": "0"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_register(reg, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "bq32000"
+  },
+  "pyCode": "\"\"\"\nfile     BQ32000\ntime     2026-11-28\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.bq32000 import BQ32000Full\n\n\nclass BQ32000:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 104):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '104'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = BQ32000Full(connection)\n\n    def set_datetime(self, year: int, month: int, day: int, weekday: int, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2026'\n                field: number\n                max: '2099'\n                min: '2000'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '0'\n                field: number\n                max: '6'\n                min: '0'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)\n\n    def year(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 year'\n        \"\"\"\n        return self._driver.get_datetime()[0]\n\n    def month(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 month'\n        \"\"\"\n        return self._driver.get_datetime()[1]\n\n    def day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 day'\n        \"\"\"\n        return self._driver.get_datetime()[2]\n\n    def weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 weekday'\n        \"\"\"\n        return self._driver.get_datetime()[3]\n\n    def hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 hour'\n        \"\"\"\n        return self._driver.get_datetime()[4]\n\n    def minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 minute'\n        \"\"\"\n        return self._driver.get_datetime()[5]\n\n    def second(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 second'\n        \"\"\"\n        return self._driver.get_datetime()[6]\n\n    def oscillator_failed(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 oscillator failed'\n        \"\"\"\n        return self._driver.oscillator_failed()\n\n    def clear_oscillator_fail(self):\n        \"\"\"\n        label:\n            en: '%1 clear oscillator-fail flag'\n        \"\"\"\n        self._driver.clear_oscillator_fail()\n\n    def stop_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 stop oscillator'\n        \"\"\"\n        self._driver.stop_oscillator()\n\n    def start_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 start oscillator'\n        \"\"\"\n        self._driver.start_oscillator()\n\n    def set_century(self, enable: int, century: int):\n        \"\"\"\n        label:\n            en: '%1 set century tracking (0/1) %2 century bit (0/1) %3'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n            century:\n                name: century\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_century(bool(enable), century)\n\n    def century_enabled(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 century tracking enabled'\n        \"\"\"\n        return self._driver.get_century()[0]\n\n    def century_bit(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 century bit'\n        \"\"\"\n        return self._driver.get_century()[1]\n\n    def set_calibration(self, ppm: float):\n        \"\"\"\n        label:\n            en: '%1 set calibration (ppm, + slows) %2'\n        params:\n            ppm:\n                name: ppm\n                type: float\n                default: '0'\n                field: number\n                max: '63'\n                min: '-126'\n        \"\"\"\n        self._driver.set_calibration(ppm)\n\n    def calibration(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 calibration (ppm)'\n        \"\"\"\n        return self._driver.get_calibration()\n\n    def set_irq(self, level: int):\n        \"\"\"\n        label:\n            en: '%1 IRQ level (0/1) %2'\n        params:\n            level:\n                name: level\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_irq(bool(level))\n\n    def set_calibration_output(self, hz: int):\n        \"\"\"\n        label:\n            en: '%1 calibration output on IRQ (Hz: 512, 1, 0 = off) %2'\n        params:\n            hz:\n                name: hz\n                type: int\n                default: '1'\n                field: number\n                max: '512'\n                min: '0'\n        \"\"\"\n        self._driver.set_calibration_output(hz or None)\n\n    def enable_trickle_charge(self, fet_bypass: int):\n        \"\"\"\n        label:\n            en: '%1 enable trickle charge (supercap only) FET bypass (0/1) %2'\n        params:\n            fet_bypass:\n                name: fet_bypass\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.enable_trickle_charge(bool(fet_bypass))\n\n    def disable_trickle_charge(self):\n        \"\"\"\n        label:\n            en: '%1 disable trickle charge'\n        \"\"\"\n        self._driver.disable_trickle_charge()\n\n    def read_register(self, reg: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 read register (0x00-0x09) %2'\n        params:\n            reg:\n                name: reg\n                type: int\n                default: '7'\n                field: number\n                max: '9'\n                min: '0'\n        \"\"\"\n        return self._driver.read_register(reg)\n\n    def write_register(self, reg: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 write register (0x00-0x09) %2 value %3'\n        params:\n            reg:\n                name: reg\n                type: int\n                default: '7'\n                field: number\n                max: '9'\n                min: '0'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n        \"\"\"\n        self._driver.write_register(reg, value)\n",
+  "version": "alpha2"
+}

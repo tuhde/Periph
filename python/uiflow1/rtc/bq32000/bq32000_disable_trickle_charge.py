@@ -1,0 +1,1 @@
+_periph_bq32000.disable_trickle_charge()
