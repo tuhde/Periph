@@ -155,6 +155,7 @@ exclude = [
     "tests/adc_dac/hy3131_test_esp32s3",
     "tests/adc_dac/ads1013_test_esp32s3",
     "tests/adc_dac/ads1014_test_esp32s3",
+    "tests/rtc/bq32000_test_esp32s3",
     "tests/rtc/ds3231_test_esp32s3",
     "tests/rtc/pcf85063a_test_esp32s3",
     "tests/rtc/pcf8523_test_esp32s3",
@@ -176,6 +177,7 @@ exclude = [
 ]
 members = [
     "periph",
+    "tests/rtc/bq32000_test",
     "tests/rtc/ds3231_test",
     "tests/rtc/pcf85063a_test",
     "tests/rtc/pcf8523_test",
