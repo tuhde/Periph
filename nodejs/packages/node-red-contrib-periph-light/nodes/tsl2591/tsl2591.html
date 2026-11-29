@@ -1,0 +1,98 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('tsl2591-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            gain:        { value: '16' },
+            integration: { value: '0' }
+        },
+        label: function() {
+            return this.name || ('TSL2591 @ 0x29 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="tsl2591-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="TSL2591">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x29)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gain"><i class="fa fa-sliders"></i> Gain</label>
+        <select id="node-config-input-gain" style="width:200px">
+            <option value="0">Low (1×)</option>
+            <option value="16">Medium (≈ 25×)</option>
+            <option value="32">High (≈ 428×)</option>
+            <option value="48">Maximum (≈ 9876×)</option>
+            <option value="auto">Auto-gain</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-integration"><i class="fa fa-clock-o"></i> Integration</label>
+        <select id="node-config-input-integration" style="width:200px">
+            <option value="0">100 ms</option>
+            <option value="1">200 ms</option>
+            <option value="2">300 ms</option>
+            <option value="3">400 ms</option>
+            <option value="4">500 ms</option>
+            <option value="5">600 ms</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('tsl2591', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'tsl2591-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-sun-o',
+        label:   function() { return this.name || 'TSL2591'; },
+        paletteLabel: 'TSL2591'
+    });
+</script>
+
+<script type="text/html" data-template-name="tsl2591">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="TSL2591">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="tsl2591">
+    <p>Reads the illuminance and both channel counts of a TSL2591 very-high-sensitivity ambient light sensor (I²C address 0x29, visible + infrared and infrared photodiodes, dynamic range about 600 000 000 : 1).</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any message takes one reading of the most recent completed integration. With auto-gain the gain is first stepped until channel 0 lies between 100 and 30 000 counts.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.lux <span class="property-type">number</span></dt>
+        <dd>Illuminance in lux from the ams DN40 formula.</dd>
+        <dt>payload.ch0 <span class="property-type">number</span></dt>
+        <dd>Channel 0 ADC count (visible + infrared).</dd>
+        <dt>payload.ch1 <span class="property-type">number</span></dt>
+        <dd>Channel 1 ADC count (infrared).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number (the address is fixed at 0x29). <b>Gain</b> is low (1×, bright light), medium (≈ 25×, indoor default), high (≈ 428×), maximum (≈ 9876×, darkness) or auto-gain. <b>Integration</b> is 100–600 ms; longer times average flicker and raise the sensitivity, and the full-scale count is 36863 at 100 ms and 65535 from 200 ms. A saturated channel makes the node report an error. Supply 2.7–3.6 V.</p>
+</script>

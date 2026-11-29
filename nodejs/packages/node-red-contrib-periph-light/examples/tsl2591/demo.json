@@ -1,0 +1,126 @@
+[
+    {
+        "id": "tab-tsl2591-demo",
+        "type": "tab",
+        "label": "TSL2591 Light Meter Demo",
+        "disabled": false,
+        "info": "Wide-range light meter on a TSL2591 very-high-sensitivity ambient light sensor (I²C 0x29). An inject node fires every 2 s into tsl2591; the config node uses auto-gain, so the reading stays valid from darkness to direct sunlight. A function node formats the lux as text (e.g. \"120.5 lx\") for the status line and passes the numeric value to a gauge; a debug node shows the full {lux, ch0, ch1} payload. Cover and uncover the sensor to watch the gain change and the lux follow. Pick a fixed gain or a longer integration time on the config node to compare; the gauge needs node-red-dashboard."
+    },
+    {
+        "id": "inj-read",
+        "type": "inject",
+        "name": "Read every 2 s",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "z": "tab-tsl2591-demo",
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "tsl2591-node"
+            ]
+        ]
+    },
+    {
+        "id": "tsl2591-device-1",
+        "type": "tsl2591-device",
+        "name": "TSL2591",
+        "bus": "1",
+        "gain": "auto",
+        "integration": "0"
+    },
+    {
+        "id": "tsl2591-node",
+        "type": "tsl2591",
+        "name": "TSL2591",
+        "z": "tab-tsl2591-demo",
+        "x": 360,
+        "y": 140,
+        "wires": [
+            [
+                "fn-format",
+                "dbg-tsl2591"
+            ]
+        ],
+        "device": "tsl2591-device-1"
+    },
+    {
+        "id": "fn-format",
+        "type": "function",
+        "name": "format lux",
+        "func": "// Show \"120.5 lx\" as status and send the number to the gauge.\nconst lux = Math.round(msg.payload.lux * 10) / 10;\nnode.status({ text: lux.toFixed(1) + ' lx' });\nreturn { payload: lux, topic: 'lux' };",
+        "outputs": 1,
+        "noerr": 0,
+        "z": "tab-tsl2591-demo",
+        "x": 560,
+        "y": 120,
+        "wires": [
+            [
+                "gauge-lux"
+            ]
+        ]
+    },
+    {
+        "id": "gauge-lux",
+        "type": "ui_gauge",
+        "name": "Illuminance",
+        "group": "tsl2591-group-1",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "gtype": "gage",
+        "title": "Illuminance",
+        "label": "lx",
+        "format": "{{value}}",
+        "min": "0",
+        "max": "2000",
+        "colors": [
+            "#1e3a8a",
+            "#e6e600",
+            "#ffffff"
+        ],
+        "seg1": "300",
+        "seg2": "1000",
+        "className": "",
+        "z": "tab-tsl2591-demo",
+        "x": 780,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "dbg-tsl2591",
+        "type": "debug",
+        "name": "lux / ch0 / ch1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "z": "tab-tsl2591-demo",
+        "x": 580,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "tsl2591-group-1",
+        "type": "ui_group",
+        "name": "TSL2591 Light Meter",
+        "tab": "tsl2591-ui-tab-1",
+        "order": 1,
+        "disp": true,
+        "width": 6
+    },
+    {
+        "id": "tsl2591-ui-tab-1",
+        "type": "ui_tab",
+        "name": "TSL2591 Demo",
+        "icon": "dashboard",
+        "order": 1
+    }
+]
