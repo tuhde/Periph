@@ -2753,7 +2753,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "ds1307",
       "datasheet": "datasheets/rtc/ds1307.pdf"
     },
     {
