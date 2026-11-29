@@ -27,5 +27,5 @@ pub use bq32000::{
 };
 pub mod ds1307;
 pub use ds1307::{
-    Ds1307Minimal, Ds1307Error, DateTime as Ds1307DateTime, SquareWave as Ds1307SquareWave,
+    Ds1307Minimal, Ds1307Full, Ds1307Error, DateTime as Ds1307DateTime, SquareWave as Ds1307SquareWave,
 };
