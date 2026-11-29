@@ -177,6 +177,7 @@ Each chip exposes two structs:
 | RRH62000 | Gas sensor | All-in-one air-quality module (Renesas). |
 | SAA1064 | LED driver | 4-digit LED driver (Philips / NXP). |
 | SCD30 | Gas sensor | NDIR CO₂, temperature and humidity sensor module (Sensirion). |
+| SCD40 | Gas sensor | Photoacoustic CO₂, temperature and humidity sensor (Sensirion). |
 | SD_SPI | Memory | SD / SDHC / SDXC / microSD card in SPI mode (`specs/memory/sd_spi.md`). |
 | SH1106 | Display driver | 132 x 64 OLED/PLED segment/common driver with controller (Sino Wealth), the chip behind the common |
 | SHT31 | Humidity sensor | Digital temperature and humidity sensor (Sensirion SHT3x-DIS family). |

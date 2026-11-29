@@ -1,0 +1,1 @@
+_periph_scd40.set_ambient_pressure(int(${_pressure_pa}))

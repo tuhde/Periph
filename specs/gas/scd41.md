@@ -123,7 +123,7 @@ FRC response            = word - 0x8000  ppm            # 0xffff = failed
 serial number           = word0 << 32 | word1 << 16 | word2
 ```
 
-Example: response `01 F4 7B 66 67 A2 5E B9 3C` = 500 ppm, 25 °C, 37 %RH. Example setter: temperature offset 5.4 °C = `0x07E6`, CRC `0x48`. CO₂ accuracy: ±(40 ppm + 5 % of reading) at 400–5 000 ppm at 25 °C, 50 %RH. All units are SI (ppm as mole fraction; pressure in pascals in the API, converted to hPa for the chip).
+Example: response `01 F4 33 66 67 A2 5E B9 3C` = 500 ppm, 25 °C, 37 %RH (the datasheet prints the first CRC as `0x7B`, an erratum — the CRC of `0x01F4` is `0x33`). Example setter: temperature offset 5.4 °C = `0x07E6`, CRC `0x48`. CO₂ accuracy: ±(40 ppm + 5 % of reading) at 400–5 000 ppm at 25 °C, 50 %RH. All units are SI (ppm as mole fraction; pressure in pascals in the API, converted to hPa for the chip).
 
 ## Node-RED
 

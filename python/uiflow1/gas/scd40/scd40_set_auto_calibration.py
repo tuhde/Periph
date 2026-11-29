@@ -1,0 +1,1 @@
+_periph_scd40.set_auto_calibration(bool(${_enabled}))

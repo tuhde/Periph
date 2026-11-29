@@ -1,0 +1,1 @@
+getattr(_periph_scd40, 'm', {}).get('co2_ppm', 0)

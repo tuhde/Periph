@@ -177,6 +177,7 @@ Each chip exposes two classes:
 | Rrh62000 | Gas sensor | `chips/gas/Rrh62000.h` |
 | SAA1064 | LED driver | `chips/led/SAA1064.h` |
 | Scd30 | Gas sensor | `chips/gas/Scd30.h` |
+| Scd40 | Gas sensor | `chips/gas/Scd40.h` |
 | SD_SPI | Memory | `chips/memory/SD_SPI.h` |
 | SH1106 | Display driver | `chips/display/SH1106.h` |
 | SHT31 | Humidity sensor | `chips/humidity/SHT31.h` |

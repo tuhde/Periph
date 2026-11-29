@@ -1,0 +1,338 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "scd40_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SCD40",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 wait for new sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 fresh CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 fresh temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 fresh humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read_measurement",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 read ready sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_start_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 start periodic (5 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_start_low_power_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 start low-power periodic (30 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_stop_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 stop",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_set_temperature_offset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 temperature offset (K)",
+          "type": "label"
+        },
+        {
+          "name": "_kelvin",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_get_temperature_offset",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 temperature offset (K)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_set_altitude",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 altitude (m)",
+          "type": "label"
+        },
+        {
+          "name": "_metres",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_get_altitude",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 altitude (m)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_set_ambient_pressure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 ambient pressure (Pa)",
+          "type": "label"
+        },
+        {
+          "name": "_pressure_pa",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_set_auto_calibration",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 auto calibration (1 = on, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_get_auto_calibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 auto calibration on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_force_recalibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 forced recalibration to (ppm), correction",
+          "type": "label"
+        },
+        {
+          "name": "_ppm",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_persist_settings",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 persist settings (EEPROM)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_serial_number",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 serial number",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 self test passed (10 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_factory_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 factory reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_reinit",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 reinit",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd40_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD40 raw read, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd40_write_word",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD40 raw write, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

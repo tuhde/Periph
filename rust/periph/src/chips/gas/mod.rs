@@ -14,3 +14,6 @@ pub use rrh62000::{Rrh62000Minimal, Rrh62000Full};
 
 pub mod scd30;
 pub use scd30::{Scd30Minimal, Scd30Full};
+
+pub mod scd40;
+pub use scd40::{Scd40Minimal, Scd40Full};
