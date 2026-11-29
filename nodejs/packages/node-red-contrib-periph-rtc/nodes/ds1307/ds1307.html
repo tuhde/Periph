@@ -1,0 +1,92 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('ds1307-device', {
+        category: 'config',
+        defaults: {
+            name:       { value: '' },
+            bus:        { value: '1', required: true, validate: RED.validators.number() },
+            address:    { value: '0x68', required: true },
+            squareWave: { value: '' }
+        },
+        label: function() {
+            return this.name || 'DS1307';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="ds1307-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="DS1307">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(fixed 0x68 on the chip)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-squareWave"><i class="fa fa-signal"></i> Square wave</label>
+        <select id="node-config-input-squareWave">
+            <option value="">Leave as found</option>
+            <option value="off">Off</option>
+            <option value="1">1 Hz</option>
+            <option value="4096">4.096 kHz</option>
+            <option value="8192">8.192 kHz</option>
+            <option value="32768">32.768 kHz</option>
+        </select>
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('ds1307', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'ds1307-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-clock-o',
+        label:   function() { return this.name || 'DS1307'; },
+        paletteLabel: 'DS1307'
+    });
+</script>
+
+<script type="text/html" data-template-name="ds1307">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="DS1307">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ds1307">
+    <p>Reads and sets the calendar clock of a Maxim DS1307 real-time clock with a 3 V backup cell on VBAT. Address <code>0x68</code>; the chip runs from 5 V and supports 100 kHz I²C only.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a read of the clock.</dd>
+        <dt>payload <span class="property-type">object</span> (optional)</dt>
+        <dd>An object with integer <code>year, month, day, weekday, hour, minute, second</code> (<code>year</code> 2000–2099, <code>weekday</code> 1=Monday..7=Sunday, <code>hour</code> 0–23) sets the clock first; this also starts a halted oscillator. The new time is then read back and sent.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.year / month / day / weekday / hour / minute / second <span class="property-type">number</span></dt>
+        <dd>Current calendar clock (24-hour; 12-hour register data is converted). <code>weekday</code> is 1=Monday..7=Sunday.</dd>
+        <dt>payload.running <span class="property-type">boolean</span></dt>
+        <dd>False while the oscillator is halted (CH = 1) — after the first power-up or a lost backup cell the time is invalid until it is set.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number, the address (the chip is fixed at <code>0x68</code>) and the square-wave output on the open-drain SQW/OUT pin (needs a pull-up): leave it as found, switch it off, or select 1 Hz, 4.096 kHz, 8.192 kHz or 32.768 kHz. 12-hour mode, the static output level and the 56-byte RAM are not exposed here; use the <code>periph</code> driver (<code>DS1307Full</code>) from a Function node for those.</p>
+</script>
