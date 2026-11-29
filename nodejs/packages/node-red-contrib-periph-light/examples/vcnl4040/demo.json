@@ -1,0 +1,196 @@
+[
+    {
+        "id": "tab-vcnl4040-demo",
+        "type": "tab",
+        "label": "VCNL4040 Presence Light Demo",
+        "disabled": false,
+        "info": "Presence-activated display light on a VCNL4040 proximity and ambient light sensor (I²C 0x60). An inject node fires every 200 ms into vcnl4040. A function node applies a close/away hysteresis to the proximity count (close above 1000, away below 300 counts) and only passes a message when the state changes; a switch node routes 'close' to a \"wake display\" message and 'away' to a \"dim display\" message. A second debug node shows the ambient light in lux. Move a hand towards the sensor to wake the display; adjust the thresholds in the function node for your cover glass and target."
+    },
+    {
+        "id": "inj-read",
+        "type": "inject",
+        "name": "Read every 200 ms",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "0.2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "z": "tab-vcnl4040-demo",
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "vcnl4040-node"
+            ]
+        ]
+    },
+    {
+        "id": "vcnl4040-device-1",
+        "type": "vcnl4040-device",
+        "name": "VCNL4040",
+        "bus": "1",
+        "integration": "80",
+        "current": "100",
+        "resolution": "16"
+    },
+    {
+        "id": "vcnl4040-node",
+        "type": "vcnl4040",
+        "name": "VCNL4040",
+        "z": "tab-vcnl4040-demo",
+        "x": 360,
+        "y": 140,
+        "wires": [
+            [
+                "fn-hysteresis",
+                "fn-lux"
+            ]
+        ],
+        "device": "vcnl4040-device-1"
+    },
+    {
+        "id": "fn-hysteresis",
+        "type": "function",
+        "name": "close/away hysteresis",
+        "func": "// Close above 1000 counts, away below 300; only report changes.\nconst CLOSE = 1000, AWAY = 300;\nconst p = msg.payload.proximity;\nlet state = context.get('state') || 'away';\nif (state === 'away' && p > CLOSE) state = 'close';\nelse if (state === 'close' && p < AWAY) state = 'away';\nelse return null;\ncontext.set('state', state);\nnode.status({ text: state + ' (' + p + ')' });\nreturn { payload: state, topic: 'presence' };",
+        "outputs": 1,
+        "noerr": 0,
+        "z": "tab-vcnl4040-demo",
+        "x": 580,
+        "y": 120,
+        "wires": [
+            [
+                "sw-state"
+            ]
+        ]
+    },
+    {
+        "id": "sw-state",
+        "type": "switch",
+        "name": "close / away",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "close",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "away",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "z": "tab-vcnl4040-demo",
+        "x": 790,
+        "y": 120,
+        "wires": [
+            [
+                "chg-wake"
+            ],
+            [
+                "chg-dim"
+            ]
+        ]
+    },
+    {
+        "id": "chg-wake",
+        "type": "change",
+        "name": "wake display",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "wake display",
+                "tot": "str"
+            }
+        ],
+        "z": "tab-vcnl4040-demo",
+        "x": 990,
+        "y": 100,
+        "wires": [
+            [
+                "dbg-display"
+            ]
+        ]
+    },
+    {
+        "id": "chg-dim",
+        "type": "change",
+        "name": "dim display",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "dim display",
+                "tot": "str"
+            }
+        ],
+        "z": "tab-vcnl4040-demo",
+        "x": 990,
+        "y": 140,
+        "wires": [
+            [
+                "dbg-display"
+            ]
+        ]
+    },
+    {
+        "id": "dbg-display",
+        "type": "debug",
+        "name": "display",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "z": "tab-vcnl4040-demo",
+        "x": 1180,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "fn-lux",
+        "type": "function",
+        "name": "lux",
+        "func": "// Ambient light for the debug sidebar.\nreturn { payload: Math.round(msg.payload.lux * 10) / 10, topic: 'lux' };",
+        "outputs": 1,
+        "noerr": 0,
+        "z": "tab-vcnl4040-demo",
+        "x": 560,
+        "y": 200,
+        "wires": [
+            [
+                "dbg-lux"
+            ]
+        ]
+    },
+    {
+        "id": "dbg-lux",
+        "type": "debug",
+        "name": "lux",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "z": "tab-vcnl4040-demo",
+        "x": 750,
+        "y": 200,
+        "wires": []
+    }
+]
