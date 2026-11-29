@@ -1,0 +1,615 @@
+{
+  "category": "Ds1307",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_DS1307_LANGUAGES = {\n  \"CUSTOM_DS1307_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_DS1307_SET_DATETIME\": {\n    \"en\": \"%1 set date/time year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5 hour %6 minute %7 second %8\"\n  },\n  \"CUSTOM_DS1307_YEAR\": {\n    \"en\": \"%1 year\"\n  },\n  \"CUSTOM_DS1307_MONTH\": {\n    \"en\": \"%1 month\"\n  },\n  \"CUSTOM_DS1307_DAY\": {\n    \"en\": \"%1 day\"\n  },\n  \"CUSTOM_DS1307_WEEKDAY\": {\n    \"en\": \"%1 weekday\"\n  },\n  \"CUSTOM_DS1307_HOUR\": {\n    \"en\": \"%1 hour\"\n  },\n  \"CUSTOM_DS1307_MINUTE\": {\n    \"en\": \"%1 minute\"\n  },\n  \"CUSTOM_DS1307_SECOND\": {\n    \"en\": \"%1 second\"\n  },\n  \"CUSTOM_DS1307_IS_RUNNING\": {\n    \"en\": \"%1 oscillator running\"\n  },\n  \"CUSTOM_DS1307_HALT\": {\n    \"en\": \"%1 halt oscillator\"\n  },\n  \"CUSTOM_DS1307_START\": {\n    \"en\": \"%1 start oscillator\"\n  },\n  \"CUSTOM_DS1307_VALID\": {\n    \"en\": \"%1 time valid\"\n  },\n  \"CUSTOM_DS1307_SET_TIME\": {\n    \"en\": \"%1 set time hour %2 minute %3 second %4\"\n  },\n  \"CUSTOM_DS1307_SET_DATE\": {\n    \"en\": \"%1 set date year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5\"\n  },\n  \"CUSTOM_DS1307_TIME_TEXT\": {\n    \"en\": \"%1 time (HH:MM:SS)\"\n  },\n  \"CUSTOM_DS1307_DATE_TEXT\": {\n    \"en\": \"%1 date (YYYY-MM-DD)\"\n  },\n  \"CUSTOM_DS1307_SET_HOUR_MODE\": {\n    \"en\": \"%1 12-hour mode (0/1) %2\"\n  },\n  \"CUSTOM_DS1307_SET_SQUARE_WAVE\": {\n    \"en\": \"%1 square wave on SQW/OUT (Hz: 1, 4096, 8192, 32768, 0 = off) %2\"\n  },\n  \"CUSTOM_DS1307_SET_OUTPUT\": {\n    \"en\": \"%1 SQW/OUT level (0/1) %2\"\n  },\n  \"CUSTOM_DS1307_CONTROL\": {\n    \"en\": \"%1 CONTROL register\"\n  },\n  \"CUSTOM_DS1307_READ_RAM\": {\n    \"en\": \"%1 read RAM text address %2 length %3\"\n  },\n  \"CUSTOM_DS1307_WRITE_RAM\": {\n    \"en\": \"%1 write RAM text address %2 text %3\"\n  }\n};\n\nconst initType = 'custom_ds1307_init';\nBlockly.BlockRegExpList['custom_ds1307'] = {\n  regexp: new RegExp(/^custom_ds1307_/),\n  code: \"from Ds1307 import Ds1307\",\n  initBlockType: initType,\n  categoryId: 'custom_ds1307',\n}\nBlockly.utils.registerLanguages(CUSTOM_DS1307_LANGUAGES)\n\nBlockly.Msg.CUSTOM_DS1307_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_DS1307 = 'Ds1307'\n\nBlockly.utils.getcustom_ds1307Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['ds1307_0', 'ds1307_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_ds1307_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_ds1307Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'ds1307_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Ds1307(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_set_datetime\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_DATETIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_datetime\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_datetime(${year}, ${month}, ${day}, ${weekday}, ${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_month\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_MONTH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_month\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.month()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_second\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SECOND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_second\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.second()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_is_running\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_IS_RUNNING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_is_running\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.is_running()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_halt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_HALT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_halt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.halt()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_start\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_START,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_start\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_valid\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_VALID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_valid\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.valid()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_set_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_time(${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_set_date\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_DATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_date\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_date(${year}, ${month}, ${day}, ${weekday})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_time_text\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_TIME_TEXT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_time_text\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.time_text()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_date_text\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_DATE_TEXT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_date_text\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.date_text()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_set_hour_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_HOUR_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour12'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_hour_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hour12 = Blockly.Python.valueToCode(block, 'hour12', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_hour_mode(${hour12})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_set_square_wave\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_SQUARE_WAVE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_square_wave\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hz = Blockly.Python.valueToCode(block, 'hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_square_wave(${hz})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_set_output\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_SET_OUTPUT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_set_output\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_output(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1307_control\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_CONTROL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_control\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.control()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_read_ram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_READ_RAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'length'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_read_ram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var length = Blockly.Python.valueToCode(block, 'length', Blockly.Python.ORDER_FUNCTION_CALL);\n  return [`${varname}.read_ram(${address}, ${length})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1307_write_ram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1307_WRITE_RAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1307Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1307_write_ram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_ram(${address}, ${text})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Ds1307\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_ds1307\">\n<title text=\"Ds1307\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_ds1307_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">104</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_set_datetime\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2026</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_year\"/><block type=\"custom_ds1307_month\"/><block type=\"custom_ds1307_day\"/><block type=\"custom_ds1307_weekday\"/><block type=\"custom_ds1307_hour\"/><block type=\"custom_ds1307_minute\"/><block type=\"custom_ds1307_second\"/><block type=\"custom_ds1307_is_running\"/><block type=\"custom_ds1307_halt\"/><block type=\"custom_ds1307_start\"/><block type=\"custom_ds1307_valid\"/><block type=\"custom_ds1307_set_time\">\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_set_date\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2026</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_time_text\"/><block type=\"custom_ds1307_date_text\"/><block type=\"custom_ds1307_set_hour_mode\">\n  <value name=\"hour12\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_set_square_wave\">\n  <value name=\"hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_set_output\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_control\"/><block type=\"custom_ds1307_read_ram\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"length\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1307_write_ram\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_ds1307",
+    "block_type": [
+      "custom_ds1307___init__",
+      "custom_ds1307_set_datetime",
+      "custom_ds1307_year",
+      "custom_ds1307_month",
+      "custom_ds1307_day",
+      "custom_ds1307_weekday",
+      "custom_ds1307_hour",
+      "custom_ds1307_minute",
+      "custom_ds1307_second",
+      "custom_ds1307_is_running",
+      "custom_ds1307_halt",
+      "custom_ds1307_start",
+      "custom_ds1307_valid",
+      "custom_ds1307_set_time",
+      "custom_ds1307_set_date",
+      "custom_ds1307_time_text",
+      "custom_ds1307_date_text",
+      "custom_ds1307_set_hour_mode",
+      "custom_ds1307_set_square_wave",
+      "custom_ds1307_set_output",
+      "custom_ds1307_control",
+      "custom_ds1307_read_ram",
+      "custom_ds1307_write_ram"
+    ]
+  },
+  "data": {
+    "name": "Ds1307",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Ds1307",
+      "time": "2026-11-29",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.ds1307 import DS1307Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "104",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = DS1307Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_datetime",
+        "note": {},
+        "label": {
+          "en": "%1 set date/time year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5 hour %6 minute %7 second %8"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2026",
+            "note": {},
+            "field": "number",
+            "max": "2099",
+            "min": "2000"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "1"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "year",
+        "note": {},
+        "label": {
+          "en": "%1 year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[0]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "month",
+        "note": {},
+        "label": {
+          "en": "%1 month"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[1]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "day",
+        "note": {},
+        "label": {
+          "en": "%1 day"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[2]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[2]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "weekday",
+        "note": {},
+        "label": {
+          "en": "%1 weekday"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[3]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[3]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "hour",
+        "note": {},
+        "label": {
+          "en": "%1 hour"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[4]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[4]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "minute",
+        "note": {},
+        "label": {
+          "en": "%1 minute"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[5]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[5]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "second",
+        "note": {},
+        "label": {
+          "en": "%1 second"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[6]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[6]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "is_running",
+        "note": {},
+        "label": {
+          "en": "%1 oscillator running"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.is_running()",
+        "ast_return": {
+          "code": "self._driver.is_running()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "halt",
+        "note": {},
+        "label": {
+          "en": "%1 halt oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.halt()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start",
+        "note": {},
+        "label": {
+          "en": "%1 start oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "valid",
+        "note": {},
+        "label": {
+          "en": "%1 time valid"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.valid()",
+        "ast_return": {
+          "code": "self._driver.valid()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_time",
+        "note": {},
+        "label": {
+          "en": "%1 set time hour %2 minute %3 second %4"
+        },
+        "params": [
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_time(hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_date",
+        "note": {},
+        "label": {
+          "en": "%1 set date year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2026",
+            "note": {},
+            "field": "number",
+            "max": "2099",
+            "min": "2000"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_date(year, month, day, weekday)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "time_text",
+        "note": {},
+        "label": {
+          "en": "%1 time (HH:MM:SS)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return '%02d:%02d:%02d' % self._driver.get_time()",
+        "ast_return": {
+          "code": "'%02d:%02d:%02d' % self._driver.get_time()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "date_text",
+        "note": {},
+        "label": {
+          "en": "%1 date (YYYY-MM-DD)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return '%04d-%02d-%02d' % self._driver.get_date()[:3]",
+        "ast_return": {
+          "code": "'%04d-%02d-%02d' % self._driver.get_date()[:3]",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_hour_mode",
+        "note": {},
+        "label": {
+          "en": "%1 12-hour mode (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "hour12",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_hour_mode(bool(hour12))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_square_wave",
+        "note": {},
+        "label": {
+          "en": "%1 square wave on SQW/OUT (Hz: 1, 4096, 8192, 32768, 0 = off) %2"
+        },
+        "params": [
+          {
+            "name": "hz",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "32768",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_square_wave(hz or None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_output",
+        "note": {},
+        "label": {
+          "en": "%1 SQW/OUT level (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_output(bool(level))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "control",
+        "note": {},
+        "label": {
+          "en": "%1 CONTROL register"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_control()",
+        "ast_return": {
+          "code": "self._driver.get_control()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_ram",
+        "note": {},
+        "label": {
+          "en": "%1 read RAM text address %2 length %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "55",
+            "min": "0"
+          },
+          {
+            "name": "length",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "56",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        return ''.join(chr(b) for b in self._driver.read_ram(address, length))",
+        "ast_return": {
+          "code": "''.join(chr(b) for b in self._driver.read_ram(address, length))",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_ram",
+        "note": {},
+        "label": {
+          "en": "%1 write RAM text address %2 text %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "55",
+            "min": "0"
+          },
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_ram(address, text.encode())",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "ds1307"
+  },
+  "pyCode": "\"\"\"\nfile     Ds1307\ntime     2026-11-29\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.ds1307 import DS1307Full\n\n\nclass Ds1307:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 104):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '104'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = DS1307Full(connection)\n\n    def set_datetime(self, year: int, month: int, day: int, weekday: int, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set date/time year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5 hour %6 minute %7 second %8'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2026'\n                field: number\n                max: '2099'\n                min: '2000'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '1'\n                field: number\n                max: '7'\n                min: '1'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)\n\n    def year(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 year'\n        \"\"\"\n        return self._driver.get_datetime()[0]\n\n    def month(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 month'\n        \"\"\"\n        return self._driver.get_datetime()[1]\n\n    def day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 day'\n        \"\"\"\n        return self._driver.get_datetime()[2]\n\n    def weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 weekday'\n        \"\"\"\n        return self._driver.get_datetime()[3]\n\n    def hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 hour'\n        \"\"\"\n        return self._driver.get_datetime()[4]\n\n    def minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 minute'\n        \"\"\"\n        return self._driver.get_datetime()[5]\n\n    def second(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 second'\n        \"\"\"\n        return self._driver.get_datetime()[6]\n\n    def is_running(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 oscillator running'\n        \"\"\"\n        return self._driver.is_running()\n\n    def halt(self):\n        \"\"\"\n        label:\n            en: '%1 halt oscillator'\n        \"\"\"\n        self._driver.halt()\n\n    def start(self):\n        \"\"\"\n        label:\n            en: '%1 start oscillator'\n        \"\"\"\n        self._driver.start()\n\n    def valid(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 time valid'\n        \"\"\"\n        return self._driver.valid()\n\n    def set_time(self, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set time hour %2 minute %3 second %4'\n        params:\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_time(hour, minute, second)\n\n    def set_date(self, year: int, month: int, day: int, weekday: int):\n        \"\"\"\n        label:\n            en: '%1 set date year %2 month %3 day %4 weekday (1=Mon..7=Sun) %5'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2026'\n                field: number\n                max: '2099'\n                min: '2000'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '1'\n                field: number\n                max: '7'\n                min: '1'\n        \"\"\"\n        self._driver.set_date(year, month, day, weekday)\n\n    def time_text(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 time (HH:MM:SS)'\n        \"\"\"\n        return '%02d:%02d:%02d' % self._driver.get_time()\n\n    def date_text(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 date (YYYY-MM-DD)'\n        \"\"\"\n        return '%04d-%02d-%02d' % self._driver.get_date()[:3]\n\n    def set_hour_mode(self, hour12: int):\n        \"\"\"\n        label:\n            en: '%1 12-hour mode (0/1) %2'\n        params:\n            hour12:\n                name: hour12\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_hour_mode(bool(hour12))\n\n    def set_square_wave(self, hz: int):\n        \"\"\"\n        label:\n            en: '%1 square wave on SQW/OUT (Hz: 1, 4096, 8192, 32768, 0 = off) %2'\n        params:\n            hz:\n                name: hz\n                type: int\n                default: '1'\n                field: number\n                max: '32768'\n                min: '0'\n        \"\"\"\n        self._driver.set_square_wave(hz or None)\n\n    def set_output(self, level: int):\n        \"\"\"\n        label:\n            en: '%1 SQW/OUT level (0/1) %2'\n        params:\n            level:\n                name: level\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_output(bool(level))\n\n    def control(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 CONTROL register'\n        \"\"\"\n        return self._driver.get_control()\n\n    def read_ram(self, address: int, length: int) -> str:\n        \"\"\"\n        label:\n            en: '%1 read RAM text address %2 length %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                max: '55'\n                min: '0'\n            length:\n                name: length\n                type: int\n                default: '1'\n                field: number\n                max: '56'\n                min: '1'\n        \"\"\"\n        return ''.join(chr(b) for b in self._driver.read_ram(address, length))\n\n    def write_ram(self, address: int, text: str):\n        \"\"\"\n        label:\n            en: '%1 write RAM text address %2 text %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                max: '55'\n                min: '0'\n            text:\n                name: text\n                type: str\n        \"\"\"\n        self._driver.write_ram(address, text.encode())\n",
+  "version": "alpha2"
+}

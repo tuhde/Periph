@@ -1,0 +1,412 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "ds1307_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init DS1307",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_datetime",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 set date/time",
+          "type": "label"
+        },
+        {
+          "name": "year",
+          "type": "label"
+        },
+        {
+          "name": "_year",
+          "type": "number"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "weekday (1=Mon..7=Sun)",
+          "type": "label"
+        },
+        {
+          "name": "_weekday",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        },
+        {
+          "name": "second",
+          "type": "label"
+        },
+        {
+          "name": "_second",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_year",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 year",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_month",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 month",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_day",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 day",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_weekday",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 weekday",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_hour",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 hour",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_minute",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_second",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 second",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_is_running",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 oscillator running",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_halt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 halt oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_start",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 start oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_valid",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 time valid",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 set time",
+          "type": "label"
+        },
+        {
+          "name": "hour (0-23)",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        },
+        {
+          "name": "second",
+          "type": "label"
+        },
+        {
+          "name": "_second",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_date",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 set date",
+          "type": "label"
+        },
+        {
+          "name": "year",
+          "type": "label"
+        },
+        {
+          "name": "_year",
+          "type": "number"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "weekday (1=Mon..7=Sun)",
+          "type": "label"
+        },
+        {
+          "name": "_weekday",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 time (hour, minute, second)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_date",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 date (year, month, day, weekday)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_hour_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 set hour mode",
+          "type": "label"
+        },
+        {
+          "name": "12-hour (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_hour12",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_square_wave",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 square wave",
+          "type": "label"
+        },
+        {
+          "name": "Hz (1, 4096, 8192, 32768, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_hz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_set_output",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 set SQW/OUT level",
+          "type": "label"
+        },
+        {
+          "name": "level (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_level",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_get_control",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 CONTROL register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_read_ram",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1307 read RAM",
+          "type": "label"
+        },
+        {
+          "name": "address (0-55)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "length",
+          "type": "label"
+        },
+        {
+          "name": "_length",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1307_write_ram",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1307 write RAM",
+          "type": "label"
+        },
+        {
+          "name": "address (0-55)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}
