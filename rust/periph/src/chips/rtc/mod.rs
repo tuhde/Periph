@@ -25,3 +25,7 @@ pub mod bq32000;
 pub use bq32000::{
     Bq32000Minimal, Bq32000Full, Bq32000Error, DateTime as Bq32000DateTime, CalibrationOutput,
 };
+pub mod ds1307;
+pub use ds1307::{
+    Ds1307Minimal, Ds1307Error, DateTime as Ds1307DateTime, SquareWave as Ds1307SquareWave,
+};
