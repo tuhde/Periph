@@ -197,6 +197,7 @@ Each chip exposes two classes:
 | UC8159 | Display driver | `periph/src/chips/display/uc8159` |
 | UC8276C | Display driver | `periph/src/chips/display/uc8276c` |
 | VCNL4040 | Light sensor | `periph/src/chips/light/vcnl4040` |
+| VCNL4200 | Light sensor | `periph/src/chips/light/vcnl4200` |
 | VL53L0X | Time-of-flight | `periph/src/chips/tof/vl53l0x` |
 | VL53L1X | Time-of-flight | `periph/src/chips/tof/vl53l1x` |
 | VL6180X | Time-of-flight | `periph/src/chips/tof/vl6180x` |

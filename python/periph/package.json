@@ -481,6 +481,10 @@
       "github:tuhde/Periph/python/periph/chips/light/vcnl4040.py"
     ],
     [
+      "periph/chips/light/vcnl4200.py",
+      "github:tuhde/Periph/python/periph/chips/light/vcnl4200.py"
+    ],
+    [
       "periph/chips/magnetometer/as5600.py",
       "github:tuhde/Periph/python/periph/chips/magnetometer/as5600.py"
     ],

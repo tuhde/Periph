@@ -1,0 +1,107 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('vcnl4200-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            integration: { value: '50' },
+            current:     { value: '50' },
+            resolution:  { value: '16' }
+        },
+        label: function() {
+            return this.name || ('VCNL4200 @ 0x51 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="vcnl4200-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="VCNL4200">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x51)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-integration"><i class="fa fa-clock-o"></i> ALS integration</label>
+        <select id="node-config-input-integration" style="width:240px">
+            <option value="50">50 ms (0.024 lx/count, 1573 lx)</option>
+            <option value="100">100 ms (0.012 lx/count, 786 lx)</option>
+            <option value="200">200 ms (0.006 lx/count, 393 lx)</option>
+            <option value="400">400 ms (0.003 lx/count, 197 lx)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-current"><i class="fa fa-bolt"></i> IRED current</label>
+        <select id="node-config-input-current" style="width:240px">
+            <option value="50">50 mA</option>
+            <option value="75">75 mA</option>
+            <option value="100">100 mA</option>
+            <option value="120">120 mA</option>
+            <option value="140">140 mA</option>
+            <option value="160">160 mA</option>
+            <option value="180">180 mA</option>
+            <option value="200">200 mA</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resolution"><i class="fa fa-sliders"></i> PS resolution</label>
+        <select id="node-config-input-resolution" style="width:240px">
+            <option value="16">16 bit (0–65535)</option>
+            <option value="12">12 bit (0–4095)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('vcnl4200', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'vcnl4200-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-hand-paper-o',
+        label:   function() { return this.name || 'VCNL4200'; },
+        paletteLabel: 'VCNL4200'
+    });
+</script>
+
+<script type="text/html" data-template-name="vcnl4200">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="VCNL4200">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="vcnl4200">
+    <p>Reads the proximity, ambient light and white channel of a Vishay VCNL4200 long-distance proximity and ambient light sensor (I²C address 0x51, external 940 nm IRED on the on-chip current sink, 16-bit ALS).</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any message reads the latest proximity, ALS and white-channel results.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.proximity <span class="property-type">number</span></dt>
+        <dd>Proximity counts (0–65535 at 16 bit, 0–4095 at 12 bit); larger means closer. This is reflected IRED light, not a distance.</dd>
+        <dt>payload.lux <span class="property-type">number</span></dt>
+        <dd>Ambient light in lux (ALS counts × the sensitivity of the integration time).</dd>
+        <dt>payload.white <span class="property-type">number</span></dt>
+        <dd>White-channel counts.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number (the address is fixed at 0x51). <b>ALS integration</b> trades range for resolution: 50 ms gives 0.024 lx/count up to 1573 lx, 400 ms gives 0.003 lx/count up to 197 lx. <b>IRED current</b> (50–200 mA pulses at a 1/160 duty ratio) sets how far the proximity sensor reaches (up to about 1.5 m with a suitable IRED). <b>PS resolution</b> selects a 12- or 16-bit proximity output. Supply 2.5–3.6 V; the IRED needs its own 2.6–5 V supply.</p>
+</script>

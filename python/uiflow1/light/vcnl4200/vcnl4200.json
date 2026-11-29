@@ -1,0 +1,494 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "vcnl4200_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init VCNL4200",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_read_proximity",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 proximity (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_read_lux",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 ambient light (lx)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_read_als",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 raw ALS count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_read_white",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 raw white-channel count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_als_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set ALS integration time (50, 100, 200, 400 ms)",
+          "type": "label"
+        },
+        {
+          "name": "_milliseconds",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_get_als_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 ALS integration time (ms)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_als_persistence",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set ALS persistence (1, 2, 4, 8)",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_als_interrupt_channel",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 ALS interrupt channel (0 ALS, 1 white)",
+          "type": "label"
+        },
+        {
+          "name": "_white",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_als_enable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 ALS on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_als_disable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 ALS off",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_als_thresholds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set ALS thresholds (counts) low",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "high",
+          "type": "label"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_get_als_threshold_low",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 ALS low threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_get_als_threshold_high",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 ALS high threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_ps_enable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 proximity on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_ps_disable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 proximity off",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_resolution",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set proximity resolution (12 or 16 bit)",
+          "type": "label"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_duty",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set IRED duty 1/ (160, 320, 640, 1280)",
+          "type": "label"
+        },
+        {
+          "name": "_ratio",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set proximity integration time (1, 1.5, 2, 4, 8, 9 T)",
+          "type": "label"
+        },
+        {
+          "name": "_t",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_persistence",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set proximity persistence (1–4)",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_multi_pulse",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set IRED pulses (1, 2, 4, 8)",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_led_current",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set IRED current (50–200 mA)",
+          "type": "label"
+        },
+        {
+          "name": "_milliamperes",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_thresholds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set proximity thresholds (counts) away",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "close",
+          "type": "label"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_get_ps_threshold_low",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 proximity away threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_get_ps_threshold_high",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 proximity close threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_cancellation",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 set proximity cancellation (counts)",
+          "type": "label"
+        },
+        {
+          "name": "_level",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_sunlight",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 sunlight cancellation (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_cancel",
+          "type": "number"
+        },
+        {
+          "name": "2x immunity (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_double_immunity",
+          "type": "number"
+        },
+        {
+          "name": "1.5x capability (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_capability",
+          "type": "number"
+        },
+        {
+          "name": "output 0xFF (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_output_ff",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_smart_persistence",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 smart persistence (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_active_force",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 active-force mode (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_trigger_ps",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 trigger proximity measurement (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_set_ps_logic_output",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 proximity logic output on INT (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_device_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 device ID",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 interrupt flags (1 away, 2 close, 16 ALS high, 32 ALS low, 64 protection)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 enable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VCNL4200 disable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "vcnl4200_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "VCNL4200 read and clear interrupt flags",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}
