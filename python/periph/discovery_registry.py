@@ -519,7 +519,7 @@ CHIPS = (
     {"id": "si1145", "driver": "si1145", "write_sensitive": False, "aliased": False,
      "addresses": (0x60,),
      "probe": {"register": 0x00, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0x45, 0x46, 0x47,)}},
-    {"id": "tsl2591", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "tsl2591", "driver": "tsl2591", "write_sensitive": True, "aliased": False,
      "addresses": (0x29,),
      "probe": {"register": 0xB2, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0x50,)}},
     {"id": "scd30", "driver": "scd30", "write_sensitive": True, "aliased": False,

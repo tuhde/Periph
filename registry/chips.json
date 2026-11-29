@@ -2650,7 +2650,7 @@
         ]
       },
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "tsl2591",
       "datasheet": "datasheets/light/tsl2591.pdf"
     },
     {
