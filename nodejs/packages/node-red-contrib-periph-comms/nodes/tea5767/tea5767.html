@@ -1,0 +1,122 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('tea5767-device', {
+        category: 'config',
+        defaults: {
+            name:       { value: '' },
+            bus:        { value: '1', required: true, validate: RED.validators.number() },
+            address:    { value: '60', required: true },
+            band:       { value: '0', required: true },
+            clock:      { value: '0', required: true },
+            deemphasis: { value: '0', required: true },
+            frequency:  { value: '100.0', required: true, validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('TEA5767 @ ' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="tea5767-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="TEA5767">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I&sup2;C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">Address (hex)</label>
+        <input type="text" id="node-config-input-address" placeholder="60" style="width:80px"> &nbsp;default: 60 (0x60)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-band">Band</label>
+        <select id="node-config-input-band" style="width:200px">
+            <option value="0">US/Europe (87.5-108 MHz)</option>
+            <option value="1">Japan (76-91 MHz)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-clock">Clock</label>
+        <select id="node-config-input-clock" style="width:200px">
+            <option value="0">32.768 kHz crystal</option>
+            <option value="1">13 MHz crystal</option>
+            <option value="2">6.5 MHz external clock</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-deemphasis">De-emphasis</label>
+        <select id="node-config-input-deemphasis" style="width:200px">
+            <option value="0">50 &micro;s (Europe)</option>
+            <option value="1">75 &micro;s (US)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-frequency">Initial frequency (MHz)</label>
+        <input type="number" id="node-config-input-frequency" min="76" max="108" step="0.1" style="width:100px">
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('tea5767', {
+        category: 'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'tea5767-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'font-awesome/fa-rss',
+        label:   function() { return this.name || 'TEA5767'; },
+        paletteLabel: 'TEA5767'
+    });
+</script>
+
+<script type="text/html" data-template-name="tea5767">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="TEA5767">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="tea5767">
+    <p>Controls a TEA5767 single-chip FM stereo radio over I&sup2;C: tune, seek, mute, mono and standby, with frequency/signal status on every trigger.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.command <span class="property-type">string</span></dt>
+        <dd>One of <code>tune</code>, <code>seek</code>, <code>mute</code>, <code>mono</code>, <code>standby</code>. Omit for a status-only poll.</dd>
+        <dt>payload.frequency <span class="property-type">number</span></dt>
+        <dd>Target frequency in MHz, 76&ndash;108 (for <code>tune</code>).</dd>
+        <dt>payload.direction <span class="property-type">string</span></dt>
+        <dd><code>up</code> or <code>down</code> (for <code>seek</code>, default <code>up</code>).</dd>
+        <dt>payload.enable <span class="property-type">boolean</span></dt>
+        <dd>New state (for <code>mute</code>, <code>mono</code> and <code>standby</code>).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.frequency <span class="property-type">number</span></dt>
+        <dd>Currently tuned frequency in MHz (<code>null</code> if a seek reached the band limit).</dd>
+        <dt>payload.stereo <span class="property-type">boolean</span></dt>
+        <dd>True if the station is received in stereo.</dd>
+        <dt>payload.level <span class="property-type">number</span></dt>
+        <dd>Signal level from the level ADC, 0&ndash;15 (about 3 dB per step).</dd>
+        <dt>payload.ready <span class="property-type">boolean</span></dt>
+        <dd>True once the last tune or seek has completed.</dd>
+    </dl>
+    <p>The <code>mute</code>, <code>mono</code> and <code>standby</code> commands answer with
+    <code>{ muted }</code>, <code>{ mono }</code> and <code>{ standby }</code> instead of the status.</p>
+
+    <h3>Details</h3>
+    <p>Configure the I&sup2;C bus number, address (default <code>0x60</code>), band (bounds the seek), clock
+    source (32.768 kHz on the common modules), de-emphasis, and initial frequency. The chip has no volume
+    control; it drives a line-level output.</p>
+</script>

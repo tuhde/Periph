@@ -478,6 +478,9 @@ Status	KEYWORD1
 Supply	KEYWORD1
 TCA9554Full	KEYWORD1
 TCA9554Minimal	KEYWORD1
+TEA5767Full	KEYWORD1
+TEA5767Minimal	KEYWORD1
+TEA5767Status	KEYWORD1
 TMC2130Full	KEYWORD1
 TMC2130Minimal	KEYWORD1
 TMC2208Full	KEYWORD1
@@ -574,6 +577,7 @@ aux_read_byte	KEYWORD2
 aux_write_byte	KEYWORD2
 available	KEYWORD2
 awake	KEYWORD2
+band_limit_reached	KEYWORD2
 baseline	KEYWORD2
 batteryPercent	KEYWORD2
 batteryVoltage	KEYWORD2
@@ -1064,6 +1068,7 @@ ic_version	KEYWORD2
 icon	KEYWORD2
 identify	KEYWORD2
 idle_clocks	KEYWORD2
+if_counter	KEYWORD2
 increment	KEYWORD2
 increment_value	KEYWORD2
 info	KEYWORD2
@@ -1903,6 +1908,7 @@ set_brightness	KEYWORD2
 set_burst	KEYWORD2
 set_calibration	KEYWORD2
 set_channel_counter	KEYWORD2
+set_channel_mute	KEYWORD2
 set_channel_threshold	KEYWORD2
 set_channels	KEYWORD2
 set_charge_pump	KEYWORD2
@@ -1985,6 +1991,7 @@ set_heater	KEYWORD2
 set_heater_off	KEYWORD2
 set_heater_profile	KEYWORD2
 set_hibernate_thresholds	KEYWORD2
+set_high_cut_control	KEYWORD2
 set_high_g	KEYWORD2
 set_high_pass	KEYWORD2
 set_high_pass_output	KEYWORD2
@@ -2067,6 +2074,7 @@ set_picture_mode	KEYWORD2
 set_pin_warn	KEYWORD2
 set_pixel	KEYWORD2
 set_pixels	KEYWORD2
+set_port	KEYWORD2
 set_power	KEYWORD2
 set_power_down	KEYWORD2
 set_power_mode	KEYWORD2
@@ -2118,6 +2126,7 @@ set_scroll_vertical	KEYWORD2
 set_sdo_pullup	KEYWORD2
 set_sdp_mute	KEYWORD2
 set_sea_level_pressure	KEYWORD2
+set_search_indicator	KEYWORD2
 set_segment_map	KEYWORD2
 set_sense_resistor	KEYWORD2
 set_sensitivity	KEYWORD2
@@ -2128,12 +2137,14 @@ set_sleep	KEYWORD2
 set_sleep_between	KEYWORD2
 set_slope	KEYWORD2
 set_soc_change_alert	KEYWORD2
+set_soft_mute	KEYWORD2
 set_soft_start	KEYWORD2
 set_softmute	KEYWORD2
 set_speed	KEYWORD2
 set_standby	KEYWORD2
 set_start_bank	KEYWORD2
 set_start_line	KEYWORD2
+set_stereo_noise_cancel	KEYWORD2
 set_stuck_bus_timer	KEYWORD2
 set_subaddress	KEYWORD2
 set_summation_channels	KEYWORD2
@@ -2189,6 +2200,7 @@ shunt_voltage	KEYWORD2
 shutdown	KEYWORD2
 sigmaThreshold	KEYWORD2
 signalRateLimit	KEYWORD2
+signal_level	KEYWORD2
 signal_strength	KEYWORD2
 single_measurement	KEYWORD2
 size	KEYWORD2
@@ -2508,6 +2520,9 @@ CLEAN	LITERAL1
 CLICK_AXIS_X	LITERAL1
 CLICK_AXIS_Y	LITERAL1
 CLICK_AXIS_Z	LITERAL1
+CLOCK_13M	LITERAL1
+CLOCK_32K	LITERAL1
+CLOCK_6M5	LITERAL1
 CMD_ADDR_MODE	LITERAL1
 CMD_ALL_ON	LITERAL1
 CMD_ALTITUDE	LITERAL1
@@ -2731,6 +2746,8 @@ DEFAULT_HEIGHT	LITERAL1
 DEFAULT_WIDTH	LITERAL1
 DEVICE_ID	LITERAL1
 DEVICE_ID_MASK	LITERAL1
+DE_EMPHASIS_50US	LITERAL1
+DE_EMPHASIS_75US	LITERAL1
 DIAG_HEATER_ON	LITERAL1
 DIAG_NVM_ERR	LITERAL1
 DIAG_RH_HIGH_ERR	LITERAL1
@@ -3388,6 +3405,9 @@ SPI_CHUNK	LITERAL1
 SRC_MIX	LITERAL1
 SRC_NORMAL	LITERAL1
 SRC_SWAPPED	LITERAL1
+SSL_HIGH	LITERAL1
+SSL_LOW	LITERAL1
+SSL_MID	LITERAL1
 STATUS_ALARM	LITERAL1
 STATUS_ALERT_PHASE	LITERAL1
 STATUS_ALL_ON	LITERAL1

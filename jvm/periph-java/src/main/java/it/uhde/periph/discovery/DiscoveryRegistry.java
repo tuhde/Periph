@@ -207,6 +207,6 @@ public final class DiscoveryRegistry {
         new Chip("sps30", null, true, false, new int[] {0x69}, null),
         new Chip("mlx90632", null, false, false, new int[] {0x3A, 0x3B}, null),
         new Chip("mlx90640", null, false, false, new int[] {0x33}, null),
-        new Chip("tea5767", null, true, false, new int[] {0x60}, null),
+        new Chip("tea5767", "tea5767", true, false, new int[] {0x60}, null),
     };
 }

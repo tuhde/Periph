@@ -1,0 +1,240 @@
+{
+  "category": "TEA5767",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_TEA5767_LANGUAGES = {\n  \"CUSTOM_TEA5767_INIT\": {\n    \"en\": \"%1 init bus %2 address %3 frequency_mhz %4\"\n  },\n  \"CUSTOM_TEA5767_SET_FREQUENCY\": {\n    \"en\": \"%1 tune to frequency (MHz) frequency_mhz %2\"\n  },\n  \"CUSTOM_TEA5767_FREQUENCY\": {\n    \"en\": \"%1 current frequency (MHz)\"\n  },\n  \"CUSTOM_TEA5767_MUTE\": {\n    \"en\": \"%1 mute (1) / unmute (0) enable %2\"\n  },\n  \"CUSTOM_TEA5767_SEEK\": {\n    \"en\": \"%1 seek next station (MHz), up (1) / down (0) up %2\"\n  },\n  \"CUSTOM_TEA5767_SET_MONO\": {\n    \"en\": \"%1 force mono (1) / stereo (0) enable %2\"\n  },\n  \"CUSTOM_TEA5767_STANDBY\": {\n    \"en\": \"%1 standby (1) / wake (0) enable %2\"\n  },\n  \"CUSTOM_TEA5767_IS_STEREO\": {\n    \"en\": \"%1 receiving stereo (1/0)\"\n  },\n  \"CUSTOM_TEA5767_SIGNAL_LEVEL\": {\n    \"en\": \"%1 signal level (0-15)\"\n  }\n};\n\nconst initType = 'custom_tea5767_init';\nBlockly.BlockRegExpList['custom_tea5767'] = {\n  regexp: new RegExp(/^custom_tea5767_/),\n  code: \"from TEA5767 import TEA5767\",\n  initBlockType: initType,\n  categoryId: 'custom_tea5767',\n}\nBlockly.utils.registerLanguages(CUSTOM_TEA5767_LANGUAGES)\n\nBlockly.Msg.CUSTOM_TEA5767_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_TEA5767 = 'TEA5767'\n\nBlockly.utils.getcustom_tea5767Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['tea5767_0', 'tea5767_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_tea5767_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_tea5767Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'tea5767_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency_mhz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var frequency_mhz = Blockly.Python.valueToCode(block, 'frequency_mhz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = TEA5767(${bus}, ${address}, ${frequency_mhz})\\n`\n}\n\nBlockly.Blocks[\"custom_tea5767_set_frequency\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_SET_FREQUENCY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency_mhz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_set_frequency\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var frequency_mhz = Blockly.Python.valueToCode(block, 'frequency_mhz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_frequency(${frequency_mhz})\\n`\n}\n\nBlockly.Blocks[\"custom_tea5767_frequency\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_FREQUENCY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_frequency\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.frequency()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tea5767_mute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_MUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_mute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.mute(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_tea5767_seek\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_SEEK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'up'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_seek\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var up = Blockly.Python.valueToCode(block, 'up', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.seek(${up})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tea5767_set_mono\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_SET_MONO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_set_mono\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_mono(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_tea5767_standby\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_STANDBY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_standby\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.standby(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_tea5767_is_stereo\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_IS_STEREO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_is_stereo\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.is_stereo()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tea5767_signal_level\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TEA5767_SIGNAL_LEVEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tea5767Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tea5767_signal_level\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.signal_level()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"TEA5767\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_tea5767\"><title text=\"TEA5767\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_tea5767_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">96</field>\n    </shadow>\n  </value>\n  <value name=\"frequency_mhz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_set_frequency\">\n  <value name=\"frequency_mhz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_frequency\"/><block type=\"custom_tea5767_mute\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_seek\">\n  <value name=\"up\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_set_mono\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_standby\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tea5767_is_stereo\"/><block type=\"custom_tea5767_signal_level\"/>\n</category>\n",
+    "toolboxitemid": "custom_tea5767",
+    "block_type": [
+      "custom_tea5767___init__",
+      "custom_tea5767_set_frequency",
+      "custom_tea5767_frequency",
+      "custom_tea5767_mute",
+      "custom_tea5767_seek",
+      "custom_tea5767_set_mono",
+      "custom_tea5767_standby",
+      "custom_tea5767_is_stereo",
+      "custom_tea5767_signal_level"
+    ]
+  },
+  "data": {
+    "name": "TEA5767",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "TEA5767",
+      "time": "2026-11-29",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.comms.tea5767 import TEA5767Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3 frequency_mhz %4"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "96",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "frequency_mhz",
+            "type": "float",
+            "default": "100",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = TEA5767Full(connection, frequency_mhz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_frequency",
+        "note": {},
+        "label": {
+          "en": "%1 tune to frequency (MHz) frequency_mhz %2"
+        },
+        "params": [
+          {
+            "name": "frequency_mhz",
+            "type": "float",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_frequency(frequency_mhz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "frequency",
+        "note": {},
+        "label": {
+          "en": "%1 current frequency (MHz)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.frequency()",
+        "ast_return": {
+          "code": "self._driver.frequency()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "mute",
+        "note": {},
+        "label": {
+          "en": "%1 mute (1) / unmute (0) enable %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.mute(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "seek",
+        "note": {},
+        "label": {
+          "en": "%1 seek next station (MHz), up (1) / down (0) up %2"
+        },
+        "params": [
+          {
+            "name": "up",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.seek(up=bool(up))",
+        "ast_return": {
+          "code": "self._driver.seek(up=bool(up))",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_mono",
+        "note": {},
+        "label": {
+          "en": "%1 force mono (1) / stereo (0) enable %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_mono(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "standby",
+        "note": {},
+        "label": {
+          "en": "%1 standby (1) / wake (0) enable %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.standby(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "is_stereo",
+        "note": {},
+        "label": {
+          "en": "%1 receiving stereo (1/0)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return int(self._driver.is_stereo())",
+        "ast_return": {
+          "code": "int(self._driver.is_stereo())",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "signal_level",
+        "note": {},
+        "label": {
+          "en": "%1 signal level (0-15)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.signal_level()",
+        "ast_return": {
+          "code": "self._driver.signal_level()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "tea5767"
+  },
+  "pyCode": "\"\"\"\nfile     TEA5767\ntime     2026-11-29\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.comms.tea5767 import TEA5767Full\n\n\nclass TEA5767:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 96, frequency_mhz: float = 100.0):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3 frequency_mhz %4'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '96'\n                field: number\n            frequency_mhz:\n                name: frequency_mhz\n                type: float\n                default: '100'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = TEA5767Full(connection, frequency_mhz)\n\n    def set_frequency(self, frequency_mhz: float):\n        \"\"\"\n        label:\n            en: '%1 tune to frequency (MHz) frequency_mhz %2'\n        params:\n            frequency_mhz:\n                name: frequency_mhz\n                type: float\n                field: number\n        \"\"\"\n        self._driver.set_frequency(frequency_mhz)\n\n    def frequency(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 current frequency (MHz)'\n        \"\"\"\n        return self._driver.frequency()\n\n    def mute(self, enable: int):\n        \"\"\"\n        label:\n            en: '%1 mute (1) / unmute (0) enable %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                field: number\n        \"\"\"\n        self._driver.mute(bool(enable))\n\n    def seek(self, up: int) -> float:\n        \"\"\"\n        label:\n            en: '%1 seek next station (MHz), up (1) / down (0) up %2'\n        params:\n            up:\n                name: up\n                type: int\n                field: number\n        \"\"\"\n        return self._driver.seek(up=bool(up))\n\n    def set_mono(self, enable: int):\n        \"\"\"\n        label:\n            en: '%1 force mono (1) / stereo (0) enable %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_mono(bool(enable))\n\n    def standby(self, enable: int):\n        \"\"\"\n        label:\n            en: '%1 standby (1) / wake (0) enable %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                field: number\n        \"\"\"\n        self._driver.standby(bool(enable))\n\n    def is_stereo(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 receiving stereo (1/0)'\n        \"\"\"\n        return int(self._driver.is_stereo())\n\n    def signal_level(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 signal level (0-15)'\n        \"\"\"\n        return self._driver.signal_level()\n",
+  "version": "alpha2"
+}

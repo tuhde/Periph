@@ -193,6 +193,7 @@ Each chip exposes two classes:
 | SSD1306 | Display driver | `chips/display/SSD1306.h` |
 | St25dv | RFID/NFC | `chips/rfid/St25dv.h` |
 | TCA9554 | IO expander | `chips/io_expander/TCA9554.h` |
+| TEA5767 | Comms | `chips/comms/TEA5767.h` |
 | TMC2130 | Motor driver | `chips/motor/TMC2130.h` |
 | TMC2208 | Motor driver | `chips/motor/TMC2208.h` |
 | TMC2209 | Motor driver | `chips/motor/TMC2209.h` |

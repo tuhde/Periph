@@ -16,3 +16,8 @@ pub use mcp2515::{
     CanFrame, MCP2515Minimal, MCP2515Full,
     OPMOD_NORMAL, OPMOD_SLEEP, OPMOD_LOOPBACK, OPMOD_LISTEN_ONLY, OPMOD_CONFIG,
 };
+
+pub mod tea5767;
+pub use tea5767::{
+    TEA5767Minimal, TEA5767Full, Tea5767Error, Tea5767Status,
+};

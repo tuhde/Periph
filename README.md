@@ -296,7 +296,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | ST7036 | LCD character display controller (16×2, DOG series) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | STDS75 | Digital temperature sensor (9–12-bit, thermostat OS/INT, LM75-compatible) |  |  |  |  |  |  |  |  |
 | TCA9554 | IO expander (8-bit, internal pull-ups) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| TEA5767 | FM stereo radio tuner (76–108 MHz, autonomous search, fixed 5-byte I²C protocol) |  |  |  |  |  |  |  |  |
+| TEA5767 | FM stereo radio tuner (76–108 MHz, autonomous search, fixed 5-byte I²C protocol) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TMC2130 | Stepper motor driver (Step/Dir, SPI, StallGuard2) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TMC2208 | Stepper motor driver (Step/Dir, UART; TMC2202/2208/2224) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TMC2209 | Stepper motor driver (Step/Dir, UART, StallGuard4) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

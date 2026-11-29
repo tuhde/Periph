@@ -17,6 +17,10 @@
       "github:tuhde/Periph/python/periph/chips/comms/rfm9x.py"
     ],
     [
+      "periph/chips/comms/tea5767.py",
+      "github:tuhde/Periph/python/periph/chips/comms/tea5767.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],

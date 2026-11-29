@@ -1,0 +1,113 @@
+[
+    {
+        "id": "tab-tea5767-demo",
+        "type": "tab",
+        "label": "TEA5767 FM Radio",
+        "disabled": false,
+        "info": "Seeks to the next FM station every 3 seconds (or on the \"next station\" button) and prints frequency, a 0-15 signal-level bar and stereo/mono status to the debug panel. When a seek reaches the top of the band, the flow tunes back to 87.5 MHz so the scan wraps around like a car radio."
+    },
+    {
+        "id": "tea5767-device-1",
+        "type": "tea5767-device",
+        "name": "TEA5767",
+        "bus": "1",
+        "address": "60",
+        "band": "0",
+        "clock": "0",
+        "deemphasis": "0",
+        "frequency": "87.5"
+    },
+    {
+        "id": "cfg-tea5767",
+        "type": "tea5767",
+        "name": "TEA5767",
+        "z": "tab-tea5767-demo",
+        "x": 340,
+        "y": 160,
+        "wires": [
+            [
+                "fmt-readings"
+            ]
+        ],
+        "device": "tea5767-device-1"
+    },
+    {
+        "id": "inj-seek",
+        "type": "inject",
+        "name": "seek up every 3 s",
+        "repeat": "3",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.5,
+        "topic": "",
+        "payload": "{\"command\":\"seek\",\"direction\":\"up\"}",
+        "payloadType": "json",
+        "z": "tab-tea5767-demo",
+        "x": 140,
+        "y": 140,
+        "wires": [
+            [
+                "cfg-tea5767"
+            ]
+        ]
+    },
+    {
+        "id": "inj-next",
+        "type": "inject",
+        "name": "next station",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"command\":\"seek\",\"direction\":\"up\"}",
+        "payloadType": "json",
+        "z": "tab-tea5767-demo",
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "cfg-tea5767"
+            ]
+        ]
+    },
+    {
+        "id": "fmt-readings",
+        "type": "function",
+        "name": "format / wrap",
+        "func": "const p = msg.payload;\nif (p.frequency === null) {\n    // Band limit reached: wrap back to the bottom of the band.\n    return [null, { payload: { command: 'tune', frequency: 87.5 } }];\n}\nif (p.frequency === undefined) return [null, null];\nconst bar = '#'.repeat(p.level || 0).padEnd(15, '.');\nmsg.payload = p.frequency.toFixed(2) + ' MHz  ' + bar + '  ' + (p.stereo ? 'stereo' : 'mono');\nreturn [msg, null];",
+        "outputs": 2,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "z": "tab-tea5767-demo",
+        "x": 530,
+        "y": 160,
+        "wires": [
+            [
+                "dbg-readings"
+            ],
+            [
+                "cfg-tea5767"
+            ]
+        ]
+    },
+    {
+        "id": "dbg-readings",
+        "type": "debug",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload",
+        "statusType": "auto",
+        "z": "tab-tea5767-demo",
+        "x": 710,
+        "y": 160,
+        "wires": []
+    }
+]

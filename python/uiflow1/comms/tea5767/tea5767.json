@@ -1,0 +1,75 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "tea5767_init",
+      "type": "execute",
+      "params": [
+        { "name": "Init TEA5767", "type": "label" },
+        { "name": "I2C bus", "type": "label" },
+        { "name": "_bus", "type": "number" },
+        { "name": "address", "type": "label" },
+        { "name": "_address", "type": "number" },
+        { "name": "initial frequency (MHz)", "type": "label" },
+        { "name": "_frequency_mhz", "type": "number" }
+      ]
+    },
+    {
+      "name": "tea5767_set_frequency",
+      "type": "execute",
+      "params": [
+        { "name": "TEA5767 tune to frequency (MHz)", "type": "label" },
+        { "name": "_frequency_mhz", "type": "number" }
+      ]
+    },
+    {
+      "name": "tea5767_frequency",
+      "type": "value",
+      "params": [{ "name": "TEA5767 current frequency (MHz)", "type": "label" }]
+    },
+    {
+      "name": "tea5767_mute",
+      "type": "execute",
+      "params": [
+        { "name": "TEA5767 mute", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    },
+    {
+      "name": "tea5767_seek",
+      "type": "value",
+      "params": [
+        { "name": "TEA5767 seek next station (MHz, or None)", "type": "label" },
+        { "name": "seek up?", "type": "label" },
+        { "name": "_up", "type": "variable" }
+      ]
+    },
+    {
+      "name": "tea5767_set_mono",
+      "type": "execute",
+      "params": [
+        { "name": "TEA5767 force mono", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    },
+    {
+      "name": "tea5767_standby",
+      "type": "execute",
+      "params": [
+        { "name": "TEA5767 standby", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    },
+    {
+      "name": "tea5767_is_stereo",
+      "type": "value",
+      "params": [{ "name": "TEA5767 receiving stereo?", "type": "label" }]
+    },
+    {
+      "name": "tea5767_signal_level",
+      "type": "value",
+      "params": [{ "name": "TEA5767 signal level (0-15)", "type": "label" }]
+    }
+  ]
+}

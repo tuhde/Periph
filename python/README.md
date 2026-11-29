@@ -201,6 +201,7 @@ Each chip exposes two classes:
 | ST25DV | RFID/NFC | Dynamic NFC tag — minimal interface: user memory as a byte store. |
 | ST7036 | Display driver | Character LCD controller |
 | TCA9554 | IO expander | 8-bit I/O expander (I²C / SMBus) |
+| TEA5767 | Comms | Single-chip FM stereo radio |
 | TMC2130 | Motor driver | Trinamic TMC2130 stepper driver over SPI. |
 | TMC2208 | Motor driver | Trinamic TMC2202 / TMC2208 / TMC2224 stepper driver over single-wire UART. |
 | TMC2209 | Motor driver | Trinamic TMC2209 stepper driver over single-wire UART. |
