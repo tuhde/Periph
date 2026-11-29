@@ -1,0 +1,843 @@
+{
+  "category": "Vcnl4200",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_VCNL4200_LANGUAGES = {\n  \"CUSTOM_VCNL4200_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_VCNL4200_READ_PROXIMITY\": {\n    \"en\": \"%1 proximity (counts)\"\n  },\n  \"CUSTOM_VCNL4200_READ_LUX\": {\n    \"en\": \"%1 ambient light (lx)\"\n  },\n  \"CUSTOM_VCNL4200_READ_ALS\": {\n    \"en\": \"%1 raw ALS count\"\n  },\n  \"CUSTOM_VCNL4200_READ_WHITE\": {\n    \"en\": \"%1 raw white-channel count\"\n  },\n  \"CUSTOM_VCNL4200_SET_ALS_INTEGRATION_TIME\": {\n    \"en\": \"%1 set ALS integration time (50, 100, 200, 400 ms) %2\"\n  },\n  \"CUSTOM_VCNL4200_GET_ALS_INTEGRATION_TIME\": {\n    \"en\": \"%1 ALS integration time (ms)\"\n  },\n  \"CUSTOM_VCNL4200_SET_ALS_PERSISTENCE\": {\n    \"en\": \"%1 set ALS persistence (1, 2, 4, 8) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_ALS_INTERRUPT_CHANNEL\": {\n    \"en\": \"%1 ALS interrupt channel (0 ALS, 1 white) %2\"\n  },\n  \"CUSTOM_VCNL4200_ALS_ENABLE\": {\n    \"en\": \"%1 ALS on\"\n  },\n  \"CUSTOM_VCNL4200_ALS_DISABLE\": {\n    \"en\": \"%1 ALS off\"\n  },\n  \"CUSTOM_VCNL4200_SET_ALS_THRESHOLDS\": {\n    \"en\": \"%1 set ALS thresholds (counts) low %2 high %3\"\n  },\n  \"CUSTOM_VCNL4200_GET_ALS_THRESHOLD_LOW\": {\n    \"en\": \"%1 ALS low threshold (counts)\"\n  },\n  \"CUSTOM_VCNL4200_GET_ALS_THRESHOLD_HIGH\": {\n    \"en\": \"%1 ALS high threshold (counts)\"\n  },\n  \"CUSTOM_VCNL4200_PS_ENABLE\": {\n    \"en\": \"%1 proximity on\"\n  },\n  \"CUSTOM_VCNL4200_PS_DISABLE\": {\n    \"en\": \"%1 proximity off\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_RESOLUTION\": {\n    \"en\": \"%1 set proximity resolution (12 or 16 bit) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_DUTY\": {\n    \"en\": \"%1 set IRED duty 1/ (160, 320, 640, 1280) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_INTEGRATION_TIME\": {\n    \"en\": \"%1 set proximity integration time (1, 1.5, 2, 4, 8, 9 T) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_PERSISTENCE\": {\n    \"en\": \"%1 set proximity persistence (1–4) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_MULTI_PULSE\": {\n    \"en\": \"%1 set IRED pulses (1, 2, 4, 8) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_LED_CURRENT\": {\n    \"en\": \"%1 set IRED current (50–200 mA) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_THRESHOLDS\": {\n    \"en\": \"%1 set proximity thresholds (counts) away %2 close %3\"\n  },\n  \"CUSTOM_VCNL4200_GET_PS_THRESHOLD_LOW\": {\n    \"en\": \"%1 proximity away threshold (counts)\"\n  },\n  \"CUSTOM_VCNL4200_GET_PS_THRESHOLD_HIGH\": {\n    \"en\": \"%1 proximity close threshold (counts)\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_CANCELLATION\": {\n    \"en\": \"%1 set proximity cancellation (counts) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_SUNLIGHT\": {\n    \"en\": \"%1 sunlight cancellation %2 2x immunity %3 1.5x capability %4 output 0xFF %5 (0/1)\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_SMART_PERSISTENCE\": {\n    \"en\": \"%1 smart persistence (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_ACTIVE_FORCE\": {\n    \"en\": \"%1 active-force mode (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VCNL4200_TRIGGER_PS\": {\n    \"en\": \"%1 trigger proximity measurement (counts)\"\n  },\n  \"CUSTOM_VCNL4200_SET_PS_LOGIC_OUTPUT\": {\n    \"en\": \"%1 proximity logic output on INT (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VCNL4200_DEVICE_ID\": {\n    \"en\": \"%1 device ID\"\n  },\n  \"CUSTOM_VCNL4200_STATUS\": {\n    \"en\": \"%1 interrupt flags (1 away, 2 close, 16 ALS high, 32 ALS low, 64 sunlight protection, 128 saturated)\"\n  },\n  \"CUSTOM_VCNL4200_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2\"\n  },\n  \"CUSTOM_VCNL4200_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2\"\n  },\n  \"CUSTOM_VCNL4200_POLL_INTERRUPT\": {\n    \"en\": \"%1 read and clear interrupt flags\"\n  }\n};\n\nconst initType = 'custom_vcnl4200_init';\nBlockly.BlockRegExpList['custom_vcnl4200'] = {\n  regexp: new RegExp(/^custom_vcnl4200_/),\n  code: \"from Vcnl4200 import Vcnl4200\",\n  initBlockType: initType,\n  categoryId: 'custom_vcnl4200',\n}\nBlockly.utils.registerLanguages(CUSTOM_VCNL4200_LANGUAGES)\n\nBlockly.Msg.CUSTOM_VCNL4200_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_VCNL4200 = 'Vcnl4200'\n\nBlockly.utils.getcustom_vcnl4200Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['vcnl4200_0', 'vcnl4200_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_vcnl4200_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_vcnl4200Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'vcnl4200_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Vcnl4200(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_read_proximity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_READ_PROXIMITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_read_proximity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_proximity()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_read_lux\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_READ_LUX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_read_lux\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_lux()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_read_als\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_READ_ALS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_read_als\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_als()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_read_white\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_READ_WHITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_read_white\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_white()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_als_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_ALS_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'milliseconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_als_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var milliseconds = Blockly.Python.valueToCode(block, 'milliseconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_als_integration_time(${milliseconds})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_get_als_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_GET_ALS_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_get_als_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_als_integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_als_persistence\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_ALS_PERSISTENCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_als_persistence\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_als_persistence(${count})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_als_interrupt_channel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_ALS_INTERRUPT_CHANNEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'white'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_als_interrupt_channel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var white = Blockly.Python.valueToCode(block, 'white', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_als_interrupt_channel(${white})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_als_enable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_ALS_ENABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_als_enable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.als_enable()\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_als_disable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_ALS_DISABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_als_disable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.als_disable()\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_als_thresholds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_ALS_THRESHOLDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_als_thresholds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_als_thresholds(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_get_als_threshold_low\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_GET_ALS_THRESHOLD_LOW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_get_als_threshold_low\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_als_threshold_low()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_get_als_threshold_high\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_GET_ALS_THRESHOLD_HIGH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_get_als_threshold_high\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_als_threshold_high()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_ps_enable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_PS_ENABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_ps_enable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.ps_enable()\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_ps_disable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_PS_DISABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_ps_disable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.ps_disable()\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_resolution\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_RESOLUTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'bits'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_resolution\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bits = Blockly.Python.valueToCode(block, 'bits', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_resolution(${bits})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_duty\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_DUTY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ratio'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_duty\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ratio = Blockly.Python.valueToCode(block, 'ratio', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_duty(${ratio})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 't'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var t = Blockly.Python.valueToCode(block, 't', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_integration_time(${t})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_persistence\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_PERSISTENCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_persistence\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_persistence(${count})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_multi_pulse\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_MULTI_PULSE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_multi_pulse\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_multi_pulse(${count})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_led_current\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_LED_CURRENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'milliamperes'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_led_current\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var milliamperes = Blockly.Python.valueToCode(block, 'milliamperes', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_led_current(${milliamperes})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_thresholds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_THRESHOLDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_thresholds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_thresholds(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_get_ps_threshold_low\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_GET_PS_THRESHOLD_LOW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_get_ps_threshold_low\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_ps_threshold_low()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_get_ps_threshold_high\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_GET_PS_THRESHOLD_HIGH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_get_ps_threshold_high\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_ps_threshold_high()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_cancellation\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_CANCELLATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_cancellation\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_cancellation(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_sunlight\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_SUNLIGHT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'cancel'\n        },\n        {\n          'type': 'input_value',\n          'name': 'double_immunity'\n        },\n        {\n          'type': 'input_value',\n          'name': 'capability'\n        },\n        {\n          'type': 'input_value',\n          'name': 'output_ff'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_sunlight\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var cancel = Blockly.Python.valueToCode(block, 'cancel', Blockly.Python.ORDER_FUNCTION_CALL);\n  var double_immunity = Blockly.Python.valueToCode(block, 'double_immunity', Blockly.Python.ORDER_FUNCTION_CALL);\n  var capability = Blockly.Python.valueToCode(block, 'capability', Blockly.Python.ORDER_FUNCTION_CALL);\n  var output_ff = Blockly.Python.valueToCode(block, 'output_ff', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_sunlight(${cancel}, ${double_immunity}, ${capability}, ${output_ff})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_smart_persistence\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_SMART_PERSISTENCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_smart_persistence\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_smart_persistence(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_active_force\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_ACTIVE_FORCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_active_force\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_active_force(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_trigger_ps\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_TRIGGER_PS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_trigger_ps\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.trigger_ps()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_set_ps_logic_output\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_SET_PS_LOGIC_OUTPUT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_set_ps_logic_output\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ps_logic_output(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_device_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_DEVICE_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_device_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.device_id()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_status\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_STATUS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_status\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.status()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_vcnl4200_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_vcnl4200_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VCNL4200_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_vcnl4200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_vcnl4200_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"Vcnl4200\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_vcnl4200\">\n<title text=\"Vcnl4200\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_vcnl4200_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">81</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_read_proximity\"/><block type=\"custom_vcnl4200_read_lux\"/><block type=\"custom_vcnl4200_read_als\"/><block type=\"custom_vcnl4200_read_white\"/><block type=\"custom_vcnl4200_set_als_integration_time\">\n  <value name=\"milliseconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">50</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_get_als_integration_time\"/><block type=\"custom_vcnl4200_set_als_persistence\">\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_als_interrupt_channel\">\n  <value name=\"white\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_als_enable\"/><block type=\"custom_vcnl4200_als_disable\"/><block type=\"custom_vcnl4200_set_als_thresholds\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">65535</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_get_als_threshold_low\"/><block type=\"custom_vcnl4200_get_als_threshold_high\"/><block type=\"custom_vcnl4200_ps_enable\"/><block type=\"custom_vcnl4200_ps_disable\"/><block type=\"custom_vcnl4200_set_ps_resolution\">\n  <value name=\"bits\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_duty\">\n  <value name=\"ratio\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">160</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_integration_time\">\n  <value name=\"t\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_persistence\">\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_multi_pulse\">\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_led_current\">\n  <value name=\"milliamperes\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">50</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_thresholds\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">65535</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_get_ps_threshold_low\"/><block type=\"custom_vcnl4200_get_ps_threshold_high\"/><block type=\"custom_vcnl4200_set_ps_cancellation\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_sunlight\">\n  <value name=\"cancel\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"double_immunity\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"capability\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"output_ff\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_smart_persistence\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_set_ps_active_force\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_trigger_ps\"/><block type=\"custom_vcnl4200_set_ps_logic_output\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_device_id\"/><block type=\"custom_vcnl4200_status\"/><block type=\"custom_vcnl4200_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">3</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">51</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_vcnl4200_poll_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_vcnl4200",
+    "block_type": [
+      "custom_vcnl4200___init__",
+      "custom_vcnl4200_read_proximity",
+      "custom_vcnl4200_read_lux",
+      "custom_vcnl4200_read_als",
+      "custom_vcnl4200_read_white",
+      "custom_vcnl4200_set_als_integration_time",
+      "custom_vcnl4200_get_als_integration_time",
+      "custom_vcnl4200_set_als_persistence",
+      "custom_vcnl4200_set_als_interrupt_channel",
+      "custom_vcnl4200_als_enable",
+      "custom_vcnl4200_als_disable",
+      "custom_vcnl4200_set_als_thresholds",
+      "custom_vcnl4200_get_als_threshold_low",
+      "custom_vcnl4200_get_als_threshold_high",
+      "custom_vcnl4200_ps_enable",
+      "custom_vcnl4200_ps_disable",
+      "custom_vcnl4200_set_ps_resolution",
+      "custom_vcnl4200_set_ps_duty",
+      "custom_vcnl4200_set_ps_integration_time",
+      "custom_vcnl4200_set_ps_persistence",
+      "custom_vcnl4200_set_ps_multi_pulse",
+      "custom_vcnl4200_set_led_current",
+      "custom_vcnl4200_set_ps_thresholds",
+      "custom_vcnl4200_get_ps_threshold_low",
+      "custom_vcnl4200_get_ps_threshold_high",
+      "custom_vcnl4200_set_ps_cancellation",
+      "custom_vcnl4200_set_ps_sunlight",
+      "custom_vcnl4200_set_ps_smart_persistence",
+      "custom_vcnl4200_set_ps_active_force",
+      "custom_vcnl4200_trigger_ps",
+      "custom_vcnl4200_set_ps_logic_output",
+      "custom_vcnl4200_device_id",
+      "custom_vcnl4200_status",
+      "custom_vcnl4200_enable_interrupt",
+      "custom_vcnl4200_disable_interrupt",
+      "custom_vcnl4200_poll_interrupt"
+    ]
+  },
+  "data": {
+    "name": "Vcnl4200",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Vcnl4200",
+      "time": "2026-11-29",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.vcnl4200 import VCNL4200Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "81",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = VCNL4200Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_proximity",
+        "note": {},
+        "label": {
+          "en": "%1 proximity (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_proximity()",
+        "ast_return": {
+          "code": "self._driver.read_proximity()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_lux",
+        "note": {},
+        "label": {
+          "en": "%1 ambient light (lx)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_lux()",
+        "ast_return": {
+          "code": "self._driver.read_lux()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_als",
+        "note": {},
+        "label": {
+          "en": "%1 raw ALS count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_als()",
+        "ast_return": {
+          "code": "self._driver.read_als()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_white",
+        "note": {},
+        "label": {
+          "en": "%1 raw white-channel count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_white()",
+        "ast_return": {
+          "code": "self._driver.read_white()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_als_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 set ALS integration time (50, 100, 200, 400 ms) %2"
+        },
+        "params": [
+          {
+            "name": "milliseconds",
+            "type": "int",
+            "default": "50",
+            "note": {},
+            "field": "number",
+            "max": "400",
+            "min": "50"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_als_integration_time(milliseconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_als_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 ALS integration time (ms)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_als_integration_time()",
+        "ast_return": {
+          "code": "self._driver.get_als_integration_time()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_als_persistence",
+        "note": {},
+        "label": {
+          "en": "%1 set ALS persistence (1, 2, 4, 8) %2"
+        },
+        "params": [
+          {
+            "name": "count",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "8",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_als_persistence(count)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_als_interrupt_channel",
+        "note": {},
+        "label": {
+          "en": "%1 ALS interrupt channel (0 ALS, 1 white) %2"
+        },
+        "params": [
+          {
+            "name": "white",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_als_interrupt_channel(bool(white))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "als_enable",
+        "note": {},
+        "label": {
+          "en": "%1 ALS on"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.als_enable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "als_disable",
+        "note": {},
+        "label": {
+          "en": "%1 ALS off"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.als_disable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_als_thresholds",
+        "note": {},
+        "label": {
+          "en": "%1 set ALS thresholds (counts) low %2 high %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "high",
+            "type": "int",
+            "default": "65535",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_als_thresholds(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_als_threshold_low",
+        "note": {},
+        "label": {
+          "en": "%1 ALS low threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_als_thresholds()[0]",
+        "ast_return": {
+          "code": "self._driver.get_als_thresholds()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_als_threshold_high",
+        "note": {},
+        "label": {
+          "en": "%1 ALS high threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_als_thresholds()[1]",
+        "ast_return": {
+          "code": "self._driver.get_als_thresholds()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "ps_enable",
+        "note": {},
+        "label": {
+          "en": "%1 proximity on"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.ps_enable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "ps_disable",
+        "note": {},
+        "label": {
+          "en": "%1 proximity off"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.ps_disable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_resolution",
+        "note": {},
+        "label": {
+          "en": "%1 set proximity resolution (12 or 16 bit) %2"
+        },
+        "params": [
+          {
+            "name": "bits",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number",
+            "max": "16",
+            "min": "12"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_resolution(bits)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_duty",
+        "note": {},
+        "label": {
+          "en": "%1 set IRED duty 1/ (160, 320, 640, 1280) %2"
+        },
+        "params": [
+          {
+            "name": "ratio",
+            "type": "int",
+            "default": "160",
+            "note": {},
+            "field": "number",
+            "max": "1280",
+            "min": "160"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_duty(ratio)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 set proximity integration time (1, 1.5, 2, 4, 8, 9 T) %2"
+        },
+        "params": [
+          {
+            "name": "t",
+            "type": "float",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "9",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_integration_time(t)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_persistence",
+        "note": {},
+        "label": {
+          "en": "%1 set proximity persistence (1–4) %2"
+        },
+        "params": [
+          {
+            "name": "count",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "4",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_persistence(count)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_multi_pulse",
+        "note": {},
+        "label": {
+          "en": "%1 set IRED pulses (1, 2, 4, 8) %2"
+        },
+        "params": [
+          {
+            "name": "count",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "8",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_multi_pulse(count)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_led_current",
+        "note": {},
+        "label": {
+          "en": "%1 set IRED current (50–200 mA) %2"
+        },
+        "params": [
+          {
+            "name": "milliamperes",
+            "type": "int",
+            "default": "50",
+            "note": {},
+            "field": "number",
+            "max": "200",
+            "min": "50"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_led_current(milliamperes)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_thresholds",
+        "note": {},
+        "label": {
+          "en": "%1 set proximity thresholds (counts) away %2 close %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "high",
+            "type": "int",
+            "default": "65535",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_thresholds(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_ps_threshold_low",
+        "note": {},
+        "label": {
+          "en": "%1 proximity away threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_ps_thresholds()[0]",
+        "ast_return": {
+          "code": "self._driver.get_ps_thresholds()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_ps_threshold_high",
+        "note": {},
+        "label": {
+          "en": "%1 proximity close threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_ps_thresholds()[1]",
+        "ast_return": {
+          "code": "self._driver.get_ps_thresholds()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_cancellation",
+        "note": {},
+        "label": {
+          "en": "%1 set proximity cancellation (counts) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_cancellation(level)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_sunlight",
+        "note": {},
+        "label": {
+          "en": "%1 sunlight cancellation %2 2x immunity %3 1.5x capability %4 output 0xFF %5 (0/1)"
+        },
+        "params": [
+          {
+            "name": "cancel",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "double_immunity",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "capability",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "output_ff",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_sunlight(bool(cancel), bool(double_immunity), bool(capability), bool(output_ff))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_smart_persistence",
+        "note": {},
+        "label": {
+          "en": "%1 smart persistence (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_smart_persistence(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_active_force",
+        "note": {},
+        "label": {
+          "en": "%1 active-force mode (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_active_force(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "trigger_ps",
+        "note": {},
+        "label": {
+          "en": "%1 trigger proximity measurement (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.trigger_ps()",
+        "ast_return": {
+          "code": "self._driver.trigger_ps()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ps_logic_output",
+        "note": {},
+        "label": {
+          "en": "%1 proximity logic output on INT (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ps_logic_output(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "device_id",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.device_id()",
+        "ast_return": {
+          "code": "self._driver.device_id()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "status",
+        "note": {},
+        "label": {
+          "en": "%1 interrupt flags (1 away, 2 close, 16 ALS high, 32 ALS low, 64 sunlight protection, 128 saturated)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.status()",
+        "ast_return": {
+          "code": "self._driver.status()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "3",
+            "note": {},
+            "field": "number",
+            "max": "51",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "51",
+            "note": {},
+            "field": "number",
+            "max": "51",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 read and clear interrupt flags"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "vcnl4200"
+  },
+  "pyCode": "\"\"\"\nfile     Vcnl4200\ntime     2026-11-29\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.vcnl4200 import VCNL4200Full\n\n\nclass Vcnl4200:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 81):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '81'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = VCNL4200Full(connection)\n\n    def read_proximity(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 proximity (counts)'\n        \"\"\"\n        return self._driver.read_proximity()\n\n    def read_lux(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 ambient light (lx)'\n        \"\"\"\n        return self._driver.read_lux()\n\n    def read_als(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw ALS count'\n        \"\"\"\n        return self._driver.read_als()\n\n    def read_white(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw white-channel count'\n        \"\"\"\n        return self._driver.read_white()\n\n    def set_als_integration_time(self, milliseconds: int):\n        \"\"\"\n        label:\n            en: '%1 set ALS integration time (50, 100, 200, 400 ms) %2'\n        params:\n            milliseconds:\n                name: milliseconds\n                type: int\n                default: '50'\n                field: number\n                max: '400'\n                min: '50'\n        \"\"\"\n        self._driver.set_als_integration_time(milliseconds)\n\n    def get_als_integration_time(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 ALS integration time (ms)'\n        \"\"\"\n        return self._driver.get_als_integration_time()\n\n    def set_als_persistence(self, count: int):\n        \"\"\"\n        label:\n            en: '%1 set ALS persistence (1, 2, 4, 8) %2'\n        params:\n            count:\n                name: count\n                type: int\n                default: '1'\n                field: number\n                max: '8'\n                min: '1'\n        \"\"\"\n        self._driver.set_als_persistence(count)\n\n    def set_als_interrupt_channel(self, white: int):\n        \"\"\"\n        label:\n            en: '%1 ALS interrupt channel (0 ALS, 1 white) %2'\n        params:\n            white:\n                name: white\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_als_interrupt_channel(bool(white))\n\n    def als_enable(self):\n        \"\"\"\n        label:\n            en: '%1 ALS on'\n        \"\"\"\n        self._driver.als_enable()\n\n    def als_disable(self):\n        \"\"\"\n        label:\n            en: '%1 ALS off'\n        \"\"\"\n        self._driver.als_disable()\n\n    def set_als_thresholds(self, low: int, high: int):\n        \"\"\"\n        label:\n            en: '%1 set ALS thresholds (counts) low %2 high %3'\n        params:\n            low:\n                name: low\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            high:\n                name: high\n                type: int\n                default: '65535'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_als_thresholds(low, high)\n\n    def get_als_threshold_low(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 ALS low threshold (counts)'\n        \"\"\"\n        return self._driver.get_als_thresholds()[0]\n\n    def get_als_threshold_high(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 ALS high threshold (counts)'\n        \"\"\"\n        return self._driver.get_als_thresholds()[1]\n\n    def ps_enable(self):\n        \"\"\"\n        label:\n            en: '%1 proximity on'\n        \"\"\"\n        self._driver.ps_enable()\n\n    def ps_disable(self):\n        \"\"\"\n        label:\n            en: '%1 proximity off'\n        \"\"\"\n        self._driver.ps_disable()\n\n    def set_ps_resolution(self, bits: int):\n        \"\"\"\n        label:\n            en: '%1 set proximity resolution (12 or 16 bit) %2'\n        params:\n            bits:\n                name: bits\n                type: int\n                default: '16'\n                field: number\n                max: '16'\n                min: '12'\n        \"\"\"\n        self._driver.set_ps_resolution(bits)\n\n    def set_ps_duty(self, ratio: int):\n        \"\"\"\n        label:\n            en: '%1 set IRED duty 1/ (160, 320, 640, 1280) %2'\n        params:\n            ratio:\n                name: ratio\n                type: int\n                default: '160'\n                field: number\n                max: '1280'\n                min: '160'\n        \"\"\"\n        self._driver.set_ps_duty(ratio)\n\n    def set_ps_integration_time(self, t: float):\n        \"\"\"\n        label:\n            en: '%1 set proximity integration time (1, 1.5, 2, 4, 8, 9 T) %2'\n        params:\n            t:\n                name: t\n                type: float\n                default: '1'\n                field: number\n                max: '9'\n                min: '1'\n        \"\"\"\n        self._driver.set_ps_integration_time(t)\n\n    def set_ps_persistence(self, count: int):\n        \"\"\"\n        label:\n            en: '%1 set proximity persistence (1–4) %2'\n        params:\n            count:\n                name: count\n                type: int\n                default: '1'\n                field: number\n                max: '4'\n                min: '1'\n        \"\"\"\n        self._driver.set_ps_persistence(count)\n\n    def set_ps_multi_pulse(self, count: int):\n        \"\"\"\n        label:\n            en: '%1 set IRED pulses (1, 2, 4, 8) %2'\n        params:\n            count:\n                name: count\n                type: int\n                default: '1'\n                field: number\n                max: '8'\n                min: '1'\n        \"\"\"\n        self._driver.set_ps_multi_pulse(count)\n\n    def set_led_current(self, milliamperes: int):\n        \"\"\"\n        label:\n            en: '%1 set IRED current (50–200 mA) %2'\n        params:\n            milliamperes:\n                name: milliamperes\n                type: int\n                default: '50'\n                field: number\n                max: '200'\n                min: '50'\n        \"\"\"\n        self._driver.set_led_current(milliamperes)\n\n    def set_ps_thresholds(self, low: int, high: int):\n        \"\"\"\n        label:\n            en: '%1 set proximity thresholds (counts) away %2 close %3'\n        params:\n            low:\n                name: low\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            high:\n                name: high\n                type: int\n                default: '65535'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_thresholds(low, high)\n\n    def get_ps_threshold_low(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 proximity away threshold (counts)'\n        \"\"\"\n        return self._driver.get_ps_thresholds()[0]\n\n    def get_ps_threshold_high(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 proximity close threshold (counts)'\n        \"\"\"\n        return self._driver.get_ps_thresholds()[1]\n\n    def set_ps_cancellation(self, level: int):\n        \"\"\"\n        label:\n            en: '%1 set proximity cancellation (counts) %2'\n        params:\n            level:\n                name: level\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_cancellation(level)\n\n    def set_ps_sunlight(self, cancel: int, double_immunity: int, capability: int, output_ff: int):\n        \"\"\"\n        label:\n            en: '%1 sunlight cancellation %2 2x immunity %3 1.5x capability %4 output 0xFF %5 (0/1)'\n        params:\n            cancel:\n                name: cancel\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n            double_immunity:\n                name: double_immunity\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n            capability:\n                name: capability\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n            output_ff:\n                name: output_ff\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_sunlight(bool(cancel), bool(double_immunity), bool(capability), bool(output_ff))\n\n    def set_ps_smart_persistence(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 smart persistence (0 off, 1 on) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_smart_persistence(bool(on))\n\n    def set_ps_active_force(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 active-force mode (0 off, 1 on) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_active_force(bool(on))\n\n    def trigger_ps(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 trigger proximity measurement (counts)'\n        \"\"\"\n        return self._driver.trigger_ps()\n\n    def set_ps_logic_output(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 proximity logic output on INT (0 off, 1 on) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_ps_logic_output(bool(on))\n\n    def device_id(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.device_id()\n\n    def status(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 interrupt flags (1 away, 2 close, 16 ALS high, 32 ALS low, 64 sunlight protection, 128 saturated)'\n        \"\"\"\n        return self._driver.status()\n\n    def enable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '3'\n                field: number\n                max: '51'\n                min: '1'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt (1 away, 2 close, 16 ALS high, 32 ALS low; add to combine) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '51'\n                field: number\n                max: '51'\n                min: '1'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read and clear interrupt flags'\n        \"\"\"\n        return self._driver.poll_interrupt()\n",
+  "version": "alpha2"
+}

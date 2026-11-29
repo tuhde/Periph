@@ -186,7 +186,7 @@ const CHIPS = [
     {"id":"rrh62000","driver":"rrh62000","writeSensitive":true,"aliased":false,"addresses":[105],"probe":null},
     {"id":"ds1307","driver":"ds1307","writeSensitive":false,"aliased":false,"addresses":[104],"probe":null},
     {"id":"scd40","driver":"scd40","writeSensitive":true,"aliased":false,"addresses":[98],"probe":null},
-    {"id":"vcnl4200","driver":null,"writeSensitive":false,"aliased":false,"addresses":[81],"probe":{"register":14,"regBytes":1,"length":2,"order":"little","mask":61695,"expected":[4184]}},
+    {"id":"vcnl4200","driver":"vcnl4200","writeSensitive":false,"aliased":false,"addresses":[81],"probe":{"register":14,"regBytes":1,"length":2,"order":"little","mask":61695,"expected":[4184]}},
     {"id":"ds1371","driver":null,"writeSensitive":false,"aliased":false,"addresses":[104],"probe":null},
     {"id":"scd41","driver":null,"writeSensitive":true,"aliased":false,"addresses":[98],"probe":null},
     {"id":"max31341","driver":null,"writeSensitive":false,"aliased":false,"addresses":[105],"probe":{"register":89,"regBytes":1,"length":1,"order":"big","mask":240,"expected":[16]}},

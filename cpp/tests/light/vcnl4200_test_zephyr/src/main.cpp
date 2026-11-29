@@ -1,0 +1,65 @@
+#include <zephyr/kernel.h>
+#include <zephyr/device.h>
+#include <zephyr/devicetree.h>
+#include "I2CConnectionZephyr.h"
+#include <math.h>
+#include "Vcnl4200.h"
+
+#define I2C_NODE DT_NODELABEL(i2c0)
+
+static int passed = 0, failed = 0;
+
+static void check_true(bool cond, const char *label) {
+    if (cond) { printk("PASS %s\n", label); passed++; }
+    else       { printk("FAIL %s\n", label); failed++; }
+}
+
+int main(void) {
+    const struct device *i2c_dev = DEVICE_DT_GET(I2C_NODE);
+    if (!device_is_ready(i2c_dev)) {
+        printk("FAIL device_ready\n");
+        return 1;
+    }
+    I2CConnectionZephyr connection(i2c_dev, Vcnl4200Minimal::I2C_ADDRESS);
+
+    Vcnl4200Minimal sensor(connection);                 // Create VCNL4200 driver, (connection)
+    check_true(sensor.init(), "init");                  // Check ID, power on ALS and PS, () → bool
+    float lx = sensor.readLux();                        // Read ambient light, () → float lux
+    check_true(lx >= 0.0f && lx <= 1573.0f, "read_lux_range");
+    sensor.readProximity();                             // Read proximity, () → uint16_t counts
+    check_true(sensor.lastError() == Vcnl4200Minimal::ERR_NONE, "read_proximity");
+
+    Vcnl4200Full full(connection);                      // Create VCNL4200 Full driver, (connection)
+    full.init();
+    check_true((full.deviceId() & 0xF0FF) == 0x1058, "device_id");  // Read the ID register, () → uint16_t
+    full.readAls();                                     // Read raw ALS, () → uint16_t counts
+    full.setAlsInterruptChannel(false);                // ALS interrupt channel, (white) → bool
+    full.readWhite();                                   // Read raw white channel, () → uint16_t counts
+    check_true(full.lastError() == Vcnl4200Minimal::ERR_NONE, "read_channels");
+    full.setAlsIntegrationTime(100);                    // ALS integration time, (milliseconds) → bool
+    check_true(full.getAlsIntegrationTime() == 100, "als_integration_roundtrip");
+    full.setAlsIntegrationTime(50);
+    check_true(full.setAlsPersistence(2), "set_als_persistence");  // ALS persistence, (count) → bool
+    uint16_t low = 0, high = 0;
+    full.setAlsThresholds(100, 20000);                  // ALS window, (low, high) → bool
+    check_true(full.getAlsThresholds(low, high) && low == 100 && high == 20000, "als_thresholds_roundtrip");
+    check_true(full.setPsResolution(16) && full.setPsDuty(160) && full.setPsIntegrationTime(1.0f)
+               && full.setPsPersistence(2) && full.setPsMultiPulse(1) && full.setLedCurrent(50), "ps_configuration");
+    full.setPsThresholds(300, 1000);                    // PS window, (low, high) → bool
+    check_true(full.getPsThresholds(low, high) && low == 300 && high == 1000, "ps_thresholds_roundtrip");
+    check_true(full.setPsCancellation(0) && full.setPsSunlight(false) && full.setPsSmartPersistence(false),
+               "ps_options");
+    full.setPsActiveForce(true);                        // Active-force mode, (on) → bool
+    full.triggerPs();                                   // One PS measurement, () → uint16_t counts
+    check_true(full.lastError() == Vcnl4200Minimal::ERR_NONE, "trigger_ps");
+    full.setPsActiveForce(false);
+    check_true(full.setPsLogicOutput(true) && full.setPsLogicOutput(false), "logic_output");
+    check_true(full.enableInterrupt(Vcnl4200Minimal::SOURCE_PS_CLOSE | Vcnl4200Minimal::SOURCE_ALS_HIGH), "enable_interrupt");
+    full.pollInterrupt();                               // Pending flags, () → uint8_t
+    full.status();                                      // Interrupt flags, () → uint8_t
+    check_true(full.disableInterrupt(Vcnl4200Minimal::SOURCE_PS_CLOSE | Vcnl4200Minimal::SOURCE_ALS_HIGH), "disable_interrupt");
+    check_true(full.psDisable() && full.alsDisable() && full.psEnable() && full.alsEnable(), "power_control");
+
+    printk("===DONE: %d passed, %d failed===\n", passed, failed);
+    return failed == 0 ? 0 : 1;
+}

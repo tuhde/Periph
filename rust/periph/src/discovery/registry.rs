@@ -204,7 +204,7 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "rrh62000", driver: Some("rrh62000"), write_sensitive: true, aliased: false, addresses: &[0x69], probe: None },
     ChipEntry { id: "ds1307", driver: Some("ds1307"), write_sensitive: false, aliased: false, addresses: &[0x68], probe: None },
     ChipEntry { id: "scd40", driver: Some("scd40"), write_sensitive: true, aliased: false, addresses: &[0x62], probe: None },
-    ChipEntry { id: "vcnl4200", driver: None, write_sensitive: false, aliased: false, addresses: &[0x51], probe: Some(IdProbe { register: 0x0E, reg_bytes: 1, length: 2, little_endian: true, mask: 0xF0FF, expected: &[0x1058] }) },
+    ChipEntry { id: "vcnl4200", driver: Some("vcnl4200"), write_sensitive: false, aliased: false, addresses: &[0x51], probe: Some(IdProbe { register: 0x0E, reg_bytes: 1, length: 2, little_endian: true, mask: 0xF0FF, expected: &[0x1058] }) },
     ChipEntry { id: "ds1371", driver: None, write_sensitive: false, aliased: false, addresses: &[0x68], probe: None },
     ChipEntry { id: "scd41", driver: None, write_sensitive: true, aliased: false, addresses: &[0x62], probe: None },
     ChipEntry { id: "max31341", driver: None, write_sensitive: false, aliased: false, addresses: &[0x69], probe: Some(IdProbe { register: 0x59, reg_bytes: 1, length: 1, little_endian: false, mask: 0xF0, expected: &[0x10] }) },
