@@ -1,8 +1,8 @@
 # node-red-contrib-periph-light
 
-Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (9):** APDS9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561.
+**Supported chips (10):** APDS9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-light/examples).
 
@@ -38,6 +38,8 @@ npm install node-red-contrib-periph-light
 | `si1145` | input | Reads proximity, UV index and ambient light from a Silicon Labs Si1145 over I²C (address 0x60) with one forced PS + ALS measurement per message. |
 | `tsl2561-device` | config | I²C bus and address for a TSL2561 |
 | `tsl2561` | input | Reads the illuminance and both channel counts of a TSL2561 two-channel ambient light sensor (I²C, visible + infrared and infrared photodiodes). |
+| `tsl2591-device` | config | Bus configuration for a TSL2591 |
+| `tsl2591` | input | Reads the illuminance and both channel counts of a TSL2591 very-high-sensitivity ambient light sensor (I²C address 0x29, visible + infrared and infrared photodiodes, dynamic range about 600 000 000 : 1). |
 
 ## Links
 

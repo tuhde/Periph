@@ -143,6 +143,7 @@
 #include "chips/light/Si1133.h"
 #include "chips/light/Si1145.h"
 #include "chips/light/TSL2561.h"
+#include "chips/light/Tsl2591.h"
 #include "chips/magnetometer/AS5600.h"
 #include "chips/magnetometer/HMC5883L.h"
 #include "chips/memory/23X1024.h"

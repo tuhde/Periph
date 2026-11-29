@@ -469,6 +469,10 @@
       "github:tuhde/Periph/python/periph/chips/light/tsl2561.py"
     ],
     [
+      "periph/chips/light/tsl2591.py",
+      "github:tuhde/Periph/python/periph/chips/light/tsl2591.py"
+    ],
+    [
       "periph/chips/magnetometer/as5600.py",
       "github:tuhde/Periph/python/periph/chips/magnetometer/as5600.py"
     ],
