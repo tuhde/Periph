@@ -53,7 +53,8 @@ def _fref_hz(clock):
 
 
 def _freq_to_pll(frequency_mhz, high_side, clock):
-    f_hz = int(frequency_mhz * 1000000 + 0.5)
+    # Quantize the input to 1 kHz first so float noise cannot move a rounding edge.
+    f_hz = int(frequency_mhz * 1000 + 0.5) * 1000
     f_lo = f_hz + _F_IF_HZ if high_side else f_hz - _F_IF_HZ
     # Round half up in integer arithmetic: floor((4*f_lo + fref/2) / fref).
     fref = _fref_hz(clock)
