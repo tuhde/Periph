@@ -47,6 +47,16 @@ public:
     /** @brief 600 ms integration. */
     static constexpr uint8_t ATIME_600MS = 5;
 
+    /** @brief Interrupt source: STATUS.AINT, channel 0 outside AILT/AIHT for the persistence count. */
+    static constexpr uint8_t SOURCE_ALS = 0x10;
+    /** @brief Interrupt source: STATUS.NPINTR, channel 0 outside NPAILT/NPAIHT after one integration. */
+    static constexpr uint8_t SOURCE_NO_PERSIST = 0x20;
+
+    /** @brief Default lower channel-0 limit of autoGain(). */
+    static constexpr uint16_t AUTO_GAIN_MIN_COUNT = 100;
+    /** @brief Default upper channel-0 limit of autoGain(). */
+    static constexpr uint16_t AUTO_GAIN_MAX_COUNT = 30000;
+
     /** @brief Error codes reported by lastError(). */
     static constexpr int ERR_NONE = 0;
     /** @brief A bus transfer was not acknowledged. */
@@ -103,6 +113,9 @@ protected:
     static constexpr uint8_t REG_C0DATAL = 0x14;
     static constexpr uint8_t ENABLE_PON = 0x01;
     static constexpr uint8_t ENABLE_AEN = 0x02;
+    static constexpr uint8_t ENABLE_AIEN = 0x10;
+    static constexpr uint8_t ENABLE_SAI = 0x40;
+    static constexpr uint8_t ENABLE_NPIEN = 0x80;
     static constexpr uint8_t STATUS_AVALID = 0x01;
     static constexpr unsigned POLL_MS = 5;
 
@@ -121,4 +134,161 @@ protected:
     bool _waitValid();
     bool _readChannels(uint16_t& ch0, uint16_t& ch1);
     float _luxFrom(uint16_t ch0, uint16_t ch1);
+};
+
+/** @brief TSL2591 full interface — extends Minimal with raw counts, gain and integration time,
+ *  auto-gain, power control, the persist and no-persist threshold windows, persistence,
+ *  sleep-after-interrupt, special-function interrupt commands, status, reset and interrupt delivery.
+ *
+ *  @param connection RegisterConnection (I²C, 1-byte register address) pointing at the device.
+ */
+class Tsl2591Full : public Tsl2591Minimal {
+public:
+    /** @brief Decoded STATUS register. */
+    struct Status {
+        /** @brief AVALID: an integration completed since the ALS was enabled. */
+        bool avalid;
+        /** @brief AINT: ALS (persist) interrupt pending. */
+        bool aint;
+        /** @brief NPINTR: no-persist interrupt pending. */
+        bool npintr;
+    };
+
+    /** @brief Construct the driver; call init() before use.
+     *  @param connection RegisterConnection pointing at the device. */
+    explicit Tsl2591Full(RegisterConnection& connection) : Tsl2591Minimal(connection) {}
+
+    /** @brief Read both ADC channels in one block read (waits for AVALID).
+     *  @param ch0 Receives the channel 0 count (visible + IR).
+     *  @param ch1 Receives the channel 1 count (IR).
+     *  @return false on a bus error or AVALID timeout. */
+    bool readRaw(uint16_t& ch0, uint16_t& ch1);
+
+    /** @brief Read the illuminance; same as read(). */
+    float readLux() { return read(); }
+
+    /** @brief Set the ADC gain (CONFIG.AGAIN); while the ALS is enabled the integration restarts.
+     *  @param gain GAIN_LOW, GAIN_MEDIUM, GAIN_HIGH or GAIN_MAX.
+     *  @return false with ERR_ARG on other values, or on a bus error. */
+    bool setGain(uint8_t gain);
+
+    /** @brief Current ADC gain (GAIN_LOW … GAIN_MAX). */
+    uint8_t getGain() const { return _gain; }
+
+    /** @brief Set the integration time (CONFIG.ATIME); while the ALS is enabled the integration restarts.
+     *  @param atime ATIME_100MS … ATIME_600MS (0–5).
+     *  @return false with ERR_ARG on other values, or on a bus error. */
+    bool setIntegrationTime(uint8_t atime);
+
+    /** @brief Current integration time setting (ATIME_100MS … ATIME_600MS). */
+    uint8_t getIntegrationTime() const { return _atime; }
+
+    /** @brief Current integration time in s, (ATIME + 1) × 0.1. */
+    float integrationTime() const { return (float)(_atime + 1) * 0.1f; }
+
+    /** @brief Raise or lower the gain until channel 0 lies within the limits.
+     *
+     *  Steps one gain up while channel 0 is below minCount and one gain down while it is above
+     *  maxCount or a channel saturates, waiting for a fresh integration after every change; stops at
+     *  the end of the gain range. The integration time is not changed.
+     *  @param minCount Lower channel-0 limit in counts.
+     *  @param maxCount Upper channel-0 limit in counts.
+     *  @return The selected gain, or -1 on a bus error / timeout. */
+    int autoGain(uint16_t minCount = AUTO_GAIN_MIN_COUNT, uint16_t maxCount = AUTO_GAIN_MAX_COUNT);
+
+    /** @brief Power up and enable the ALS (ENABLE.PON | AEN); keeps the interrupt enables. */
+    bool enable();
+
+    /** @brief Power down (ENABLE.PON = AEN = 0); keeps the interrupt enables. */
+    bool disable();
+
+    /** @brief STATUS.AVALID (false also on a bus error). */
+    bool dataValid();
+
+    /** @brief Set a channel-0 interrupt window (one 4-byte auto-increment write).
+     *  @param low Low threshold in channel-0 counts.
+     *  @param high High threshold in channel-0 counts.
+     *  @param noPersist false for AILT/AIHT (persist filter), true for NPAILT/NPAIHT. */
+    bool setThresholds(uint16_t low, uint16_t high, bool noPersist = false);
+
+    /** @brief Set the persist filter (PERSIST.APERS).
+     *  @param cycles 0–60 consecutive out-of-range cycles, rounded to the nearest valid value
+     *  (0, 1, 2, 3, 5, 10, 15, …, 60; ties go down).
+     *  @return false with ERR_ARG above 60, or on a bus error. */
+    bool setPersistence(uint8_t cycles);
+
+    /** @brief Set ENABLE.SAI: power down at the end of the ALS cycle that raised an interrupt.
+     *  @param enabled true to sleep after an interrupt. */
+    bool setSleepAfterInterrupt(bool enabled);
+
+    /** @brief Force AINT and NPINTR (special function 0xE4). */
+    bool forceInterrupt();
+
+    /** @brief Clear interrupts with a special function: 0xE6 (ALS), 0xEA (no-persist) or 0xE7 (both).
+     *  @param noPersist Clear the no-persist interrupt instead of the ALS one.
+     *  @param both Clear both; overrides noPersist. */
+    bool clearInterrupt(bool noPersist = false, bool both = false);
+
+    /** @brief Read and decode STATUS (all false on a bus error, see lastError()). */
+    Status status();
+
+    /** @brief Read the ID register (0x50).
+     *  @return ID byte, or -1 on a bus error. */
+    int deviceId();
+
+    /** @brief Reset (CONFIG.SRESET, a missing acknowledge is ignored) and re-apply the Minimal
+     *  defaults: medium gain, 100 ms, ALS enabled, interrupts off; waits for AVALID. */
+    bool reset();
+
+    /** @brief Compute lux from raw counts (no bus access); see calculateLux(). */
+    float luxFromRaw(uint16_t ch0, uint16_t ch1, uint8_t gain, uint8_t atime) const {
+        return calculateLux(ch0, ch1, gain, atime);
+    }
+
+    /** @brief Enable interrupt sources on INT.
+     *  @param source SOURCE_ALS (ENABLE.AIEN), SOURCE_NO_PERSIST (ENABLE.NPIEN) or both or-ed. */
+    bool enableInterrupt(uint8_t source);
+
+    /** @brief Disable interrupt sources.
+     *  @param source SOURCE_ALS, SOURCE_NO_PERSIST or both or-ed. */
+    bool disableInterrupt(uint8_t source);
+
+    /** @brief Read STATUS and clear the reported interrupts with the matching special function.
+     *  @return Pending sources (SOURCE_ALS | SOURCE_NO_PERSIST), 0 if none or on a bus error. */
+    uint8_t pollInterrupt();
+
+    /** @brief Subscribe to INT (falling edge).
+     *
+     *  With a pin (intPin, else connection.intPin()) the edge handler calls pollInterrupt() and
+     *  passes the pending sources to `callback(status)`. Without a pin call service() periodically.
+     *  @param callback Called with the pending sources.
+     *  @param intPin Optional InputPin overriding connection.intPin(). */
+    void onInterrupt(void (*callback)(uint8_t status), InputPin* intPin = nullptr);
+
+    /** @brief Unsubscribe and stop delivery. */
+    void offInterrupt();
+
+    /** @brief Polling delivery without a pin: calls the callback if pollInterrupt() reports a source. */
+    void service();
+
+protected:
+    static constexpr uint8_t CMD_FORCE_INT = 0xE4;
+    static constexpr uint8_t CMD_CLEAR_ALS = 0xE6;
+    static constexpr uint8_t CMD_CLEAR_BOTH = 0xE7;
+    static constexpr uint8_t CMD_CLEAR_NP = 0xEA;
+    static constexpr uint8_t REG_AILTL = 0x04;
+    static constexpr uint8_t REG_NPAILTL = 0x08;
+    static constexpr uint8_t REG_PERSIST = 0x0C;
+    static constexpr uint8_t CONFIG_SRESET = 0x80;
+
+    void (*_callback)(uint8_t status) = nullptr;
+    InputPin* _intPinUsed = nullptr;
+
+    bool _writeEnable() { return _writeByte(REG_ENABLE, _enable); }
+    bool _writeConfig();
+    bool _command(uint8_t cmd);
+    void _handleEdge();
+
+    static Tsl2591Full* _activeInstance;
+    static void _edgeTrampoline();
 };
