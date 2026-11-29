@@ -1,8 +1,8 @@
 # node-red-contrib-periph-rtc
 
-Node-RED nodes for real-time clock chips: BQ32000, DS3231, PCF85063A, PCF8523 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS3231, PCF85063A, PCF8523 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (4):** BQ32000, DS3231, PCF85063A, PCF8523.
+**Supported chips (5):** BQ32000, DS1307, DS3231, PCF85063A, PCF8523.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-rtc/examples).
 
@@ -22,6 +22,8 @@ npm install node-red-contrib-periph-rtc
 |------|------|-------------|
 | `bq32000-device` | config | I²C bus and address for a BQ32000 |
 | `bq32000` | input | Reads and sets the calendar clock of a TI BQ32000 real-time clock with backup switchover (coin cell or supercap on VBACK). Address 0x68 . |
+| `ds1307-device` | config | I²C bus and address for a DS1307 |
+| `ds1307` | input | Reads and sets the calendar clock of a Maxim DS1307 real-time clock with a 3 V backup cell on VBAT. Address 0x68 ; the chip runs from 5 V and supports 100 kHz I²C only. |
 | `ds3231-device` | config | Bus configuration for a DS3231 |
 | `ds3231` | input | Reads and sets the calendar clock of a DS3231 extremely accurate I²C RTC, and reports its on-chip temperature reading. Fixed address 0x68 . |
 | `pcf85063a-device` | config | Bus configuration for a PCF85063A |

@@ -93,6 +93,7 @@ Each chip exposes two structs:
 | DHT11 | Humidity sensor | Combined temperature and humidity sensor (ASAIR / Aosong). |
 | DRV2605 | Motor driver | Haptic driver for ERM and LRA actuators with I²C interface (Texas Instruments). |
 | DRV8830 | Motor driver | Low-voltage motor driver with I²C interface (Texas Instruments). |
+| DS1307 | RTC | 64 x 8 serial I²C real-time clock (Maxim Integrated). |
 | DS1881 | ADC/DAC | Dual nonvolatile audio log-taper digital potentiometer (Maxim). |
 | DS3231 | RTC | Extremely accurate I²C-integrated RTC/TCXO/crystal (Analog |
 | DS3502 | ADC/DAC | 7-bit nonvolatile high-voltage I²C digital potentiometer (Maxim). |

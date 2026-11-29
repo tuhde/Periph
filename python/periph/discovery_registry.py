@@ -540,7 +540,7 @@ CHIPS = (
     {"id": "rrh62000", "driver": "rrh62000", "write_sensitive": True, "aliased": False,
      "addresses": (0x69,),
      "probe": None},
-    {"id": "ds1307", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "ds1307", "driver": "ds1307", "write_sensitive": False, "aliased": False,
      "addresses": (0x68,),
      "probe": None},
     {"id": "scd40", "driver": None, "write_sensitive": True, "aliased": False,
