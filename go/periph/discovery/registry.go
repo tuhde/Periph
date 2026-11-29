@@ -203,7 +203,7 @@ var registry = []Chip{
 	{ID: "apds9250", Driver: "apds9250", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x52}, Probe: &IdProbe{Register: 0x06, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xF0, Expected: []uint32{0xB0}}},
 	{ID: "rrh62000", Driver: "rrh62000", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x69}, Probe: nil},
 	{ID: "ds1307", Driver: "ds1307", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68}, Probe: nil},
-	{ID: "scd40", Driver: "", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x62}, Probe: nil},
+	{ID: "scd40", Driver: "scd40", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x62}, Probe: nil},
 	{ID: "vcnl4200", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x51}, Probe: &IdProbe{Register: 0x0E, RegBytes: 1, Length: 2, LittleEndian: true, Mask: 0xF0FF, Expected: []uint32{0x1058}}},
 	{ID: "ds1371", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68}, Probe: nil},
 	{ID: "scd41", Driver: "", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x62}, Probe: nil},

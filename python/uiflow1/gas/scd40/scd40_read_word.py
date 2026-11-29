@@ -1,0 +1,1 @@
+_periph_scd40.read_word(int(${_command}))

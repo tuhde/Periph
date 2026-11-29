@@ -1,0 +1,1 @@
+_periph_scd40.data_ready()

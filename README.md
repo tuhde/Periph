@@ -263,7 +263,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | RRH62000 | All-in-one air quality module (PM1/PM2.5/PM10, TVOC, IAQ, eCO₂, temperature, humidity, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SAA1064 | 4-digit LED driver (7-segment, multiplexed, 21 mA sinks) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SCD30 | NDIR CO₂, humidity and temperature sensor module (I²C, ASC/FRC calibration) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SCD40 | CO₂, humidity and temperature sensor (photoacoustic NDIR, 400–2000 ppm, I²C) | | | | | | | | |
+| SCD40 | CO₂, humidity and temperature sensor (photoacoustic NDIR, 400–2000 ppm, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SCD41 | CO₂, humidity and temperature sensor (photoacoustic NDIR, 400–5000 ppm, single-shot mode, I²C) | | | | | | | | |
 | SD card (SPI mode) | SD / SDHC / microSD block storage | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SGP30 | MOx gas sensor (TVOC, CO₂eq, baseline, humidity compensation, 1.8 V, I²C) | | | | | | | | |

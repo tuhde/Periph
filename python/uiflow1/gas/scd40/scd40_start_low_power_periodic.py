@@ -1,0 +1,1 @@
+_periph_scd40.start_low_power_periodic()
