@@ -200,6 +200,7 @@ const CHIPS = [
     {"id":"sps30","driver":null,"writeSensitive":true,"aliased":false,"addresses":[105],"probe":null},
     {"id":"mlx90632","driver":null,"writeSensitive":false,"aliased":false,"addresses":[58,59],"probe":null},
     {"id":"mlx90640","driver":null,"writeSensitive":false,"aliased":false,"addresses":[51],"probe":null},
+    {"id":"tea5767","driver":null,"writeSensitive":true,"aliased":false,"addresses":[96],"probe":null},
 ];
 
 module.exports = { SCHEMA_VERSION, CHIPS };
