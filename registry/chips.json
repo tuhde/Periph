@@ -2927,7 +2927,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "vcnl4040",
       "datasheet": "datasheets/light/vcnl4040.pdf"
     },
     {
