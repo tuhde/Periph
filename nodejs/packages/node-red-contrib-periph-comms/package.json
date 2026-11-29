@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-comms",
   "version": "1.6.1",
-  "description": "Node-RED nodes for communications peripheral chips: MCP2515, RDA5807M, RFM9X",
+  "description": "Node-RED nodes for communications peripheral chips: MCP2515, RDA5807M, RFM9X, TEA5767",
   "keywords": [
     "node-red",
     "comms",
@@ -13,14 +13,16 @@
     "node-red-contrib",
     "mcp2515",
     "rda5807m",
-    "rfm9x"
+    "rfm9x",
+    "tea5767"
   ],
   "node-red": {
     "version": ">=3.0.0",
     "nodes": {
       "mcp2515": "nodes/mcp2515/mcp2515.js",
       "rda5807m": "nodes/rda5807m/rda5807m.js",
-      "rfm9x": "nodes/rfm9x/rfm9x.js"
+      "rfm9x": "nodes/rfm9x/rfm9x.js",
+      "tea5767": "nodes/tea5767/tea5767.js"
     }
   },
   "dependencies": {

@@ -1,8 +1,8 @@
 # node-red-contrib-periph-comms
 
-Node-RED nodes for communications peripheral chips: MCP2515, RDA5807M, RFM9X — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for communications peripheral chips: MCP2515, RDA5807M, RFM9X, TEA5767 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (3):** MCP2515, RDA5807M, RFM9X.
+**Supported chips (4):** MCP2515, RDA5807M, RFM9X, TEA5767.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-comms/examples).
 
@@ -26,6 +26,8 @@ npm install node-red-contrib-periph-comms
 | `rda5807m` | input | Controls an RDA5807M single-chip FM stereo radio tuner over I&sup2;C: tune, seek, volume, and mute, with frequency/signal status on every trigger. |
 | `rfm9x-device` | config | Bus configuration for a RFM9X |
 | `rfm9x` | input | Sends and receives LoRa packets with the HopeRF RFM95/96/97/98W transceiver module over SPI. |
+| `tea5767-device` | config | I²C bus and address for a TEA5767 |
+| `tea5767` | input | Controls a TEA5767 single-chip FM stereo radio over I&sup2;C: tune, seek, mute, mono and standby, with frequency/signal status on every trigger. |
 
 ## Links
 
