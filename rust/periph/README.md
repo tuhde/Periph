@@ -195,6 +195,7 @@ Each chip exposes two structs:
 | ST25DV | RFID/NFC | Dynamic NFC/RFID tag (STMicroelectronics). |
 | ST7036 | Display driver | Character LCD controller (EA DOGM081 / DOGM162 / DOGM163). |
 | TCA9554 | IO expander | 8-bit I/O expander (TI), I²C / SMBus. |
+| TEA5767 | Comms | Single-chip FM stereo radio (NXP). |
 | TMC2130 | Motor driver | -- Trinamic TMC2130 stepper driver over SPI (Mode 3). |
 | TMC2208 | Motor driver | -- Trinamic TMC2202 / TMC2208 / TMC2224 stepper driver over single-wire UART. |
 | TMC2209 | Motor driver | -- Trinamic TMC2209 stepper driver over single-wire UART. |
