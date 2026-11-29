@@ -45,6 +45,10 @@
       "github:tuhde/Periph/python/periph/chips/light/tsl2591.py"
     ],
     [
+      "periph/chips/light/vcnl4040.py",
+      "github:tuhde/Periph/python/periph/chips/light/vcnl4040.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],
