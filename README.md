@@ -311,7 +311,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | UC8176 | E-paper display controller (400×300, B/W/R) |  |  |  |  |  |  |  |  |
 | UC8179 | E-paper display controller (800×600, B/W/R) |  |  |  |  |  |  |  |  |
 | UC8276C | E-paper display controller (400×300, B/W/R) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| VCNL4040 | Proximity (up to 200 mm) and ambient light sensor (16-bit, white channel, interrupt, I²C) | | | | | | | | |
+| VCNL4040 | Proximity (up to 200 mm) and ambient light sensor (16-bit, white channel, interrupt, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | VCNL4200 | Long-distance proximity (up to 1.5 m) and ambient light sensor (16-bit, interrupt, I²C) | | | | | | | | |
 | VEML6070 | UVA light sensor (16-bit, ACK alert output, two-address command/data protocol) | | | | | | | | |
 | VEML6075 | UVA/UVB light sensor (16-bit, UV index compensation channels, I²C) | | | | | | | | |

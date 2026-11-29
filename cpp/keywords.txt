@@ -512,6 +512,8 @@ VL53L1XFull	KEYWORD1
 VL53L1XMinimal	KEYWORD1
 VL6180XFull	KEYWORD1
 VL6180XMinimal	KEYWORD1
+Vcnl4040Full	KEYWORD1
+Vcnl4040Minimal	KEYWORD1
 VcselPeriodType	KEYWORD1
 WS2812BFull	KEYWORD1
 WS2812BMinimal	KEYWORD1
@@ -538,6 +540,10 @@ air_quality_label	KEYWORD2
 alertState	KEYWORD2
 alert_flags	KEYWORD2
 algorithm_version	KEYWORD2
+alsDisable	KEYWORD2
+alsEnable	KEYWORD2
+alsMaxRange	KEYWORD2
+alsSensitivity	KEYWORD2
 als_threshold	KEYWORD2
 altitude	KEYWORD2
 angle	KEYWORD2
@@ -908,6 +914,8 @@ getAgingOffset	KEYWORD2
 getAlarm	KEYWORD2
 getAlarm1	KEYWORD2
 getAlarm2	KEYWORD2
+getAlsIntegrationTime	KEYWORD2
+getAlsThresholds	KEYWORD2
 getAttenuation	KEYWORD2
 getCalibration	KEYWORD2
 getCentury	KEYWORD2
@@ -929,6 +937,7 @@ getMeasurementRate	KEYWORD2
 getMode	KEYWORD2
 getOffset	KEYWORD2
 getPosition	KEYWORD2
+getPsThresholds	KEYWORD2
 getRail	KEYWORD2
 getRatio	KEYWORD2
 getReference	KEYWORD2
@@ -1252,6 +1261,8 @@ protection	KEYWORD2
 proximity	KEYWORD2
 proximity_threshold	KEYWORD2
 proximity_touched	KEYWORD2
+psDisable	KEYWORD2
+psEnable	KEYWORD2
 quaternion	KEYWORD2
 quick_start	KEYWORD2
 rabActual	KEYWORD2
@@ -1271,6 +1282,7 @@ readAccel	KEYWORD2
 readAcceleration	KEYWORD2
 readAccelerationRaw	KEYWORD2
 readAll	KEYWORD2
+readAls	KEYWORD2
 readBlue	KEYWORD2
 readChannels	KEYWORD2
 readClickSource	KEYWORD2
@@ -1319,6 +1331,7 @@ readOrientation	KEYWORD2
 readOtp	KEYWORD2
 readOutput	KEYWORD2
 readPendingRaw	KEYWORD2
+readProximity	KEYWORD2
 readPulseSource	KEYWORD2
 readPwmAuto	KEYWORD2
 readPwmScale	KEYWORD2
@@ -1349,6 +1362,7 @@ readTransientSource	KEYWORD2
 readTstep	KEYWORD2
 readVoltage	KEYWORD2
 readVpVoltage	KEYWORD2
+readWhite	KEYWORD2
 read_8bit	KEYWORD2
 read_ad2_raw	KEYWORD2
 read_adc	KEYWORD2
@@ -1569,6 +1583,9 @@ setAgingOffset	KEYWORD2
 setAlarm	KEYWORD2
 setAlarm1	KEYWORD2
 setAlarm2	KEYWORD2
+setAlsIntegrationTime	KEYWORD2
+setAlsPersistence	KEYWORD2
+setAlsThresholds	KEYWORD2
 setAnalogScaling	KEYWORD2
 setAttenuation	KEYWORD2
 setAttenuationBoth	KEYWORD2
@@ -1667,6 +1684,7 @@ setInterruptThresholds	KEYWORD2
 setIrCompensation	KEYWORD2
 setIrq	KEYWORD2
 setLatch	KEYWORD2
+setLedCurrent	KEYWORD2
 setLibrary	KEYWORD2
 setLimiter	KEYWORD2
 setLowLimit	KEYWORD2
@@ -1717,6 +1735,17 @@ setPowerDownDelay	KEYWORD2
 setPowerMode	KEYWORD2
 setPrechargeCurrent	KEYWORD2
 setProfile	KEYWORD2
+setPsActiveForce	KEYWORD2
+setPsCancellation	KEYWORD2
+setPsDuty	KEYWORD2
+setPsIntegrationTime	KEYWORD2
+setPsLogicOutput	KEYWORD2
+setPsMultiPulse	KEYWORD2
+setPsPersistence	KEYWORD2
+setPsResolution	KEYWORD2
+setPsSmartPersistence	KEYWORD2
+setPsSunlightCancel	KEYWORD2
+setPsThresholds	KEYWORD2
 setPulse	KEYWORD2
 setRab	KEYWORD2
 setRailEnabled	KEYWORD2
@@ -1777,6 +1806,7 @@ setVoltage	KEYWORD2
 setVolume	KEYWORD2
 setVolumeChannels	KEYWORD2
 setVsense	KEYWORD2
+setWhiteChannel	KEYWORD2
 setWiper	KEYWORD2
 setZeroCross	KEYWORD2
 setZeroCrossing	KEYWORD2
@@ -2216,6 +2246,7 @@ transfer_value	KEYWORD2
 trigger	KEYWORD2
 triggerMagReset	KEYWORD2
 triggerOneShot	KEYWORD2
+triggerPs	KEYWORD2
 tsVoltage	KEYWORD2
 uid	KEYWORD2
 uint32_t	KEYWORD2
@@ -2706,6 +2737,7 @@ ERR_IC	LITERAL1
 ERR_ID	LITERAL1
 ERR_INIT	LITERAL1
 ERR_INVALID	LITERAL1
+ERR_MODE	LITERAL1
 ERR_NONE	LITERAL1
 ERR_NOT_READY	LITERAL1
 ERR_NO_ACK	LITERAL1
@@ -2774,6 +2806,7 @@ FLAG_AD2F	LITERAL1
 FLAG_BORF	LITERAL1
 FLAG_CTF	LITERAL1
 FLAG_LPFF	LITERAL1
+FLAG_PROTECTION	LITERAL1
 FLAG_RMSF	LITERAL1
 FMT_I2S	LITERAL1
 FMT_LJ	LITERAL1
@@ -3155,6 +3188,8 @@ SOURCE_ALARM1	LITERAL1
 SOURCE_ALARM2	LITERAL1
 SOURCE_ALERT	LITERAL1
 SOURCE_ALS	LITERAL1
+SOURCE_ALS_HIGH	LITERAL1
+SOURCE_ALS_LOW	LITERAL1
 SOURCE_ANY_MOTION	LITERAL1
 SOURCE_ARF	LITERAL1
 SOURCE_AUTO_SLEEP	LITERAL1
@@ -3249,6 +3284,8 @@ SOURCE_PRESSURE	LITERAL1
 SOURCE_PS1	LITERAL1
 SOURCE_PS2	LITERAL1
 SOURCE_PS3	LITERAL1
+SOURCE_PS_AWAY	LITERAL1
+SOURCE_PS_CLOSE	LITERAL1
 SOURCE_PTH	LITERAL1
 SOURCE_PULSE	LITERAL1
 SOURCE_PW	LITERAL1

@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-light",
   "version": "1.6.0",
-  "description": "Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591",
+  "description": "Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040",
   "keywords": [
     "node-red",
     "light",
@@ -19,7 +19,8 @@
     "si1133",
     "si1145",
     "tsl2561",
-    "tsl2591"
+    "tsl2591",
+    "vcnl4040"
   ],
   "node-red": {
     "version": ">=3.0.0",
@@ -33,7 +34,8 @@
       "si1133": "nodes/si1133/si1133.js",
       "si1145": "nodes/si1145/si1145.js",
       "tsl2561": "nodes/tsl2561/tsl2561.js",
-      "tsl2591": "nodes/tsl2591/tsl2591.js"
+      "tsl2591": "nodes/tsl2591/tsl2591.js",
+      "vcnl4040": "nodes/vcnl4040/vcnl4040.js"
     }
   },
   "dependencies": {

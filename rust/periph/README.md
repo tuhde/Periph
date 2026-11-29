@@ -205,6 +205,7 @@ Each chip exposes two structs:
 | UC1611S | Display driver | 160 COM x 256 SEG graphic LCD controller-driver (UltraChip), as used on the EA DOGXL240-7. |
 | UC8159 | Display driver | Seven-colour e-paper controller (600 x 448 panels such as the |
 | UC8276C | Display driver | Black/white/red e-paper controller (400 x 300 panels such as the |
+| VCNL4040 | Light sensor | Proximity sensor with ambient light sensor (Vishay Semiconductors). |
 | VL53L0X | Time-of-flight | Time-of-Flight laser-ranging sensor (STMicroelectronics). |
 | VL53L1X | Time-of-flight | Long-distance Time-of-Flight laser-ranging sensor (STMicroelectronics). |
 | VL6180X | Time-of-flight | Proximity and ambient-light sensor (STMicroelectronics). |
