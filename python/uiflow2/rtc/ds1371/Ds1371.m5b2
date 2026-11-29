@@ -1,0 +1,679 @@
+{
+  "category": "Ds1371",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_DS1371_LANGUAGES = {\n  \"CUSTOM_DS1371_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_DS1371_GET_SECONDS\": {\n    \"en\": \"%1 counter (s since 1970 UTC)\"\n  },\n  \"CUSTOM_DS1371_SET_SECONDS\": {\n    \"en\": \"%1 set counter (s since 1970 UTC) %2\"\n  },\n  \"CUSTOM_DS1371_GET_YEAR\": {\n    \"en\": \"%1 year\"\n  },\n  \"CUSTOM_DS1371_GET_MONTH\": {\n    \"en\": \"%1 month\"\n  },\n  \"CUSTOM_DS1371_GET_DAY\": {\n    \"en\": \"%1 day\"\n  },\n  \"CUSTOM_DS1371_GET_WEEKDAY\": {\n    \"en\": \"%1 weekday (1=Mon..7=Sun)\"\n  },\n  \"CUSTOM_DS1371_GET_HOUR\": {\n    \"en\": \"%1 hour (UTC)\"\n  },\n  \"CUSTOM_DS1371_GET_MINUTE\": {\n    \"en\": \"%1 minute\"\n  },\n  \"CUSTOM_DS1371_GET_SECOND\": {\n    \"en\": \"%1 second\"\n  },\n  \"CUSTOM_DS1371_SET_DATETIME\": {\n    \"en\": \"%1 set UTC date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8\"\n  },\n  \"CUSTOM_DS1371_OSCILLATOR_STOPPED\": {\n    \"en\": \"%1 oscillator stopped (OSF)\"\n  },\n  \"CUSTOM_DS1371_CLEAR_OSCILLATOR_FLAG\": {\n    \"en\": \"%1 clear oscillator flag\"\n  },\n  \"CUSTOM_DS1371_START_OSCILLATOR\": {\n    \"en\": \"%1 start oscillator\"\n  },\n  \"CUSTOM_DS1371_STOP_OSCILLATOR\": {\n    \"en\": \"%1 stop oscillator\"\n  },\n  \"CUSTOM_DS1371_SET_SQUARE_WAVE\": {\n    \"en\": \"%1 square wave (1, 4096, 8192, 32768 Hz; 0 off) %2\"\n  },\n  \"CUSTOM_DS1371_SET_ALARM\": {\n    \"en\": \"%1 alarm every (s) %2 interrupt (0/1) %3\"\n  },\n  \"CUSTOM_DS1371_SET_WATCHDOG\": {\n    \"en\": \"%1 arm watchdog (1/4096 s ticks) %2\"\n  },\n  \"CUSTOM_DS1371_FEED_WATCHDOG\": {\n    \"en\": \"%1 feed watchdog\"\n  },\n  \"CUSTOM_DS1371_GET_WATCHDOG\": {\n    \"en\": \"%1 watchdog/alarm counter seed\"\n  },\n  \"CUSTOM_DS1371_DISABLE_ALARM\": {\n    \"en\": \"%1 disable alarm/watchdog\"\n  },\n  \"CUSTOM_DS1371_ALARM_FLAG\": {\n    \"en\": \"%1 alarm flag (AF)\"\n  },\n  \"CUSTOM_DS1371_CLEAR_ALARM_FLAG\": {\n    \"en\": \"%1 clear alarm flag\"\n  },\n  \"CUSTOM_DS1371_READ_RAM\": {\n    \"en\": \"%1 RAM (list of 3 bytes)\"\n  },\n  \"CUSTOM_DS1371_WRITE_RAM\": {\n    \"en\": \"%1 write RAM byte 0 %2 byte 1 %3 byte 2 %4\"\n  },\n  \"CUSTOM_DS1371_GET_CONTROL\": {\n    \"en\": \"%1 CONTROL register\"\n  },\n  \"CUSTOM_DS1371_POLL_INTERRUPT\": {\n    \"en\": \"%1 read and clear STATUS (1 alarm, 128 oscillator stop)\"\n  },\n  \"CUSTOM_DS1371_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt (1 alarm, 2 watchdog) %2\"\n  },\n  \"CUSTOM_DS1371_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt (1 alarm, 2 watchdog) %2\"\n  }\n};\n\nconst initType = 'custom_ds1371_init';\nBlockly.BlockRegExpList['custom_ds1371'] = {\n  regexp: new RegExp(/^custom_ds1371_/),\n  code: \"from Ds1371 import Ds1371\",\n  initBlockType: initType,\n  categoryId: 'custom_ds1371',\n}\nBlockly.utils.registerLanguages(CUSTOM_DS1371_LANGUAGES)\n\nBlockly.Msg.CUSTOM_DS1371_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_DS1371 = 'Ds1371'\n\nBlockly.utils.getcustom_ds1371Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['ds1371_0', 'ds1371_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_ds1371_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_ds1371Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'ds1371_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Ds1371(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_get_seconds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_SECONDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_seconds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_seconds()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_set_seconds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_SET_SECONDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_set_seconds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_seconds(${seconds})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_get_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_month\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_MONTH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_month\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_month()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_get_second\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_SECOND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_second\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_second()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_set_datetime\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_SET_DATETIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_set_datetime\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_datetime(${year}, ${month}, ${day}, ${weekday}, ${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_oscillator_stopped\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_OSCILLATOR_STOPPED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_oscillator_stopped\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.oscillator_stopped()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_clear_oscillator_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_CLEAR_OSCILLATOR_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_clear_oscillator_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_oscillator_flag()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_start_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_START_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_start_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_stop_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_STOP_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_stop_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_set_square_wave\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_SET_SQUARE_WAVE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency_hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_set_square_wave\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var frequency_hz = Blockly.Python.valueToCode(block, 'frequency_hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_square_wave(${frequency_hz})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_set_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_SET_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable_interrupt'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_set_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enable_interrupt = Blockly.Python.valueToCode(block, 'enable_interrupt', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_alarm(${seconds}, ${enable_interrupt})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_set_watchdog\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_SET_WATCHDOG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ticks'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_set_watchdog\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ticks = Blockly.Python.valueToCode(block, 'ticks', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_watchdog(${ticks})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_feed_watchdog\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_FEED_WATCHDOG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_feed_watchdog\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.feed_watchdog()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_get_watchdog\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_WATCHDOG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_watchdog\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_watchdog()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_disable_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_DISABLE_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_disable_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable_alarm()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_flag()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_clear_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_CLEAR_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_clear_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_alarm_flag()\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_read_ram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_READ_RAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_read_ram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_ram()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_write_ram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_WRITE_RAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'b0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'b1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'b2'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_write_ram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var b0 = Blockly.Python.valueToCode(block, 'b0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var b1 = Blockly.Python.valueToCode(block, 'b1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var b2 = Blockly.Python.valueToCode(block, 'b2', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_ram(${b0}, ${b1}, ${b2})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_get_control\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_GET_CONTROL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_get_control\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_control()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ds1371_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_ds1371_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_DS1371_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ds1371Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ds1371_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Ds1371\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_ds1371\">\n<title text=\"Ds1371\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_ds1371_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">104</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_get_seconds\"/><block type=\"custom_ds1371_set_seconds\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_get_year\"/><block type=\"custom_ds1371_get_month\"/><block type=\"custom_ds1371_get_day\"/><block type=\"custom_ds1371_get_weekday\"/><block type=\"custom_ds1371_get_hour\"/><block type=\"custom_ds1371_get_minute\"/><block type=\"custom_ds1371_get_second\"/><block type=\"custom_ds1371_set_datetime\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2027</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">5</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_oscillator_stopped\"/><block type=\"custom_ds1371_clear_oscillator_flag\"/><block type=\"custom_ds1371_start_oscillator\"/><block type=\"custom_ds1371_stop_oscillator\"/><block type=\"custom_ds1371_set_square_wave\">\n  <value name=\"frequency_hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_set_alarm\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">5</field>\n    </shadow>\n  </value>\n  <value name=\"enable_interrupt\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_set_watchdog\">\n  <value name=\"ticks\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2048</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_feed_watchdog\"/><block type=\"custom_ds1371_get_watchdog\"/><block type=\"custom_ds1371_disable_alarm\"/><block type=\"custom_ds1371_alarm_flag\"/><block type=\"custom_ds1371_clear_alarm_flag\"/><block type=\"custom_ds1371_read_ram\"/><block type=\"custom_ds1371_write_ram\">\n  <value name=\"b0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"b1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"b2\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_get_control\"/><block type=\"custom_ds1371_poll_interrupt\"/><block type=\"custom_ds1371_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ds1371_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_ds1371",
+    "block_type": [
+      "custom_ds1371___init__",
+      "custom_ds1371_get_seconds",
+      "custom_ds1371_set_seconds",
+      "custom_ds1371_get_year",
+      "custom_ds1371_get_month",
+      "custom_ds1371_get_day",
+      "custom_ds1371_get_weekday",
+      "custom_ds1371_get_hour",
+      "custom_ds1371_get_minute",
+      "custom_ds1371_get_second",
+      "custom_ds1371_set_datetime",
+      "custom_ds1371_oscillator_stopped",
+      "custom_ds1371_clear_oscillator_flag",
+      "custom_ds1371_start_oscillator",
+      "custom_ds1371_stop_oscillator",
+      "custom_ds1371_set_square_wave",
+      "custom_ds1371_set_alarm",
+      "custom_ds1371_set_watchdog",
+      "custom_ds1371_feed_watchdog",
+      "custom_ds1371_get_watchdog",
+      "custom_ds1371_disable_alarm",
+      "custom_ds1371_alarm_flag",
+      "custom_ds1371_clear_alarm_flag",
+      "custom_ds1371_read_ram",
+      "custom_ds1371_write_ram",
+      "custom_ds1371_get_control",
+      "custom_ds1371_poll_interrupt",
+      "custom_ds1371_enable_interrupt",
+      "custom_ds1371_disable_interrupt"
+    ]
+  },
+  "data": {
+    "name": "Ds1371",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Ds1371",
+      "time": "2026-11-29",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.ds1371 import DS1371Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "104",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = DS1371Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_seconds",
+        "note": {},
+        "label": {
+          "en": "%1 counter (s since 1970 UTC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_seconds()",
+        "ast_return": {
+          "code": "self._driver.get_seconds()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_seconds",
+        "note": {},
+        "label": {
+          "en": "%1 set counter (s since 1970 UTC) %2"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "4294967295",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_seconds(seconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_year",
+        "note": {},
+        "label": {
+          "en": "%1 year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[0]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_month",
+        "note": {},
+        "label": {
+          "en": "%1 month"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[1]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_day",
+        "note": {},
+        "label": {
+          "en": "%1 day"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[2]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[2]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_weekday",
+        "note": {},
+        "label": {
+          "en": "%1 weekday (1=Mon..7=Sun)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[3]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[3]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_hour",
+        "note": {},
+        "label": {
+          "en": "%1 hour (UTC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[4]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[4]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_minute",
+        "note": {},
+        "label": {
+          "en": "%1 minute"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[5]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[5]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_second",
+        "note": {},
+        "label": {
+          "en": "%1 second"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[6]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[6]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_datetime",
+        "note": {},
+        "label": {
+          "en": "%1 set UTC date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2027",
+            "note": {},
+            "field": "number",
+            "max": "2106",
+            "min": "1970"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "5",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "1"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "oscillator_stopped",
+        "note": {},
+        "label": {
+          "en": "%1 oscillator stopped (OSF)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.oscillator_stopped()",
+        "ast_return": {
+          "code": "self._driver.oscillator_stopped()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_oscillator_flag",
+        "note": {},
+        "label": {
+          "en": "%1 clear oscillator flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_oscillator_flag()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 start oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 stop oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_square_wave",
+        "note": {},
+        "label": {
+          "en": "%1 square wave (1, 4096, 8192, 32768 Hz; 0 off) %2"
+        },
+        "params": [
+          {
+            "name": "frequency_hz",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "32768",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_square_wave(frequency_hz or None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 alarm every (s) %2 interrupt (0/1) %3"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "int",
+            "default": "5",
+            "note": {},
+            "field": "number",
+            "max": "16777215",
+            "min": "1"
+          },
+          {
+            "name": "enable_interrupt",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_alarm(seconds, bool(enable_interrupt))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_watchdog",
+        "note": {},
+        "label": {
+          "en": "%1 arm watchdog (1/4096 s ticks) %2"
+        },
+        "params": [
+          {
+            "name": "ticks",
+            "type": "int",
+            "default": "2048",
+            "note": {},
+            "field": "number",
+            "max": "16777215",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_watchdog(ticks)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "feed_watchdog",
+        "note": {},
+        "label": {
+          "en": "%1 feed watchdog"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.feed_watchdog()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_watchdog",
+        "note": {},
+        "label": {
+          "en": "%1 watchdog/alarm counter seed"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_watchdog()",
+        "ast_return": {
+          "code": "self._driver.get_watchdog()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 disable alarm/watchdog"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable_alarm()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 alarm flag (AF)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.alarm_flag()",
+        "ast_return": {
+          "code": "self._driver.alarm_flag()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 clear alarm flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_alarm_flag()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_ram",
+        "note": {},
+        "label": {
+          "en": "%1 RAM (list of 3 bytes)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return list(self._driver.read_ram())",
+        "ast_return": {
+          "code": "list(self._driver.read_ram())",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_ram",
+        "note": {},
+        "label": {
+          "en": "%1 write RAM byte 0 %2 byte 1 %3 byte 2 %4"
+        },
+        "params": [
+          {
+            "name": "b0",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          },
+          {
+            "name": "b1",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          },
+          {
+            "name": "b2",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_ram(bytes([b0, b1, b2]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_control",
+        "note": {},
+        "label": {
+          "en": "%1 CONTROL register"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_control()",
+        "ast_return": {
+          "code": "self._driver.get_control()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 read and clear STATUS (1 alarm, 128 oscillator stop)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt (1 alarm, 2 watchdog) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt (1 alarm, 2 watchdog) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "ds1371"
+  },
+  "pyCode": "\"\"\"\nfile     Ds1371\ntime     2026-11-29\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.ds1371 import DS1371Full\n\n\nclass Ds1371:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 104):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '104'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = DS1371Full(connection)\n\n    def get_seconds(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 counter (s since 1970 UTC)'\n        \"\"\"\n        return self._driver.get_seconds()\n\n    def set_seconds(self, seconds: int):\n        \"\"\"\n        label:\n            en: '%1 set counter (s since 1970 UTC) %2'\n        params:\n            seconds:\n                name: seconds\n                type: int\n                default: '0'\n                field: number\n                max: '4294967295'\n                min: '0'\n        \"\"\"\n        self._driver.set_seconds(seconds)\n\n    def get_year(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 year'\n        \"\"\"\n        return self._driver.get_datetime()[0]\n\n    def get_month(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 month'\n        \"\"\"\n        return self._driver.get_datetime()[1]\n\n    def get_day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 day'\n        \"\"\"\n        return self._driver.get_datetime()[2]\n\n    def get_weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 weekday (1=Mon..7=Sun)'\n        \"\"\"\n        return self._driver.get_datetime()[3]\n\n    def get_hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 hour (UTC)'\n        \"\"\"\n        return self._driver.get_datetime()[4]\n\n    def get_minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 minute'\n        \"\"\"\n        return self._driver.get_datetime()[5]\n\n    def get_second(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 second'\n        \"\"\"\n        return self._driver.get_datetime()[6]\n\n    def set_datetime(self, year: int, month: int, day: int, weekday: int, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set UTC date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2027'\n                field: number\n                max: '2106'\n                min: '1970'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '5'\n                field: number\n                max: '7'\n                min: '1'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)\n\n    def oscillator_stopped(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 oscillator stopped (OSF)'\n        \"\"\"\n        return self._driver.oscillator_stopped()\n\n    def clear_oscillator_flag(self):\n        \"\"\"\n        label:\n            en: '%1 clear oscillator flag'\n        \"\"\"\n        self._driver.clear_oscillator_flag()\n\n    def start_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 start oscillator'\n        \"\"\"\n        self._driver.start_oscillator()\n\n    def stop_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 stop oscillator'\n        \"\"\"\n        self._driver.stop_oscillator()\n\n    def set_square_wave(self, frequency_hz: int):\n        \"\"\"\n        label:\n            en: '%1 square wave (1, 4096, 8192, 32768 Hz; 0 off) %2'\n        params:\n            frequency_hz:\n                name: frequency_hz\n                type: int\n                default: '1'\n                field: number\n                max: '32768'\n                min: '0'\n        \"\"\"\n        self._driver.set_square_wave(frequency_hz or None)\n\n    def set_alarm(self, seconds: int, enable_interrupt: int):\n        \"\"\"\n        label:\n            en: '%1 alarm every (s) %2 interrupt (0/1) %3'\n        params:\n            seconds:\n                name: seconds\n                type: int\n                default: '5'\n                field: number\n                max: '16777215'\n                min: '1'\n            enable_interrupt:\n                name: enable_interrupt\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_alarm(seconds, bool(enable_interrupt))\n\n    def set_watchdog(self, ticks: int):\n        \"\"\"\n        label:\n            en: '%1 arm watchdog (1/4096 s ticks) %2'\n        params:\n            ticks:\n                name: ticks\n                type: int\n                default: '2048'\n                field: number\n                max: '16777215'\n                min: '1'\n        \"\"\"\n        self._driver.set_watchdog(ticks)\n\n    def feed_watchdog(self):\n        \"\"\"\n        label:\n            en: '%1 feed watchdog'\n        \"\"\"\n        self._driver.feed_watchdog()\n\n    def get_watchdog(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 watchdog/alarm counter seed'\n        \"\"\"\n        return self._driver.get_watchdog()\n\n    def disable_alarm(self):\n        \"\"\"\n        label:\n            en: '%1 disable alarm/watchdog'\n        \"\"\"\n        self._driver.disable_alarm()\n\n    def alarm_flag(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 alarm flag (AF)'\n        \"\"\"\n        return self._driver.alarm_flag()\n\n    def clear_alarm_flag(self):\n        \"\"\"\n        label:\n            en: '%1 clear alarm flag'\n        \"\"\"\n        self._driver.clear_alarm_flag()\n\n    def read_ram(self) -> list:\n        \"\"\"\n        label:\n            en: '%1 RAM (list of 3 bytes)'\n        \"\"\"\n        return list(self._driver.read_ram())\n\n    def write_ram(self, b0: int, b1: int, b2: int):\n        \"\"\"\n        label:\n            en: '%1 write RAM byte 0 %2 byte 1 %3 byte 2 %4'\n        params:\n            b0:\n                name: b0\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n            b1:\n                name: b1\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n            b2:\n                name: b2\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n        \"\"\"\n        self._driver.write_ram(bytes([b0, b1, b2]))\n\n    def get_control(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 CONTROL register'\n        \"\"\"\n        return self._driver.get_control()\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read and clear STATUS (1 alarm, 128 oscillator stop)'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def enable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt (1 alarm, 2 watchdog) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                max: '2'\n                min: '1'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt (1 alarm, 2 watchdog) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                max: '2'\n                min: '1'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n",
+  "version": "alpha2"
+}

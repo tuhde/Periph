@@ -2798,7 +2798,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "ds1371",
       "datasheet": "datasheets/rtc/ds1371.pdf"
     },
     {

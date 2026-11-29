@@ -82,6 +82,7 @@ Each chip exposes two classes:
 | DRV2605 | Motor driver | `periph/src/chips/motor/drv2605` |
 | DRV8830 | Motor driver | `periph/src/chips/motor/drv8830` |
 | DS1307 | RTC | `periph/src/chips/rtc/ds1307` |
+| DS1371 | RTC | `periph/src/chips/rtc/ds1371` |
 | DS1881 | ADC/DAC | `periph/src/chips/adc_dac/ds1881` |
 | DS3231 | RTC | `periph/src/chips/rtc/ds3231` |
 | DS3502 | ADC/DAC | `periph/src/chips/adc_dac/ds3502` |

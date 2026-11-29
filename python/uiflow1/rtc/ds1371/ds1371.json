@@ -1,0 +1,412 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "ds1371_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init DS1371",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_seconds",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 counter (s since 1970 UTC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_set_seconds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 set counter (s since 1970 UTC)",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_year",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 year",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_month",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 month",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_day",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 day",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_weekday",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 weekday (1=Mon..7=Sun)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_hour",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 hour (UTC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_minute",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_second",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 second",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_set_datetime",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 set UTC date/time",
+          "type": "label"
+        },
+        {
+          "name": "year",
+          "type": "label"
+        },
+        {
+          "name": "_year",
+          "type": "number"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "weekday (1=Mon..7=Sun)",
+          "type": "label"
+        },
+        {
+          "name": "_weekday",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        },
+        {
+          "name": "second",
+          "type": "label"
+        },
+        {
+          "name": "_second",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_oscillator_stopped",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 oscillator stopped (OSF)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_clear_oscillator_flag",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 clear oscillator flag",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_start_oscillator",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 start oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_stop_oscillator",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 stop oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_set_square_wave",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 square wave (1, 4096, 8192, 32768 Hz; 0 off)",
+          "type": "label"
+        },
+        {
+          "name": "_frequency_hz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_set_alarm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 alarm every (s)",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        },
+        {
+          "name": "interrupt (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_enable_interrupt",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_set_watchdog",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 arm watchdog (1/4096 s ticks)",
+          "type": "label"
+        },
+        {
+          "name": "_ticks",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_feed_watchdog",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 feed watchdog",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_watchdog",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 watchdog/alarm counter seed",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_disable_alarm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 disable alarm/watchdog",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_alarm_flag",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 alarm flag (AF)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_clear_alarm_flag",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 clear alarm flag",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_read_ram",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 RAM (list of 3 bytes)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_write_ram",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 write RAM byte 0",
+          "type": "label"
+        },
+        {
+          "name": "_b0",
+          "type": "number"
+        },
+        {
+          "name": "byte 1",
+          "type": "label"
+        },
+        {
+          "name": "_b1",
+          "type": "number"
+        },
+        {
+          "name": "byte 2",
+          "type": "label"
+        },
+        {
+          "name": "_b2",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_get_control",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 CONTROL register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "DS1371 read and clear STATUS (1 alarm, 128 oscillator stop)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 enable interrupt (1 alarm, 2 watchdog)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ds1371_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "DS1371 disable interrupt (1 alarm, 2 watchdog)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}
