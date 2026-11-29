@@ -191,6 +191,7 @@
 #include "chips/rfid/St25dv.h"
 #include "chips/rtc/BQ32000.h"
 #include "chips/rtc/DS3231.h"
+#include "chips/rtc/Ds1307.h"
 #include "chips/rtc/PCF85063A.h"
 #include "chips/rtc/PCF8523.h"
 #include "chips/temperature/MCP9808.h"

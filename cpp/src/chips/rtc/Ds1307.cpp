@@ -65,3 +65,105 @@ bool Ds1307Minimal::setDatetime(const DateTime& dt) {
     _connection.write(REG_SECONDS, buf, 7);
     return true;
 }
+
+// Ds1307Full
+
+void Ds1307Full::_writeReg(uint8_t reg, uint8_t value) { _connection.write(reg, &value, 1); }
+
+uint8_t Ds1307Full::_readReg(uint8_t reg) {
+    uint8_t buf[1];
+    _connection.read(reg, buf, 1);
+    return buf[0];
+}
+
+bool Ds1307Full::isRunning() { return (_readReg(REG_SECONDS) & SECONDS_CH) == 0; }
+
+void Ds1307Full::halt() { _writeReg(REG_SECONDS, (uint8_t)(_readReg(REG_SECONDS) | SECONDS_CH)); }
+
+void Ds1307Full::start() { _writeReg(REG_SECONDS, (uint8_t)(_readReg(REG_SECONDS) & (uint8_t)~SECONDS_CH)); }
+
+bool Ds1307Full::valid() { return isRunning(); }
+
+void Ds1307Full::getTime(uint8_t& hour, uint8_t& minute, uint8_t& second) {
+    uint8_t buf[3];
+    _connection.read(REG_SECONDS, buf, 3);
+    second = _bcdToInt((uint8_t)(buf[0] & 0x7F));
+    minute = _bcdToInt((uint8_t)(buf[1] & 0x7F));
+    hour   = _decodeHour(buf[2]);
+}
+
+void Ds1307Full::getDate(uint16_t& year, uint8_t& month, uint8_t& day, uint8_t& weekday) {
+    uint8_t buf[4];
+    _connection.read(REG_DAY, buf, 4);
+    weekday = (uint8_t)(buf[0] & 0x07);
+    day     = _bcdToInt((uint8_t)(buf[1] & 0x3F));
+    month   = _bcdToInt((uint8_t)(buf[2] & 0x1F));
+    year    = (uint16_t)(2000 + _bcdToInt(buf[3]));
+}
+
+bool Ds1307Full::setTime(uint8_t hour, uint8_t minute, uint8_t second) {
+    if (!_timeValid(hour, minute, second)) return false;
+    uint8_t buf[3];
+    _connection.read(REG_SECONDS, buf, 3);
+    buf[0] = (uint8_t)((buf[0] & SECONDS_CH) | _intToBcd(second));
+    buf[1] = _intToBcd(minute);
+    buf[2] = _encodeHour(hour, (buf[2] & HOURS_12) != 0);
+    _connection.write(REG_SECONDS, buf, 3);
+    return true;
+}
+
+bool Ds1307Full::setDate(uint16_t year, uint8_t month, uint8_t day, uint8_t weekday) {
+    if (!_dateValid(year, month, day, weekday)) return false;
+    uint8_t buf[4];
+    _encodeDate(buf, year, month, day, weekday);
+    _connection.write(REG_DAY, buf, 4);
+    return true;
+}
+
+void Ds1307Full::setHourMode(bool hour12) {
+    uint8_t hour = _decodeHour(_readReg(REG_HOURS));
+    _writeReg(REG_HOURS, _encodeHour(hour, hour12));
+}
+
+bool Ds1307Full::setSquareWave(uint32_t frequencyHz) {
+    uint8_t rs;
+    switch (frequencyHz) {
+        case 0:     rs = 0xFF; break;
+        case 1:     rs = 0x00; break;
+        case 4096:  rs = 0x01; break;
+        case 8192:  rs = 0x02; break;
+        case 32768: rs = 0x03; break;
+        default:    return false;
+    }
+    uint8_t control = _readReg(REG_CONTROL);
+    if (rs == 0xFF) {
+        control = (uint8_t)(control & (uint8_t)~CONTROL_SQWE);
+    } else {
+        control = (uint8_t)((control & (uint8_t)~CONTROL_RS) | CONTROL_SQWE | rs);
+    }
+    _writeReg(REG_CONTROL, control);
+    return true;
+}
+
+void Ds1307Full::setOutput(bool level) {
+    uint8_t control = (uint8_t)(_readReg(REG_CONTROL) & (uint8_t)~(CONTROL_SQWE | CONTROL_OUT));
+    _writeReg(REG_CONTROL, (uint8_t)(control | (level ? CONTROL_OUT : 0)));
+}
+
+uint8_t Ds1307Full::getControl() { return _readReg(REG_CONTROL); }
+
+bool Ds1307Full::_ramRange(uint8_t address, size_t length) {
+    return address < RAM_SIZE && length >= 1 && length <= (size_t)(RAM_SIZE - address);
+}
+
+bool Ds1307Full::readRam(uint8_t address, uint8_t* buf, size_t length) {
+    if (!_ramRange(address, length)) return false;
+    _connection.read((uint8_t)(REG_RAM + address), buf, length);
+    return true;
+}
+
+bool Ds1307Full::writeRam(uint8_t address, const uint8_t* data, size_t length) {
+    if (!_ramRange(address, length)) return false;
+    _connection.write((uint8_t)(REG_RAM + address), data, length);
+    return true;
+}

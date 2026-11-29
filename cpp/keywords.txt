@@ -150,6 +150,8 @@ DisplayConnection	KEYWORD1
 DisplayConnectionBase	KEYWORD1
 DisplayWireMode	KEYWORD1
 DistanceMode	KEYWORD1
+Ds1307Full	KEYWORD1
+Ds1307Minimal	KEYWORD1
 EEPROM24AA02UIDFull	KEYWORD1
 EEPROM24AA02UIDMinimal	KEYWORD1
 ENS160Full	KEYWORD1
@@ -913,6 +915,7 @@ getConfig	KEYWORD2
 getControl	KEYWORD2
 getCriticalLimit	KEYWORD2
 getDataRate	KEYWORD2
+getDate	KEYWORD2
 getDatetime	KEYWORD2
 getGain	KEYWORD2
 getHighLimit	KEYWORD2
@@ -938,6 +941,7 @@ getTemperatureOffset	KEYWORD2
 getThresholdDelay	KEYWORD2
 getThresholds	KEYWORD2
 getThresholdsRaw	KEYWORD2
+getTime	KEYWORD2
 getUpperLimit	KEYWORD2
 getVoltage	KEYWORD2
 getVolume	KEYWORD2
@@ -1007,6 +1011,7 @@ gravity	KEYWORD2
 gray_linear	KEYWORD2
 gyro	KEYWORD2
 gyro_raw	KEYWORD2
+halt	KEYWORD2
 halt_card	KEYWORD2
 halve	KEYWORD2
 hardware_reset	KEYWORD2
@@ -1063,6 +1068,7 @@ isPlaying	KEYWORD2
 isPositionReached	KEYWORD2
 isPowered	KEYWORD2
 isReady	KEYWORD2
+isRunning	KEYWORD2
 isShutdown	KEYWORD2
 isStalled	KEYWORD2
 isStandstill	KEYWORD2
@@ -1602,6 +1608,7 @@ setCurrent	KEYWORD2
 setCurrentDelay	KEYWORD2
 setCurrentScale	KEYWORD2
 setDataRate	KEYWORD2
+setDate	KEYWORD2
 setDatetime	KEYWORD2
 setDcstep	KEYWORD2
 setDeemphasis	KEYWORD2
@@ -1641,6 +1648,7 @@ setHighPassOutput	KEYWORD2
 setHighThresholdRaw	KEYWORD2
 setHighVelocityThreshold	KEYWORD2
 setHoldCurrent	KEYWORD2
+setHourMode	KEYWORD2
 setHysteresis	KEYWORD2
 setIndexOutput	KEYWORD2
 setInput	KEYWORD2
@@ -1740,6 +1748,7 @@ setSoftRamp	KEYWORD2
 setSpeakerMode	KEYWORD2
 setSpeakerVolume	KEYWORD2
 setSpeed	KEYWORD2
+setSquareWave	KEYWORD2
 setStallThreshold	KEYWORD2
 setStallguardFilter	KEYWORD2
 setStealthchopThreshold	KEYWORD2
@@ -1753,6 +1762,7 @@ setThermalRegulation	KEYWORD2
 setThermostatMode	KEYWORD2
 setThresholdDelay	KEYWORD2
 setThresholds	KEYWORD2
+setTime	KEYWORD2
 setTimeOffsets	KEYWORD2
 setTimingBudget	KEYWORD2
 setTone	KEYWORD2
@@ -3083,6 +3093,7 @@ QUEUE_2	LITERAL1
 QUEUE_4	LITERAL1
 RAM_BANKS	LITERAL1
 RAM_COLUMNS	LITERAL1
+RAM_SIZE	LITERAL1
 RANGE_STATUS_VALID	LITERAL1
 RED	LITERAL1
 REF_OFF_ADC_ON	LITERAL1
