@@ -560,7 +560,7 @@ static constexpr ChipEntry kChips[] = {
     {"sps30", nullptr, true, false, kAddr_sps30, 1, nullptr},
     {"mlx90632", nullptr, false, false, kAddr_mlx90632, 2, nullptr},
     {"mlx90640", nullptr, false, false, kAddr_mlx90640, 1, nullptr},
-    {"tea5767", nullptr, true, false, kAddr_tea5767, 1, nullptr},
+    {"tea5767", "tea5767", true, false, kAddr_tea5767, 1, nullptr},
 };
 static constexpr size_t kChipCount = 196;
 
