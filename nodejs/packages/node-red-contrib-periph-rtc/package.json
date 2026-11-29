@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-rtc",
   "version": "1.6.0",
-  "description": "Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS3231, PCF85063A, PCF8523",
+  "description": "Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS1371, DS3231, PCF85063A, PCF8523",
   "keywords": [
     "node-red",
     "rtc",
@@ -14,13 +14,15 @@
     "pcf85063a",
     "pcf8523",
     "bq32000",
-    "ds1307"
+    "ds1307",
+    "ds1371"
   ],
   "node-red": {
     "version": ">=3.0.0",
     "nodes": {
       "bq32000": "nodes/bq32000/bq32000.js",
       "ds1307": "nodes/ds1307/ds1307.js",
+      "ds1371": "nodes/ds1371/ds1371.js",
       "ds3231": "nodes/ds3231/ds3231.js",
       "pcf85063a": "nodes/pcf85063a/pcf85063a.js",
       "pcf8523": "nodes/pcf8523/pcf8523.js"

@@ -205,7 +205,7 @@ var registry = []Chip{
 	{ID: "ds1307", Driver: "ds1307", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68}, Probe: nil},
 	{ID: "scd40", Driver: "scd40", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x62}, Probe: nil},
 	{ID: "vcnl4200", Driver: "vcnl4200", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x51}, Probe: &IdProbe{Register: 0x0E, RegBytes: 1, Length: 2, LittleEndian: true, Mask: 0xF0FF, Expected: []uint32{0x1058}}},
-	{ID: "ds1371", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68}, Probe: nil},
+	{ID: "ds1371", Driver: "ds1371", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68}, Probe: nil},
 	{ID: "scd41", Driver: "", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x62}, Probe: nil},
 	{ID: "max31341", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x69}, Probe: &IdProbe{Register: 0x59, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xF0, Expected: []uint32{0x10}}},
 	{ID: "veml6075", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x10}, Probe: &IdProbe{Register: 0x0C, RegBytes: 1, Length: 2, LittleEndian: true, Mask: 0x0FFF, Expected: []uint32{0x0026}}},

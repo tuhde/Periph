@@ -100,6 +100,7 @@ Each chip exposes two classes:
 | DRV2605 | Motor driver | Haptic driver |
 | DRV8830 | Motor driver | Low-voltage motor driver |
 | DS1307 | RTC | Real-time clock |
+| DS1371 | RTC | Binary counter clock |
 | DS1881 | ADC/DAC | Dual audio potentiometer |
 | DS3231 | RTC | Extremely accurate I2C RTC/TCXO/crystal |
 | DS3502 | ADC/DAC | Digital potentiometer |

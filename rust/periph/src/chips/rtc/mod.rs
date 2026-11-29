@@ -29,3 +29,9 @@ pub mod ds1307;
 pub use ds1307::{
     Ds1307Minimal, Ds1307Full, Ds1307Error, DateTime as Ds1307DateTime, SquareWave as Ds1307SquareWave,
 };
+pub mod ds1371;
+pub use ds1371::{
+    Ds1371Minimal, Ds1371Full, Ds1371Error, DateTime as Ds1371DateTime, SquareWave as Ds1371SquareWave,
+    SOURCE_ALARM as DS1371_SOURCE_ALARM, SOURCE_WATCHDOG as DS1371_SOURCE_WATCHDOG,
+    STATUS_ALARM as DS1371_STATUS_ALARM, STATUS_OSC_STOP as DS1371_STATUS_OSC_STOP,
+};

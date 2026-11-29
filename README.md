@@ -159,7 +159,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | DRV2605 | Haptic driver (ERM/LRA) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DRV8830 | DC motor driver (H-bridge) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DS1307 | Real-time clock (I²C, 56-byte battery-backed RAM, square-wave output) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| DS1371 | 32-bit binary counter clock with alarm/watchdog counter (I²C) | | | | | | | | |
+| DS1371 | 32-bit binary counter clock with alarm/watchdog counter (I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DS1881 | Digital potentiometer (dual audio taper) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DS3231 | Real-time clock (TCXO) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | DS3502 | Digital potentiometer (7-bit, nonvolatile, high-voltage) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

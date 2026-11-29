@@ -549,7 +549,7 @@ CHIPS = (
     {"id": "vcnl4200", "driver": "vcnl4200", "write_sensitive": False, "aliased": False,
      "addresses": (0x51,),
      "probe": {"register": 0x0E, "reg_bytes": 1, "length": 2, "byte_order": "little", "mask": 0xF0FF, "expected": (0x1058,)}},
-    {"id": "ds1371", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "ds1371", "driver": "ds1371", "write_sensitive": False, "aliased": False,
      "addresses": (0x68,),
      "probe": None},
     {"id": "scd41", "driver": None, "write_sensitive": True, "aliased": False,
