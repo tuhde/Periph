@@ -125,3 +125,186 @@ func (d *DS1307Minimal) SetDatetime(year, month, day, weekday, hour, minute, sec
 		ds1307DateBytes(year, month, day, weekday)...)
 	return d.conn.WriteReg(uint32(ds1307RegSeconds), buf)
 }
+
+// DS1307Full extends DS1307Minimal with clock halt/start, partial time and date access,
+// 12/24-hour mode, the square-wave / static output on SQW/OUT and the 56-byte battery-backed
+// RAM.
+type DS1307Full struct {
+	*DS1307Minimal
+}
+
+// NewDS1307Full creates a DS1307Full; see NewDS1307Minimal.
+func NewDS1307Full(conn connection.RegisterConnection) (*DS1307Full, error) {
+	m, err := NewDS1307Minimal(conn)
+	if err != nil {
+		return nil, err
+	}
+	return &DS1307Full{DS1307Minimal: m}, nil
+}
+
+func (d *DS1307Full) readReg(reg uint8) (uint8, error) {
+	b, err := d.conn.ReadReg(uint32(reg), 1)
+	if err != nil {
+		return 0, err
+	}
+	return b[0], nil
+}
+
+func (d *DS1307Full) writeReg(reg, val uint8) error {
+	return d.conn.WriteReg(uint32(reg), []byte{val})
+}
+
+// IsRunning reports whether the oscillator runs (SECONDS.CH = 0).
+func (d *DS1307Full) IsRunning() (bool, error) {
+	v, err := d.readReg(ds1307RegSeconds)
+	return v&ds1307SecondsCH == 0, err
+}
+
+// Halt stops the oscillator (CH = 1, keeping the seconds value); minimises the backup current.
+func (d *DS1307Full) Halt() error {
+	v, err := d.readReg(ds1307RegSeconds)
+	if err != nil {
+		return err
+	}
+	return d.writeReg(ds1307RegSeconds, v|ds1307SecondsCH)
+}
+
+// Start starts the oscillator (CH = 0, keeping the seconds value).
+func (d *DS1307Full) Start() error {
+	v, err := d.readReg(ds1307RegSeconds)
+	if err != nil {
+		return err
+	}
+	return d.writeReg(ds1307RegSeconds, v&^ds1307SecondsCH)
+}
+
+// Valid reports whether the clock holds a valid time (CH = 0). CH = 1 after the first power-up
+// or a lost backup supply; the chip gives no other sign of an earlier power loss.
+func (d *DS1307Full) Valid() (bool, error) {
+	return d.IsRunning()
+}
+
+// GetTime reads the time registers (0x00-0x02); hour is 0-23.
+func (d *DS1307Full) GetTime() (hour, minute, second int, err error) {
+	raw, err := d.conn.ReadReg(uint32(ds1307RegSeconds), 3)
+	if err != nil {
+		return
+	}
+	return ds1307DecodeHour(raw[2]), bcdToInt(raw[1] & 0x7F), bcdToInt(raw[0] & 0x7F), nil
+}
+
+// GetDate reads the date registers (0x03-0x06); weekday is 1=Monday..7=Sunday.
+func (d *DS1307Full) GetDate() (year, month, day, weekday int, err error) {
+	raw, err := d.conn.ReadReg(uint32(ds1307RegDay), 4)
+	if err != nil {
+		return
+	}
+	return 2000 + bcdToInt(raw[3]), bcdToInt(raw[2] & 0x1F), bcdToInt(raw[1] & 0x3F), int(raw[0] & 0x07), nil
+}
+
+// SetTime writes SECONDS, MINUTES and HOURS in one transaction, keeping CH (a halted clock
+// stays halted) and the current 12/24-hour mode. Returns ErrDS1307Argument (writing nothing) if
+// any field is out of range.
+func (d *DS1307Full) SetTime(hour, minute, second int) error {
+	if !ds1307TimeValid(hour, minute, second) {
+		return ErrDS1307Argument
+	}
+	cur, err := d.conn.ReadReg(uint32(ds1307RegSeconds), 3)
+	if err != nil {
+		return err
+	}
+	return d.conn.WriteReg(uint32(ds1307RegSeconds), []byte{
+		(cur[0] & ds1307SecondsCH) | intToBCD(second),
+		intToBCD(minute),
+		ds1307EncodeHour(hour, cur[2]&ds1307Hours12 != 0),
+	})
+}
+
+// SetDate writes DAY, DATE, MONTH and YEAR in one transaction (weekday 1=Monday..7=Sunday).
+// Returns ErrDS1307Argument (writing nothing) if any field is out of range.
+func (d *DS1307Full) SetDate(year, month, day, weekday int) error {
+	if !ds1307DateValid(year, month, day, weekday) {
+		return ErrDS1307Argument
+	}
+	return d.conn.WriteReg(uint32(ds1307RegDay), ds1307DateBytes(year, month, day, weekday))
+}
+
+// SetHourMode switches between 12-hour (true) and 24-hour (false) mode, re-entering the current
+// hour. GetDatetime and GetTime return 0-23 either way.
+func (d *DS1307Full) SetHourMode(hour12 bool) error {
+	raw, err := d.readReg(ds1307RegHours)
+	if err != nil {
+		return err
+	}
+	return d.writeReg(ds1307RegHours, ds1307EncodeHour(ds1307DecodeHour(raw), hour12))
+}
+
+// SetSquareWave enables the square wave on SQW/OUT at 1, 4096, 8192 or 32768 Hz; 0 clears SQWE
+// (the pin then follows OUT). Returns ErrDS1307Argument (writing nothing) for any other value.
+func (d *DS1307Full) SetSquareWave(frequencyHz int) error {
+	var rs uint8
+	switch frequencyHz {
+	case 0:
+	case 1:
+		rs = 0x00
+	case 4096:
+		rs = 0x01
+	case 8192:
+		rs = 0x02
+	case 32768:
+		rs = 0x03
+	default:
+		return ErrDS1307Argument
+	}
+	control, err := d.readReg(ds1307RegControl)
+	if err != nil {
+		return err
+	}
+	if frequencyHz == 0 {
+		return d.writeReg(ds1307RegControl, control&^ds1307ControlSQWE)
+	}
+	return d.writeReg(ds1307RegControl, (control&^ds1307ControlRS)|ds1307ControlSQWE|rs)
+}
+
+// SetOutput drives SQW/OUT as a static level (SQWE = 0, OUT = level): true releases the
+// open-drain pin (high via the pull-up), false pulls it low.
+func (d *DS1307Full) SetOutput(level bool) error {
+	control, err := d.readReg(ds1307RegControl)
+	if err != nil {
+		return err
+	}
+	control &^= ds1307ControlSQWE | ds1307ControlOut
+	if level {
+		control |= ds1307ControlOut
+	}
+	return d.writeReg(ds1307RegControl, control)
+}
+
+// GetControl reads the raw CONTROL byte (OUT bit 7, SQWE bit 4, RS bits 1:0).
+func (d *DS1307Full) GetControl() (uint8, error) {
+	return d.readReg(ds1307RegControl)
+}
+
+// ReadRAM reads length bytes of battery-backed SRAM starting at offset address 0-55 (register
+// 0x08 + address). Returns ErrDS1307Argument if the range is empty or outside the 56-byte RAM
+// (no wrap past offset 55).
+func (d *DS1307Full) ReadRAM(address, length int) ([]byte, error) {
+	if !ds1307RAMRange(address, length) {
+		return nil, ErrDS1307Argument
+	}
+	return d.conn.ReadReg(uint32(ds1307RegRAM)+uint32(address), length)
+}
+
+// WriteRAM writes data to battery-backed SRAM in one transaction starting at offset address
+// 0-55. Returns ErrDS1307Argument (writing nothing) if the range is empty or outside the 56-byte
+// RAM (no wrap past offset 55).
+func (d *DS1307Full) WriteRAM(address int, data []byte) error {
+	if !ds1307RAMRange(address, len(data)) {
+		return ErrDS1307Argument
+	}
+	return d.conn.WriteReg(uint32(ds1307RegRAM)+uint32(address), data)
+}
+
+func ds1307RAMRange(address, length int) bool {
+	return address >= 0 && address < DS1307RAMSize && length >= 1 && length <= DS1307RAMSize-address
+}
