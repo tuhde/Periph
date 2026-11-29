@@ -165,6 +165,10 @@
       "github:tuhde/Periph/python/periph/chips/comms/rfm9x.py"
     ],
     [
+      "periph/chips/comms/tea5767.py",
+      "github:tuhde/Periph/python/periph/chips/comms/tea5767.py"
+    ],
+    [
       "periph/chips/display/il0373.py",
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],
