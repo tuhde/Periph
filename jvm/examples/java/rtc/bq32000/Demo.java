@@ -1,8 +1,8 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.6.0
-//DEPS it.uhde:periph-java:1.6.0
+//DEPS it.uhde:periph-connection:1.6.1
+//DEPS it.uhde:periph-java:1.6.1
 
 // Backup clock: checks the oscillator-fail flag and seeds the clock from the host time on first
 // use, prints the time for 10 s, trims the oscillator by +12.2 ppm, outputs the 1 Hz calibration
