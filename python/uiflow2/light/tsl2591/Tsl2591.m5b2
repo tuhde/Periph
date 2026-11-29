@@ -1,0 +1,631 @@
+{
+  "category": "Tsl2591",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_TSL2591_LANGUAGES = {\n  \"CUSTOM_TSL2591_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_TSL2591_READ\": {\n    \"en\": \"%1 illuminance (lx)\"\n  },\n  \"CUSTOM_TSL2591_CH0\": {\n    \"en\": \"%1 channel 0 count (visible + IR)\"\n  },\n  \"CUSTOM_TSL2591_CH1\": {\n    \"en\": \"%1 channel 1 count (IR)\"\n  },\n  \"CUSTOM_TSL2591_SET_GAIN\": {\n    \"en\": \"%1 set gain (0 low, 1 medium, 2 high, 3 max) %2\"\n  },\n  \"CUSTOM_TSL2591_GET_GAIN\": {\n    \"en\": \"%1 gain (0 low, 1 medium, 2 high, 3 max)\"\n  },\n  \"CUSTOM_TSL2591_SET_INTEGRATION_TIME\": {\n    \"en\": \"%1 set integration time (0–5 = 100–600 ms) %2\"\n  },\n  \"CUSTOM_TSL2591_GET_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time setting (0–5)\"\n  },\n  \"CUSTOM_TSL2591_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time (s)\"\n  },\n  \"CUSTOM_TSL2591_AUTO_GAIN\": {\n    \"en\": \"%1 auto-gain → gain (0–3)\"\n  },\n  \"CUSTOM_TSL2591_ENABLE\": {\n    \"en\": \"%1 power up\"\n  },\n  \"CUSTOM_TSL2591_DISABLE\": {\n    \"en\": \"%1 power down\"\n  },\n  \"CUSTOM_TSL2591_DATA_VALID\": {\n    \"en\": \"%1 data valid\"\n  },\n  \"CUSTOM_TSL2591_SET_THRESHOLDS\": {\n    \"en\": \"%1 threshold window (ch0 counts) low %2 high %3\"\n  },\n  \"CUSTOM_TSL2591_SET_NO_PERSIST_THRESHOLDS\": {\n    \"en\": \"%1 no-persist window (ch0 counts) low %2 high %3\"\n  },\n  \"CUSTOM_TSL2591_SET_PERSISTENCE\": {\n    \"en\": \"%1 set persistence (cycles 0–60) %2\"\n  },\n  \"CUSTOM_TSL2591_SET_SLEEP_AFTER_INTERRUPT\": {\n    \"en\": \"%1 sleep after interrupt (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_TSL2591_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt (1 ALS, 2 no-persist, 3 both) %2\"\n  },\n  \"CUSTOM_TSL2591_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt (1 ALS, 2 no-persist, 3 both) %2\"\n  },\n  \"CUSTOM_TSL2591_FORCE_INTERRUPT\": {\n    \"en\": \"%1 force interrupt\"\n  },\n  \"CUSTOM_TSL2591_CLEAR_INTERRUPT\": {\n    \"en\": \"%1 clear interrupt (0 ALS, 1 no-persist, 2 both) %2\"\n  },\n  \"CUSTOM_TSL2591_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt (1 ALS, 2 no-persist, 3 both)\"\n  },\n  \"CUSTOM_TSL2591_AINT\": {\n    \"en\": \"%1 ALS interrupt pending\"\n  },\n  \"CUSTOM_TSL2591_NPINTR\": {\n    \"en\": \"%1 no-persist interrupt pending\"\n  },\n  \"CUSTOM_TSL2591_DEVICE_ID\": {\n    \"en\": \"%1 device ID\"\n  },\n  \"CUSTOM_TSL2591_RESET\": {\n    \"en\": \"%1 reset\"\n  },\n  \"CUSTOM_TSL2591_LUX_FROM_RAW\": {\n    \"en\": \"%1 lux from ch0 %2 ch1 %3 gain (0–3) %4 integration (0–5) %5\"\n  }\n};\n\nconst initType = 'custom_tsl2591_init';\nBlockly.BlockRegExpList['custom_tsl2591'] = {\n  regexp: new RegExp(/^custom_tsl2591_/),\n  code: \"from Tsl2591 import Tsl2591\",\n  initBlockType: initType,\n  categoryId: 'custom_tsl2591',\n}\nBlockly.utils.registerLanguages(CUSTOM_TSL2591_LANGUAGES)\n\nBlockly.Msg.CUSTOM_TSL2591_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_TSL2591 = 'Tsl2591'\n\nBlockly.utils.getcustom_tsl2591Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['tsl2591_0', 'tsl2591_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_tsl2591_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_tsl2591Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'tsl2591_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Tsl2591(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_ch0\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_CH0,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_ch0\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.ch0()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_ch1\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_CH1,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_ch1\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.ch1()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_gain\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_GAIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'gain'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_gain\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var gain = Blockly.Python.valueToCode(block, 'gain', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_gain(${gain})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_get_gain\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_GET_GAIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_get_gain\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_gain()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'atime'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var atime = Blockly.Python.valueToCode(block, 'atime', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_integration_time(${atime})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_get_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_GET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_get_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_auto_gain\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_AUTO_GAIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_auto_gain\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.auto_gain()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_enable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_ENABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_enable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.enable()\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_disable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_DISABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_disable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable()\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_data_valid\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_DATA_VALID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_data_valid\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_valid()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_thresholds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_THRESHOLDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_thresholds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_thresholds(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_no_persist_thresholds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_NO_PERSIST_THRESHOLDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_no_persist_thresholds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_no_persist_thresholds(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_persistence\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_PERSISTENCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'cycles'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_persistence\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var cycles = Blockly.Python.valueToCode(block, 'cycles', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_persistence(${cycles})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_set_sleep_after_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_SET_SLEEP_AFTER_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_set_sleep_after_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_sleep_after_interrupt(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_force_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_FORCE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_force_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.force_interrupt()\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_clear_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_CLEAR_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'which'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_clear_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var which = Blockly.Python.valueToCode(block, 'which', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.clear_interrupt(${which})\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_aint\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_AINT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_aint\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.aint()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_npintr\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_NPINTR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_npintr\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.npintr()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_device_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_DEVICE_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_device_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.device_id()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tsl2591_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset()\\n`\n}\n\nBlockly.Blocks[\"custom_tsl2591_lux_from_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TSL2591_LUX_FROM_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tsl2591Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ch0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'ch1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'gain'\n        },\n        {\n          'type': 'input_value',\n          'name': 'atime'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tsl2591_lux_from_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ch0 = Blockly.Python.valueToCode(block, 'ch0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var ch1 = Blockly.Python.valueToCode(block, 'ch1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var gain = Blockly.Python.valueToCode(block, 'gain', Blockly.Python.ORDER_FUNCTION_CALL);\n  var atime = Blockly.Python.valueToCode(block, 'atime', Blockly.Python.ORDER_FUNCTION_CALL);\n  return [`${varname}.lux_from_raw(${ch0}, ${ch1}, ${gain}, ${atime})`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"Tsl2591\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_tsl2591\">\n<title text=\"Tsl2591\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_tsl2591_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">41</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_read\"/><block type=\"custom_tsl2591_ch0\"/><block type=\"custom_tsl2591_ch1\"/><block type=\"custom_tsl2591_set_gain\">\n  <value name=\"gain\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_get_gain\"/><block type=\"custom_tsl2591_set_integration_time\">\n  <value name=\"atime\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_get_integration_time\"/><block type=\"custom_tsl2591_integration_time\"/><block type=\"custom_tsl2591_auto_gain\"/><block type=\"custom_tsl2591_enable\"/><block type=\"custom_tsl2591_disable\"/><block type=\"custom_tsl2591_data_valid\"/><block type=\"custom_tsl2591_set_thresholds\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">65535</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_set_no_persist_thresholds\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">65535</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_set_persistence\">\n  <value name=\"cycles\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_set_sleep_after_interrupt\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">3</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_force_interrupt\"/><block type=\"custom_tsl2591_clear_interrupt\">\n  <value name=\"which\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tsl2591_poll_interrupt\"/><block type=\"custom_tsl2591_aint\"/><block type=\"custom_tsl2591_npintr\"/><block type=\"custom_tsl2591_device_id\"/><block type=\"custom_tsl2591_reset\"/><block type=\"custom_tsl2591_lux_from_raw\">\n  <value name=\"ch0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"ch1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"gain\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"atime\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_tsl2591",
+    "block_type": [
+      "custom_tsl2591___init__",
+      "custom_tsl2591_read",
+      "custom_tsl2591_ch0",
+      "custom_tsl2591_ch1",
+      "custom_tsl2591_set_gain",
+      "custom_tsl2591_get_gain",
+      "custom_tsl2591_set_integration_time",
+      "custom_tsl2591_get_integration_time",
+      "custom_tsl2591_integration_time",
+      "custom_tsl2591_auto_gain",
+      "custom_tsl2591_enable",
+      "custom_tsl2591_disable",
+      "custom_tsl2591_data_valid",
+      "custom_tsl2591_set_thresholds",
+      "custom_tsl2591_set_no_persist_thresholds",
+      "custom_tsl2591_set_persistence",
+      "custom_tsl2591_set_sleep_after_interrupt",
+      "custom_tsl2591_enable_interrupt",
+      "custom_tsl2591_disable_interrupt",
+      "custom_tsl2591_force_interrupt",
+      "custom_tsl2591_clear_interrupt",
+      "custom_tsl2591_poll_interrupt",
+      "custom_tsl2591_aint",
+      "custom_tsl2591_npintr",
+      "custom_tsl2591_device_id",
+      "custom_tsl2591_reset",
+      "custom_tsl2591_lux_from_raw"
+    ]
+  },
+  "data": {
+    "name": "Tsl2591",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Tsl2591",
+      "time": "2026-11-29",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.tsl2591 import TSL2591Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "41",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = TSL2591Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 illuminance (lx)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read()",
+        "ast_return": {
+          "code": "self._driver.read()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "ch0",
+        "note": {},
+        "label": {
+          "en": "%1 channel 0 count (visible + IR)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()[0]",
+        "ast_return": {
+          "code": "self._driver.read_raw()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "ch1",
+        "note": {},
+        "label": {
+          "en": "%1 channel 1 count (IR)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()[1]",
+        "ast_return": {
+          "code": "self._driver.read_raw()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_gain",
+        "note": {},
+        "label": {
+          "en": "%1 set gain (0 low, 1 medium, 2 high, 3 max) %2"
+        },
+        "params": [
+          {
+            "name": "gain",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_gain(gain << 4)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_gain",
+        "note": {},
+        "label": {
+          "en": "%1 gain (0 low, 1 medium, 2 high, 3 max)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_gain() >> 4",
+        "ast_return": {
+          "code": "self._driver.get_gain() >> 4",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 set integration time (0–5 = 100–600 ms) %2"
+        },
+        "params": [
+          {
+            "name": "atime",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "5",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_integration_time(atime)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time setting (0–5)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_integration_time()",
+        "ast_return": {
+          "code": "self._driver.get_integration_time()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time (s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.integration_time()",
+        "ast_return": {
+          "code": "self._driver.integration_time()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "auto_gain",
+        "note": {},
+        "label": {
+          "en": "%1 auto-gain → gain (0–3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.auto_gain() >> 4",
+        "ast_return": {
+          "code": "self._driver.auto_gain() >> 4",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable",
+        "note": {},
+        "label": {
+          "en": "%1 power up"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.enable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable",
+        "note": {},
+        "label": {
+          "en": "%1 power down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_valid",
+        "note": {},
+        "label": {
+          "en": "%1 data valid"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_valid()",
+        "ast_return": {
+          "code": "self._driver.data_valid()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_thresholds",
+        "note": {},
+        "label": {
+          "en": "%1 threshold window (ch0 counts) low %2 high %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "high",
+            "type": "int",
+            "default": "65535",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_thresholds(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_no_persist_thresholds",
+        "note": {},
+        "label": {
+          "en": "%1 no-persist window (ch0 counts) low %2 high %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "high",
+            "type": "int",
+            "default": "65535",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_thresholds(low, high, no_persist=True)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_persistence",
+        "note": {},
+        "label": {
+          "en": "%1 set persistence (cycles 0–60) %2"
+        },
+        "params": [
+          {
+            "name": "cycles",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "60",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_persistence(cycles)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_sleep_after_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 sleep after interrupt (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_sleep_after_interrupt(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt (1 ALS, 2 no-persist, 3 both) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source << 4)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt (1 ALS, 2 no-persist, 3 both) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "3",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source << 4)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "force_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 force interrupt"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.force_interrupt()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 clear interrupt (0 ALS, 1 no-persist, 2 both) %2"
+        },
+        "params": [
+          {
+            "name": "which",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.clear_interrupt(no_persist=which == 1, both=which == 2)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt (1 ALS, 2 no-persist, 3 both)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt() >> 4",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt() >> 4",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "aint",
+        "note": {},
+        "label": {
+          "en": "%1 ALS interrupt pending"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.status()['aint']",
+        "ast_return": {
+          "code": "self._driver.status()['aint']",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "npintr",
+        "note": {},
+        "label": {
+          "en": "%1 no-persist interrupt pending"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.status()['npintr']",
+        "ast_return": {
+          "code": "self._driver.status()['npintr']",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "device_id",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.device_id()",
+        "ast_return": {
+          "code": "self._driver.device_id()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset",
+        "note": {},
+        "label": {
+          "en": "%1 reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "lux_from_raw",
+        "note": {},
+        "label": {
+          "en": "%1 lux from ch0 %2 ch1 %3 gain (0–3) %4 integration (0–5) %5"
+        },
+        "params": [
+          {
+            "name": "ch0",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "ch1",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "gain",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "0"
+          },
+          {
+            "name": "atime",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "5",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.lux_from_raw(ch0, ch1, gain << 4, atime)",
+        "ast_return": {
+          "code": "self._driver.lux_from_raw(ch0, ch1, gain << 4, atime)",
+          "id": "float"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "tsl2591"
+  },
+  "pyCode": "\"\"\"\nfile     Tsl2591\ntime     2026-11-29\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.tsl2591 import TSL2591Full\n\n\nclass Tsl2591:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 41):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '41'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = TSL2591Full(connection)\n\n    def read(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 illuminance (lx)'\n        \"\"\"\n        return self._driver.read()\n\n    def ch0(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 channel 0 count (visible + IR)'\n        \"\"\"\n        return self._driver.read_raw()[0]\n\n    def ch1(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 channel 1 count (IR)'\n        \"\"\"\n        return self._driver.read_raw()[1]\n\n    def set_gain(self, gain: int):\n        \"\"\"\n        label:\n            en: '%1 set gain (0 low, 1 medium, 2 high, 3 max) %2'\n        params:\n            gain:\n                name: gain\n                type: int\n                default: '1'\n                field: number\n                max: '3'\n                min: '0'\n        \"\"\"\n        self._driver.set_gain(gain << 4)\n\n    def get_gain(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 gain (0 low, 1 medium, 2 high, 3 max)'\n        \"\"\"\n        return self._driver.get_gain() >> 4\n\n    def set_integration_time(self, atime: int):\n        \"\"\"\n        label:\n            en: '%1 set integration time (0–5 = 100–600 ms) %2'\n        params:\n            atime:\n                name: atime\n                type: int\n                default: '0'\n                field: number\n                max: '5'\n                min: '0'\n        \"\"\"\n        self._driver.set_integration_time(atime)\n\n    def get_integration_time(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 integration time setting (0–5)'\n        \"\"\"\n        return self._driver.get_integration_time()\n\n    def integration_time(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 integration time (s)'\n        \"\"\"\n        return self._driver.integration_time()\n\n    def auto_gain(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 auto-gain → gain (0–3)'\n        \"\"\"\n        return self._driver.auto_gain() >> 4\n\n    def enable(self):\n        \"\"\"\n        label:\n            en: '%1 power up'\n        \"\"\"\n        self._driver.enable()\n\n    def disable(self):\n        \"\"\"\n        label:\n            en: '%1 power down'\n        \"\"\"\n        self._driver.disable()\n\n    def data_valid(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data valid'\n        \"\"\"\n        return self._driver.data_valid()\n\n    def set_thresholds(self, low: int, high: int):\n        \"\"\"\n        label:\n            en: '%1 threshold window (ch0 counts) low %2 high %3'\n        params:\n            low:\n                name: low\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            high:\n                name: high\n                type: int\n                default: '65535'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_thresholds(low, high)\n\n    def set_no_persist_thresholds(self, low: int, high: int):\n        \"\"\"\n        label:\n            en: '%1 no-persist window (ch0 counts) low %2 high %3'\n        params:\n            low:\n                name: low\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            high:\n                name: high\n                type: int\n                default: '65535'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_thresholds(low, high, no_persist=True)\n\n    def set_persistence(self, cycles: int):\n        \"\"\"\n        label:\n            en: '%1 set persistence (cycles 0–60) %2'\n        params:\n            cycles:\n                name: cycles\n                type: int\n                default: '0'\n                field: number\n                max: '60'\n                min: '0'\n        \"\"\"\n        self._driver.set_persistence(cycles)\n\n    def set_sleep_after_interrupt(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 sleep after interrupt (0 off, 1 on) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_sleep_after_interrupt(bool(enabled))\n\n    def enable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt (1 ALS, 2 no-persist, 3 both) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                max: '3'\n                min: '1'\n        \"\"\"\n        self._driver.enable_interrupt(source << 4)\n\n    def disable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt (1 ALS, 2 no-persist, 3 both) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '3'\n                field: number\n                max: '3'\n                min: '1'\n        \"\"\"\n        self._driver.disable_interrupt(source << 4)\n\n    def force_interrupt(self):\n        \"\"\"\n        label:\n            en: '%1 force interrupt'\n        \"\"\"\n        self._driver.force_interrupt()\n\n    def clear_interrupt(self, which: int):\n        \"\"\"\n        label:\n            en: '%1 clear interrupt (0 ALS, 1 no-persist, 2 both) %2'\n        params:\n            which:\n                name: which\n                type: int\n                default: '2'\n                field: number\n                max: '2'\n                min: '0'\n        \"\"\"\n        self._driver.clear_interrupt(no_persist=which == 1, both=which == 2)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt (1 ALS, 2 no-persist, 3 both)'\n        \"\"\"\n        return self._driver.poll_interrupt() >> 4\n\n    def aint(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 ALS interrupt pending'\n        \"\"\"\n        return self._driver.status()['aint']\n\n    def npintr(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 no-persist interrupt pending'\n        \"\"\"\n        return self._driver.status()['npintr']\n\n    def device_id(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.device_id()\n\n    def reset(self):\n        \"\"\"\n        label:\n            en: '%1 reset'\n        \"\"\"\n        self._driver.reset()\n\n    def lux_from_raw(self, ch0: int, ch1: int, gain: int, atime: int) -> float:\n        \"\"\"\n        label:\n            en: '%1 lux from ch0 %2 ch1 %3 gain (0–3) %4 integration (0–5) %5'\n        params:\n            ch0:\n                name: ch0\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            ch1:\n                name: ch1\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            gain:\n                name: gain\n                type: int\n                default: '1'\n                field: number\n                max: '3'\n                min: '0'\n            atime:\n                name: atime\n                type: int\n                default: '0'\n                field: number\n                max: '5'\n                min: '0'\n        \"\"\"\n        return self._driver.lux_from_raw(ch0, ch1, gain << 4, atime)\n",
+  "version": "alpha2"
+}

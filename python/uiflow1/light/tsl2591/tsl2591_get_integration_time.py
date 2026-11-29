@@ -1,0 +1,1 @@
+_periph_tsl2591.get_integration_time()

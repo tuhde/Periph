@@ -1,0 +1,372 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "tsl2591_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init TSL2591",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_read",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 illuminance (lx)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_ch0",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 channel 0 count (visible + IR)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_ch1",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 channel 1 count (IR)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_gain",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 set gain (0 low, 1 medium, 2 high, 3 max)",
+          "type": "label"
+        },
+        {
+          "name": "_gain",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_get_gain",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 gain (0 low, 1 medium, 2 high, 3 max)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 set integration time (0–5 = 100–600 ms)",
+          "type": "label"
+        },
+        {
+          "name": "_atime",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_get_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 integration time setting (0–5)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 integration time (s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_auto_gain",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 auto-gain → gain (0–3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_enable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 power up",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_disable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 power down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_data_valid",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 data valid",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_thresholds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 set threshold window, low",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "high",
+          "type": "label"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_no_persist_thresholds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 set no-persist window, low",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "high",
+          "type": "label"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_persistence",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 set persistence (cycles 0–60)",
+          "type": "label"
+        },
+        {
+          "name": "_cycles",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_set_sleep_after_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 sleep after interrupt (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 enable interrupt (1 ALS, 2 no-persist, 3 both)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 disable interrupt (1 ALS, 2 no-persist, 3 both)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_force_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 force interrupt",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_clear_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 clear interrupt (0 ALS, 1 no-persist, 2 both)",
+          "type": "label"
+        },
+        {
+          "name": "_which",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 poll interrupt (1 ALS, 2 no-persist, 3 both)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_aint",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 ALS interrupt pending",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_npintr",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 no-persist interrupt pending",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_device_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 device ID",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TSL2591 reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tsl2591_lux_from_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "TSL2591 lux from ch0",
+          "type": "label"
+        },
+        {
+          "name": "_ch0",
+          "type": "number"
+        },
+        {
+          "name": "ch1",
+          "type": "label"
+        },
+        {
+          "name": "_ch1",
+          "type": "number"
+        },
+        {
+          "name": "gain (0–3)",
+          "type": "label"
+        },
+        {
+          "name": "_gain",
+          "type": "number"
+        },
+        {
+          "name": "integration (0–5)",
+          "type": "label"
+        },
+        {
+          "name": "_atime",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}
