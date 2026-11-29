@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO_ROOT / 'conformance'))
 import _sigrok_conformance as sc  # noqa: E402
 
 TIMING_CONF = REPO_ROOT / 'specs' / 'rtc' / 'ds1307_timing.conf'
-DECODER_ID = 'ds1307'
+DECODER_ID = 'periph_ds1307'
 
 CHECKS = {}
 

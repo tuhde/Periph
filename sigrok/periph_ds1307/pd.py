@@ -123,8 +123,8 @@ def _with_short(strings):
 
 class Decoder(srd.Decoder):
     api_version = 3
-    id = 'ds1307'
-    name = 'DS1307'
+    id = 'periph_ds1307'
+    name = 'DS1307 (Periph)'
     longname = 'Maxim DS1307 real-time clock'
     desc = 'Decode DS1307 I2C register read/write transactions.'
     license = 'gplv2+'

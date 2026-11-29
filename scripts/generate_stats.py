@@ -489,7 +489,8 @@ def gather_sigrok():
                 for f in iter_files(chip_dir, {"py"}):
                     add(lang, None, category, chip, "source", count_lines(f))
             continue
-        category, chip = lookup_chip(entry.name)
+        # A decoder whose name libsigrokdecode already ships is prefixed periph_.
+        category, chip = lookup_chip(entry.name.removeprefix("periph_"))
         for f in iter_files(entry, {"py"}):
             add(lang, None, category, chip, "source", count_lines(f))
 
