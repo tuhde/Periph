@@ -657,6 +657,10 @@
       "github:tuhde/Periph/python/periph/chips/rtc/bq32000.py"
     ],
     [
+      "periph/chips/rtc/ds1307.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/ds1307.py"
+    ],
+    [
       "periph/chips/rtc/ds3231.py",
       "github:tuhde/Periph/python/periph/chips/rtc/ds3231.py"
     ],

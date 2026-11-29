@@ -149,3 +149,186 @@ class DS1307Minimal:
         buf = bytes([_int_to_bcd(second), _int_to_bcd(minute), _int_to_bcd(hour)]) \
             + _date_bytes(year, month, day, weekday)
         self._connection.write_reg(_REG_SECONDS, buf)
+
+
+class DS1307Full(DS1307Minimal):
+    """DS1307 full interface — extends Minimal with clock halt/start, partial
+    time and date access, 12/24-hour mode, the square-wave / static output on
+    SQW/OUT and the 56-byte battery-backed RAM.
+
+    Args:
+        connection: RegisterConnection (I²C) pointing at the device.
+    """
+
+    def _read_reg(self, reg):
+        return self._connection.read_reg(reg, 1)[0]
+
+    def _write_reg(self, reg, value):
+        self._connection.write_reg(reg, bytes([value & 0xFF]))
+
+    def is_running(self):
+        """Report whether the oscillator runs.
+
+        Returns:
+            bool: True when SECONDS.CH = 0.
+        """
+        return not self._read_reg(_REG_SECONDS) & _SECONDS_CH
+
+    def halt(self):
+        """Stop the oscillator (CH = 1, keeping the seconds value).
+
+        Minimises the backup current while the clock is not needed.
+        """
+        self._write_reg(_REG_SECONDS, self._read_reg(_REG_SECONDS) | _SECONDS_CH)
+
+    def start(self):
+        """Start the oscillator (CH = 0, keeping the seconds value)."""
+        self._write_reg(_REG_SECONDS, self._read_reg(_REG_SECONDS) & ~_SECONDS_CH)
+
+    def valid(self):
+        """Report whether the clock holds a valid time.
+
+        CH = 1 after the first power-up or a lost backup supply; the chip gives
+        no other sign of an earlier power loss.
+
+        Returns:
+            bool: True when CH = 0.
+        """
+        return self.is_running()
+
+    def get_time(self):
+        """Read the time registers (0x00-0x02).
+
+        Returns:
+            tuple: (hour, minute, second); hour is 0-23.
+        """
+        return _decode_time(self._connection.read_reg(_REG_SECONDS, 3))
+
+    def get_date(self):
+        """Read the date registers (0x03-0x06).
+
+        Returns:
+            tuple: (year, month, day, weekday); weekday is 1=Monday..7=Sunday.
+        """
+        return _decode_date(self._connection.read_reg(_REG_DAY, 4))
+
+    def set_time(self, hour, minute, second):
+        """Write SECONDS, MINUTES and HOURS in one transaction.
+
+        Keeps CH (a halted clock stays halted) and the current 12/24-hour mode.
+
+        Args:
+            hour: 0-23.
+            minute: 0-59.
+            second: 0-59.
+
+        Raises:
+            ValueError: If any field is out of range.
+        """
+        _check_time(hour, minute, second)
+        cur = self._connection.read_reg(_REG_SECONDS, 3)
+        buf = bytes([
+            (cur[0] & _SECONDS_CH) | _int_to_bcd(second),
+            _int_to_bcd(minute),
+            _encode_hour(hour, bool(cur[2] & _HOURS_12)),
+        ])
+        self._connection.write_reg(_REG_SECONDS, buf)
+
+    def set_date(self, year, month, day, weekday):
+        """Write DAY, DATE, MONTH and YEAR in one transaction.
+
+        Args:
+            year: Full year, 2000-2099.
+            month: 1-12.
+            day: Day of month, 1-31.
+            weekday: ISO 8601 day of week, 1=Monday..7=Sunday.
+
+        Raises:
+            ValueError: If any field is out of range.
+        """
+        _check_date(year, month, day, weekday)
+        self._connection.write_reg(_REG_DAY, _date_bytes(year, month, day, weekday))
+
+    def set_hour_mode(self, hour12):
+        """Switch between 12- and 24-hour mode, re-entering the current hour.
+
+        get_datetime() and get_time() always return 0-23 either way.
+
+        Args:
+            hour12: True selects 12-hour (AM/PM) mode, False 24-hour mode.
+        """
+        hour = _decode_hour(self._read_reg(_REG_HOURS))
+        self._write_reg(_REG_HOURS, _encode_hour(hour, bool(hour12)))
+
+    def set_square_wave(self, frequency_hz):
+        """Enable the square wave on SQW/OUT, or turn it off.
+
+        Args:
+            frequency_hz: 1, 4096, 8192 or 32768; None clears SQWE (the pin
+                then follows OUT).
+
+        Raises:
+            ValueError: If frequency_hz is not a supported rate or None.
+        """
+        control = self._read_reg(_REG_CONTROL)
+        if frequency_hz is None:
+            self._write_reg(_REG_CONTROL, control & ~_CONTROL_SQWE)
+            return
+        if frequency_hz not in _SQW_RATES:
+            raise ValueError("frequency_hz must be 1, 4096, 8192, 32768 or None")
+        control = (control & ~_CONTROL_RS) | _CONTROL_SQWE | _SQW_RATES[frequency_hz]
+        self._write_reg(_REG_CONTROL, control)
+
+    def set_output(self, level):
+        """Drive SQW/OUT as a static level (SQWE = 0, OUT = level).
+
+        Args:
+            level: True releases the open-drain pin (high via the pull-up),
+                False pulls it low.
+        """
+        control = self._read_reg(_REG_CONTROL) & ~(_CONTROL_SQWE | _CONTROL_OUT)
+        self._write_reg(_REG_CONTROL, control | (_CONTROL_OUT if level else 0))
+
+    def get_control(self):
+        """Read the CONTROL register.
+
+        Returns:
+            int: Raw CONTROL byte (OUT bit 7, SQWE bit 4, RS bits 1:0).
+        """
+        return self._read_reg(_REG_CONTROL)
+
+    def read_ram(self, address, length):
+        """Read battery-backed SRAM.
+
+        Args:
+            address: RAM offset 0-55 (register 0x08 + address).
+            length: Number of bytes, 1..56-address (no wrap past offset 55).
+
+        Returns:
+            bytes: The RAM contents.
+
+        Raises:
+            ValueError: If the range is outside the 56-byte RAM.
+        """
+        _check_ram(address, length)
+        return bytes(self._connection.read_reg(_REG_RAM + address, length))
+
+    def write_ram(self, address, data):
+        """Write battery-backed SRAM in one transaction.
+
+        Args:
+            address: RAM offset 0-55 (register 0x08 + address).
+            data: Bytes to write, 1..56-address of them (no wrap past offset 55).
+
+        Raises:
+            ValueError: If the range is outside the 56-byte RAM.
+        """
+        _check_ram(address, len(data))
+        self._connection.write_reg(_REG_RAM + address, bytes(data))
+
+
+def _check_ram(address, length):
+    if not 0 <= address < RAM_SIZE:
+        raise ValueError("address must be 0-55")
+    if not 1 <= length <= RAM_SIZE - address:
+        raise ValueError("length must be 1..56-address")
