@@ -43,3 +43,11 @@ pub use tsl2561::{
     calculate_lux as tsl2561_calculate_lux, Tsl2561Error, Tsl2561Full, Tsl2561Minimal, Tsl2561Package,
     TSL2561_I2C_ADDRESS, TSL2561_I2C_ADDRESS_GND, TSL2561_I2C_ADDRESS_VDD,
 };
+
+pub mod tsl2591;
+pub use tsl2591::{
+    calculate_lux as tsl2591_calculate_lux, saturation_count as tsl2591_saturation_count, Tsl2591Error,
+    Tsl2591Minimal, TSL2591_ATIME_100MS, TSL2591_ATIME_200MS, TSL2591_ATIME_300MS, TSL2591_ATIME_400MS,
+    TSL2591_ATIME_500MS, TSL2591_ATIME_600MS, TSL2591_DEVICE_ID, TSL2591_GAIN_HIGH, TSL2591_GAIN_LOW,
+    TSL2591_GAIN_MAX, TSL2591_GAIN_MEDIUM, TSL2591_I2C_ADDRESS,
+};
