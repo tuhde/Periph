@@ -2390,7 +2390,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "mcp7940n",
       "datasheet": "datasheets/rtc/mcp7940n.pdf"
     },
     {
