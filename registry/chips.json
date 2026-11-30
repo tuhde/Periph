@@ -2831,7 +2831,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "max31341",
       "datasheet": "datasheets/rtc/max31341.pdf"
     },
     {

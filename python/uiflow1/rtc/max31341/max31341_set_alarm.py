@@ -1,0 +1,1 @@
+_periph_max31341.set_alarm(int(${_index}), second=(None if ${_second} < 0 else int(${_second})), minute=(None if ${_minute} < 0 else int(${_minute})), hour=(None if ${_hour} < 0 else int(${_hour})), day=(None if ${_day} < 0 else int(${_day})), date=(None if ${_date} < 0 else int(${_date})))

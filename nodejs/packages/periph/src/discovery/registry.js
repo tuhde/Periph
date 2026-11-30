@@ -189,7 +189,7 @@ const CHIPS = [
     {"id":"vcnl4200","driver":"vcnl4200","writeSensitive":false,"aliased":false,"addresses":[81],"probe":{"register":14,"regBytes":1,"length":2,"order":"little","mask":61695,"expected":[4184]}},
     {"id":"ds1371","driver":"ds1371","writeSensitive":false,"aliased":false,"addresses":[104],"probe":null},
     {"id":"scd41","driver":"scd41","writeSensitive":true,"aliased":false,"addresses":[98],"probe":null},
-    {"id":"max31341","driver":null,"writeSensitive":false,"aliased":false,"addresses":[105],"probe":{"register":89,"regBytes":1,"length":1,"order":"big","mask":240,"expected":[16]}},
+    {"id":"max31341","driver":"max31341","writeSensitive":false,"aliased":false,"addresses":[105],"probe":{"register":89,"regBytes":1,"length":1,"order":"big","mask":240,"expected":[16]}},
     {"id":"veml6075","driver":null,"writeSensitive":false,"aliased":false,"addresses":[16],"probe":{"register":12,"regBytes":1,"length":2,"order":"little","mask":4095,"expected":[38]}},
     {"id":"sgp40","driver":null,"writeSensitive":true,"aliased":false,"addresses":[89],"probe":null},
     {"id":"isl29125","driver":"isl29125","writeSensitive":false,"aliased":false,"addresses":[68],"probe":{"register":0,"regBytes":1,"length":1,"order":"big","mask":255,"expected":[125]}},

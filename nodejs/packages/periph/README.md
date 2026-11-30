@@ -122,6 +122,7 @@ Each chip exposes two classes:
 | LSM303 | Accelerometer | `periph/src/chips/accelerometer/lsm303` |
 | LTC4151 | Power monitor | `periph/src/chips/power/ltc4151` |
 | MAX17048 | Power monitor | `periph/src/chips/power/max17048` |
+| MAX31341 | RTC | `periph/src/chips/rtc/max31341` |
 | MAX44009 | Light sensor | `periph/src/chips/light/max44009` |
 | MB85RC | Memory | `periph/src/chips/memory/mb85rc` |
 | MCP23008 | IO expander | `periph/src/chips/io_expander/mcp23008` |
