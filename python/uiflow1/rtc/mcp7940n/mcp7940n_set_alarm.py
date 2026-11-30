@@ -1,0 +1,1 @@
+_periph_mcp7940n.set_alarm(int(${_index}), second=int(${_second}), minute=int(${_minute}), hour=int(${_hour}), weekday=int(${_weekday}), date=int(${_date}), month=int(${_month}), match=("seconds", "minutes", "hours", "weekday", "date", None, None, "all")[int(${_match})], active_high=bool(${_active_high}))

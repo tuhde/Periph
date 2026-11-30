@@ -1,0 +1,1 @@
+_periph_mcp7940n.clear_alarm_flag(int(${_index}))

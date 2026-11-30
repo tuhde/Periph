@@ -697,6 +697,10 @@
       "github:tuhde/Periph/python/periph/chips/rtc/max31341.py"
     ],
     [
+      "periph/chips/rtc/mcp7940n.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/mcp7940n.py"
+    ],
+    [
       "periph/chips/rtc/pcf85063a.py",
       "github:tuhde/Periph/python/periph/chips/rtc/pcf85063a.py"
     ],

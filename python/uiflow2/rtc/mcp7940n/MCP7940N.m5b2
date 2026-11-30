@@ -1,0 +1,869 @@
+{
+  "category": "MCP7940N",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_MCP7940N_LANGUAGES = {\n  \"CUSTOM_MCP7940N_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_MCP7940N_GET_YEAR\": {\n    \"en\": \"%1 year\"\n  },\n  \"CUSTOM_MCP7940N_GET_MONTH\": {\n    \"en\": \"%1 month\"\n  },\n  \"CUSTOM_MCP7940N_GET_DAY\": {\n    \"en\": \"%1 day\"\n  },\n  \"CUSTOM_MCP7940N_GET_WEEKDAY\": {\n    \"en\": \"%1 weekday (0=Sun..6=Sat)\"\n  },\n  \"CUSTOM_MCP7940N_GET_HOUR\": {\n    \"en\": \"%1 hour\"\n  },\n  \"CUSTOM_MCP7940N_GET_MINUTE\": {\n    \"en\": \"%1 minute\"\n  },\n  \"CUSTOM_MCP7940N_GET_SECOND\": {\n    \"en\": \"%1 second\"\n  },\n  \"CUSTOM_MCP7940N_SET_DATETIME\": {\n    \"en\": \"%1 set date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8\"\n  },\n  \"CUSTOM_MCP7940N_OSCILLATOR_RUNNING\": {\n    \"en\": \"%1 oscillator running (OSCRUN)\"\n  },\n  \"CUSTOM_MCP7940N_START_OSCILLATOR\": {\n    \"en\": \"%1 start oscillator\"\n  },\n  \"CUSTOM_MCP7940N_STOP_OSCILLATOR\": {\n    \"en\": \"%1 stop oscillator\"\n  },\n  \"CUSTOM_MCP7940N_ENABLE_BATTERY\": {\n    \"en\": \"%1 battery backup (0/1) %2\"\n  },\n  \"CUSTOM_MCP7940N_POWER_FAILED\": {\n    \"en\": \"%1 power failed (PWRFAIL)\"\n  },\n  \"CUSTOM_MCP7940N_READ_POWER_FAIL_TIMES\": {\n    \"en\": \"%1 power-fail time-stamps (dict)\"\n  },\n  \"CUSTOM_MCP7940N_CLEAR_POWER_FAIL\": {\n    \"en\": \"%1 clear power fail\"\n  },\n  \"CUSTOM_MCP7940N_IS_LEAP_YEAR\": {\n    \"en\": \"%1 leap year\"\n  },\n  \"CUSTOM_MCP7940N_SET_ALARM\": {\n    \"en\": \"%1 set alarm (0/1) %2 match (0 sec, 1 min, 2 hour, 3 weekday, 4 date, 7 all) %3 second %4 minute %5 hour %6 weekday (0=Sun..6=Sat) %7 date %8 month %9 active high (0/1) %10\"\n  },\n  \"CUSTOM_MCP7940N_GET_ALARM\": {\n    \"en\": \"%1 alarm settings (dict) of alarm %2\"\n  },\n  \"CUSTOM_MCP7940N_DISABLE_ALARM\": {\n    \"en\": \"%1 disable alarm %2\"\n  },\n  \"CUSTOM_MCP7940N_ALARM_FLAG\": {\n    \"en\": \"%1 alarm flag of alarm %2\"\n  },\n  \"CUSTOM_MCP7940N_CLEAR_ALARM_FLAG\": {\n    \"en\": \"%1 clear alarm flag of alarm %2\"\n  },\n  \"CUSTOM_MCP7940N_SET_SQUARE_WAVE\": {\n    \"en\": \"%1 square wave (1, 64, 4096, 8192, 32768 Hz; 0 off) %2\"\n  },\n  \"CUSTOM_MCP7940N_SET_OUTPUT\": {\n    \"en\": \"%1 MFP output level (0/1) %2\"\n  },\n  \"CUSTOM_MCP7940N_SET_TRIM\": {\n    \"en\": \"%1 trim ppm %2 coarse (0/1) %3\"\n  },\n  \"CUSTOM_MCP7940N_GET_TRIM\": {\n    \"en\": \"%1 trim (ppm)\"\n  },\n  \"CUSTOM_MCP7940N_USE_EXTERNAL_CLOCK\": {\n    \"en\": \"%1 external clock on X1 (0/1) %2\"\n  },\n  \"CUSTOM_MCP7940N_READ_SRAM\": {\n    \"en\": \"%1 SRAM (list) from address %2 length %3\"\n  },\n  \"CUSTOM_MCP7940N_WRITE_SRAM\": {\n    \"en\": \"%1 write SRAM address %2 byte %3\"\n  },\n  \"CUSTOM_MCP7940N_POLL_INTERRUPT\": {\n    \"en\": \"%1 read and clear alarm flags\"\n  },\n  \"CUSTOM_MCP7940N_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt (1 alarm0, 2 alarm1) %2\"\n  },\n  \"CUSTOM_MCP7940N_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt (1 alarm0, 2 alarm1) %2\"\n  }\n};\n\nconst initType = 'custom_mcp7940n_init';\nBlockly.BlockRegExpList['custom_mcp7940n'] = {\n  regexp: new RegExp(/^custom_mcp7940n_/),\n  code: \"from MCP7940N import MCP7940N\",\n  initBlockType: initType,\n  categoryId: 'custom_mcp7940n',\n}\nBlockly.utils.registerLanguages(CUSTOM_MCP7940N_LANGUAGES)\n\nBlockly.Msg.CUSTOM_MCP7940N_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_MCP7940N = 'MCP7940N'\n\nBlockly.utils.getcustom_mcp7940nOptions = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['mcp7940n_0', 'mcp7940n_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_mcp7940n_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_mcp7940nOptions },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'mcp7940n_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = MCP7940N(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_month\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_MONTH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_month\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_month()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_second\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_SECOND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_second\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_second()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_set_datetime\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_SET_DATETIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_set_datetime\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_datetime(${year}, ${month}, ${day}, ${weekday}, ${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_oscillator_running\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_OSCILLATOR_RUNNING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_oscillator_running\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.oscillator_running()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_start_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_START_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_start_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_stop_oscillator\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_STOP_OSCILLATOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_stop_oscillator\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop_oscillator()\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_enable_battery\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_ENABLE_BATTERY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_enable_battery\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_battery(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_power_failed\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_POWER_FAILED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_power_failed\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.power_failed()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_read_power_fail_times\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_READ_POWER_FAIL_TIMES,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_read_power_fail_times\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_power_fail_times()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_clear_power_fail\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_CLEAR_POWER_FAIL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_clear_power_fail\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_power_fail()\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_is_leap_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_IS_LEAP_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_is_leap_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.is_leap_year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_set_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_SET_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n        {\n          'type': 'input_value',\n          'name': 'match'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'date'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'active_high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_set_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  var match = Blockly.Python.valueToCode(block, 'match', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var date = Blockly.Python.valueToCode(block, 'date', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var active_high = Blockly.Python.valueToCode(block, 'active_high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_alarm(${index}, ${match}, ${second}, ${minute}, ${hour}, ${weekday}, ${date}, ${month}, ${active_high})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.get_alarm(${index})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_disable_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_DISABLE_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_disable_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_alarm(${index})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.alarm_flag(${index})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_clear_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_CLEAR_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_clear_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.clear_alarm_flag(${index})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_set_square_wave\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_SET_SQUARE_WAVE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency_hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_set_square_wave\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var frequency_hz = Blockly.Python.valueToCode(block, 'frequency_hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_square_wave(${frequency_hz})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_set_output\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_SET_OUTPUT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_set_output\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_output(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_set_trim\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_SET_TRIM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'ppm'\n        },\n        {\n          'type': 'input_value',\n          'name': 'coarse'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_set_trim\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ppm = Blockly.Python.valueToCode(block, 'ppm', Blockly.Python.ORDER_FUNCTION_CALL);\n  var coarse = Blockly.Python.valueToCode(block, 'coarse', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_trim(${ppm}, ${coarse})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_get_trim\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_GET_TRIM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_get_trim\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_trim()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_use_external_clock\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_USE_EXTERNAL_CLOCK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_use_external_clock\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.use_external_clock(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_read_sram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_READ_SRAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'length'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_read_sram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var length = Blockly.Python.valueToCode(block, 'length', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_sram(${address}, ${length})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_write_sram\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_WRITE_SRAM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_write_sram\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_sram(${address}, ${value})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mcp7940n_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_mcp7940n_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MCP7940N_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mcp7940nOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mcp7940n_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n",
+    "toolbox": "\n<category name=\"MCP7940N\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_mcp7940n\">\n<title text=\"MCP7940N\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_mcp7940n_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">111</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_get_year\"/><block type=\"custom_mcp7940n_get_month\"/><block type=\"custom_mcp7940n_get_day\"/><block type=\"custom_mcp7940n_get_weekday\"/><block type=\"custom_mcp7940n_get_hour\"/><block type=\"custom_mcp7940n_get_minute\"/><block type=\"custom_mcp7940n_get_second\"/><block type=\"custom_mcp7940n_set_datetime\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2027</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">5</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_oscillator_running\"/><block type=\"custom_mcp7940n_start_oscillator\"/><block type=\"custom_mcp7940n_stop_oscillator\"/><block type=\"custom_mcp7940n_enable_battery\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_power_failed\"/><block type=\"custom_mcp7940n_read_power_fail_times\"/><block type=\"custom_mcp7940n_clear_power_fail\"/><block type=\"custom_mcp7940n_is_leap_year\"/><block type=\"custom_mcp7940n_set_alarm\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"match\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">7</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"date\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"active_high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_get_alarm\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_disable_alarm\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_alarm_flag\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_clear_alarm_flag\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_set_square_wave\">\n  <value name=\"frequency_hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_set_output\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_set_trim\">\n  <value name=\"ppm\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"coarse\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_get_trim\"/><block type=\"custom_mcp7940n_use_external_clock\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_read_sram\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"length\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_write_sram\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_poll_interrupt\"/><block type=\"custom_mcp7940n_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mcp7940n_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_mcp7940n",
+    "block_type": [
+      "custom_mcp7940n___init__",
+      "custom_mcp7940n_get_year",
+      "custom_mcp7940n_get_month",
+      "custom_mcp7940n_get_day",
+      "custom_mcp7940n_get_weekday",
+      "custom_mcp7940n_get_hour",
+      "custom_mcp7940n_get_minute",
+      "custom_mcp7940n_get_second",
+      "custom_mcp7940n_set_datetime",
+      "custom_mcp7940n_oscillator_running",
+      "custom_mcp7940n_start_oscillator",
+      "custom_mcp7940n_stop_oscillator",
+      "custom_mcp7940n_enable_battery",
+      "custom_mcp7940n_power_failed",
+      "custom_mcp7940n_read_power_fail_times",
+      "custom_mcp7940n_clear_power_fail",
+      "custom_mcp7940n_is_leap_year",
+      "custom_mcp7940n_set_alarm",
+      "custom_mcp7940n_get_alarm",
+      "custom_mcp7940n_disable_alarm",
+      "custom_mcp7940n_alarm_flag",
+      "custom_mcp7940n_clear_alarm_flag",
+      "custom_mcp7940n_set_square_wave",
+      "custom_mcp7940n_set_output",
+      "custom_mcp7940n_set_trim",
+      "custom_mcp7940n_get_trim",
+      "custom_mcp7940n_use_external_clock",
+      "custom_mcp7940n_read_sram",
+      "custom_mcp7940n_write_sram",
+      "custom_mcp7940n_poll_interrupt",
+      "custom_mcp7940n_enable_interrupt",
+      "custom_mcp7940n_disable_interrupt"
+    ]
+  },
+  "data": {
+    "name": "MCP7940N",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "MCP7940N",
+      "time": "2026-11-30",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.mcp7940n import MCP7940NFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "111",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = MCP7940NFull(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_year",
+        "note": {},
+        "label": {
+          "en": "%1 year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[0]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_month",
+        "note": {},
+        "label": {
+          "en": "%1 month"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[1]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_day",
+        "note": {},
+        "label": {
+          "en": "%1 day"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[2]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[2]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_weekday",
+        "note": {},
+        "label": {
+          "en": "%1 weekday (0=Sun..6=Sat)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[3]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[3]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_hour",
+        "note": {},
+        "label": {
+          "en": "%1 hour"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[4]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[4]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_minute",
+        "note": {},
+        "label": {
+          "en": "%1 minute"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[5]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[5]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_second",
+        "note": {},
+        "label": {
+          "en": "%1 second"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[6]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[6]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_datetime",
+        "note": {},
+        "label": {
+          "en": "%1 set date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2027",
+            "note": {},
+            "field": "number",
+            "max": "2099",
+            "min": "2000"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "5",
+            "note": {},
+            "field": "number",
+            "max": "6",
+            "min": "0"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "oscillator_running",
+        "note": {},
+        "label": {
+          "en": "%1 oscillator running (OSCRUN)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.oscillator_running()",
+        "ast_return": {
+          "code": "self._driver.oscillator_running()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 start oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop_oscillator",
+        "note": {},
+        "label": {
+          "en": "%1 stop oscillator"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop_oscillator()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_battery",
+        "note": {},
+        "label": {
+          "en": "%1 battery backup (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_battery(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "power_failed",
+        "note": {},
+        "label": {
+          "en": "%1 power failed (PWRFAIL)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.power_failed()",
+        "ast_return": {
+          "code": "self._driver.power_failed()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_power_fail_times",
+        "note": {},
+        "label": {
+          "en": "%1 power-fail time-stamps (dict)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_power_fail_times()",
+        "ast_return": {
+          "code": "self._driver.read_power_fail_times()",
+          "id": "dict"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_power_fail",
+        "note": {},
+        "label": {
+          "en": "%1 clear power fail"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_power_fail()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "is_leap_year",
+        "note": {},
+        "label": {
+          "en": "%1 leap year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.is_leap_year()",
+        "ast_return": {
+          "code": "self._driver.is_leap_year()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 set alarm (0/1) %2 match (0 sec, 1 min, 2 hour, 3 weekday, 4 date, 7 all) %3 second %4 minute %5 hour %6 weekday (0=Sun..6=Sat) %7 date %8 month %9 active high (0/1) %10"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "match",
+            "type": "int",
+            "default": "7",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "6",
+            "min": "0"
+          },
+          {
+            "name": "date",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "active_high",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        matches = ('seconds', 'minutes', 'hours', 'weekday', 'date', None, None, 'all')\n        self._driver.set_alarm(index, second=second, minute=minute, hour=hour, weekday=weekday, date=date,\n                               month=month, match=matches[match], active_high=bool(active_high))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 alarm settings (dict) of alarm %2"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.get_alarm(index)",
+        "ast_return": {
+          "code": "self._driver.get_alarm(index)",
+          "id": "dict"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 disable alarm %2"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_alarm(index)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 alarm flag of alarm %2"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.alarm_flag(index)",
+        "ast_return": {
+          "code": "self._driver.alarm_flag(index)",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 clear alarm flag of alarm %2"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.clear_alarm_flag(index)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_square_wave",
+        "note": {},
+        "label": {
+          "en": "%1 square wave (1, 64, 4096, 8192, 32768 Hz; 0 off) %2"
+        },
+        "params": [
+          {
+            "name": "frequency_hz",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "32768",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_square_wave(frequency_hz or None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_output",
+        "note": {},
+        "label": {
+          "en": "%1 MFP output level (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_output(bool(level))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_trim",
+        "note": {},
+        "label": {
+          "en": "%1 trim ppm %2 coarse (0/1) %3"
+        },
+        "params": [
+          {
+            "name": "ppm",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "129",
+            "min": "-129"
+          },
+          {
+            "name": "coarse",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_trim(ppm, coarse=bool(coarse))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_trim",
+        "note": {},
+        "label": {
+          "en": "%1 trim (ppm)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_trim()",
+        "ast_return": {
+          "code": "self._driver.get_trim()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "use_external_clock",
+        "note": {},
+        "label": {
+          "en": "%1 external clock on X1 (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.use_external_clock(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_sram",
+        "note": {},
+        "label": {
+          "en": "%1 SRAM (list) from address %2 length %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "63",
+            "min": "0"
+          },
+          {
+            "name": "length",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "64",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        return list(self._driver.read_sram(address, length))",
+        "ast_return": {
+          "code": "list(self._driver.read_sram(address, length))",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_sram",
+        "note": {},
+        "label": {
+          "en": "%1 write SRAM address %2 byte %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "63",
+            "min": "0"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_sram(address, bytes([value]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 read and clear alarm flags"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt (1 alarm0, 2 alarm1) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt (1 alarm0, 2 alarm1) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "mcp7940n"
+  },
+  "pyCode": "\"\"\"\nfile     MCP7940N\ntime     2026-11-30\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.mcp7940n import MCP7940NFull\n\n\nclass MCP7940N:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 111):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '111'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = MCP7940NFull(connection)\n\n    def get_year(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 year'\n        \"\"\"\n        return self._driver.get_datetime()[0]\n\n    def get_month(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 month'\n        \"\"\"\n        return self._driver.get_datetime()[1]\n\n    def get_day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 day'\n        \"\"\"\n        return self._driver.get_datetime()[2]\n\n    def get_weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 weekday (0=Sun..6=Sat)'\n        \"\"\"\n        return self._driver.get_datetime()[3]\n\n    def get_hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 hour'\n        \"\"\"\n        return self._driver.get_datetime()[4]\n\n    def get_minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 minute'\n        \"\"\"\n        return self._driver.get_datetime()[5]\n\n    def get_second(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 second'\n        \"\"\"\n        return self._driver.get_datetime()[6]\n\n    def set_datetime(self, year: int, month: int, day: int, weekday: int, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set date/time year %2 month %3 day %4 weekday %5 hour %6 minute %7 second %8'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2027'\n                field: number\n                max: '2099'\n                min: '2000'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '5'\n                field: number\n                max: '6'\n                min: '0'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)\n\n    def oscillator_running(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 oscillator running (OSCRUN)'\n        \"\"\"\n        return self._driver.oscillator_running()\n\n    def start_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 start oscillator'\n        \"\"\"\n        self._driver.start_oscillator()\n\n    def stop_oscillator(self):\n        \"\"\"\n        label:\n            en: '%1 stop oscillator'\n        \"\"\"\n        self._driver.stop_oscillator()\n\n    def enable_battery(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 battery backup (0/1) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.enable_battery(bool(on))\n\n    def power_failed(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 power failed (PWRFAIL)'\n        \"\"\"\n        return self._driver.power_failed()\n\n    def read_power_fail_times(self) -> dict:\n        \"\"\"\n        label:\n            en: '%1 power-fail time-stamps (dict)'\n        \"\"\"\n        return self._driver.read_power_fail_times()\n\n    def clear_power_fail(self):\n        \"\"\"\n        label:\n            en: '%1 clear power fail'\n        \"\"\"\n        self._driver.clear_power_fail()\n\n    def is_leap_year(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 leap year'\n        \"\"\"\n        return self._driver.is_leap_year()\n\n    def set_alarm(self, index: int, match: int, second: int, minute: int, hour: int, weekday: int, date: int, month: int, active_high: int):\n        \"\"\"\n        label:\n            en: '%1 set alarm (0/1) %2 match (0 sec, 1 min, 2 hour, 3 weekday, 4 date, 7 all) %3 second %4 minute %5 hour %6 weekday (0=Sun..6=Sat) %7 date %8 month %9 active high (0/1) %10'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n            match:\n                name: match\n                type: int\n                default: '7'\n                field: number\n                max: '7'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            weekday:\n                name: weekday\n                type: int\n                default: '0'\n                field: number\n                max: '6'\n                min: '0'\n            date:\n                name: date\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            active_high:\n                name: active_high\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        matches = ('seconds', 'minutes', 'hours', 'weekday', 'date', None, None, 'all')\n        self._driver.set_alarm(index, second=second, minute=minute, hour=hour, weekday=weekday, date=date,\n                               month=month, match=matches[match], active_high=bool(active_high))\n\n    def get_alarm(self, index: int) -> dict:\n        \"\"\"\n        label:\n            en: '%1 alarm settings (dict) of alarm %2'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        return self._driver.get_alarm(index)\n\n    def disable_alarm(self, index: int):\n        \"\"\"\n        label:\n            en: '%1 disable alarm %2'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.disable_alarm(index)\n\n    def alarm_flag(self, index: int) -> bool:\n        \"\"\"\n        label:\n            en: '%1 alarm flag of alarm %2'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        return self._driver.alarm_flag(index)\n\n    def clear_alarm_flag(self, index: int):\n        \"\"\"\n        label:\n            en: '%1 clear alarm flag of alarm %2'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.clear_alarm_flag(index)\n\n    def set_square_wave(self, frequency_hz: int):\n        \"\"\"\n        label:\n            en: '%1 square wave (1, 64, 4096, 8192, 32768 Hz; 0 off) %2'\n        params:\n            frequency_hz:\n                name: frequency_hz\n                type: int\n                default: '1'\n                field: number\n                max: '32768'\n                min: '0'\n        \"\"\"\n        self._driver.set_square_wave(frequency_hz or None)\n\n    def set_output(self, level: int):\n        \"\"\"\n        label:\n            en: '%1 MFP output level (0/1) %2'\n        params:\n            level:\n                name: level\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_output(bool(level))\n\n    def set_trim(self, ppm: float, coarse: int):\n        \"\"\"\n        label:\n            en: '%1 trim ppm %2 coarse (0/1) %3'\n        params:\n            ppm:\n                name: ppm\n                type: float\n                default: '0'\n                field: number\n                max: '129'\n                min: '-129'\n            coarse:\n                name: coarse\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_trim(ppm, coarse=bool(coarse))\n\n    def get_trim(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 trim (ppm)'\n        \"\"\"\n        return self._driver.get_trim()\n\n    def use_external_clock(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 external clock on X1 (0/1) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.use_external_clock(bool(on))\n\n    def read_sram(self, address: int, length: int) -> list:\n        \"\"\"\n        label:\n            en: '%1 SRAM (list) from address %2 length %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                max: '63'\n                min: '0'\n            length:\n                name: length\n                type: int\n                default: '1'\n                field: number\n                max: '64'\n                min: '1'\n        \"\"\"\n        return list(self._driver.read_sram(address, length))\n\n    def write_sram(self, address: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 write SRAM address %2 byte %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                max: '63'\n                min: '0'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n        \"\"\"\n        self._driver.write_sram(address, bytes([value]))\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read and clear alarm flags'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def enable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt (1 alarm0, 2 alarm1) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                max: '3'\n                min: '1'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt (1 alarm0, 2 alarm1) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                max: '3'\n                min: '1'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n",
+  "version": "alpha2"
+}

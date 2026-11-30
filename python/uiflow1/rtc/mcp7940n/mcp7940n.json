@@ -1,0 +1,534 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "mcp7940n_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init MCP7940N",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_year",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N year",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_month",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N month",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_day",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N day",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_weekday",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N weekday (0=Sun..6=Sat)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_hour",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N hour",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_minute",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_second",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N second",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_set_datetime",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N set date/time",
+          "type": "label"
+        },
+        {
+          "name": "year",
+          "type": "label"
+        },
+        {
+          "name": "_year",
+          "type": "number"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "weekday (0=Sun..6=Sat)",
+          "type": "label"
+        },
+        {
+          "name": "_weekday",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        },
+        {
+          "name": "second",
+          "type": "label"
+        },
+        {
+          "name": "_second",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_oscillator_running",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N oscillator running (OSCRUN)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_start_oscillator",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N start oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_stop_oscillator",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N stop oscillator",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_enable_battery",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N battery backup (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_power_failed",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N power failed (PWRFAIL)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_read_power_fail_times",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N power-fail time-stamps (dict)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_clear_power_fail",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N clear power fail",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_is_leap_year",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N leap year",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_set_alarm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N set alarm (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        },
+        {
+          "name": "match (0 sec, 1 min, 2 hour, 3 weekday, 4 date, 7 all)",
+          "type": "label"
+        },
+        {
+          "name": "_match",
+          "type": "number"
+        },
+        {
+          "name": "second",
+          "type": "label"
+        },
+        {
+          "name": "_second",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "weekday (0=Sun..6=Sat)",
+          "type": "label"
+        },
+        {
+          "name": "_weekday",
+          "type": "number"
+        },
+        {
+          "name": "date",
+          "type": "label"
+        },
+        {
+          "name": "_date",
+          "type": "number"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "active high (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_active_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_alarm",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N alarm settings (dict) of alarm",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_disable_alarm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N disable alarm",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_alarm_flag",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N alarm flag of alarm",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_clear_alarm_flag",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N clear alarm flag of alarm",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_set_square_wave",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N square wave (1, 64, 4096, 8192, 32768 Hz; 0 off)",
+          "type": "label"
+        },
+        {
+          "name": "_frequency_hz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_set_output",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N MFP output level (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_level",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_set_trim",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N trim ppm",
+          "type": "label"
+        },
+        {
+          "name": "_ppm",
+          "type": "number"
+        },
+        {
+          "name": "coarse (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_coarse",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_get_trim",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N trim (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_use_external_clock",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N external clock on X1 (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_read_sram",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N SRAM (list) from address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "length",
+          "type": "label"
+        },
+        {
+          "name": "_length",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_write_sram",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N write SRAM address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "byte",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "MCP7940N read and clear alarm flags",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N enable interrupt (1 alarm0, 2 alarm1)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mcp7940n_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MCP7940N disable interrupt (1 alarm0, 2 alarm1)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

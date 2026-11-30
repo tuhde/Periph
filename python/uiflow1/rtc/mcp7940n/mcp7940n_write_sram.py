@@ -1,0 +1,1 @@
+_periph_mcp7940n.write_sram(int(${_address}), bytes([int(${_value})]))
