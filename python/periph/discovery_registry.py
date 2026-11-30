@@ -552,7 +552,7 @@ CHIPS = (
     {"id": "ds1371", "driver": "ds1371", "write_sensitive": False, "aliased": False,
      "addresses": (0x68,),
      "probe": None},
-    {"id": "scd41", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "scd41", "driver": "scd41", "write_sensitive": True, "aliased": False,
      "addresses": (0x62,),
      "probe": None},
     {"id": "max31341", "driver": None, "write_sensitive": False, "aliased": False,

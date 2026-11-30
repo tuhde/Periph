@@ -1,8 +1,8 @@
 # node-red-contrib-periph-gas
 
-Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (6):** CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40.
+**Supported chips (7):** CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-gas/examples).
 
@@ -32,6 +32,8 @@ npm install node-red-contrib-periph-gas
 | `scd30` | input | Reads CO₂, temperature and humidity from a Sensirion SCD30 NDIR CO₂ sensor module over I²C (address 0x61), one sample per message. |
 | `scd40-device` | config | Bus configuration for a SCD40 |
 | `scd40` | input | Reads CO₂, temperature and humidity from a Sensirion SCD40 photoacoustic CO₂ sensor over I²C (address 0x62), one sample per message. |
+| `scd41-device` | config | Bus configuration for a SCD41 |
+| `scd41` | input | Reads CO₂, temperature and humidity from a Sensirion SCD41 photoacoustic CO₂ sensor over I²C (address 0x62), one sample per message. |
 
 ## Links
 

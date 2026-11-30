@@ -2810,7 +2810,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "scd41",
       "datasheet": "datasheets/gas/scd4x.pdf"
     },
     {
