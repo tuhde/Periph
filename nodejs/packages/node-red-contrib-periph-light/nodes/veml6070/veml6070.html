@@ -1,0 +1,87 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml6070-device', {
+        category: 'config',
+        defaults: {
+            name:            { value: '' },
+            bus:             { value: '1', required: true, validate: RED.validators.number() },
+            rset:            { value: '300', validate: RED.validators.number() },
+            integrationTime: { value: '1' }
+        },
+        label: function() {
+            return this.name || ('VEML6070 @ 0x38 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="veml6070-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="VEML6070">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rset"><i class="fa fa-cog"></i> RSET (kΩ)</label>
+        <input type="number" id="node-config-input-rset" min="1" style="width:80px"> &nbsp;(resistor on the board, default 300)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-integrationTime"><i class="fa fa-cog"></i> Integration time</label>
+        <select id="node-config-input-integrationTime" style="width:200px">
+            <option value="0.5">½T</option>
+            <option value="1" selected>1T</option>
+            <option value="2">2T</option>
+            <option value="4">4T</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml6070', {
+        category:  'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'veml6070-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bridge.svg',
+        label:   function() { return this.name || 'VEML6070'; },
+        paletteLabel: 'VEML6070'
+    });
+</script>
+
+<script type="text/html" data-template-name="veml6070">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="VEML6070">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="veml6070">
+    <p>Reads the UVA value from a Vishay VEML6070 UVA light sensor over I²C (addresses 0x38 and 0x39).</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message reads the latest UVA value. The sensor refreshes once per refresh time
+        (125 ms at 1T with RSET = 300 kΩ); trigger at most that often.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.uv_steps <span class="property-type">number</span></dt>
+        <dd>16-bit UVA count.</dd>
+        <dt>payload.irradiance_w_m2 <span class="property-type">number</span></dt>
+        <dd>UVA irradiance in W/m² (5 µW/cm² per step at 100 ms refresh, scaled with the refresh time).</dd>
+    </dl>
+    <h3>Configuration</h3>
+    <p>I²C bus number, the RSET resistor value of the board in kΩ (sets the refresh time, default 300) and the
+    integration time (½T, 1T, 2T or 4T), set in the <b>veml6070-device</b> config node.</p>
+</script>

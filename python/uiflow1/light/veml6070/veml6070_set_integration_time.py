@@ -1,0 +1,1 @@
+_periph_veml6070.set_integration_time(${_factor})

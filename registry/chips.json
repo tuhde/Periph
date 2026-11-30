@@ -2939,7 +2939,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "veml6070",
       "datasheet": "datasheets/light/veml6070.pdf"
     },
     {

@@ -555,7 +555,7 @@ static constexpr ChipEntry kChips[] = {
     {"isl29125", "isl29125", false, false, kAddr_isl29125, 1, &kProbe_isl29125},
     {"ccs811", "ccs811", false, false, kAddr_ccs811, 2, &kProbe_ccs811},
     {"vcnl4040", "vcnl4040", false, false, kAddr_vcnl4040, 1, &kProbe_vcnl4040},
-    {"veml6070", nullptr, true, false, kAddr_veml6070, 2, nullptr},
+    {"veml6070", "veml6070", true, false, kAddr_veml6070, 2, nullptr},
     {"sgp30", nullptr, true, false, kAddr_sgp30, 1, nullptr},
     {"sps30", nullptr, true, false, kAddr_sps30, 1, nullptr},
     {"mlx90632", nullptr, false, false, kAddr_mlx90632, 2, nullptr},
