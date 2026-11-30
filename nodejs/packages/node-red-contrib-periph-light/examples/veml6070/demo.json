@@ -1,0 +1,119 @@
+[
+  {
+    "id": "veml6070-tab",
+    "type": "tab",
+    "label": "VEML6070 UVA monitor",
+    "disabled": false,
+    "info": "Reads the UVA value from a VEML6070 every second, maps the irradiance to a risk band (low below 10 W/m², moderate below 30 W/m², high above) and shows it on a gauge and in the debug sidebar. Set the RSET value of your board in the VEML6070 device node; the irradiance scaling is inferred from the datasheet and is not a calibrated UV index."
+  },
+  {
+    "id": "veml6070-inject",
+    "type": "inject",
+    "z": "veml6070-tab",
+    "name": "1 s timer",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 160,
+    "wires": [
+      [
+        "veml6070-node"
+      ]
+    ]
+  },
+  {
+    "id": "veml6070-device-1",
+    "type": "veml6070-device",
+    "name": "VEML6070",
+    "bus": "1",
+    "rset": "300",
+    "integrationTime": "1"
+  },
+  {
+    "id": "veml6070-node",
+    "type": "veml6070",
+    "z": "veml6070-tab",
+    "name": "VEML6070",
+    "x": 360,
+    "y": 160,
+    "wires": [
+      [
+        "veml6070-band"
+      ]
+    ],
+    "device": "veml6070-device-1"
+  },
+  {
+    "id": "veml6070-band",
+    "type": "function",
+    "z": "veml6070-tab",
+    "name": "Risk band",
+    "func": "const e = msg.payload.irradiance_w_m2;\nmsg.payload.band = e < 10 ? 'low' : (e < 30 ? 'moderate' : 'high');\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 160,
+    "wires": [
+      [
+        "veml6070-gauge",
+        "veml6070-debug"
+      ]
+    ]
+  },
+  {
+    "id": "veml6070-gauge",
+    "type": "ui_gauge",
+    "name": "UVA (W/m²)",
+    "group": "",
+    "order": 0,
+    "width": 0,
+    "height": 0,
+    "gtype": "gage",
+    "title": "UVA irradiance",
+    "label": "W/m²",
+    "format": "{{payload.irradiance_w_m2 | number:2}}",
+    "min": "0",
+    "max": "60",
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "10",
+    "seg2": "30",
+    "className": "",
+    "z": "veml6070-tab",
+    "x": 780,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "veml6070-debug",
+    "type": "debug",
+    "z": "veml6070-tab",
+    "name": "Reading",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 780,
+    "y": 200,
+    "wires": []
+  }
+]
