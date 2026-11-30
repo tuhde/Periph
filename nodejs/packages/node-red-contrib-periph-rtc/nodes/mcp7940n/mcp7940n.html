@@ -1,0 +1,87 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('mcp7940n-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '0x6F', required: true },
+            battery: { value: true }
+        },
+        label: function() {
+            return this.name || 'MCP7940N';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="mcp7940n-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="MCP7940N">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(fixed 0x6F on the chip)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-battery"><i class="fa fa-battery-half"></i> Battery</label>
+        <input type="checkbox" id="node-config-input-battery" style="width:auto"> &nbsp;Enable the VBAT backup input on deploy
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('mcp7940n', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'mcp7940n-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-clock-o',
+        label:   function() { return this.name || 'MCP7940N'; },
+        paletteLabel: 'MCP7940N'
+    });
+</script>
+
+<script type="text/html" data-template-name="mcp7940n">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="MCP7940N">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mcp7940n">
+    <p>Reads and sets the calendar clock of a Microchip MCP7940N battery-backed real-time clock. Address <code>0x6F</code>. The oscillator is off after power-up; setting the clock starts it.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a read of the clock.</dd>
+        <dt>payload.set <span class="property-type">object</span> (optional)</dt>
+        <dd><code>{ year, month, day, weekday, hour, minute, second }</code> sets the clock (24-hour) and starts the oscillator instead of reading it: <code>year</code> 2000–2099, <code>weekday</code> 0=Sunday..6=Saturday. Setting the clock clears the power-fail flag. No message is sent.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.year / month / day / weekday / hour / minute / second <span class="property-type">number</span></dt>
+        <dd>The current date and time (24-hour). <code>weekday</code> is 0=Sunday..6=Saturday.</dd>
+        <dt>payload.oscillator_running <span class="property-type">boolean</span></dt>
+        <dd>False until the clock has been set (or while the crystal starts up).</dd>
+        <dt>payload.power_failed <span class="property-type">boolean</span></dt>
+        <dd>True if VCC was lost since the flag was last cleared.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number, the address (the chip is fixed at <code>0x6F</code>) and whether to enable the battery backup input (<code>VBATEN</code>) on deploy; without it the clock stops when VCC fails. Enabling it clears the power-fail flag. Alarms, the multifunction pin, trimming, the power-fail time-stamps and the 64-byte SRAM are not exposed here; use the <code>periph</code> driver (<code>MCP7940NFull</code>) from a Function node for those.</p>
+</script>
