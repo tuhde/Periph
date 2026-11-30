@@ -1,0 +1,1 @@
+_periph_scd41.stop_periodic()

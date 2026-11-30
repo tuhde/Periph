@@ -1,0 +1,1 @@
+_periph_scd41.m = _periph_scd41.read()

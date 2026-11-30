@@ -1,0 +1,1 @@
+'%012x' % _periph_scd41.serial_number()

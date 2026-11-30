@@ -1,0 +1,1 @@
+getattr(_periph_scd41, 'm', {}).get('temperature_c', 0)

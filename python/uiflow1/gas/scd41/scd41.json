@@ -1,0 +1,358 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "scd41_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SCD41",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 wait for new sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read_co2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 fresh CO2 (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 fresh temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read_humidity",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 fresh humidity (%RH)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read_measurement",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 read ready sample",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_start_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 start periodic (5 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_start_low_power_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 start low-power periodic (30 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_stop_periodic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 stop",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_measure_single_shot",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 single-shot measurement (5 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_measure_single_shot_rht_only",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 single-shot temperature/humidity (50 ms)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_set_temperature_offset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 temperature offset (K)",
+          "type": "label"
+        },
+        {
+          "name": "_kelvin",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_get_temperature_offset",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 temperature offset (K)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_set_altitude",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 altitude (m)",
+          "type": "label"
+        },
+        {
+          "name": "_metres",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_get_altitude",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 altitude (m)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_set_ambient_pressure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 ambient pressure (Pa)",
+          "type": "label"
+        },
+        {
+          "name": "_pressure_pa",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_set_auto_calibration",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 auto calibration (1 = on, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_get_auto_calibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 auto calibration on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_force_recalibration",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 forced recalibration to (ppm), correction",
+          "type": "label"
+        },
+        {
+          "name": "_ppm",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_persist_settings",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 persist settings (EEPROM)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_serial_number",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 serial number",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 self test passed (10 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_factory_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 factory reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_reinit",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 reinit",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "scd41_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SCD41 raw read, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "scd41_write_word",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SCD41 raw write, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}
