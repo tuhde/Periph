@@ -21,6 +21,10 @@
       "github:tuhde/Periph/python/periph/chips/rtc/ds3231.py"
     ],
     [
+      "periph/chips/rtc/max31341.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/max31341.py"
+    ],
+    [
       "periph/chips/rtc/pcf85063a.py",
       "github:tuhde/Periph/python/periph/chips/rtc/pcf85063a.py"
     ],
