@@ -41,11 +41,12 @@ time.sleep(period)
 print('awake: %d steps' % sensor.read_uva())
 
 # ACK output at 102 steps: hold a UV source near the sensor
-sensor.on_interrupt(lambda status: print('  ACK callback', status))      # Subscribe, (callback) → None
+sensor.set_ack(True, 145)                                                # Configure ACK, (enabled, threshold_steps) → None
 sensor.enable_interrupt(102)                                             # Enable ACK, (threshold_steps=102) → None
-sensor.set_ack(True, 102)                                                # Configure ACK, (enabled, threshold_steps) → None
-for _ in range(20):
+for _ in range(20):                                                      # 10 s of explicit ARA reads
     time.sleep(0.5)
     print('%5d steps  ARA %d' % (sensor.read_uva(), sensor.poll_interrupt()))  # Read the ARA, () → int
+sensor.on_interrupt(lambda status: print('  ACK callback', status))      # Subscribe, (callback) → None
+time.sleep(10)                                                           # 10 s of callbacks
 sensor.off_interrupt()                                                   # Unsubscribe, () → None
 sensor.disable_interrupt()                                               # Disable ACK, () → None
