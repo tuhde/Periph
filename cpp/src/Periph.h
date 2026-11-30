@@ -198,6 +198,7 @@
 #include "chips/rtc/DS3231.h"
 #include "chips/rtc/Ds1307.h"
 #include "chips/rtc/Ds1371.h"
+#include "chips/rtc/Max31341.h"
 #include "chips/rtc/PCF85063A.h"
 #include "chips/rtc/PCF8523.h"
 #include "chips/temperature/MCP9808.h"
