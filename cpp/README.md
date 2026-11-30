@@ -207,6 +207,7 @@ Each chip exposes two classes:
 | UC1611s | Display driver | `chips/display/UC1611s.h` |
 | Vcnl4040 | Light sensor | `chips/light/Vcnl4040.h` |
 | Vcnl4200 | Light sensor | `chips/light/Vcnl4200.h` |
+| Veml6070 | Light sensor | `chips/light/Veml6070.h` |
 | VL53L0X | Time-of-flight | `chips/tof/VL53L0X.h` |
 | VL53L1X | Time-of-flight | `chips/tof/VL53L1X.h` |
 | VL6180X | Time-of-flight | `chips/tof/VL6180X.h` |

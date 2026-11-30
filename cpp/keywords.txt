@@ -518,6 +518,8 @@ UC8159Full	KEYWORD1
 UC8159Minimal	KEYWORD1
 UC8276CFull	KEYWORD1
 UC8276CMinimal	KEYWORD1
+VEML6070Full	KEYWORD1
+VEML6070Minimal	KEYWORD1
 VL53Base	KEYWORD1
 VL53L0XFull	KEYWORD1
 VL53L0XMinimal	KEYWORD1
@@ -670,6 +672,7 @@ color_clear	KEYWORD2
 color_green	KEYWORD2
 color_red	KEYWORD2
 columns	KEYWORD2
+command	KEYWORD2
 communicate_thru	KEYWORD2
 compensate	KEYWORD2
 compensate_temperature	KEYWORD2
@@ -1346,6 +1349,7 @@ readIfcnt	KEYWORD2
 readInterruptSource	KEYWORD2
 readIoin	KEYWORD2
 readIr	KEYWORD2
+readIrradiance	KEYWORD2
 readLatchedPosition	KEYWORD2
 readLostSteps	KEYWORD2
 readLraFrequency	KEYWORD2
@@ -1393,6 +1397,7 @@ readTimerB	KEYWORD2
 readTolerance	KEYWORD2
 readTransientSource	KEYWORD2
 readTstep	KEYWORD2
+readUva	KEYWORD2
 readVoltage	KEYWORD2
 readVpVoltage	KEYWORD2
 readWhite	KEYWORD2
@@ -1534,6 +1539,7 @@ receive_continuous	KEYWORD2
 recoverBus	KEYWORD2
 recv	KEYWORD2
 reference_pressure	KEYWORD2
+refreshTime	KEYWORD2
 refresh_auto	KEYWORD2
 reinit	KEYWORD2
 release	KEYWORD2
@@ -1609,6 +1615,7 @@ set	KEYWORD2
 setAccelOffset	KEYWORD2
 setAccelOversampling	KEYWORD2
 setAcceleration	KEYWORD2
+setAck	KEYWORD2
 setActiveEnergyMode	KEYWORD2
 setActuator	KEYWORD2
 setAdcChannels	KEYWORD2
@@ -2423,6 +2430,8 @@ ADC_AVG_4	LITERAL1
 ADC_AVG_64	LITERAL1
 ADC_AVG_8	LITERAL1
 ADDRESS	LITERAL1
+ADDRESS_ARA	LITERAL1
+ADDRESS_MSB	LITERAL1
 ADDR_HORIZONTAL	LITERAL1
 ADDR_PAGE	LITERAL1
 ADDR_SA0_HIGH	LITERAL1
