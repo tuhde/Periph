@@ -45,3 +45,10 @@ pub use max31341::{
     SOURCE_ANALOG as MAX31341_SOURCE_ANALOG, STATUS_OSC_STOP as MAX31341_STATUS_OSC_STOP,
     STATUS_LOSS_OF_SIGNAL as MAX31341_STATUS_LOSS_OF_SIGNAL,
 };
+pub mod mcp7940n;
+pub use mcp7940n::{
+    Mcp7940nMinimal, Mcp7940nFull, Mcp7940nError, Alarm as Mcp7940nAlarm, AlarmMatch as Mcp7940nAlarmMatch,
+    AlarmStatus as Mcp7940nAlarmStatus, DateTime as Mcp7940nDateTime, PowerFailTime as Mcp7940nPowerFailTime,
+    SquareWave as Mcp7940nSquareWave,
+    SOURCE_ALARM0 as MCP7940N_SOURCE_ALARM0, SOURCE_ALARM1 as MCP7940N_SOURCE_ALARM1,
+};
