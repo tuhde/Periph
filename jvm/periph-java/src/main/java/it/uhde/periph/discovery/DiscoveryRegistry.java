@@ -196,7 +196,7 @@ public final class DiscoveryRegistry {
         new Chip("vcnl4200", "vcnl4200", false, false, new int[] {0x51}, new IdProbe(0x0E, 1, 2, true, 0xF0FFL, new long[] {0x1058L})),
         new Chip("ds1371", "ds1371", false, false, new int[] {0x68}, null),
         new Chip("scd41", "scd41", true, false, new int[] {0x62}, null),
-        new Chip("max31341", null, false, false, new int[] {0x69}, new IdProbe(0x59, 1, 1, false, 0xF0L, new long[] {0x10L})),
+        new Chip("max31341", "max31341", false, false, new int[] {0x69}, new IdProbe(0x59, 1, 1, false, 0xF0L, new long[] {0x10L})),
         new Chip("veml6075", null, false, false, new int[] {0x10}, new IdProbe(0x0C, 1, 2, true, 0x0FFFL, new long[] {0x0026L})),
         new Chip("sgp40", null, true, false, new int[] {0x59}, null),
         new Chip("isl29125", "isl29125", false, false, new int[] {0x44}, new IdProbe(0x00, 1, 1, false, 0xFFL, new long[] {0x7DL})),
