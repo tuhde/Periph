@@ -1,0 +1,192 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "veml6070_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init VEML6070",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_uva",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 UVA (steps)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_irradiance",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 UVA irradiance (W/m²)",
+          "type": "label"
+        },
+        {
+          "name": "RSET (kΩ)",
+          "type": "label"
+        },
+        {
+          "name": "_rset",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_set_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 set integration time (0.5, 1, 2, 4 T)",
+          "type": "label"
+        },
+        {
+          "name": "factor",
+          "type": "label"
+        },
+        {
+          "name": "_factor",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 integration time (T)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_refresh_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 refresh time (s)",
+          "type": "label"
+        },
+        {
+          "name": "RSET (kΩ)",
+          "type": "label"
+        },
+        {
+          "name": "_rset",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_shutdown",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 shut down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_set_ack",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 set ACK output (1=on 0=off)",
+          "type": "label"
+        },
+        {
+          "name": "enabled",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        },
+        {
+          "name": "threshold (102 or 145 steps)",
+          "type": "label"
+        },
+        {
+          "name": "_threshold",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_command",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 command byte",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6070 ACK asserted (reads ARA)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 enable ACK interrupt",
+          "type": "label"
+        },
+        {
+          "name": "threshold (102 or 145 steps)",
+          "type": "label"
+        },
+        {
+          "name": "_threshold",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6070_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6070 disable ACK interrupt",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

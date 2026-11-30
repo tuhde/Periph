@@ -1,0 +1,312 @@
+{
+  "category": "Veml6070",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_VEML6070_LANGUAGES = {\n  \"CUSTOM_VEML6070_INIT\": {\n    \"en\": \"%1 init bus %2\"\n  },\n  \"CUSTOM_VEML6070_UVA\": {\n    \"en\": \"%1 UVA (steps)\"\n  },\n  \"CUSTOM_VEML6070_IRRADIANCE\": {\n    \"en\": \"%1 UVA irradiance (W/m²) RSET (kΩ) %2\"\n  },\n  \"CUSTOM_VEML6070_SET_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time (0.5, 1, 2, 4 T) %2\"\n  },\n  \"CUSTOM_VEML6070_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time (T)\"\n  },\n  \"CUSTOM_VEML6070_REFRESH_TIME\": {\n    \"en\": \"%1 refresh time (s) RSET (kΩ) %2\"\n  },\n  \"CUSTOM_VEML6070_SHUTDOWN\": {\n    \"en\": \"%1 shut down\"\n  },\n  \"CUSTOM_VEML6070_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_VEML6070_SET_ACK\": {\n    \"en\": \"%1 ACK output (1=on 0=off) %2 threshold (102 or 145 steps) %3\"\n  },\n  \"CUSTOM_VEML6070_COMMAND\": {\n    \"en\": \"%1 command byte\"\n  },\n  \"CUSTOM_VEML6070_POLL_INTERRUPT\": {\n    \"en\": \"%1 ACK asserted (reads ARA)\"\n  },\n  \"CUSTOM_VEML6070_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable ACK interrupt threshold (102 or 145 steps) %2\"\n  },\n  \"CUSTOM_VEML6070_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable ACK interrupt\"\n  }\n};\n\nconst initType = 'custom_veml6070_init';\nBlockly.BlockRegExpList['custom_veml6070'] = {\n  regexp: new RegExp(/^custom_veml6070_/),\n  code: \"from Veml6070 import Veml6070\",\n  initBlockType: initType,\n  categoryId: 'custom_veml6070',\n}\nBlockly.utils.registerLanguages(CUSTOM_VEML6070_LANGUAGES)\n\nBlockly.Msg.CUSTOM_VEML6070_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_VEML6070 = 'Veml6070'\n\nBlockly.utils.getcustom_veml6070Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['veml6070_0', 'veml6070_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_veml6070_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_veml6070Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'veml6070_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Veml6070(${bus})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_uva\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_UVA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_uva\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.uva()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_irradiance\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_IRRADIANCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'rset_kohm'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_irradiance\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var rset_kohm = Blockly.Python.valueToCode(block, 'rset_kohm', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.irradiance(${rset_kohm})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_set_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_SET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'factor'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_set_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var factor = Blockly.Python.valueToCode(block, 'factor', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_integration_time(${factor})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_refresh_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_REFRESH_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'rset_kohm'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_refresh_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var rset_kohm = Blockly.Python.valueToCode(block, 'rset_kohm', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.refresh_time(${rset_kohm})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_shutdown\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_SHUTDOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_shutdown\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.shutdown()\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_set_ack\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_SET_ACK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n        {\n          'type': 'input_value',\n          'name': 'threshold_steps'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_set_ack\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  var threshold_steps = Blockly.Python.valueToCode(block, 'threshold_steps', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ack(${enabled}, ${threshold_steps})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.command()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6070_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'threshold_steps'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var threshold_steps = Blockly.Python.valueToCode(block, 'threshold_steps', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${threshold_steps})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6070_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6070_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6070Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6070_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable_interrupt()\\n`\n}\n",
+    "toolbox": "\n<category name=\"Veml6070\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_veml6070\">\n<title text=\"Veml6070\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_veml6070_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_uva\"/><block type=\"custom_veml6070_irradiance\">\n  <value name=\"rset_kohm\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">300.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_set_integration_time\">\n  <value name=\"factor\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_integration_time\"/><block type=\"custom_veml6070_refresh_time\">\n  <value name=\"rset_kohm\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">300.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_shutdown\"/><block type=\"custom_veml6070_wake\"/><block type=\"custom_veml6070_set_ack\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"threshold_steps\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">102</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_command\"/><block type=\"custom_veml6070_poll_interrupt\"/><block type=\"custom_veml6070_enable_interrupt\">\n  <value name=\"threshold_steps\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">102</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6070_disable_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_veml6070",
+    "block_type": [
+      "custom_veml6070___init__",
+      "custom_veml6070_uva",
+      "custom_veml6070_irradiance",
+      "custom_veml6070_set_integration_time",
+      "custom_veml6070_integration_time",
+      "custom_veml6070_refresh_time",
+      "custom_veml6070_shutdown",
+      "custom_veml6070_wake",
+      "custom_veml6070_set_ack",
+      "custom_veml6070_command",
+      "custom_veml6070_poll_interrupt",
+      "custom_veml6070_enable_interrupt",
+      "custom_veml6070_disable_interrupt"
+    ]
+  },
+  "data": {
+    "name": "Veml6070",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Veml6070",
+      "time": "2026-11-30",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml6070 import VEML6070Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = VEML6070Full(I2CConnection(0x38, bus=bus), I2CConnection(0x39, bus=bus), I2CConnection(0x18, bus=bus))\n        self._driver.init()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "uva",
+        "note": {},
+        "label": {
+          "en": "%1 UVA (steps)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uva()",
+        "ast_return": {
+          "code": "self._driver.read_uva()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "irradiance",
+        "note": {},
+        "label": {
+          "en": "%1 UVA irradiance (W/m²) RSET (kΩ) %2"
+        },
+        "params": [
+          {
+            "name": "rset_kohm",
+            "type": "float",
+            "default": "300.0",
+            "note": {},
+            "field": "number",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_irradiance(rset_kohm)",
+        "ast_return": {
+          "code": "self._driver.read_irradiance(rset_kohm)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time (0.5, 1, 2, 4 T) %2"
+        },
+        "params": [
+          {
+            "name": "factor",
+            "type": "float",
+            "default": "1.0",
+            "note": {},
+            "field": "number",
+            "max": "4",
+            "min": "0.5"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_integration_time(factor)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time (T)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_integration_time()",
+        "ast_return": {
+          "code": "self._driver.get_integration_time()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "refresh_time",
+        "note": {},
+        "label": {
+          "en": "%1 refresh time (s) RSET (kΩ) %2"
+        },
+        "params": [
+          {
+            "name": "rset_kohm",
+            "type": "float",
+            "default": "300.0",
+            "note": {},
+            "field": "number",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.refresh_time(rset_kohm)",
+        "ast_return": {
+          "code": "self._driver.refresh_time(rset_kohm)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shutdown",
+        "note": {},
+        "label": {
+          "en": "%1 shut down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.shutdown()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ack",
+        "note": {},
+        "label": {
+          "en": "%1 ACK output (1=on 0=off) %2 threshold (102 or 145 steps) %3"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          },
+          {
+            "name": "threshold_steps",
+            "type": "int",
+            "default": "102",
+            "note": {},
+            "field": "number",
+            "max": "145",
+            "min": "102"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ack(bool(enabled), threshold_steps)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "command",
+        "note": {},
+        "label": {
+          "en": "%1 command byte"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.command()",
+        "ast_return": {
+          "code": "self._driver.command()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 ACK asserted (reads ARA)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable ACK interrupt threshold (102 or 145 steps) %2"
+        },
+        "params": [
+          {
+            "name": "threshold_steps",
+            "type": "int",
+            "default": "102",
+            "note": {},
+            "field": "number",
+            "max": "145",
+            "min": "102"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(threshold_steps)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable ACK interrupt"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable_interrupt()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "veml6070"
+  },
+  "pyCode": "\"\"\"\nfile     Veml6070\ntime     2026-11-30\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml6070 import VEML6070Full\n\n\nclass Veml6070:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0):\n        \"\"\"\n        label:\n            en: '%1 init bus %2'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver = VEML6070Full(I2CConnection(0x38, bus=bus), I2CConnection(0x39, bus=bus), I2CConnection(0x18, bus=bus))\n        self._driver.init()\n\n    def uva(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 UVA (steps)'\n        \"\"\"\n        return self._driver.read_uva()\n\n    def irradiance(self, rset_kohm: float = 300.0) -> float:\n        \"\"\"\n        label:\n            en: '%1 UVA irradiance (W/m²) RSET (kΩ) %2'\n        params:\n            rset_kohm:\n                name: rset_kohm\n                type: float\n                default: '300.0'\n                field: number\n                min: '1'\n        \"\"\"\n        return self._driver.read_irradiance(rset_kohm)\n\n    def set_integration_time(self, factor: float = 1.0):\n        \"\"\"\n        label:\n            en: '%1 integration time (0.5, 1, 2, 4 T) %2'\n        params:\n            factor:\n                name: factor\n                type: float\n                default: '1.0'\n                field: number\n                max: '4'\n                min: '0.5'\n        \"\"\"\n        self._driver.set_integration_time(factor)\n\n    def integration_time(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 integration time (T)'\n        \"\"\"\n        return self._driver.get_integration_time()\n\n    def refresh_time(self, rset_kohm: float = 300.0) -> float:\n        \"\"\"\n        label:\n            en: '%1 refresh time (s) RSET (kΩ) %2'\n        params:\n            rset_kohm:\n                name: rset_kohm\n                type: float\n                default: '300.0'\n                field: number\n                min: '1'\n        \"\"\"\n        return self._driver.refresh_time(rset_kohm)\n\n    def shutdown(self):\n        \"\"\"\n        label:\n            en: '%1 shut down'\n        \"\"\"\n        self._driver.shutdown()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def set_ack(self, enabled: int = 1, threshold_steps: int = 102):\n        \"\"\"\n        label:\n            en: '%1 ACK output (1=on 0=off) %2 threshold (102 or 145 steps) %3'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n            threshold_steps:\n                name: threshold_steps\n                type: int\n                default: '102'\n                field: number\n                max: '145'\n                min: '102'\n        \"\"\"\n        self._driver.set_ack(bool(enabled), threshold_steps)\n\n    def command(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 command byte'\n        \"\"\"\n        return self._driver.command()\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 ACK asserted (reads ARA)'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def enable_interrupt(self, threshold_steps: int = 102):\n        \"\"\"\n        label:\n            en: '%1 enable ACK interrupt threshold (102 or 145 steps) %2'\n        params:\n            threshold_steps:\n                name: threshold_steps\n                type: int\n                default: '102'\n                field: number\n                max: '145'\n                min: '102'\n        \"\"\"\n        self._driver.enable_interrupt(threshold_steps)\n\n    def disable_interrupt(self):\n        \"\"\"\n        label:\n            en: '%1 disable ACK interrupt'\n        \"\"\"\n        self._driver.disable_interrupt()\n",
+  "version": "alpha2"
+}

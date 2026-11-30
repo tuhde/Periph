@@ -1,0 +1,1 @@
+_periph_veml6070.get_integration_time()
