@@ -51,6 +51,7 @@ uiflow2/
 | [MCP4728](adc_dac/mcp4728/) | adc_dac | init, `set_voltage`, `set_raw`, `set_all` |
 | [PCF8591](adc_dac/pcf8591/) | adc_dac | init, `read_channel`, `read_channel_voltage`, `set_dac_voltage` |
 | [RDA5807M](comms/rda5807m/) | comms | init, `set_frequency`, `frequency`, `set_volume`, `mute`, `seek` |
+| [BU9796](display/bu9796/) | display | init, `clear`, `write_raw`, `set_segment`, `update`, `display_on`, `display_off`, `set_contrast`, `set_duty`, `set_frame_rate`, `set_inversion`, `all_pixels`, `software_reset`, `read_register`, `get_pixel` |
 | [PCF8576](display/pcf8576/) | display | init, `clear`, `set_digit` |
 | [PCF8578](display/pcf8578/) | display | init, `clear`, `set_pixel`, `get_pixel`, `write_column`, `fill`, `draw_line`, `draw_rect`, `set_display`, `set_mode`, `set_start_bank`, `scroll`, `device_select`, `reset` |
 | [PCF8579](display/pcf8579/) | display | init, `clear`, `set_pixel`, `get_pixel`, `write_column`, `fill`, `draw_line`, `draw_rect`, `set_display`, `set_mode`, `set_start_bank`, `scroll`, `reset` |
