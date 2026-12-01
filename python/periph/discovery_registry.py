@@ -138,7 +138,7 @@ CHIPS = (
     {"id": "rda5807m", "driver": "rda5807m", "write_sensitive": True, "aliased": False,
      "addresses": (0x10,),
      "probe": None},
-    {"id": "bu9796", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "bu9796", "driver": "bu9796", "write_sensitive": True, "aliased": False,
      "addresses": (0x3E,),
      "probe": None},
     {"id": "pcf2116", "driver": None, "write_sensitive": True, "aliased": False,

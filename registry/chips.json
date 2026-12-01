@@ -625,7 +625,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "bu9796",
       "datasheet": "datasheets/display/bu9796.pdf"
     },
     {
