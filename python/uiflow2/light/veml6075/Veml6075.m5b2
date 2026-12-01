@@ -1,0 +1,399 @@
+{
+  "category": "Veml6075",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_VEML6075_LANGUAGES = {\n  \"CUSTOM_VEML6075_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_VEML6075_READ_UVA\": {\n    \"en\": \"%1 UVA (counts)\"\n  },\n  \"CUSTOM_VEML6075_READ_UVB\": {\n    \"en\": \"%1 UVB (counts)\"\n  },\n  \"CUSTOM_VEML6075_READ_UVCOMP1\": {\n    \"en\": \"%1 UVcomp1 visible (counts)\"\n  },\n  \"CUSTOM_VEML6075_READ_UVCOMP2\": {\n    \"en\": \"%1 UVcomp2 infrared (counts)\"\n  },\n  \"CUSTOM_VEML6075_READ_UV_INDEX\": {\n    \"en\": \"%1 UV index\"\n  },\n  \"CUSTOM_VEML6075_READ_UVA_IRRADIANCE\": {\n    \"en\": \"%1 UVA irradiance (W/m²)\"\n  },\n  \"CUSTOM_VEML6075_READ_UVB_IRRADIANCE\": {\n    \"en\": \"%1 UVB irradiance (W/m²)\"\n  },\n  \"CUSTOM_VEML6075_SET_INTEGRATION_TIME\": {\n    \"en\": \"%1 set integration time (50, 100, 200, 400, 800 ms) %2\"\n  },\n  \"CUSTOM_VEML6075_GET_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time (ms)\"\n  },\n  \"CUSTOM_VEML6075_SET_HIGH_DYNAMIC\": {\n    \"en\": \"%1 high dynamic (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VEML6075_POWER_ON\": {\n    \"en\": \"%1 power on\"\n  },\n  \"CUSTOM_VEML6075_SHUTDOWN\": {\n    \"en\": \"%1 shut down\"\n  },\n  \"CUSTOM_VEML6075_SET_ACTIVE_FORCE\": {\n    \"en\": \"%1 active-force mode (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VEML6075_TRIGGER\": {\n    \"en\": \"%1 trigger one measurement\"\n  },\n  \"CUSTOM_VEML6075_SET_COMPENSATION_COEFFICIENTS\": {\n    \"en\": \"%1 set UV-index coefficients a %2 b %3 c %4 d %5 UVA response %6 UVB response %7\"\n  },\n  \"CUSTOM_VEML6075_DEVICE_ID\": {\n    \"en\": \"%1 device ID\"\n  }\n};\n\nconst initType = 'custom_veml6075_init';\nBlockly.BlockRegExpList['custom_veml6075'] = {\n  regexp: new RegExp(/^custom_veml6075_/),\n  code: \"from Veml6075 import Veml6075\",\n  initBlockType: initType,\n  categoryId: 'custom_veml6075',\n}\nBlockly.utils.registerLanguages(CUSTOM_VEML6075_LANGUAGES)\n\nBlockly.Msg.CUSTOM_VEML6075_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_VEML6075 = 'Veml6075'\n\nBlockly.utils.getcustom_veml6075Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['veml6075_0', 'veml6075_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_veml6075_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_veml6075Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'veml6075_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Veml6075(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uva\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uva\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uva()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uvb\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVB,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uvb\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uvb()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uvcomp1\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVCOMP1,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uvcomp1\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uvcomp1()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uvcomp2\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVCOMP2,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uvcomp2\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uvcomp2()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uv_index\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UV_INDEX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uv_index\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uv_index()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uva_irradiance\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVA_IRRADIANCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uva_irradiance\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uva_irradiance()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_read_uvb_irradiance\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_READ_UVB_IRRADIANCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_read_uvb_irradiance\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_uvb_irradiance()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_set_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_SET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'milliseconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_set_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var milliseconds = Blockly.Python.valueToCode(block, 'milliseconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_integration_time(${milliseconds})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_get_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_GET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_get_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml6075_set_high_dynamic\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_SET_HIGH_DYNAMIC,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_set_high_dynamic\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_high_dynamic(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_power_on\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_POWER_ON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_power_on\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.power_on()\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_shutdown\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_SHUTDOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_shutdown\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.shutdown()\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_set_active_force\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_SET_ACTIVE_FORCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_set_active_force\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_active_force(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_trigger\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_TRIGGER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_trigger\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.trigger()\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_set_compensation_coefficients\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_SET_COMPENSATION_COEFFICIENTS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'a'\n        },\n        {\n          'type': 'input_value',\n          'name': 'b'\n        },\n        {\n          'type': 'input_value',\n          'name': 'c'\n        },\n        {\n          'type': 'input_value',\n          'name': 'd'\n        },\n        {\n          'type': 'input_value',\n          'name': 'uva_response'\n        },\n        {\n          'type': 'input_value',\n          'name': 'uvb_response'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_set_compensation_coefficients\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var a = Blockly.Python.valueToCode(block, 'a', Blockly.Python.ORDER_FUNCTION_CALL);\n  var b = Blockly.Python.valueToCode(block, 'b', Blockly.Python.ORDER_FUNCTION_CALL);\n  var c = Blockly.Python.valueToCode(block, 'c', Blockly.Python.ORDER_FUNCTION_CALL);\n  var d = Blockly.Python.valueToCode(block, 'd', Blockly.Python.ORDER_FUNCTION_CALL);\n  var uva_response = Blockly.Python.valueToCode(block, 'uva_response', Blockly.Python.ORDER_FUNCTION_CALL);\n  var uvb_response = Blockly.Python.valueToCode(block, 'uvb_response', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_compensation_coefficients(${a}, ${b}, ${c}, ${d}, ${uva_response}, ${uvb_response})\\n`\n}\n\nBlockly.Blocks[\"custom_veml6075_device_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML6075_DEVICE_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml6075Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml6075_device_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.device_id()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"Veml6075\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_veml6075\">\n<title text=\"Veml6075\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_veml6075_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6075_read_uva\"/><block type=\"custom_veml6075_read_uvb\"/><block type=\"custom_veml6075_read_uvcomp1\"/><block type=\"custom_veml6075_read_uvcomp2\"/><block type=\"custom_veml6075_read_uv_index\"/><block type=\"custom_veml6075_read_uva_irradiance\"/><block type=\"custom_veml6075_read_uvb_irradiance\"/><block type=\"custom_veml6075_set_integration_time\">\n  <value name=\"milliseconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6075_get_integration_time\"/><block type=\"custom_veml6075_set_high_dynamic\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6075_power_on\"/><block type=\"custom_veml6075_shutdown\"/><block type=\"custom_veml6075_set_active_force\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6075_trigger\"/><block type=\"custom_veml6075_set_compensation_coefficients\">\n  <value name=\"a\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2.22</field>\n    </shadow>\n  </value>\n  <value name=\"b\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1.33</field>\n    </shadow>\n  </value>\n  <value name=\"c\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2.95</field>\n    </shadow>\n  </value>\n  <value name=\"d\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1.74</field>\n    </shadow>\n  </value>\n  <value name=\"uva_response\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.001461</field>\n    </shadow>\n  </value>\n  <value name=\"uvb_response\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.002591</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml6075_device_id\"/>\n</category>\n",
+    "toolboxitemid": "custom_veml6075",
+    "block_type": [
+      "custom_veml6075___init__",
+      "custom_veml6075_read_uva",
+      "custom_veml6075_read_uvb",
+      "custom_veml6075_read_uvcomp1",
+      "custom_veml6075_read_uvcomp2",
+      "custom_veml6075_read_uv_index",
+      "custom_veml6075_read_uva_irradiance",
+      "custom_veml6075_read_uvb_irradiance",
+      "custom_veml6075_set_integration_time",
+      "custom_veml6075_get_integration_time",
+      "custom_veml6075_set_high_dynamic",
+      "custom_veml6075_power_on",
+      "custom_veml6075_shutdown",
+      "custom_veml6075_set_active_force",
+      "custom_veml6075_trigger",
+      "custom_veml6075_set_compensation_coefficients",
+      "custom_veml6075_device_id"
+    ]
+  },
+  "data": {
+    "name": "Veml6075",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Veml6075",
+      "time": "2026-12-01",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml6075 import VEML6075Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = VEML6075Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uva",
+        "note": {},
+        "label": {
+          "en": "%1 UVA (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uva()",
+        "ast_return": {
+          "code": "self._driver.read_uva()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uvb",
+        "note": {},
+        "label": {
+          "en": "%1 UVB (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uvb()",
+        "ast_return": {
+          "code": "self._driver.read_uvb()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uvcomp1",
+        "note": {},
+        "label": {
+          "en": "%1 UVcomp1 visible (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_comp()[0]",
+        "ast_return": {
+          "code": "self._driver.read_comp()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uvcomp2",
+        "note": {},
+        "label": {
+          "en": "%1 UVcomp2 infrared (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_comp()[1]",
+        "ast_return": {
+          "code": "self._driver.read_comp()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uv_index",
+        "note": {},
+        "label": {
+          "en": "%1 UV index"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uv_index()",
+        "ast_return": {
+          "code": "self._driver.read_uv_index()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uva_irradiance",
+        "note": {},
+        "label": {
+          "en": "%1 UVA irradiance (W/m²)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uva_irradiance()",
+        "ast_return": {
+          "code": "self._driver.read_uva_irradiance()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_uvb_irradiance",
+        "note": {},
+        "label": {
+          "en": "%1 UVB irradiance (W/m²)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_uvb_irradiance()",
+        "ast_return": {
+          "code": "self._driver.read_uvb_irradiance()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 set integration time (50, 100, 200, 400, 800 ms) %2"
+        },
+        "params": [
+          {
+            "name": "milliseconds",
+            "type": "int",
+            "default": "100",
+            "note": {},
+            "field": "number",
+            "max": "800",
+            "min": "50"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_integration_time(milliseconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time (ms)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_integration_time()",
+        "ast_return": {
+          "code": "self._driver.get_integration_time()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_high_dynamic",
+        "note": {},
+        "label": {
+          "en": "%1 high dynamic (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_high_dynamic(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "power_on",
+        "note": {},
+        "label": {
+          "en": "%1 power on"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.power_on()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shutdown",
+        "note": {},
+        "label": {
+          "en": "%1 shut down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.shutdown()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_active_force",
+        "note": {},
+        "label": {
+          "en": "%1 active-force mode (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_active_force(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "trigger",
+        "note": {},
+        "label": {
+          "en": "%1 trigger one measurement"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.trigger()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_compensation_coefficients",
+        "note": {},
+        "label": {
+          "en": "%1 set UV-index coefficients a %2 b %3 c %4 d %5 UVA response %6 UVB response %7"
+        },
+        "params": [
+          {
+            "name": "a",
+            "type": "float",
+            "default": "2.22",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "b",
+            "type": "float",
+            "default": "1.33",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "c",
+            "type": "float",
+            "default": "2.95",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "d",
+            "type": "float",
+            "default": "1.74",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "uva_response",
+            "type": "float",
+            "default": "0.001461",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "uvb_response",
+            "type": "float",
+            "default": "0.002591",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_compensation_coefficients(a, b, c, d, uva_response, uvb_response)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "device_id",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.device_id()",
+        "ast_return": {
+          "code": "self._driver.device_id()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "veml6075"
+  },
+  "pyCode": "\"\"\"\nfile     Veml6075\ntime     2026-12-01\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml6075 import VEML6075Full\n\n\nclass Veml6075:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 16):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '16'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = VEML6075Full(connection)\n\n    def read_uva(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 UVA (counts)'\n        \"\"\"\n        return self._driver.read_uva()\n\n    def read_uvb(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 UVB (counts)'\n        \"\"\"\n        return self._driver.read_uvb()\n\n    def read_uvcomp1(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 UVcomp1 visible (counts)'\n        \"\"\"\n        return self._driver.read_comp()[0]\n\n    def read_uvcomp2(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 UVcomp2 infrared (counts)'\n        \"\"\"\n        return self._driver.read_comp()[1]\n\n    def read_uv_index(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 UV index'\n        \"\"\"\n        return self._driver.read_uv_index()\n\n    def read_uva_irradiance(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 UVA irradiance (W/m²)'\n        \"\"\"\n        return self._driver.read_uva_irradiance()\n\n    def read_uvb_irradiance(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 UVB irradiance (W/m²)'\n        \"\"\"\n        return self._driver.read_uvb_irradiance()\n\n    def set_integration_time(self, milliseconds: int):\n        \"\"\"\n        label:\n            en: '%1 set integration time (50, 100, 200, 400, 800 ms) %2'\n        params:\n            milliseconds:\n                name: milliseconds\n                type: int\n                default: '100'\n                field: number\n                max: '800'\n                min: '50'\n        \"\"\"\n        self._driver.set_integration_time(milliseconds)\n\n    def get_integration_time(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 integration time (ms)'\n        \"\"\"\n        return self._driver.get_integration_time()\n\n    def set_high_dynamic(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 high dynamic (0 off, 1 on) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_high_dynamic(bool(on))\n\n    def power_on(self):\n        \"\"\"\n        label:\n            en: '%1 power on'\n        \"\"\"\n        self._driver.power_on()\n\n    def shutdown(self):\n        \"\"\"\n        label:\n            en: '%1 shut down'\n        \"\"\"\n        self._driver.shutdown()\n\n    def set_active_force(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 active-force mode (0 off, 1 on) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_active_force(bool(on))\n\n    def trigger(self):\n        \"\"\"\n        label:\n            en: '%1 trigger one measurement'\n        \"\"\"\n        self._driver.trigger()\n\n    def set_compensation_coefficients(self, a: float, b: float, c: float, d: float, uva_response: float, uvb_response: float):\n        \"\"\"\n        label:\n            en: '%1 set UV-index coefficients a %2 b %3 c %4 d %5 UVA response %6 UVB response %7'\n        params:\n            a:\n                name: a\n                type: float\n                default: '2.22'\n                field: number\n            b:\n                name: b\n                type: float\n                default: '1.33'\n                field: number\n            c:\n                name: c\n                type: float\n                default: '2.95'\n                field: number\n            d:\n                name: d\n                type: float\n                default: '1.74'\n                field: number\n            uva_response:\n                name: uva_response\n                type: float\n                default: '0.001461'\n                field: number\n            uvb_response:\n                name: uvb_response\n                type: float\n                default: '0.002591'\n                field: number\n        \"\"\"\n        self._driver.set_compensation_coefficients(a, b, c, d, uva_response, uvb_response)\n\n    def device_id(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.device_id()\n",
+  "version": "alpha2"
+}
