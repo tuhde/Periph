@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/display/bu9796.py",
+      "github:tuhde/Periph/python/periph/chips/display/bu9796.py"
+    ],
+    [
       "periph/chips/display/il0373.py",
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],

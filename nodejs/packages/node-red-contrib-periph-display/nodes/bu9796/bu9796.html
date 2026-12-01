@@ -1,0 +1,93 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('bu9796-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            bus:      { value: '1', required: true, validate: RED.validators.number() },
+            address:  { value: '0x3E', required: true },
+            duty:     { value: '8' },
+            contrast: { value: '0', validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || 'BU9796';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="bu9796-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="BU9796">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(fixed 0x3E)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-duty">Duty</label>
+        <select id="node-config-input-duty">
+            <option value="8">1/8 duty, 1/4 bias (120 segments)</option>
+            <option value="4">1/4 duty, 1/3 bias (76 segments)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-contrast">Contrast (EVR)</label>
+        <input type="number" id="node-config-input-contrast" min="0" max="31" style="width:80px"> &nbsp;(0–31, 0 = V0 = VLCD)
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('bu9796', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'bu9796-device', required: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-th',
+        label:   function() { return this.name || 'BU9796'; },
+        paletteLabel: 'BU9796'
+    });
+</script>
+
+<script type="text/html" data-template-name="bu9796">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="BU9796">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="bu9796">
+    <p>Drives a segment LCD through a ROHM BU9796 (BU97960MUV) low duty segment driver: up to 15 segment columns × 8 commons (120 segments) in 1/8 duty. On deploy the start sequence runs (software reset, 80 Hz, all RAM cleared, display on), then the configured duty and contrast are applied.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.seg, payload.com <span class="property-type">number</span></dt>
+        <dd>Set one segment: <code>{ seg: 0–14, com: 0–7, on: true }</code>. <code>on: false</code> clears it.</dd>
+        <dt>payload.raw <span class="property-type">array</span></dt>
+        <dd>Write the display RAM from address 0: up to 15 bytes, one per segment column, bit n = COMn.</dd>
+        <dt>payload.contrast <span class="property-type">number</span></dt>
+        <dd>Electrical volume 0–31 (0 drives V0 = VLCD, 31 about 0.49 × VLCD).</dd>
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears all segments.</dd>
+    </dl>
+    <p>Several keys can be combined in one message; they are applied in the order clear, raw, segment, contrast.</p>
+
+    <h3>Outputs</h3>
+    <p>None.</p>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number and the address (fixed <code>0x3E</code>; it overlaps the PCF8566 and the PCF8574 family). <b>Duty</b> selects 1/8 duty with 1/4 bias (default) or 1/4 duty with 1/3 bias. <b>Contrast</b> is the EVR value applied after the start sequence. Frame frequency, inversion mode, all-pixel control and the register read-back are available from a Function node with the <code>periph</code> driver (<code>BU9796Full</code>).</p>
+</script>

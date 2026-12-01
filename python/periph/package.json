@@ -169,6 +169,10 @@
       "github:tuhde/Periph/python/periph/chips/comms/tea5767.py"
     ],
     [
+      "periph/chips/display/bu9796.py",
+      "github:tuhde/Periph/python/periph/chips/display/bu9796.py"
+    ],
+    [
       "periph/chips/display/il0373.py",
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],

@@ -1,0 +1,252 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "bu9796_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init BU9796",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x3E)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 clear",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_write_raw",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 write byte",
+          "type": "label"
+        },
+        {
+          "name": "address (0-14)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "byte",
+          "type": "label"
+        },
+        {
+          "name": "_data",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_set_segment",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 set segment",
+          "type": "label"
+        },
+        {
+          "name": "seg (0-14)",
+          "type": "label"
+        },
+        {
+          "name": "_seg",
+          "type": "number"
+        },
+        {
+          "name": "com (0-7)",
+          "type": "label"
+        },
+        {
+          "name": "_com",
+          "type": "number"
+        },
+        {
+          "name": "on (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_update",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 update",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_display_on",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 display on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_display_off",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 display off",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_set_contrast",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 set contrast (0-31)",
+          "type": "label"
+        },
+        {
+          "name": "_evr",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_set_duty",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 1/8 duty (1) or 1/4 duty (0)",
+          "type": "label"
+        },
+        {
+          "name": "_duty8",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_set_frame_rate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 frame rate (80/71/64/50/233/197/160/122 Hz)",
+          "type": "label"
+        },
+        {
+          "name": "_hz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_set_inversion",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 line inversion (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_line",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_all_pixels",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 all pixels (normal/on/off)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_software_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "BU9796 software reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_read_register",
+      "type": "value",
+      "params": [
+        {
+          "name": "BU9796 read register (1/2)",
+          "type": "label"
+        },
+        {
+          "name": "_which",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "bu9796_get_pixel",
+      "type": "value",
+      "params": [
+        {
+          "name": "BU9796 pixel on?",
+          "type": "label"
+        },
+        {
+          "name": "seg (0-14)",
+          "type": "label"
+        },
+        {
+          "name": "_seg",
+          "type": "number"
+        },
+        {
+          "name": "com (0-7)",
+          "type": "label"
+        },
+        {
+          "name": "_com",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

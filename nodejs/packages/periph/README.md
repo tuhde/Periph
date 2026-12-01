@@ -74,6 +74,7 @@ Each chip exposes two classes:
 | BMP581 | Pressure sensor | `periph/src/chips/pressure/bmp581` |
 | BNO055 | IMU | `periph/src/chips/imu/bno055` |
 | BQ32000 | RTC | `periph/src/chips/rtc/bq32000` |
+| BU9796 | Display driver | `periph/src/chips/display/bu9796` |
 | CAT24C512 | Memory | `periph/src/chips/memory/cat24c512` |
 | CAT5171 | ADC/DAC | `periph/src/chips/adc_dac/cat5171` |
 | CCS811 | Gas sensor | `periph/src/chips/gas/ccs811` |

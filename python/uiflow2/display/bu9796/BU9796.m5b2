@@ -1,0 +1,420 @@
+{
+  "category": "BU9796",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_BU9796_LANGUAGES = {\n  \"CUSTOM_BU9796_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_BU9796_CLEAR\": {\n    \"en\": \"%1 clear\"\n  },\n  \"CUSTOM_BU9796_WRITE_RAW\": {\n    \"en\": \"%1 write address %2 byte %3\"\n  },\n  \"CUSTOM_BU9796_SET_SEGMENT\": {\n    \"en\": \"%1 set segment %2 com %3 on %4\"\n  },\n  \"CUSTOM_BU9796_UPDATE\": {\n    \"en\": \"%1 update\"\n  },\n  \"CUSTOM_BU9796_DISPLAY_ON\": {\n    \"en\": \"%1 display on\"\n  },\n  \"CUSTOM_BU9796_DISPLAY_OFF\": {\n    \"en\": \"%1 display off\"\n  },\n  \"CUSTOM_BU9796_SET_CONTRAST\": {\n    \"en\": \"%1 set contrast %2\"\n  },\n  \"CUSTOM_BU9796_SET_DUTY\": {\n    \"en\": \"%1 1/8 duty (1) or 1/4 duty (0) %2\"\n  },\n  \"CUSTOM_BU9796_SET_FRAME_RATE\": {\n    \"en\": \"%1 frame rate %2 Hz\"\n  },\n  \"CUSTOM_BU9796_SET_INVERSION\": {\n    \"en\": \"%1 line inversion %2\"\n  },\n  \"CUSTOM_BU9796_ALL_PIXELS\": {\n    \"en\": \"%1 all pixels mode %2 (0 normal, 1 on, 2 off)\"\n  },\n  \"CUSTOM_BU9796_SOFTWARE_RESET\": {\n    \"en\": \"%1 software reset\"\n  },\n  \"CUSTOM_BU9796_READ_REGISTER\": {\n    \"en\": \"%1 read register %2\"\n  },\n  \"CUSTOM_BU9796_GET_PIXEL\": {\n    \"en\": \"%1 pixel seg %2 com %3\"\n  }\n};\n\nconst initType = 'custom_bu9796_init';\nBlockly.BlockRegExpList['custom_bu9796'] = {\n  regexp: new RegExp(/^custom_bu9796_/),\n  code: \"from BU9796 import BU9796\",\n  initBlockType: initType,\n  categoryId: 'custom_bu9796',\n}\nBlockly.utils.registerLanguages(CUSTOM_BU9796_LANGUAGES)\n\nBlockly.Msg.CUSTOM_BU9796_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_BU9796 = 'BU9796'\n\nBlockly.utils.getcustom_bu9796Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['bu9796_0', 'bu9796_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_bu9796_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_bu9796Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'bu9796_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = BU9796(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_write_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_WRITE_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_write_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_raw(${address}, ${value})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_set_segment\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SET_SEGMENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seg'\n        },\n        {\n          'type': 'input_value',\n          'name': 'com'\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_set_segment\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seg = Blockly.Python.valueToCode(block, 'seg', Blockly.Python.ORDER_FUNCTION_CALL);\n  var com = Blockly.Python.valueToCode(block, 'com', Blockly.Python.ORDER_FUNCTION_CALL);\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_segment(${seg}, ${com}, ${on})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_update\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_UPDATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_update\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.update()\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_display_on\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_DISPLAY_ON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_display_on\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.display_on()\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_display_off\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_DISPLAY_OFF,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_display_off\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.display_off()\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_set_contrast\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SET_CONTRAST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'evr'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_set_contrast\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var evr = Blockly.Python.valueToCode(block, 'evr', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_contrast(${evr})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_set_duty\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SET_DUTY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'duty8'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_set_duty\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var duty8 = Blockly.Python.valueToCode(block, 'duty8', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_duty(${duty8})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_set_frame_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SET_FRAME_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_set_frame_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hz = Blockly.Python.valueToCode(block, 'hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_frame_rate(${hz})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_set_inversion\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SET_INVERSION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'line'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_set_inversion\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var line = Blockly.Python.valueToCode(block, 'line', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_inversion(${line})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_all_pixels\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_ALL_PIXELS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_all_pixels\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.all_pixels(${mode})\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_software_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_SOFTWARE_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_software_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.software_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_bu9796_read_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_READ_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'which'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_read_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var which = Blockly.Python.valueToCode(block, 'which', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_register(${which})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_bu9796_get_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_BU9796_GET_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_bu9796Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seg'\n        },\n        {\n          'type': 'input_value',\n          'name': 'com'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_bu9796_get_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seg = Blockly.Python.valueToCode(block, 'seg', Blockly.Python.ORDER_FUNCTION_CALL);\n  var com = Blockly.Python.valueToCode(block, 'com', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.get_pixel(${seg}, ${com})`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"BU9796\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_bu9796\">\n<title text=\"BU9796\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_bu9796_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">62</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_clear\"/><block type=\"custom_bu9796_write_raw\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_set_segment\">\n  <value name=\"seg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"com\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_update\"/><block type=\"custom_bu9796_display_on\"/><block type=\"custom_bu9796_display_off\"/><block type=\"custom_bu9796_set_contrast\">\n  <value name=\"evr\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_set_duty\">\n  <value name=\"duty8\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_set_frame_rate\">\n  <value name=\"hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">80</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_set_inversion\">\n  <value name=\"line\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_all_pixels\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_software_reset\"/><block type=\"custom_bu9796_read_register\">\n  <value name=\"which\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_bu9796_get_pixel\">\n  <value name=\"seg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"com\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_bu9796",
+    "block_type": [
+      "custom_bu9796___init__",
+      "custom_bu9796_clear",
+      "custom_bu9796_write_raw",
+      "custom_bu9796_set_segment",
+      "custom_bu9796_update",
+      "custom_bu9796_display_on",
+      "custom_bu9796_display_off",
+      "custom_bu9796_set_contrast",
+      "custom_bu9796_set_duty",
+      "custom_bu9796_set_frame_rate",
+      "custom_bu9796_set_inversion",
+      "custom_bu9796_all_pixels",
+      "custom_bu9796_software_reset",
+      "custom_bu9796_read_register",
+      "custom_bu9796_get_pixel"
+    ]
+  },
+  "data": {
+    "name": "BU9796",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "BU9796",
+      "time": "2026-12-01",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.bu9796 import BU9796Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "62",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = BU9796Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_raw",
+        "note": {},
+        "label": {
+          "en": "%1 write address %2 byte %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "14",
+            "min": "0"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_raw(address, bytes([value & 0xFF]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_segment",
+        "note": {},
+        "label": {
+          "en": "%1 set segment %2 com %3 on %4"
+        },
+        "params": [
+          {
+            "name": "seg",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "14",
+            "min": "0"
+          },
+          {
+            "name": "com",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "0"
+          },
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_segment(seg, com, bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "update",
+        "note": {},
+        "label": {
+          "en": "%1 update"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.update()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display_on",
+        "note": {},
+        "label": {
+          "en": "%1 display on"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.display_on()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display_off",
+        "note": {},
+        "label": {
+          "en": "%1 display off"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.display_off()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_contrast",
+        "note": {},
+        "label": {
+          "en": "%1 set contrast %2"
+        },
+        "params": [
+          {
+            "name": "evr",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_contrast(evr)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_duty",
+        "note": {},
+        "label": {
+          "en": "%1 1/8 duty (1) or 1/4 duty (0) %2"
+        },
+        "params": [
+          {
+            "name": "duty8",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_duty(bool(duty8))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_frame_rate",
+        "note": {},
+        "label": {
+          "en": "%1 frame rate %2 Hz"
+        },
+        "params": [
+          {
+            "name": "hz",
+            "type": "int",
+            "default": "80",
+            "note": {},
+            "field": "number",
+            "max": "233",
+            "min": "50"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_frame_rate(hz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_inversion",
+        "note": {},
+        "label": {
+          "en": "%1 line inversion %2"
+        },
+        "params": [
+          {
+            "name": "line",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_inversion(bool(line))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "all_pixels",
+        "note": {},
+        "label": {
+          "en": "%1 all pixels mode %2 (0 normal, 1 on, 2 off)"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.all_pixels(('normal', 'on', 'off')[mode])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "software_reset",
+        "note": {},
+        "label": {
+          "en": "%1 software reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.software_reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_register",
+        "note": {},
+        "label": {
+          "en": "%1 read register %2"
+        },
+        "params": [
+          {
+            "name": "which",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_register(which)",
+        "ast_return": {
+          "code": "self._driver.read_register(which)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_pixel",
+        "note": {},
+        "label": {
+          "en": "%1 pixel seg %2 com %3"
+        },
+        "params": [
+          {
+            "name": "seg",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "14",
+            "min": "0"
+          },
+          {
+            "name": "com",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "7",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.get_pixel(seg, com)",
+        "ast_return": {
+          "code": "self._driver.get_pixel(seg, com)",
+          "id": "bool"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "bu9796"
+  },
+  "pyCode": "\"\"\"\nfile     BU9796\ntime     2026-12-01\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.bu9796 import BU9796Full\n\n\nclass BU9796:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 62):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '62'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = BU9796Full(connection)\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear'\n        \"\"\"\n        self._driver.clear()\n\n    def write_raw(self, address: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 write address %2 byte %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                max: '14'\n                min: '0'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                max: '255'\n                min: '0'\n        \"\"\"\n        self._driver.write_raw(address, bytes([value & 0xFF]))\n\n    def set_segment(self, seg: int, com: int, on: int):\n        \"\"\"\n        label:\n            en: '%1 set segment %2 com %3 on %4'\n        params:\n            seg:\n                name: seg\n                type: int\n                default: '0'\n                field: number\n                max: '14'\n                min: '0'\n            com:\n                name: com\n                type: int\n                default: '0'\n                field: number\n                max: '7'\n                min: '0'\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_segment(seg, com, bool(on))\n\n    def update(self):\n        \"\"\"\n        label:\n            en: '%1 update'\n        \"\"\"\n        self._driver.update()\n\n    def display_on(self):\n        \"\"\"\n        label:\n            en: '%1 display on'\n        \"\"\"\n        self._driver.display_on()\n\n    def display_off(self):\n        \"\"\"\n        label:\n            en: '%1 display off'\n        \"\"\"\n        self._driver.display_off()\n\n    def set_contrast(self, evr: int):\n        \"\"\"\n        label:\n            en: '%1 set contrast %2'\n        params:\n            evr:\n                name: evr\n                type: int\n                default: '0'\n                field: number\n                max: '31'\n                min: '0'\n        \"\"\"\n        self._driver.set_contrast(evr)\n\n    def set_duty(self, duty8: int):\n        \"\"\"\n        label:\n            en: '%1 1/8 duty (1) or 1/4 duty (0) %2'\n        params:\n            duty8:\n                name: duty8\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_duty(bool(duty8))\n\n    def set_frame_rate(self, hz: int):\n        \"\"\"\n        label:\n            en: '%1 frame rate %2 Hz'\n        params:\n            hz:\n                name: hz\n                type: int\n                default: '80'\n                field: number\n                max: '233'\n                min: '50'\n        \"\"\"\n        self._driver.set_frame_rate(hz)\n\n    def set_inversion(self, line: int):\n        \"\"\"\n        label:\n            en: '%1 line inversion %2'\n        params:\n            line:\n                name: line\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_inversion(bool(line))\n\n    def all_pixels(self, mode: int):\n        \"\"\"\n        label:\n            en: '%1 all pixels mode %2 (0 normal, 1 on, 2 off)'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '0'\n                field: number\n                max: '2'\n                min: '0'\n        \"\"\"\n        self._driver.all_pixels(('normal', 'on', 'off')[mode])\n\n    def software_reset(self):\n        \"\"\"\n        label:\n            en: '%1 software reset'\n        \"\"\"\n        self._driver.software_reset()\n\n    def read_register(self, which: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 read register %2'\n        params:\n            which:\n                name: which\n                type: int\n                default: '1'\n                field: number\n                max: '2'\n                min: '1'\n        \"\"\"\n        return self._driver.read_register(which)\n\n    def get_pixel(self, seg: int, com: int) -> bool:\n        \"\"\"\n        label:\n            en: '%1 pixel seg %2 com %3'\n        params:\n            seg:\n                name: seg\n                type: int\n                default: '0'\n                field: number\n                max: '14'\n                min: '0'\n            com:\n                name: com\n                type: int\n                default: '0'\n                field: number\n                max: '7'\n                min: '0'\n        \"\"\"\n        return self._driver.get_pixel(seg, com)\n",
+  "version": "alpha2"
+}
