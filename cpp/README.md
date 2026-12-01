@@ -212,6 +212,7 @@ Each chip exposes two classes:
 | Vcnl4200 | Light sensor | `chips/light/Vcnl4200.h` |
 | Veml6070 | Light sensor | `chips/light/Veml6070.h` |
 | Veml6075 | Light sensor | `chips/light/Veml6075.h` |
+| Veml7700 | Light sensor | `chips/light/Veml7700.h` |
 | VL53L0X | Time-of-flight | `chips/tof/VL53L0X.h` |
 | VL53L1X | Time-of-flight | `chips/tof/VL53L1X.h` |
 | VL6180X | Time-of-flight | `chips/tof/VL6180X.h` |
