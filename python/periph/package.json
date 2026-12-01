@@ -505,6 +505,10 @@
       "github:tuhde/Periph/python/periph/chips/light/veml6075.py"
     ],
     [
+      "periph/chips/light/veml7700.py",
+      "github:tuhde/Periph/python/periph/chips/light/veml7700.py"
+    ],
+    [
       "periph/chips/magnetometer/as5600.py",
       "github:tuhde/Periph/python/periph/chips/magnetometer/as5600.py"
     ],

@@ -1,0 +1,452 @@
+{
+  "category": "Veml7700",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_VEML7700_LANGUAGES = {\n  \"CUSTOM_VEML7700_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_VEML7700_READ_LUX\": {\n    \"en\": \"%1 illuminance (lx)\"\n  },\n  \"CUSTOM_VEML7700_READ_RAW\": {\n    \"en\": \"%1 ALS count\"\n  },\n  \"CUSTOM_VEML7700_READ_WHITE\": {\n    \"en\": \"%1 WHITE count\"\n  },\n  \"CUSTOM_VEML7700_RESOLUTION\": {\n    \"en\": \"%1 resolution (lx per count)\"\n  },\n  \"CUSTOM_VEML7700_SET_GAIN\": {\n    \"en\": \"%1 set gain (0.125, 0.25, 1, 2) %2\"\n  },\n  \"CUSTOM_VEML7700_GET_GAIN\": {\n    \"en\": \"%1 gain\"\n  },\n  \"CUSTOM_VEML7700_SET_INTEGRATION_TIME\": {\n    \"en\": \"%1 set integration time (25, 50, 100, 200, 400, 800 ms) %2\"\n  },\n  \"CUSTOM_VEML7700_GET_INTEGRATION_TIME\": {\n    \"en\": \"%1 integration time (ms)\"\n  },\n  \"CUSTOM_VEML7700_SET_PERSISTENCE\": {\n    \"en\": \"%1 set persistence (1, 2, 4, 8) %2\"\n  },\n  \"CUSTOM_VEML7700_SET_THRESHOLDS\": {\n    \"en\": \"%1 set threshold window low %2 high %3 (counts)\"\n  },\n  \"CUSTOM_VEML7700_GET_THRESHOLD_LOW\": {\n    \"en\": \"%1 low threshold (counts)\"\n  },\n  \"CUSTOM_VEML7700_GET_THRESHOLD_HIGH\": {\n    \"en\": \"%1 high threshold (counts)\"\n  },\n  \"CUSTOM_VEML7700_ENABLE_THRESHOLD_FLAGS\": {\n    \"en\": \"%1 threshold flags (0 off, 1 on) %2\"\n  },\n  \"CUSTOM_VEML7700_READ_INTERRUPT_FLAGS\": {\n    \"en\": \"%1 threshold flags (0x8000 low, 0x4000 high)\"\n  },\n  \"CUSTOM_VEML7700_SET_POWER_SAVING\": {\n    \"en\": \"%1 power saving mode %2 enable (0 off, 1 on) %3\"\n  },\n  \"CUSTOM_VEML7700_SHUTDOWN\": {\n    \"en\": \"%1 shut down\"\n  },\n  \"CUSTOM_VEML7700_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_VEML7700_READ_ID\": {\n    \"en\": \"%1 device ID\"\n  },\n  \"CUSTOM_VEML7700_AUTO_RANGE\": {\n    \"en\": \"%1 auto-ranged illuminance (lx)\"\n  }\n};\n\nconst initType = 'custom_veml7700_init';\nBlockly.BlockRegExpList['custom_veml7700'] = {\n  regexp: new RegExp(/^custom_veml7700_/),\n  code: \"from Veml7700 import Veml7700\",\n  initBlockType: initType,\n  categoryId: 'custom_veml7700',\n}\nBlockly.utils.registerLanguages(CUSTOM_VEML7700_LANGUAGES)\n\nBlockly.Msg.CUSTOM_VEML7700_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_VEML7700 = 'Veml7700'\n\nBlockly.utils.getcustom_veml7700Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['veml7700_0', 'veml7700_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_veml7700_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_veml7700Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'veml7700_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Veml7700(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_read_lux\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_READ_LUX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_read_lux\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_lux()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_read_white\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_READ_WHITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_read_white\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_white()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_resolution\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_RESOLUTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_resolution\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.resolution()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_set_gain\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SET_GAIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'gain'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_set_gain\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var gain = Blockly.Python.valueToCode(block, 'gain', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_gain(${gain})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_get_gain\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_GET_GAIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_get_gain\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_gain()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_set_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ms'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_set_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ms = Blockly.Python.valueToCode(block, 'ms', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_integration_time(${ms})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_get_integration_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_GET_INTEGRATION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_get_integration_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_integration_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_set_persistence\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SET_PERSISTENCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_set_persistence\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_persistence(${count})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_set_thresholds\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SET_THRESHOLDS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_set_thresholds\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_thresholds(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_get_threshold_low\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_GET_THRESHOLD_LOW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_get_threshold_low\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_threshold_low()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_get_threshold_high\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_GET_THRESHOLD_HIGH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_get_threshold_high\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_threshold_high()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_enable_threshold_flags\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_ENABLE_THRESHOLD_FLAGS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_enable_threshold_flags\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_threshold_flags(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_read_interrupt_flags\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_READ_INTERRUPT_FLAGS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_read_interrupt_flags\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_interrupt_flags()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_set_power_saving\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SET_POWER_SAVING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_set_power_saving\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_power_saving(${mode}, ${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_shutdown\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_SHUTDOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_shutdown\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.shutdown()\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_veml7700_read_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_READ_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_read_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_id()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_veml7700_auto_range\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_VEML7700_AUTO_RANGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_veml7700Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_veml7700_auto_range\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.auto_range()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"Veml7700\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_veml7700\">\n<title text=\"Veml7700\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_veml7700_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_read_lux\"/><block type=\"custom_veml7700_read_raw\"/><block type=\"custom_veml7700_read_white\"/><block type=\"custom_veml7700_resolution\"/><block type=\"custom_veml7700_set_gain\">\n  <value name=\"gain\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_get_gain\"/><block type=\"custom_veml7700_set_integration_time\">\n  <value name=\"ms\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_get_integration_time\"/><block type=\"custom_veml7700_set_persistence\">\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_set_thresholds\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">65535</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_get_threshold_low\"/><block type=\"custom_veml7700_get_threshold_high\"/><block type=\"custom_veml7700_enable_threshold_flags\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_read_interrupt_flags\"/><block type=\"custom_veml7700_set_power_saving\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_veml7700_shutdown\"/><block type=\"custom_veml7700_wake\"/><block type=\"custom_veml7700_read_id\"/><block type=\"custom_veml7700_auto_range\"/>\n</category>\n",
+    "toolboxitemid": "custom_veml7700",
+    "block_type": [
+      "custom_veml7700___init__",
+      "custom_veml7700_read_lux",
+      "custom_veml7700_read_raw",
+      "custom_veml7700_read_white",
+      "custom_veml7700_resolution",
+      "custom_veml7700_set_gain",
+      "custom_veml7700_get_gain",
+      "custom_veml7700_set_integration_time",
+      "custom_veml7700_get_integration_time",
+      "custom_veml7700_set_persistence",
+      "custom_veml7700_set_thresholds",
+      "custom_veml7700_get_threshold_low",
+      "custom_veml7700_get_threshold_high",
+      "custom_veml7700_enable_threshold_flags",
+      "custom_veml7700_read_interrupt_flags",
+      "custom_veml7700_set_power_saving",
+      "custom_veml7700_shutdown",
+      "custom_veml7700_wake",
+      "custom_veml7700_read_id",
+      "custom_veml7700_auto_range"
+    ]
+  },
+  "data": {
+    "name": "Veml7700",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Veml7700",
+      "time": "2026-12-01",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml7700 import VEML7700Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = VEML7700Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_lux",
+        "note": {},
+        "label": {
+          "en": "%1 illuminance (lx)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_lux()",
+        "ast_return": {
+          "code": "self._driver.read_lux()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "%1 ALS count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_white",
+        "note": {},
+        "label": {
+          "en": "%1 WHITE count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_white()",
+        "ast_return": {
+          "code": "self._driver.read_white()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "resolution",
+        "note": {},
+        "label": {
+          "en": "%1 resolution (lx per count)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.resolution()",
+        "ast_return": {
+          "code": "self._driver.resolution()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_gain",
+        "note": {},
+        "label": {
+          "en": "%1 set gain (0.125, 0.25, 1, 2) %2"
+        },
+        "params": [
+          {
+            "name": "gain",
+            "type": "float",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "0.125"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_gain(gain)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_gain",
+        "note": {},
+        "label": {
+          "en": "%1 gain"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_gain()",
+        "ast_return": {
+          "code": "self._driver.get_gain()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 set integration time (25, 50, 100, 200, 400, 800 ms) %2"
+        },
+        "params": [
+          {
+            "name": "ms",
+            "type": "int",
+            "default": "100",
+            "note": {},
+            "field": "number",
+            "max": "800",
+            "min": "25"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_integration_time(ms)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_integration_time",
+        "note": {},
+        "label": {
+          "en": "%1 integration time (ms)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_integration_time()",
+        "ast_return": {
+          "code": "self._driver.get_integration_time()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_persistence",
+        "note": {},
+        "label": {
+          "en": "%1 set persistence (1, 2, 4, 8) %2"
+        },
+        "params": [
+          {
+            "name": "count",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "8",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_persistence(count)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_thresholds",
+        "note": {},
+        "label": {
+          "en": "%1 set threshold window low %2 high %3 (counts)"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "high",
+            "type": "int",
+            "default": "65535",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_thresholds(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_threshold_low",
+        "note": {},
+        "label": {
+          "en": "%1 low threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_thresholds()[0]",
+        "ast_return": {
+          "code": "self._driver.get_thresholds()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_threshold_high",
+        "note": {},
+        "label": {
+          "en": "%1 high threshold (counts)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_thresholds()[1]",
+        "ast_return": {
+          "code": "self._driver.get_thresholds()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_threshold_flags",
+        "note": {},
+        "label": {
+          "en": "%1 threshold flags (0 off, 1 on) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_threshold_flags(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_interrupt_flags",
+        "note": {},
+        "label": {
+          "en": "%1 threshold flags (0x8000 low, 0x4000 high)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_interrupt_flags()",
+        "ast_return": {
+          "code": "self._driver.read_interrupt_flags()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_power_saving",
+        "note": {},
+        "label": {
+          "en": "%1 power saving mode %2 enable (0 off, 1 on) %3"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "4",
+            "min": "1"
+          },
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_power_saving(mode, bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shutdown",
+        "note": {},
+        "label": {
+          "en": "%1 shut down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.shutdown()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_id",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_id()",
+        "ast_return": {
+          "code": "self._driver.read_id()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "auto_range",
+        "note": {},
+        "label": {
+          "en": "%1 auto-ranged illuminance (lx)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.auto_range()",
+        "ast_return": {
+          "code": "self._driver.auto_range()",
+          "id": "float"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "veml7700"
+  },
+  "pyCode": "\"\"\"\nfile     Veml7700\ntime     2026-12-01\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.light.veml7700 import VEML7700Full\n\n\nclass Veml7700:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 16):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '16'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = VEML7700Full(connection)\n\n    def read_lux(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 illuminance (lx)'\n        \"\"\"\n        return self._driver.read_lux()\n\n    def read_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 ALS count'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def read_white(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 WHITE count'\n        \"\"\"\n        return self._driver.read_white()\n\n    def resolution(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 resolution (lx per count)'\n        \"\"\"\n        return self._driver.resolution()\n\n    def set_gain(self, gain: float):\n        \"\"\"\n        label:\n            en: '%1 set gain (0.125, 0.25, 1, 2) %2'\n        params:\n            gain:\n                name: gain\n                type: float\n                default: '1'\n                field: number\n                max: '2'\n                min: '0.125'\n        \"\"\"\n        self._driver.set_gain(gain)\n\n    def get_gain(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 gain'\n        \"\"\"\n        return self._driver.get_gain()\n\n    def set_integration_time(self, ms: int):\n        \"\"\"\n        label:\n            en: '%1 set integration time (25, 50, 100, 200, 400, 800 ms) %2'\n        params:\n            ms:\n                name: ms\n                type: int\n                default: '100'\n                field: number\n                max: '800'\n                min: '25'\n        \"\"\"\n        self._driver.set_integration_time(ms)\n\n    def get_integration_time(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 integration time (ms)'\n        \"\"\"\n        return self._driver.get_integration_time()\n\n    def set_persistence(self, count: int):\n        \"\"\"\n        label:\n            en: '%1 set persistence (1, 2, 4, 8) %2'\n        params:\n            count:\n                name: count\n                type: int\n                default: '1'\n                field: number\n                max: '8'\n                min: '1'\n        \"\"\"\n        self._driver.set_persistence(count)\n\n    def set_thresholds(self, low: int, high: int):\n        \"\"\"\n        label:\n            en: '%1 set threshold window low %2 high %3 (counts)'\n        params:\n            low:\n                name: low\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            high:\n                name: high\n                type: int\n                default: '65535'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.set_thresholds(low, high)\n\n    def get_threshold_low(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 low threshold (counts)'\n        \"\"\"\n        return self._driver.get_thresholds()[0]\n\n    def get_threshold_high(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 high threshold (counts)'\n        \"\"\"\n        return self._driver.get_thresholds()[1]\n\n    def enable_threshold_flags(self, enable: int):\n        \"\"\"\n        label:\n            en: '%1 threshold flags (0 off, 1 on) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.enable_threshold_flags(bool(enable))\n\n    def read_interrupt_flags(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 threshold flags (0x8000 low, 0x4000 high)'\n        \"\"\"\n        return self._driver.read_interrupt_flags()\n\n    def set_power_saving(self, mode: int, enable: int):\n        \"\"\"\n        label:\n            en: '%1 power saving mode %2 enable (0 off, 1 on) %3'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '1'\n                field: number\n                max: '4'\n                min: '1'\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_power_saving(mode, bool(enable))\n\n    def shutdown(self):\n        \"\"\"\n        label:\n            en: '%1 shut down'\n        \"\"\"\n        self._driver.shutdown()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def read_id(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.read_id()\n\n    def auto_range(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 auto-ranged illuminance (lx)'\n        \"\"\"\n        return self._driver.auto_range()\n",
+  "version": "alpha2"
+}
