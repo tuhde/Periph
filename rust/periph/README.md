@@ -86,6 +86,7 @@ Each chip exposes two structs:
 | BMP581 | Pressure sensor | MEMS barometric pressure + temperature sensor (Bosch Sensortec). |
 | BNO055 | IMU | 9-axis absolute-orientation sensor (Bosch Sensortec): 14-bit accelerometer, 16-bit |
 | BQ32000 | RTC | Real-time clock with trickle charger and backup switchover (Texas Instruments). |
+| BU9796 | Display driver | Low duty LCD segment driver (ROHM). |
 | CAT24C512 | Memory | 512 Kbit (64 KiB) I²C EEPROM (onsemi). |
 | CAT5171 | ADC/DAC | 256-position I²C digital potentiometer (ON Semiconductor). |
 | CCS811 | Gas sensor | Indoor air quality gas sensor (ScioSense / ams). |

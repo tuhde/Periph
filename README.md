@@ -150,7 +150,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | BMP581 | Pressure sensor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | BNO055 | 9-axis absolute-orientation sensor (fusion: Euler, quaternion, linear accel., gravity) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | BQ32000 | Real-time clock (calendar, backup supply, trickle charger, calibration) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| BU9796 | LCD segment driver (low duty, up to 120 segments, EVR contrast) | ✓ | ✓ | ✓ | ✓ |  |  |  |  |
+| BU9796 | LCD segment driver (low duty, up to 120 segments, EVR contrast) | ✓ | ✓ | ✓ | ✓ | ✓ |  |  |  |
 | CAT24C512 | I²C EEPROM 512 Kbit (64 KiB, 128-byte page, 1 MHz) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | CAT5171 | Digital potentiometer (256-pos) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | CCS811 | Indoor air quality gas sensor (eCO₂, TVOC, MOx, 4 drive modes, I²C, nINT) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
