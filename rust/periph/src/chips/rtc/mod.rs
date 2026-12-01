@@ -52,3 +52,9 @@ pub use mcp7940n::{
     SquareWave as Mcp7940nSquareWave,
     SOURCE_ALARM0 as MCP7940N_SOURCE_ALARM0, SOURCE_ALARM1 as MCP7940N_SOURCE_ALARM1,
 };
+pub mod pcf8563;
+pub use pcf8563::{
+    Pcf8563Minimal, Pcf8563Full, Pcf8563Error, Alarm as Pcf8563Alarm, DateTime as Pcf8563DateTime,
+    SourceClock as Pcf8563SourceClock,
+    SOURCE_ALARM as PCF8563_SOURCE_ALARM, SOURCE_TIMER as PCF8563_SOURCE_TIMER,
+};

@@ -166,6 +166,7 @@ Each chip exposes two structs:
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller (NXP Semiconductors). |
 | PCF85063A | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8523 | RTC | Low-power I²C real-time clock and calendar (NXP). |
+| PCF8563 | RTC | Real-time clock/calendar (NXP). |
 | PCF8574 | IO expander | 8-bit quasi-bidirectional I/O port expander (Texas Instruments). |
 | PCF8575 | IO expander | 16-bit quasi-bidirectional I/O port expander (NXP). |
 | PCF8576 | Display driver | 40x4 universal LCD segment driver (NXP). |

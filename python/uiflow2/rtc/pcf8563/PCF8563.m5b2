@@ -1,0 +1,717 @@
+{
+  "category": "PCF8563",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_PCF8563_LANGUAGES = {\n  \"CUSTOM_PCF8563_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_PCF8563_SET_DATETIME\": {\n    \"en\": \"%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8\"\n  },\n  \"CUSTOM_PCF8563_YEAR\": {\n    \"en\": \"%1 year\"\n  },\n  \"CUSTOM_PCF8563_MONTH\": {\n    \"en\": \"%1 month\"\n  },\n  \"CUSTOM_PCF8563_DAY\": {\n    \"en\": \"%1 day\"\n  },\n  \"CUSTOM_PCF8563_WEEKDAY\": {\n    \"en\": \"%1 weekday\"\n  },\n  \"CUSTOM_PCF8563_HOUR\": {\n    \"en\": \"%1 hour\"\n  },\n  \"CUSTOM_PCF8563_MINUTE\": {\n    \"en\": \"%1 minute\"\n  },\n  \"CUSTOM_PCF8563_SECOND\": {\n    \"en\": \"%1 second\"\n  },\n  \"CUSTOM_PCF8563_CLOCK_VALID\": {\n    \"en\": \"%1 clock valid? (voltage-low flag clear)\"\n  },\n  \"CUSTOM_PCF8563_CLEAR_VL\": {\n    \"en\": \"%1 clear voltage-low flag\"\n  },\n  \"CUSTOM_PCF8563_STOP\": {\n    \"en\": \"%1 stop clock\"\n  },\n  \"CUSTOM_PCF8563_START\": {\n    \"en\": \"%1 start clock\"\n  },\n  \"CUSTOM_PCF8563_SET_ALARM\": {\n    \"en\": \"%1 set alarm (-1 = ignore) minute %2 hour %3 day %4 weekday %5\"\n  },\n  \"CUSTOM_PCF8563_ALARM_MINUTE\": {\n    \"en\": \"%1 alarm minute (-1 = ignored)\"\n  },\n  \"CUSTOM_PCF8563_ALARM_HOUR\": {\n    \"en\": \"%1 alarm hour (-1 = ignored)\"\n  },\n  \"CUSTOM_PCF8563_ALARM_DAY\": {\n    \"en\": \"%1 alarm day (-1 = ignored)\"\n  },\n  \"CUSTOM_PCF8563_ALARM_WEEKDAY\": {\n    \"en\": \"%1 alarm weekday (-1 = ignored)\"\n  },\n  \"CUSTOM_PCF8563_DISABLE_ALARM\": {\n    \"en\": \"%1 disable alarm\"\n  },\n  \"CUSTOM_PCF8563_CONFIGURE_TIMER\": {\n    \"en\": \"%1 start timer value %2 source (0=4096Hz 1=64Hz 2=1Hz 3=1/60Hz) %3 pulsed (0/1) %4\"\n  },\n  \"CUSTOM_PCF8563_DISABLE_TIMER\": {\n    \"en\": \"%1 stop timer\"\n  },\n  \"CUSTOM_PCF8563_READ_TIMER\": {\n    \"en\": \"%1 timer counter\"\n  },\n  \"CUSTOM_PCF8563_SET_CLOCK_OUTPUT\": {\n    \"en\": \"%1 CLKOUT frequency (Hz: 32768, 1024, 32, 1; 0 = off) %2\"\n  },\n  \"CUSTOM_PCF8563_SET_CENTURY\": {\n    \"en\": \"%1 century bit (0/1) %2\"\n  },\n  \"CUSTOM_PCF8563_ALARM_FLAG\": {\n    \"en\": \"%1 alarm flag?\"\n  },\n  \"CUSTOM_PCF8563_TIMER_FLAG\": {\n    \"en\": \"%1 timer flag?\"\n  },\n  \"CUSTOM_PCF8563_CLEAR_ALARM_FLAG\": {\n    \"en\": \"%1 clear alarm flag\"\n  },\n  \"CUSTOM_PCF8563_CLEAR_TIMER_FLAG\": {\n    \"en\": \"%1 clear timer flag\"\n  },\n  \"CUSTOM_PCF8563_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt source (8=alarm 4=timer) %2\"\n  },\n  \"CUSTOM_PCF8563_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt source (8=alarm 4=timer) %2\"\n  },\n  \"CUSTOM_PCF8563_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt flags (8=alarm 4=timer)\"\n  }\n};\n\nconst initType = 'custom_pcf8563_init';\nBlockly.BlockRegExpList['custom_pcf8563'] = {\n  regexp: new RegExp(/^custom_pcf8563_/),\n  code: \"from PCF8563 import PCF8563\",\n  initBlockType: initType,\n  categoryId: 'custom_pcf8563',\n}\nBlockly.utils.registerLanguages(CUSTOM_PCF8563_LANGUAGES)\n\nBlockly.Msg.CUSTOM_PCF8563_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_PCF8563 = 'PCF8563'\n\nBlockly.utils.getcustom_pcf8563Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['pcf8563_0', 'pcf8563_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_pcf8563_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_pcf8563Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'pcf8563_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = PCF8563(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_set_datetime\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_SET_DATETIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'year'\n        },\n        {\n          'type': 'input_value',\n          'name': 'month'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'second'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_set_datetime\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var year = Blockly.Python.valueToCode(block, 'year', Blockly.Python.ORDER_FUNCTION_CALL);\n  var month = Blockly.Python.valueToCode(block, 'month', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var second = Blockly.Python.valueToCode(block, 'second', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_datetime(${year}, ${month}, ${day}, ${weekday}, ${hour}, ${minute}, ${second})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_year\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_YEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_year\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.year()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_month\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_MONTH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_month\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.month()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_second\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_SECOND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_second\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.second()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_clock_valid\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_CLOCK_VALID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_clock_valid\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.clock_valid()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_clear_vl\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_CLEAR_VL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_clear_vl\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_vl()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_stop\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_STOP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_stop\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_start\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_START,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_start\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_set_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_SET_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'minute'\n        },\n        {\n          'type': 'input_value',\n          'name': 'hour'\n        },\n        {\n          'type': 'input_value',\n          'name': 'day'\n        },\n        {\n          'type': 'input_value',\n          'name': 'weekday'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_set_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var minute = Blockly.Python.valueToCode(block, 'minute', Blockly.Python.ORDER_FUNCTION_CALL);\n  var hour = Blockly.Python.valueToCode(block, 'hour', Blockly.Python.ORDER_FUNCTION_CALL);\n  var day = Blockly.Python.valueToCode(block, 'day', Blockly.Python.ORDER_FUNCTION_CALL);\n  var weekday = Blockly.Python.valueToCode(block, 'weekday', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_alarm(${minute}, ${hour}, ${day}, ${weekday})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_alarm_minute\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ALARM_MINUTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_alarm_minute\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_minute()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_alarm_hour\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ALARM_HOUR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_alarm_hour\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_hour()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_alarm_day\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ALARM_DAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_alarm_day\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_day()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_alarm_weekday\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ALARM_WEEKDAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_alarm_weekday\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_weekday()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_disable_alarm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_DISABLE_ALARM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_disable_alarm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable_alarm()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_configure_timer\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_CONFIGURE_TIMER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n        {\n          'type': 'input_value',\n          'name': 'pulsed'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_configure_timer\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  var pulsed = Blockly.Python.valueToCode(block, 'pulsed', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.configure_timer(${value}, ${source}, ${pulsed})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_disable_timer\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_DISABLE_TIMER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_disable_timer\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable_timer()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_read_timer\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_READ_TIMER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_read_timer\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_timer()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_set_clock_output\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_SET_CLOCK_OUTPUT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency_hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_set_clock_output\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var frequency_hz = Blockly.Python.valueToCode(block, 'frequency_hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_clock_output(${frequency_hz})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_set_century\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_SET_CENTURY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_set_century\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_century(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.alarm_flag()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_timer_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_TIMER_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_timer_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.timer_flag()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_pcf8563_clear_alarm_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_CLEAR_ALARM_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_clear_alarm_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_alarm_flag()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_clear_timer_flag\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_CLEAR_TIMER_FLAG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_clear_timer_flag\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_timer_flag()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8563_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8563_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8563Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8563_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"PCF8563\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_pcf8563\">\n<title text=\"PCF8563\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_pcf8563_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">81</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_set_datetime\">\n  <value name=\"year\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2026</field>\n    </shadow>\n  </value>\n  <value name=\"month\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"second\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_year\"/><block type=\"custom_pcf8563_month\"/><block type=\"custom_pcf8563_day\"/><block type=\"custom_pcf8563_weekday\"/><block type=\"custom_pcf8563_hour\"/><block type=\"custom_pcf8563_minute\"/><block type=\"custom_pcf8563_second\"/><block type=\"custom_pcf8563_clock_valid\"/><block type=\"custom_pcf8563_clear_vl\"/><block type=\"custom_pcf8563_stop\"/><block type=\"custom_pcf8563_start\"/><block type=\"custom_pcf8563_set_alarm\">\n  <value name=\"minute\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n  <value name=\"hour\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n  <value name=\"day\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n  <value name=\"weekday\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_alarm_minute\"/><block type=\"custom_pcf8563_alarm_hour\"/><block type=\"custom_pcf8563_alarm_day\"/><block type=\"custom_pcf8563_alarm_weekday\"/><block type=\"custom_pcf8563_disable_alarm\"/><block type=\"custom_pcf8563_configure_timer\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n  <value name=\"pulsed\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_disable_timer\"/><block type=\"custom_pcf8563_read_timer\"/><block type=\"custom_pcf8563_set_clock_output\">\n  <value name=\"frequency_hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">32768</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_set_century\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_alarm_flag\"/><block type=\"custom_pcf8563_timer_flag\"/><block type=\"custom_pcf8563_clear_alarm_flag\"/><block type=\"custom_pcf8563_clear_timer_flag\"/><block type=\"custom_pcf8563_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">8</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">8</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8563_poll_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_pcf8563",
+    "block_type": [
+      "custom_pcf8563___init__",
+      "custom_pcf8563_set_datetime",
+      "custom_pcf8563_year",
+      "custom_pcf8563_month",
+      "custom_pcf8563_day",
+      "custom_pcf8563_weekday",
+      "custom_pcf8563_hour",
+      "custom_pcf8563_minute",
+      "custom_pcf8563_second",
+      "custom_pcf8563_clock_valid",
+      "custom_pcf8563_clear_vl",
+      "custom_pcf8563_stop",
+      "custom_pcf8563_start",
+      "custom_pcf8563_set_alarm",
+      "custom_pcf8563_alarm_minute",
+      "custom_pcf8563_alarm_hour",
+      "custom_pcf8563_alarm_day",
+      "custom_pcf8563_alarm_weekday",
+      "custom_pcf8563_disable_alarm",
+      "custom_pcf8563_configure_timer",
+      "custom_pcf8563_disable_timer",
+      "custom_pcf8563_read_timer",
+      "custom_pcf8563_set_clock_output",
+      "custom_pcf8563_set_century",
+      "custom_pcf8563_alarm_flag",
+      "custom_pcf8563_timer_flag",
+      "custom_pcf8563_clear_alarm_flag",
+      "custom_pcf8563_clear_timer_flag",
+      "custom_pcf8563_enable_interrupt",
+      "custom_pcf8563_disable_interrupt",
+      "custom_pcf8563_poll_interrupt"
+    ]
+  },
+  "data": {
+    "name": "PCF8563",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "PCF8563",
+      "time": "2026-12-01",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.pcf8563 import PCF8563Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "81",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF8563Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_datetime",
+        "note": {},
+        "label": {
+          "en": "%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8"
+        },
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": "2026",
+            "note": {},
+            "field": "number",
+            "max": "2099",
+            "min": "2000"
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "6",
+            "min": "0"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "0"
+          },
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          },
+          {
+            "name": "second",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "year",
+        "note": {},
+        "label": {
+          "en": "%1 year"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[0]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[0]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "month",
+        "note": {},
+        "label": {
+          "en": "%1 month"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[1]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "day",
+        "note": {},
+        "label": {
+          "en": "%1 day"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[2]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[2]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "weekday",
+        "note": {},
+        "label": {
+          "en": "%1 weekday"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[3]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[3]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "hour",
+        "note": {},
+        "label": {
+          "en": "%1 hour"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[4]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[4]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "minute",
+        "note": {},
+        "label": {
+          "en": "%1 minute"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[5]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[5]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "second",
+        "note": {},
+        "label": {
+          "en": "%1 second"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_datetime()[6]",
+        "ast_return": {
+          "code": "self._driver.get_datetime()[6]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clock_valid",
+        "note": {},
+        "label": {
+          "en": "%1 clock valid? (voltage-low flag clear)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.clock_valid()",
+        "ast_return": {
+          "code": "self._driver.clock_valid()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_vl",
+        "note": {},
+        "label": {
+          "en": "%1 clear voltage-low flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_vl()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop",
+        "note": {},
+        "label": {
+          "en": "%1 stop clock"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start",
+        "note": {},
+        "label": {
+          "en": "%1 start clock"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 set alarm (-1 = ignore) minute %2 hour %3 day %4 weekday %5"
+        },
+        "params": [
+          {
+            "name": "minute",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number",
+            "max": "59",
+            "min": "-1"
+          },
+          {
+            "name": "hour",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number",
+            "max": "23",
+            "min": "-1"
+          },
+          {
+            "name": "day",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number",
+            "max": "31",
+            "min": "-1"
+          },
+          {
+            "name": "weekday",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number",
+            "max": "6",
+            "min": "-1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_alarm(*[None if v < 0 else v for v in (minute, hour, day, weekday)])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_minute",
+        "note": {},
+        "label": {
+          "en": "%1 alarm minute (-1 = ignored)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        value = self._driver.get_alarm()[0]\n        return -1 if value is None else value",
+        "ast_return": {
+          "code": "-1 if value is None else value",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_hour",
+        "note": {},
+        "label": {
+          "en": "%1 alarm hour (-1 = ignored)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        value = self._driver.get_alarm()[1]\n        return -1 if value is None else value",
+        "ast_return": {
+          "code": "-1 if value is None else value",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_day",
+        "note": {},
+        "label": {
+          "en": "%1 alarm day (-1 = ignored)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        value = self._driver.get_alarm()[2]\n        return -1 if value is None else value",
+        "ast_return": {
+          "code": "-1 if value is None else value",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_weekday",
+        "note": {},
+        "label": {
+          "en": "%1 alarm weekday (-1 = ignored)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        value = self._driver.get_alarm()[3]\n        return -1 if value is None else value",
+        "ast_return": {
+          "code": "-1 if value is None else value",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_alarm",
+        "note": {},
+        "label": {
+          "en": "%1 disable alarm"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable_alarm()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "configure_timer",
+        "note": {},
+        "label": {
+          "en": "%1 start timer value %2 source (0=4096Hz 1=64Hz 2=1Hz 3=1/60Hz) %3 pulsed (0/1) %4"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "default": "10",
+            "note": {},
+            "field": "number",
+            "max": "255",
+            "min": "1"
+          },
+          {
+            "name": "source",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "0"
+          },
+          {
+            "name": "pulsed",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.configure_timer(value, ('4096hz', '64hz', '1hz', '1_60hz')[source], bool(pulsed))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_timer",
+        "note": {},
+        "label": {
+          "en": "%1 stop timer"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable_timer()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_timer",
+        "note": {},
+        "label": {
+          "en": "%1 timer counter"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_timer()",
+        "ast_return": {
+          "code": "self._driver.read_timer()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_clock_output",
+        "note": {},
+        "label": {
+          "en": "%1 CLKOUT frequency (Hz: 32768, 1024, 32, 1; 0 = off) %2"
+        },
+        "params": [
+          {
+            "name": "frequency_hz",
+            "type": "int",
+            "default": "32768",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_clock_output(None if frequency_hz == 0 else frequency_hz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_century",
+        "note": {},
+        "label": {
+          "en": "%1 century bit (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_century(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 alarm flag?"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.alarm_flag()",
+        "ast_return": {
+          "code": "self._driver.alarm_flag()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "timer_flag",
+        "note": {},
+        "label": {
+          "en": "%1 timer flag?"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.timer_flag()",
+        "ast_return": {
+          "code": "self._driver.timer_flag()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_alarm_flag",
+        "note": {},
+        "label": {
+          "en": "%1 clear alarm flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_alarm_flag()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_timer_flag",
+        "note": {},
+        "label": {
+          "en": "%1 clear timer flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_timer_flag()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt source (8=alarm 4=timer) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "8",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt source (8=alarm 4=timer) %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "8",
+            "note": {},
+            "field": "number",
+            "max": "12",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt flags (8=alarm 4=timer)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "pcf8563"
+  },
+  "pyCode": "\"\"\"\nfile     PCF8563\ntime     2026-12-01\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.rtc.pcf8563 import PCF8563Full\n\n\nclass PCF8563:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 81):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '81'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF8563Full(connection)\n\n    def set_datetime(self, year: int, month: int, day: int, weekday: int, hour: int, minute: int, second: int):\n        \"\"\"\n        label:\n            en: '%1 set date/time year %2 month %3 day %4 weekday (0=Sun) %5 hour %6 minute %7 second %8'\n        params:\n            year:\n                name: year\n                type: int\n                default: '2026'\n                field: number\n                max: '2099'\n                min: '2000'\n            month:\n                name: month\n                type: int\n                default: '1'\n                field: number\n                max: '12'\n                min: '1'\n            day:\n                name: day\n                type: int\n                default: '1'\n                field: number\n                max: '31'\n                min: '1'\n            weekday:\n                name: weekday\n                type: int\n                default: '0'\n                field: number\n                max: '6'\n                min: '0'\n            hour:\n                name: hour\n                type: int\n                default: '0'\n                field: number\n                max: '23'\n                min: '0'\n            minute:\n                name: minute\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n            second:\n                name: second\n                type: int\n                default: '0'\n                field: number\n                max: '59'\n                min: '0'\n        \"\"\"\n        self._driver.set_datetime(year, month, day, weekday, hour, minute, second)\n\n    def year(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 year'\n        \"\"\"\n        return self._driver.get_datetime()[0]\n\n    def month(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 month'\n        \"\"\"\n        return self._driver.get_datetime()[1]\n\n    def day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 day'\n        \"\"\"\n        return self._driver.get_datetime()[2]\n\n    def weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 weekday'\n        \"\"\"\n        return self._driver.get_datetime()[3]\n\n    def hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 hour'\n        \"\"\"\n        return self._driver.get_datetime()[4]\n\n    def minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 minute'\n        \"\"\"\n        return self._driver.get_datetime()[5]\n\n    def second(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 second'\n        \"\"\"\n        return self._driver.get_datetime()[6]\n\n    def clock_valid(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 clock valid? (voltage-low flag clear)'\n        \"\"\"\n        return self._driver.clock_valid()\n\n    def clear_vl(self):\n        \"\"\"\n        label:\n            en: '%1 clear voltage-low flag'\n        \"\"\"\n        self._driver.clear_vl()\n\n    def stop(self):\n        \"\"\"\n        label:\n            en: '%1 stop clock'\n        \"\"\"\n        self._driver.stop()\n\n    def start(self):\n        \"\"\"\n        label:\n            en: '%1 start clock'\n        \"\"\"\n        self._driver.start()\n\n    def set_alarm(self, minute: int, hour: int, day: int, weekday: int):\n        \"\"\"\n        label:\n            en: '%1 set alarm (-1 = ignore) minute %2 hour %3 day %4 weekday %5'\n        params:\n            minute:\n                name: minute\n                type: int\n                default: '-1'\n                field: number\n                max: '59'\n                min: '-1'\n            hour:\n                name: hour\n                type: int\n                default: '-1'\n                field: number\n                max: '23'\n                min: '-1'\n            day:\n                name: day\n                type: int\n                default: '-1'\n                field: number\n                max: '31'\n                min: '-1'\n            weekday:\n                name: weekday\n                type: int\n                default: '-1'\n                field: number\n                max: '6'\n                min: '-1'\n        \"\"\"\n        self._driver.set_alarm(*[None if v < 0 else v for v in (minute, hour, day, weekday)])\n\n    def alarm_minute(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 alarm minute (-1 = ignored)'\n        \"\"\"\n        value = self._driver.get_alarm()[0]\n        return -1 if value is None else value\n\n    def alarm_hour(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 alarm hour (-1 = ignored)'\n        \"\"\"\n        value = self._driver.get_alarm()[1]\n        return -1 if value is None else value\n\n    def alarm_day(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 alarm day (-1 = ignored)'\n        \"\"\"\n        value = self._driver.get_alarm()[2]\n        return -1 if value is None else value\n\n    def alarm_weekday(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 alarm weekday (-1 = ignored)'\n        \"\"\"\n        value = self._driver.get_alarm()[3]\n        return -1 if value is None else value\n\n    def disable_alarm(self):\n        \"\"\"\n        label:\n            en: '%1 disable alarm'\n        \"\"\"\n        self._driver.disable_alarm()\n\n    def configure_timer(self, value: int, source: int, pulsed: int):\n        \"\"\"\n        label:\n            en: '%1 start timer value %2 source (0=4096Hz 1=64Hz 2=1Hz 3=1/60Hz) %3 pulsed (0/1) %4'\n        params:\n            value:\n                name: value\n                type: int\n                default: '10'\n                field: number\n                max: '255'\n                min: '1'\n            source:\n                name: source\n                type: int\n                default: '2'\n                field: number\n                max: '3'\n                min: '0'\n            pulsed:\n                name: pulsed\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.configure_timer(value, ('4096hz', '64hz', '1hz', '1_60hz')[source], bool(pulsed))\n\n    def disable_timer(self):\n        \"\"\"\n        label:\n            en: '%1 stop timer'\n        \"\"\"\n        self._driver.disable_timer()\n\n    def read_timer(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 timer counter'\n        \"\"\"\n        return self._driver.read_timer()\n\n    def set_clock_output(self, frequency_hz: int):\n        \"\"\"\n        label:\n            en: '%1 CLKOUT frequency (Hz: 32768, 1024, 32, 1; 0 = off) %2'\n        params:\n            frequency_hz:\n                name: frequency_hz\n                type: int\n                default: '32768'\n                field: number\n        \"\"\"\n        self._driver.set_clock_output(None if frequency_hz == 0 else frequency_hz)\n\n    def set_century(self, value: int):\n        \"\"\"\n        label:\n            en: '%1 century bit (0/1) %2'\n        params:\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_century(value)\n\n    def alarm_flag(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 alarm flag?'\n        \"\"\"\n        return self._driver.alarm_flag()\n\n    def timer_flag(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 timer flag?'\n        \"\"\"\n        return self._driver.timer_flag()\n\n    def clear_alarm_flag(self):\n        \"\"\"\n        label:\n            en: '%1 clear alarm flag'\n        \"\"\"\n        self._driver.clear_alarm_flag()\n\n    def clear_timer_flag(self):\n        \"\"\"\n        label:\n            en: '%1 clear timer flag'\n        \"\"\"\n        self._driver.clear_timer_flag()\n\n    def enable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt source (8=alarm 4=timer) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '8'\n                field: number\n                max: '12'\n                min: '0'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt source (8=alarm 4=timer) %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '8'\n                field: number\n                max: '12'\n                min: '0'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt flags (8=alarm 4=timer)'\n        \"\"\"\n        return self._driver.poll_interrupt()\n",
+  "version": "alpha2"
+}

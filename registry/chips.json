@@ -2378,7 +2378,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "pcf8563",
       "datasheet": "datasheets/rtc/pcf8563.pdf"
     },
     {
