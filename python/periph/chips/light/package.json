@@ -61,6 +61,10 @@
       "github:tuhde/Periph/python/periph/chips/light/veml6075.py"
     ],
     [
+      "periph/chips/light/veml7700.py",
+      "github:tuhde/Periph/python/periph/chips/light/veml7700.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],

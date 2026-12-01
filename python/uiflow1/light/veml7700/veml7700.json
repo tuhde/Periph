@@ -1,0 +1,270 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "veml7700_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init VEML7700",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_read_lux",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 illuminance (lx)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 ALS count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_read_white",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 WHITE count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_resolution",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 resolution (lx per count)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_set_gain",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 set gain (0.125, 0.25, 1, 2)",
+          "type": "label"
+        },
+        {
+          "name": "_gain",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_get_gain",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 gain",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_set_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 set integration time (25, 50, 100, 200, 400, 800 ms)",
+          "type": "label"
+        },
+        {
+          "name": "_ms",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_get_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 integration time (ms)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_set_persistence",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 set persistence (1, 2, 4, 8)",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_set_thresholds",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 set threshold window (counts)",
+          "type": "label"
+        },
+        {
+          "name": "low",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "high",
+          "type": "label"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_get_threshold_low",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 low threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_get_threshold_high",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 high threshold (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_enable_threshold_flags",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 threshold flags (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_read_interrupt_flags",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 threshold flags (0x8000 low, 0x4000 high)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_set_power_saving",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 power saving",
+          "type": "label"
+        },
+        {
+          "name": "mode (1-4)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "number"
+        },
+        {
+          "name": "enable (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_shutdown",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 shut down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML7700 wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_read_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 device ID",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml7700_auto_range",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML7700 auto-ranged illuminance (lx)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

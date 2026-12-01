@@ -78,3 +78,8 @@ pub use veml6075::{
     Veml6075Channels, Veml6075Coefficients, Veml6075Error, Veml6075Full, Veml6075Minimal, Veml6075Reading,
     VEML6075_DEVICE_ID, VEML6075_DEVICE_ID_MASK, VEML6075_I2C_ADDRESS,
 };
+pub mod veml7700;
+pub use veml7700::{
+    veml7700_resolution, Veml7700Error, Veml7700Full, Veml7700Minimal, VEML7700_AUTO_HIGH, VEML7700_AUTO_LOW,
+    VEML7700_DEVICE_ID, VEML7700_FLAG_HIGH, VEML7700_FLAG_LOW, VEML7700_I2C_ADDRESS,
+};

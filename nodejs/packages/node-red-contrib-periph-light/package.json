@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-light",
   "version": "1.6.1",
-  "description": "Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075",
+  "description": "Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075, VEML7700",
   "keywords": [
     "node-red",
     "light",
@@ -23,7 +23,8 @@
     "vcnl4040",
     "vcnl4200",
     "veml6070",
-    "veml6075"
+    "veml6075",
+    "veml7700"
   ],
   "node-red": {
     "version": ">=3.0.0",
@@ -41,7 +42,8 @@
       "vcnl4040": "nodes/vcnl4040/vcnl4040.js",
       "vcnl4200": "nodes/vcnl4200/vcnl4200.js",
       "veml6070": "nodes/veml6070/veml6070.js",
-      "veml6075": "nodes/veml6075/veml6075.js"
+      "veml6075": "nodes/veml6075/veml6075.js",
+      "veml7700": "nodes/veml7700/veml7700.js"
     }
   },
   "dependencies": {

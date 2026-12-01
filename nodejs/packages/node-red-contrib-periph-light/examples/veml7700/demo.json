@@ -1,0 +1,159 @@
+[
+    {
+        "id": "tab-veml7700-demo",
+        "type": "tab",
+        "label": "VEML7700 Light Demo",
+        "disabled": false,
+        "info": "Ambient light logger on a VEML7700 high-accuracy ambient light sensor (I²C 0x10). An inject node fires every second into veml7700, which outputs the illuminance in lux, the raw ALS count and the WHITE channel count. A function node splits the payload into a lux message (topic lux) and a white message (topic white): a dashboard gauge shows the lux, a chart plots both topics over time, and a debug node logs them. Cover the sensor or point a lamp at it to see the values change; for daylight pick gain ×1/8 and 25 ms in the device node so the count does not saturate."
+    },
+    {
+        "id": "inj-read",
+        "type": "inject",
+        "name": "Read every 1 s",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "z": "tab-veml7700-demo",
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "veml7700-node"
+            ]
+        ]
+    },
+    {
+        "id": "veml7700-device-1",
+        "type": "veml7700-device",
+        "name": "VEML7700",
+        "bus": "1",
+        "address": "0x10",
+        "gain": "1",
+        "integration": "100"
+    },
+    {
+        "id": "veml7700-node",
+        "type": "veml7700",
+        "name": "VEML7700",
+        "z": "tab-veml7700-demo",
+        "x": 350,
+        "y": 140,
+        "wires": [
+            [
+                "fn-split"
+            ]
+        ],
+        "device": "veml7700-device-1"
+    },
+    {
+        "id": "fn-split",
+        "type": "function",
+        "name": "Split lux / white",
+        "func": "// Split the reading into a lux and a white message.\nconst p = msg.payload;\nnode.status({ text: p.lux.toFixed(1) + ' lx' });\nreturn [{ topic: 'lux', payload: Math.round(p.lux * 100) / 100 }, { topic: 'white', payload: p.white }];",
+        "outputs": 2,
+        "noerr": 0,
+        "z": "tab-veml7700-demo",
+        "x": 550,
+        "y": 140,
+        "wires": [
+            [
+                "gauge-lux",
+                "chart-light",
+                "dbg-light"
+            ],
+            [
+                "chart-light",
+                "dbg-light"
+            ]
+        ]
+    },
+    {
+        "id": "gauge-lux",
+        "type": "ui_gauge",
+        "name": "Illuminance",
+        "group": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Illuminance",
+        "label": "lx",
+        "format": "{{payload | number:1}}",
+        "min": "0",
+        "max": "1000",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "className": "",
+        "z": "tab-veml7700-demo",
+        "x": 780,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "chart-light",
+        "type": "ui_chart",
+        "name": "Light chart",
+        "group": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "lux / white",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "",
+        "removeOlder": 10,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#C084FC",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "z": "tab-veml7700-demo",
+        "x": 780,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "dbg-light",
+        "type": "debug",
+        "name": "Light",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "z": "tab-veml7700-demo",
+        "x": 770,
+        "y": 200,
+        "wires": []
+    }
+]
