@@ -362,6 +362,8 @@ PCF85063AFull	KEYWORD1
 PCF85063AMinimal	KEYWORD1
 PCF8523Full	KEYWORD1
 PCF8523Minimal	KEYWORD1
+PCF8563Full	KEYWORD1
+PCF8563Minimal	KEYWORD1
 PCF8574Full	KEYWORD1
 PCF8574Minimal	KEYWORD1
 PCF8575Full	KEYWORD1
@@ -651,6 +653,8 @@ clearOscillatorStop	KEYWORD2
 clearOscillatorStopped	KEYWORD2
 clearPowerFail	KEYWORD2
 clearRampEvents	KEYWORD2
+clearTimerFlag	KEYWORD2
+clearVl	KEYWORD2
 clear_alert	KEYWORD2
 clear_all_frames	KEYWORD2
 clear_all_interrupts	KEYWORD2
@@ -670,6 +674,7 @@ clear_overflow	KEYWORD2
 clear_power_peak	KEYWORD2
 clear_proximity_interrupt	KEYWORD2
 clear_status	KEYWORD2
+clockValid	KEYWORD2
 clockingFor	KEYWORD2
 close	KEYWORD2
 coefficients	KEYWORD2
@@ -2325,6 +2330,7 @@ tare	KEYWORD2
 temperature	KEYWORD2
 temperature_from_adin	KEYWORD2
 testInterrupt	KEYWORD2
+timerFlag	KEYWORD2
 timestamp	KEYWORD2
 timingBudget	KEYWORD2
 toSigned	KEYWORD2
