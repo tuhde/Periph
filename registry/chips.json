@@ -2402,7 +2402,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "pcf8573",
       "datasheet": "datasheets/rtc/pcf8573.pdf"
     },
     {
