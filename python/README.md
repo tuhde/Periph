@@ -172,6 +172,7 @@ Each chip exposes two classes:
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller |
 | PCF85063A | RTC | Low-power I2C real-time clock |
 | PCF8523 | RTC | Low-power I2C real-time clock |
+| PCF8563 | RTC | Real-time clock |
 | PCF8574 | IO expander | 8-bit quasi-bidirectional I/O port expander |
 | PCF8575 | IO expander | 16-bit quasi-bidirectional I/O port expander |
 | PCF8576 | Display driver | 40x4 universal LCD segment driver |
