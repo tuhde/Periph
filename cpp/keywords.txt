@@ -77,6 +77,7 @@ AlertMode	KEYWORD1
 AlertOutput	KEYWORD1
 AlertPinFunction	KEYWORD1
 AlertPolarity	KEYWORD1
+AllPixels	KEYWORD1
 Apds9250Counts	KEYWORD1
 Apds9250Full	KEYWORD1
 Apds9250Minimal	KEYWORD1
@@ -107,6 +108,8 @@ BNO055Full	KEYWORD1
 BNO055Minimal	KEYWORD1
 BQ32000Full	KEYWORD1
 BQ32000Minimal	KEYWORD1
+BU9796Full	KEYWORD1
+BU9796Minimal	KEYWORD1
 BatteryMode	KEYWORD1
 BlockDevice	KEYWORD1
 BlockError	KEYWORD1
@@ -578,6 +581,7 @@ alarmFlag	KEYWORD2
 alertState	KEYWORD2
 alert_flags	KEYWORD2
 algorithm_version	KEYWORD2
+allPixels	KEYWORD2
 alsDisable	KEYWORD2
 alsEnable	KEYWORD2
 alsMaxRange	KEYWORD2
@@ -850,6 +854,8 @@ disk_read	KEYWORD2
 disk_status	KEYWORD2
 disk_write	KEYWORD2
 display	KEYWORD2
+displayOff	KEYWORD2
+displayOn	KEYWORD2
 display_off	KEYWORD2
 display_on	KEYWORD2
 distance	KEYWORD2
@@ -993,6 +999,7 @@ getMagOffset	KEYWORD2
 getMeasurementRate	KEYWORD2
 getMode	KEYWORD2
 getOffset	KEYWORD2
+getPixel	KEYWORD2
 getPosition	KEYWORD2
 getPsThresholds	KEYWORD2
 getRail	KEYWORD2
@@ -1711,6 +1718,7 @@ setComparator	KEYWORD2
 setCompareDate	KEYWORD2
 setCompensationCoefficients	KEYWORD2
 setContinuous	KEYWORD2
+setContrast	KEYWORD2
 setConversionRate	KEYWORD2
 setCoolstepThreshold	KEYWORD2
 setCriticalLimit	KEYWORD2
@@ -1732,6 +1740,7 @@ setDistanceMode	KEYWORD2
 setDoubleEdge	KEYWORD2
 setDriveTime	KEYWORD2
 setDriverProtection	KEYWORD2
+setDuty	KEYWORD2
 setEmergencyStop	KEYWORD2
 setEncoderConstant	KEYWORD2
 setEncoderDeviation	KEYWORD2
@@ -1745,6 +1754,7 @@ setFeedback	KEYWORD2
 setFifo	KEYWORD2
 setFifoGate	KEYWORD2
 setFifoTrigger	KEYWORD2
+setFrameRate	KEYWORD2
 setFreeFall	KEYWORD2
 setFreefallMotion	KEYWORD2
 setFreewheel	KEYWORD2
@@ -1779,6 +1789,7 @@ setInterruptMask	KEYWORD2
 setInterruptPins	KEYWORD2
 setInterruptPolarity	KEYWORD2
 setInterruptThresholds	KEYWORD2
+setInversion	KEYWORD2
 setIrCompensation	KEYWORD2
 setIrq	KEYWORD2
 setLatch	KEYWORD2
@@ -1868,6 +1879,7 @@ setRoi	KEYWORD2
 setRoiCenter	KEYWORD2
 setRtpFormat	KEYWORD2
 setSeconds	KEYWORD2
+setSegment	KEYWORD2
 setSendDelay	KEYWORD2
 setShortProtection	KEYWORD2
 setSigmaThreshold	KEYWORD2
@@ -2423,6 +2435,7 @@ writeEemem	KEYWORD2
 writeEepromScratch	KEYWORD2
 writeMicrostepTable	KEYWORD2
 writeRam	KEYWORD2
+writeRaw	KEYWORD2
 writeRegister	KEYWORD2
 writeSram	KEYWORD2
 write_all	KEYWORD2
@@ -3287,6 +3300,9 @@ PGA_4	LITERAL1
 PGA_4_096	LITERAL1
 PGA_6_144	LITERAL1
 PGA_8	LITERAL1
+PIXELS_NORMAL	LITERAL1
+PIXELS_OFF	LITERAL1
+PIXELS_ON	LITERAL1
 PM_LPM1	LITERAL1
 PM_LPM2	LITERAL1
 PM_LPM3	LITERAL1
@@ -3349,6 +3365,7 @@ RX_GAIN_38_DB	LITERAL1
 RX_GAIN_43_DB	LITERAL1
 RX_GAIN_48_DB	LITERAL1
 SECTOR_SIZE	LITERAL1
+SEGMENTS	LITERAL1
 SELF_TEST_PASSED	LITERAL1
 SENSE	LITERAL1
 SENSOR_ID	LITERAL1
