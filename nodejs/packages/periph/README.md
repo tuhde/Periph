@@ -174,6 +174,7 @@ Each chip exposes two classes:
 | SCD40 | Gas sensor | `periph/src/chips/gas/scd40` |
 | SCD41 | Gas sensor | `periph/src/chips/gas/scd41` |
 | SD_SPI | Memory | `periph/src/chips/memory/sd_spi` |
+| SGP30 | Gas sensor | `periph/src/chips/gas/sgp30` |
 | SH1106 | Display driver | `periph/src/chips/display/sh1106` |
 | SHT31 | Humidity sensor | `periph/src/chips/humidity/sht31` |
 | SHTC3 | Humidity sensor | `periph/src/chips/humidity/shtc3` |

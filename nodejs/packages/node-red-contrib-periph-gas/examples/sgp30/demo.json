@@ -1,0 +1,219 @@
+[
+  {
+    "id": "sgp30-tab-1",
+    "type": "tab",
+    "label": "SGP30 air-quality monitor",
+    "disabled": false,
+    "info": "Indoor air-quality monitor with a Sensirion SGP30. An inject node fires every second (the on-chip baseline algorithm needs one measurement per second) and the SGP30 node returns CO2eq and TVOC; the first 15 s after deploy show the fixed 400 ppm / 0 ppb initialisation values. A function node maps TVOC to an air-quality label (good below 220 ppb, moderate below 660 ppb, poor below 2200 ppb, unhealthy above) and feeds a TVOC chart, a CO2eq gauge and the debug sidebar. With baseline persistence enabled in the device configuration the node stores the baseline hourly in a context variable and restores it at the next deploy; a second function node logs every stored baseline."
+  },
+  {
+    "id": "sgp30-inject-1",
+    "type": "inject",
+    "z": "sgp30-tab-1",
+    "name": "every 1 s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "topic": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 120,
+    "wires": [
+      [
+        "sgp30-node-1"
+      ]
+    ]
+  },
+  {
+    "id": "sgp30-device-1",
+    "type": "sgp30-device",
+    "name": "SGP30",
+    "bus": "1",
+    "humidity": "0",
+    "persistBaseline": true
+  },
+  {
+    "id": "sgp30-node-1",
+    "type": "sgp30",
+    "z": "sgp30-tab-1",
+    "name": "SGP30",
+    "device": "sgp30-device-1",
+    "x": 300,
+    "y": 120,
+    "wires": [
+      [
+        "sgp30-func-1",
+        "sgp30-func-2"
+      ]
+    ]
+  },
+  {
+    "id": "sgp30-func-1",
+    "type": "function",
+    "z": "sgp30-tab-1",
+    "name": "TVOC label",
+    "func": "const p = msg.payload;\np.label = p.tvoc_ppb < 220 ? 'good' : p.tvoc_ppb < 660 ? 'moderate' : p.tvoc_ppb < 2200 ? 'poor' : 'unhealthy';\nreturn [msg, { topic: 'TVOC', payload: p.tvoc_ppb }, { payload: p.co2eq_ppm }];",
+    "outputs": 3,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 490,
+    "y": 120,
+    "wires": [
+      [
+        "sgp30-debug-1"
+      ],
+      [
+        "sgp30-chart-1"
+      ],
+      [
+        "sgp30-gauge-1"
+      ]
+    ]
+  },
+  {
+    "id": "sgp30-func-2",
+    "type": "function",
+    "z": "sgp30-tab-1",
+    "name": "baseline stored",
+    "func": "if (!msg.baseline) return null;\nflow.set('sgp30_baseline', msg.baseline);\nreturn { payload: 'baseline CO2eq 0x' + msg.baseline[0].toString(16) + ', TVOC 0x' + msg.baseline[1].toString(16) };",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 500,
+    "y": 220,
+    "wires": [
+      [
+        "sgp30-debug-2"
+      ]
+    ]
+  },
+  {
+    "id": "sgp30-debug-1",
+    "type": "debug",
+    "z": "sgp30-tab-1",
+    "name": "Measurement",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 720,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "sgp30-debug-2",
+    "type": "debug",
+    "z": "sgp30-tab-1",
+    "name": "Baseline",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 710,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "sgp30-chart-1",
+    "type": "ui_chart",
+    "z": "sgp30-tab-1",
+    "name": "TVOC chart",
+    "group": "sgp30-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "label": "TVOC (ppb)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "",
+    "removeOlder": 10,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#C084FC",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "x": 710,
+    "y": 120,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "sgp30-gauge-1",
+    "type": "ui_gauge",
+    "z": "sgp30-tab-1",
+    "name": "CO2eq gauge",
+    "group": "sgp30-group-1",
+    "order": 2,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "CO2eq",
+    "label": "ppm",
+    "format": "{{value}}",
+    "min": 400,
+    "max": 3000,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "1000",
+    "seg2": "1500",
+    "x": 720,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "sgp30-group-1",
+    "type": "ui_group",
+    "name": "SGP30 air quality",
+    "tab": "sgp30-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "sgp30-ui-tab-1",
+    "type": "ui_tab",
+    "name": "SGP30 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]

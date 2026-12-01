@@ -1,0 +1,1 @@
+getattr(_periph_sgp30, 'm', {}).get('co2eq_ppm', 0)

@@ -2951,7 +2951,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "sgp30",
       "datasheet": "datasheets/gas/sgp30.pdf"
     },
     {

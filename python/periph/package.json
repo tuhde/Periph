@@ -281,6 +281,10 @@
       "github:tuhde/Periph/python/periph/chips/gas/scd41.py"
     ],
     [
+      "periph/chips/gas/sgp30.py",
+      "github:tuhde/Periph/python/periph/chips/gas/sgp30.py"
+    ],
+    [
       "periph/chips/gnss/neo6.py",
       "github:tuhde/Periph/python/periph/chips/gnss/neo6.py"
     ],

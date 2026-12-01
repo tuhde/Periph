@@ -1,0 +1,1 @@
+getattr(_periph_sgp30, 'raw', (0, 0))[1]
