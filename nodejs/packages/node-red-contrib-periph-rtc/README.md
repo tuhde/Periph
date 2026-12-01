@@ -1,8 +1,8 @@
 # node-red-contrib-periph-rtc
 
-Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS1371, DS3231, MAX31341, PCF85063A, PCF8523 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (7):** BQ32000, DS1307, DS1371, DS3231, MAX31341, PCF85063A, PCF8523.
+**Supported chips (8):** BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-rtc/examples).
 
@@ -30,6 +30,8 @@ npm install node-red-contrib-periph-rtc
 | `ds3231` | input | Reads and sets the calendar clock of a DS3231 extremely accurate I²C RTC, and reports its on-chip temperature reading. Fixed address 0x68 . |
 | `max31341-device` | config | I²C bus and address for a MAX31341 |
 | `max31341` | input | Reads and sets the calendar clock of a Maxim MAX31341 low-current real-time clock. Address 0x69 . On deploy the node checks the chip revision and, if the chip is still in its power-up state, takes it out of reset and starts the oscillator. |
+| `mcp7940n-device` | config | I²C bus and address for a MCP7940N |
+| `mcp7940n` | input | Reads and sets the calendar clock of a Microchip MCP7940N battery-backed real-time clock. Address 0x6F . The oscillator is off after power-up; setting the clock starts it. |
 | `pcf85063a-device` | config | Bus configuration for a PCF85063A |
 | `pcf85063a` | input | Reads and sets the calendar clock of a PCF85063A low-power I²C RTC and reports its oscillator-stop flag. Fixed address 0x51 . |
 | `pcf8523-device` | config | Bus configuration for a PCF8523 |

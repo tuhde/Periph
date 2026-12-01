@@ -1,0 +1,1 @@
+_periph_mcp7940n.use_external_clock(bool(${_on}))

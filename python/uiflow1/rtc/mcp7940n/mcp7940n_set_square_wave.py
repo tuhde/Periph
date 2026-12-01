@@ -1,0 +1,1 @@
+_periph_mcp7940n.set_square_wave(int(${_frequency_hz}) or None)

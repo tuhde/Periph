@@ -1,0 +1,1 @@
+_periph_mcp7940n.get_alarm(int(${_index}))

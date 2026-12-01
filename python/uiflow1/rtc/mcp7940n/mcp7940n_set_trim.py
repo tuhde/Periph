@@ -1,0 +1,1 @@
+_periph_mcp7940n.set_trim(${_ppm}, coarse=bool(${_coarse}))

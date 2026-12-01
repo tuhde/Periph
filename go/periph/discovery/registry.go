@@ -179,7 +179,7 @@ var registry = []Chip{
 	{ID: "lps22hb", Driver: "lps22hb", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x5C, 0x5D}, Probe: &IdProbe{Register: 0x0F, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0xB1}}},
 	{ID: "saa1064", Driver: "saa1064", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x38, 0x39, 0x3A, 0x3B}, Probe: nil},
 	{ID: "pcf8563", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x51}, Probe: nil},
-	{ID: "mcp7940n", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x6F}, Probe: nil},
+	{ID: "mcp7940n", Driver: "mcp7940n", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x6F}, Probe: nil},
 	{ID: "pcf8573", Driver: "", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x68, 0x69, 0x6A, 0x6B}, Probe: nil},
 	{ID: "ltc4151", Driver: "ltc4151", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F}, Probe: nil},
 	{ID: "max17048", Driver: "max17048", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x36}, Probe: &IdProbe{Register: 0x08, RegBytes: 1, Length: 2, LittleEndian: false, Mask: 0xFFF0, Expected: []uint32{0x0010}}},
