@@ -1,0 +1,102 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml7700-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            address:     { value: '0x10', required: true },
+            gain:        { value: '1' },
+            integration: { value: '100' }
+        },
+        label: function() {
+            return this.name || ('VEML7700 @ ' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="veml7700-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="VEML7700">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-hashtag"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(0x10)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gain"><i class="fa fa-sliders"></i> Gain</label>
+        <select id="node-config-input-gain" style="width:240px">
+            <option value="0.125">×1/8</option>
+            <option value="0.25">×1/4</option>
+            <option value="1">×1</option>
+            <option value="2">×2</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-integration"><i class="fa fa-clock-o"></i> Integration</label>
+        <select id="node-config-input-integration" style="width:240px">
+            <option value="25">25 ms</option>
+            <option value="50">50 ms</option>
+            <option value="100">100 ms</option>
+            <option value="200">200 ms</option>
+            <option value="400">400 ms</option>
+            <option value="800">800 ms</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml7700', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'veml7700-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-lightbulb-o',
+        label:   function() { return this.name || 'VEML7700'; },
+        paletteLabel: 'VEML7700'
+    });
+</script>
+
+<script type="text/html" data-template-name="veml7700">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="VEML7700">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="veml7700">
+    <p>Reads the illuminance and the WHITE channel from a Vishay VEML7700 high-accuracy ambient light sensor (I²C address 0x10).</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any message reads the latest ALS and WHITE results.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.lux <span class="property-type">number</span></dt>
+        <dd>Illuminance in lux: the ALS count times the resolution for the configured gain and integration time (linear; 0.0672 lx per count at gain ×1, 100 ms).</dd>
+        <dt>payload.raw <span class="property-type">number</span></dt>
+        <dd>Raw ALS count (0–65535).</dd>
+        <dt>payload.white <span class="property-type">number</span></dt>
+        <dd>Raw WHITE channel count (0–65535, no lux conversion).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number and the address (0x10). <b>Gain</b> (×1/8 … ×2) and <b>Integration</b> (25–800 ms) set the range: the resolution is 0.0042 lx per count at ×2 / 800 ms (full scale about 275 lx) and 2.15 lx per count at ×1/8 / 25 ms (full scale about 140 000 lx). The count saturates at 65535, so use a low gain and a short integration time in daylight. Supply 2.5–3.6 V.</p>
+</script>

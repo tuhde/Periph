@@ -1,8 +1,8 @@
 # node-red-contrib-periph-light
 
-Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075, VEML7700 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (14):** APDS9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075.
+**Supported chips (15):** APDS9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075, VEML7700.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-light/examples).
 
@@ -48,6 +48,8 @@ npm install node-red-contrib-periph-light
 | `veml6070` | input | Reads the UVA value from a Vishay VEML6070 UVA light sensor over I²C (addresses 0x38 and 0x39). |
 | `veml6075-device` | config | Bus configuration for a VEML6075 |
 | `veml6075` | input | Reads UVA, UVB and the compensated UV index from a Vishay VEML6075 UVA and UVB light sensor (I²C address 0x10). |
+| `veml7700-device` | config | I²C bus and address for a VEML7700 |
+| `veml7700` | input | Reads the illuminance and the WHITE channel from a Vishay VEML7700 high-accuracy ambient light sensor (I²C address 0x10). |
 
 ## Links
 
