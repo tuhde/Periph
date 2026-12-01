@@ -20,3 +20,6 @@ pub use scd40::{Scd40Minimal, Scd40Full};
 
 pub mod scd41;
 pub use scd41::{Scd41Minimal, Scd41Full};
+
+pub mod sgp30;
+pub use sgp30::{Sgp30Minimal, Sgp30Full};

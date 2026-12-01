@@ -184,6 +184,7 @@ Each chip exposes two structs:
 | SCD40 | Gas sensor | Photoacoustic CO₂, temperature and humidity sensor (Sensirion). |
 | SCD41 | Gas sensor | Photoacoustic CO₂, temperature and humidity sensor (Sensirion). |
 | SD_SPI | Memory | SD / SDHC / SDXC / microSD card in SPI mode (`specs/memory/sd_spi.md`). |
+| SGP30 | Gas sensor | MOx gas sensor (Sensirion), TVOC and CO₂eq. |
 | SH1106 | Display driver | 132 x 64 OLED/PLED segment/common driver with controller (Sino Wealth), the chip behind the common |
 | SHT31 | Humidity sensor | Digital temperature and humidity sensor (Sensirion SHT3x-DIS family). |
 | SHTC3 | Humidity sensor | Relative humidity and temperature sensor (Sensirion). |
