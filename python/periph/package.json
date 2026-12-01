@@ -725,6 +725,10 @@
       "github:tuhde/Periph/python/periph/chips/rtc/pcf8563.py"
     ],
     [
+      "periph/chips/rtc/pcf8573.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/pcf8573.py"
+    ],
+    [
       "periph/chips/temperature/mcp9808.py",
       "github:tuhde/Periph/python/periph/chips/temperature/mcp9808.py"
     ],

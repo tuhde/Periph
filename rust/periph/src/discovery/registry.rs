@@ -180,7 +180,7 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "saa1064", driver: Some("saa1064"), write_sensitive: true, aliased: false, addresses: &[0x38, 0x39, 0x3A, 0x3B], probe: None },
     ChipEntry { id: "pcf8563", driver: Some("pcf8563"), write_sensitive: false, aliased: false, addresses: &[0x51], probe: None },
     ChipEntry { id: "mcp7940n", driver: Some("mcp7940n"), write_sensitive: false, aliased: false, addresses: &[0x6F], probe: None },
-    ChipEntry { id: "pcf8573", driver: None, write_sensitive: true, aliased: false, addresses: &[0x68, 0x69, 0x6A, 0x6B], probe: None },
+    ChipEntry { id: "pcf8573", driver: Some("pcf8573"), write_sensitive: true, aliased: false, addresses: &[0x68, 0x69, 0x6A, 0x6B], probe: None },
     ChipEntry { id: "ltc4151", driver: Some("ltc4151"), write_sensitive: false, aliased: false, addresses: &[0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F], probe: None },
     ChipEntry { id: "max17048", driver: Some("max17048"), write_sensitive: false, aliased: false, addresses: &[0x36], probe: Some(IdProbe { register: 0x08, reg_bytes: 1, length: 2, little_endian: false, mask: 0xFFF0, expected: &[0x0010] }) },
     ChipEntry { id: "is31fl3731", driver: Some("is31fl3731"), write_sensitive: false, aliased: false, addresses: &[0x74, 0x75, 0x76, 0x77], probe: None },

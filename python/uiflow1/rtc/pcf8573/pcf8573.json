@@ -1,0 +1,324 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "pcf8573_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init PCF8573",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x68-0x6B)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_set_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 set time",
+          "type": "label"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_month",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 month",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_day",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 day",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_hour",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 hour",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_minute",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_power_failed",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 power failed?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_clear_power_failed",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 clear power-fail flag",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_noda",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 NODA (date ignored)?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_sec_level",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 SEC output level",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_min_level",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 MIN output level",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_set_alarm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 set alarm",
+          "type": "label"
+        },
+        {
+          "name": "month",
+          "type": "label"
+        },
+        {
+          "name": "_month",
+          "type": "number"
+        },
+        {
+          "name": "day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        },
+        {
+          "name": "hour",
+          "type": "label"
+        },
+        {
+          "name": "_hour",
+          "type": "number"
+        },
+        {
+          "name": "minute",
+          "type": "label"
+        },
+        {
+          "name": "_minute",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_alarm_month",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 alarm month",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_alarm_day",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 alarm day",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_alarm_hour",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 alarm hour",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_get_alarm_minute",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 alarm minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_set_compare_date",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 alarm compares date (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_compare",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_alarm_flag",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 alarm flag?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_clear_alarm_flag",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 clear alarm flag",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_adjust_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 round to nearest minute",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_reset_prescaler",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 restart seconds",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_set_day",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8573 set day",
+          "type": "label"
+        },
+        {
+          "name": "_day",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8573_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8573 poll & clear alarm",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

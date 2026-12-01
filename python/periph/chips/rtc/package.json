@@ -41,6 +41,10 @@
       "github:tuhde/Periph/python/periph/chips/rtc/pcf8563.py"
     ],
     [
+      "periph/chips/rtc/pcf8573.py",
+      "github:tuhde/Periph/python/periph/chips/rtc/pcf8573.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],

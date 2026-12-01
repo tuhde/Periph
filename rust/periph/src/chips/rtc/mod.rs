@@ -58,3 +58,9 @@ pub use pcf8563::{
     SourceClock as Pcf8563SourceClock,
     SOURCE_ALARM as PCF8563_SOURCE_ALARM, SOURCE_TIMER as PCF8563_SOURCE_TIMER,
 };
+pub mod pcf8573;
+pub use pcf8573::{
+    Pcf8573Minimal, Pcf8573Full, Pcf8573Error, Flags as Pcf8573Flags, Time as Pcf8573Time,
+    FLAG_COMP as PCF8573_FLAG_COMP, FLAG_MIN as PCF8573_FLAG_MIN, FLAG_NODA as PCF8573_FLAG_NODA,
+    FLAG_POWF as PCF8573_FLAG_POWF, FLAG_SEC as PCF8573_FLAG_SEC,
+};
