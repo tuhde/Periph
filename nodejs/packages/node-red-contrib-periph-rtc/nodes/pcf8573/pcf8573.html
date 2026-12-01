@@ -1,0 +1,92 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8573-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            bus:      { value: '1', required: true, validate: RED.validators.number() },
+            address:  { value: '0x68', required: true },
+            gpioChip: { value: '0' },
+            intPin:   { value: '' }
+        },
+        label: function() {
+            return this.name || 'PCF8573';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8573-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCF8573">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(0x68–0x6B, set by A1/A0)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:80px"> &nbsp;(for the optional COMP line)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-intPin">COMP GPIO line</label>
+        <input type="number" id="node-config-input-intPin" min="0" style="width:80px" placeholder="none">
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8573', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'pcf8573-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-clock-o',
+        label:   function() { return this.name || 'PCF8573'; },
+        paletteLabel: 'PCF8573'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8573">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCF8573">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcf8573">
+    <p>Reads and sets the clock of an NXP (Philips) PCF8573 clock/calendar and reports its power-fail flag. The chip counts minutes, hours, days and months only: there is no seconds, weekday or year register.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a read of the clock.</dd>
+        <dt>payload.set <span class="property-type">object</span> (optional)</dt>
+        <dd><code>{ month, day, hour, minute }</code> sets the clock (24-hour) instead of reading it and restarts the seconds at 0. Setting the clock clears the power-fail flag. No message is sent.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.month / day / hour / minute <span class="property-type">number</span></dt>
+        <dd>The current time counter (24-hour).</dd>
+        <dt>payload.powerFailed <span class="property-type">boolean</span></dt>
+        <dd>True after a power failure (POWF latched) until the clock is set; the counters are undefined then.</dd>
+        <dt>payload.alarm <span class="property-type">boolean</span></dt>
+        <dd>Only when a COMP GPIO line is configured: a message with the time and <code>alarm: true</code> is emitted when the alarm fires (the COMP flag is cleared). The alarm itself is set from a Function node with the <code>periph</code> driver (<code>PCF8573Full.setAlarm</code>, <code>setCompareDate</code>).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number and the address (<code>0x68</code>–<code>0x6B</code> via A1/A0; it overlaps the DS3231, PCF8523, BQ32000 and MPU-6050). The bus must run at 100 kHz or less. The optional <b>COMP GPIO line</b> (with GPIO chip number) is sampled every 20 ms; COMP is high while the alarm flag is set. NODA, time adjust, prescaler reset and the leap-day write are not exposed here; use the <code>periph</code> driver (<code>PCF8573Full</code>) from a Function node for those.</p>
+</script>

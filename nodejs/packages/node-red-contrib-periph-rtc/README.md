@@ -1,8 +1,8 @@
 # node-red-contrib-periph-rtc
 
-Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523, PCF8563 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for real-time clock chips: BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523, PCF8563, PCF8573 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (9):** BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523, PCF8563.
+**Supported chips (10):** BQ32000, DS1307, DS1371, DS3231, MAX31341, MCP7940N, PCF85063A, PCF8523, PCF8563, PCF8573.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-rtc/examples).
 
@@ -38,6 +38,8 @@ npm install node-red-contrib-periph-rtc
 | `pcf8523` | input | Reads and sets the calendar clock of a PCF8523 low-power I²C RTC, and reports its battery backup status. Fixed address 0x68 . |
 | `pcf8563-device` | config | I²C bus and address for a PCF8563 |
 | `pcf8563` | input | Reads and sets the calendar clock of an NXP PCF8563 real-time clock and reports its voltage-low flag. Fixed address 0x51 . |
+| `pcf8573-device` | config | I²C bus and address for a PCF8573 |
+| `pcf8573` | input | Reads and sets the clock of an NXP (Philips) PCF8573 clock/calendar and reports its power-fail flag. The chip counts minutes, hours, days and months only: there is no seconds, weekday or year register. |
 
 ## Links
 
