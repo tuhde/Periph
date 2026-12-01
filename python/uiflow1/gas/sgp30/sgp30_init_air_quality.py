@@ -1,0 +1,1 @@
+_periph_sgp30.init_air_quality()

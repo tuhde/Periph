@@ -1,0 +1,1 @@
+_periph_sgp30.read_word(int(${_command}))

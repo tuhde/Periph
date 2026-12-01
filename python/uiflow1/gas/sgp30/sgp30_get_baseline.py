@@ -1,0 +1,1 @@
+_periph_sgp30.baseline = _periph_sgp30.get_baseline()

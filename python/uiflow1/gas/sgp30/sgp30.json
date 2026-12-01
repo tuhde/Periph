@@ -1,0 +1,286 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "sgp30_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SGP30",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 measure air quality (call every 1 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_co2eq",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 CO2eq (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_tvoc",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 TVOC (ppb)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_read_co2eq",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 measure CO2eq (ppm)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_read_tvoc",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 measure TVOC (ppb)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_read_raw",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 measure raw signals",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_h2",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 raw H2 signal",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_ethanol",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 raw ethanol signal",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_get_baseline",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 read baseline",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_baseline_co2eq",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 baseline CO2eq",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_baseline_tvoc",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 baseline TVOC",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_set_baseline",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 restore baseline CO2eq",
+          "type": "label"
+        },
+        {
+          "name": "_co2eq",
+          "type": "number"
+        },
+        {
+          "name": "TVOC",
+          "type": "label"
+        },
+        {
+          "name": "_tvoc",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_set_humidity",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 absolute humidity (g/m3, 0 = off)",
+          "type": "label"
+        },
+        {
+          "name": "_absolute_humidity_g_m3",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_set_humidity_from_rh",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 humidity from %RH",
+          "type": "label"
+        },
+        {
+          "name": "_humidity_rh",
+          "type": "number"
+        },
+        {
+          "name": "and C",
+          "type": "label"
+        },
+        {
+          "name": "_temperature_c",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_init_air_quality",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 init air quality (15 s warm-up)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 self test passed",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_feature_set",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 feature set",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_serial_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 serial ID",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_soft_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 general-call soft reset (whole bus)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP30 raw read, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp30_write_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP30 raw write, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        },
+        {
+          "name": "word",
+          "type": "label"
+        },
+        {
+          "name": "_word",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

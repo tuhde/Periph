@@ -1,0 +1,1 @@
+_periph_sgp30.write_command(int(${_command}), bytes([(int(${_word}) >> 8) & 0xFF, int(${_word}) & 0xFF]))

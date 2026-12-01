@@ -1,0 +1,1 @@
+_periph_sgp30.raw = _periph_sgp30.read_raw()
