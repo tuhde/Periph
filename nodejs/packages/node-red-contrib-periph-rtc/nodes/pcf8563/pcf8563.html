@@ -1,0 +1,92 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8563-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            bus:      { value: '1', required: true, validate: RED.validators.number() },
+            address:  { value: '0x51', required: true },
+            gpioChip: { value: '0' },
+            intPin:   { value: '' }
+        },
+        label: function() {
+            return this.name || 'PCF8563';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8563-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCF8563">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-at"></i> Address</label>
+        <input type="text" id="node-config-input-address" style="width:80px"> &nbsp;(fixed 0x51 on the chip)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:80px"> &nbsp;(for the optional INT line)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-intPin">INT GPIO line</label>
+        <input type="number" id="node-config-input-intPin" min="0" style="width:80px" placeholder="none">
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8563', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'pcf8563-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-clock-o',
+        label:   function() { return this.name || 'PCF8563'; },
+        paletteLabel: 'PCF8563'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8563">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCF8563">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcf8563">
+    <p>Reads and sets the calendar clock of an NXP PCF8563 real-time clock and reports its voltage-low flag. Fixed address <code>0x51</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a read of the clock.</dd>
+        <dt>payload.set <span class="property-type">object</span> (optional)</dt>
+        <dd><code>{ year, month, day, weekday, hour, minute, second }</code> sets the clock (24-hour) instead of reading it: <code>year</code> 2000–2099, <code>weekday</code> 0=Sunday..6=Saturday. Setting the clock clears the voltage-low flag. No message is sent.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.year / month / day / weekday / hour / minute / second <span class="property-type">number</span></dt>
+        <dd>The current date and time (24-hour). <code>weekday</code> is 0=Sunday..6=Saturday.</dd>
+        <dt>payload.valid <span class="property-type">boolean</span></dt>
+        <dd>False after power-up or a supply brown-out (voltage-low flag set) until the clock is set.</dd>
+        <dt>payload.alarm <span class="property-type">boolean</span></dt>
+        <dd>Only when an INT GPIO line is configured: a message with the date/time and <code>alarm: true</code> is emitted when the chip's alarm fires. The alarm itself is set from a Function node with the <code>periph</code> driver (<code>PCF8563Full.setAlarm</code>).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number and the address (the chip is fixed at <code>0x51</code>, which it shares with the PCF85063A and some EEPROMs). The optional <b>INT GPIO line</b> (with GPIO chip number) is sampled every 20 ms; INT is open-drain and needs a pull-up. The countdown timer, CLKOUT and the century bit are not exposed here; use the <code>periph</code> driver (<code>PCF8563Full</code>) from a Function node for those.</p>
+</script>
