@@ -2852,7 +2852,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "veml6075",
       "datasheet": "datasheets/light/veml6075.pdf"
     },
     {
