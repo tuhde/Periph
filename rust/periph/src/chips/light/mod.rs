@@ -72,3 +72,9 @@ pub use veml6070::{
     AckThreshold as VEML6070AckThreshold, Error as VEML6070Error, IntegrationTime as VEML6070IntegrationTime,
     VEML6070Full, VEML6070Minimal, VEML6070_I2C_ADDRESS, VEML6070_I2C_ADDRESS_ARA, VEML6070_I2C_ADDRESS_MSB,
 };
+
+pub mod veml6075;
+pub use veml6075::{
+    Veml6075Channels, Veml6075Coefficients, Veml6075Error, Veml6075Full, Veml6075Minimal, Veml6075Reading,
+    VEML6075_DEVICE_ID, VEML6075_DEVICE_ID_MASK, VEML6075_I2C_ADDRESS,
+};

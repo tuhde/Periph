@@ -204,6 +204,7 @@ Each chip exposes two classes:
 | VCNL4040 | Light sensor | `periph/src/chips/light/vcnl4040` |
 | VCNL4200 | Light sensor | `periph/src/chips/light/vcnl4200` |
 | VEML6070 | Light sensor | `periph/src/chips/light/veml6070` |
+| VEML6075 | Light sensor | `periph/src/chips/light/veml6075` |
 | VL53L0X | Time-of-flight | `periph/src/chips/tof/vl53l0x` |
 | VL53L1X | Time-of-flight | `periph/src/chips/tof/vl53l1x` |
 | VL6180X | Time-of-flight | `periph/src/chips/tof/vl6180x` |

@@ -558,7 +558,7 @@ CHIPS = (
     {"id": "max31341", "driver": "max31341", "write_sensitive": False, "aliased": False,
      "addresses": (0x69,),
      "probe": {"register": 0x59, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xF0, "expected": (0x10,)}},
-    {"id": "veml6075", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "veml6075", "driver": "veml6075", "write_sensitive": False, "aliased": False,
      "addresses": (0x10,),
      "probe": {"register": 0x0C, "reg_bytes": 1, "length": 2, "byte_order": "little", "mask": 0x0FFF, "expected": (0x0026,)}},
     {"id": "sgp40", "driver": None, "write_sensitive": True, "aliased": False,

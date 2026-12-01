@@ -1,0 +1,252 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "veml6075_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init VEML6075",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uva",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVA (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uvb",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVB (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uvcomp1",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVcomp1 visible (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uvcomp2",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVcomp2 infrared (counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uv_index",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UV index",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uva_irradiance",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVA irradiance (W/m²)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_read_uvb_irradiance",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 UVB irradiance (W/m²)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_set_integration_time",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 set integration time (50, 100, 200, 400, 800 ms)",
+          "type": "label"
+        },
+        {
+          "name": "_milliseconds",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_get_integration_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 integration time (ms)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_set_high_dynamic",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 high dynamic (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_power_on",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 power on",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_shutdown",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 shut down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_set_active_force",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 active force mode (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_trigger",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 trigger one measurement",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_set_compensation_coefficients",
+      "type": "execute",
+      "params": [
+        {
+          "name": "VEML6075 UV-index coefficients",
+          "type": "label"
+        },
+        {
+          "name": "a",
+          "type": "label"
+        },
+        {
+          "name": "_a",
+          "type": "number"
+        },
+        {
+          "name": "b",
+          "type": "label"
+        },
+        {
+          "name": "_b",
+          "type": "number"
+        },
+        {
+          "name": "c",
+          "type": "label"
+        },
+        {
+          "name": "_c",
+          "type": "number"
+        },
+        {
+          "name": "d",
+          "type": "label"
+        },
+        {
+          "name": "_d",
+          "type": "number"
+        },
+        {
+          "name": "UVA response",
+          "type": "label"
+        },
+        {
+          "name": "_uva_response",
+          "type": "number"
+        },
+        {
+          "name": "UVB response",
+          "type": "label"
+        },
+        {
+          "name": "_uvb_response",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "veml6075_device_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "VEML6075 device ID",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

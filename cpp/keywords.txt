@@ -535,6 +535,10 @@ Vcnl4040Minimal	KEYWORD1
 Vcnl4200Full	KEYWORD1
 Vcnl4200Minimal	KEYWORD1
 VcselPeriodType	KEYWORD1
+Veml6075Channels	KEYWORD1
+Veml6075Full	KEYWORD1
+Veml6075Minimal	KEYWORD1
+Veml6075Reading	KEYWORD1
 WS2812BFull	KEYWORD1
 WS2812BMinimal	KEYWORD1
 WS2814Full	KEYWORD1
@@ -1282,6 +1286,7 @@ powerFactor	KEYWORD2
 powerFailed	KEYWORD2
 powerOff	KEYWORD2
 powerOffSource	KEYWORD2
+powerOn	KEYWORD2
 powerOnSource	KEYWORD2
 powerUp	KEYWORD2
 power_avg	KEYWORD2
@@ -1332,6 +1337,7 @@ readBlue	KEYWORD2
 readChannels	KEYWORD2
 readClickSource	KEYWORD2
 readCoilCurrents	KEYWORD2
+readComp	KEYWORD2
 readConfig	KEYWORD2
 readContinuous	KEYWORD2
 readContinuousRaw	KEYWORD2
@@ -1408,7 +1414,11 @@ readTimerB	KEYWORD2
 readTolerance	KEYWORD2
 readTransientSource	KEYWORD2
 readTstep	KEYWORD2
+readUvIndex	KEYWORD2
 readUva	KEYWORD2
+readUvaIrradiance	KEYWORD2
+readUvb	KEYWORD2
+readUvbIrradiance	KEYWORD2
 readVoltage	KEYWORD2
 readVpVoltage	KEYWORD2
 readWhite	KEYWORD2
@@ -1628,6 +1638,7 @@ setAccelOversampling	KEYWORD2
 setAcceleration	KEYWORD2
 setAck	KEYWORD2
 setActiveEnergyMode	KEYWORD2
+setActiveForce	KEYWORD2
 setActuator	KEYWORD2
 setAdcChannels	KEYWORD2
 setAdcLowFrequency	KEYWORD2
@@ -1672,6 +1683,7 @@ setClockOutput	KEYWORD2
 setClocking	KEYWORD2
 setCoilCurrents	KEYWORD2
 setComparator	KEYWORD2
+setCompensationCoefficients	KEYWORD2
 setContinuous	KEYWORD2
 setConversionRate	KEYWORD2
 setCoolstepThreshold	KEYWORD2
@@ -1717,6 +1729,7 @@ setGpio1	KEYWORD2
 setHeadphoneGain	KEYWORD2
 setHeadphoneVolume	KEYWORD2
 setHiZ	KEYWORD2
+setHighDynamic	KEYWORD2
 setHighLimit	KEYWORD2
 setHighPass	KEYWORD2
 setHighPassOutput	KEYWORD2
@@ -2850,6 +2863,7 @@ ERR_NOT_READY	LITERAL1
 ERR_NO_ACK	LITERAL1
 ERR_PRODUCT_ID	LITERAL1
 ERR_SATURATED	LITERAL1
+ERR_STATE	LITERAL1
 ERR_TIMEOUT	LITERAL1
 FAULT_OPEN_LOAD	LITERAL1
 FAULT_OVERTEMP	LITERAL1

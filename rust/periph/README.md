@@ -214,6 +214,7 @@ Each chip exposes two structs:
 | VCNL4040 | Light sensor | Proximity sensor with ambient light sensor (Vishay Semiconductors). |
 | VCNL4200 | Light sensor | Long-distance proximity and ambient light sensor (Vishay Semiconductors). |
 | VEML6070 | Light sensor | UVA light sensor (Vishay). |
+| VEML6075 | Light sensor | UVA and UVB light sensor (Vishay Semiconductors). |
 | VL53L0X | Time-of-flight | Time-of-Flight laser-ranging sensor (STMicroelectronics). |
 | VL53L1X | Time-of-flight | Long-distance Time-of-Flight laser-ranging sensor (STMicroelectronics). |
 | VL6180X | Time-of-flight | Proximity and ambient-light sensor (STMicroelectronics). |

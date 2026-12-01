@@ -220,6 +220,7 @@ Each chip exposes two classes:
 | VCNL4040 | Light sensor | Proximity and ambient light sensor |
 | VCNL4200 | Light sensor | Proximity and ambient light sensor |
 | VEML6070 | Light sensor | UVA light sensor (Vishay) |
+| VEML6075 | Light sensor | UVA/UVB sensor |
 | VL53L0X | Time-of-flight | Time-of-Flight ranging sensor |
 | VL53L1X | Time-of-flight | Time-of-Flight ranging sensor |
 | VL6180X | Time-of-flight | Proximity sensor |
