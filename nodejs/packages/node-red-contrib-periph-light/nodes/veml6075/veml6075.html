@@ -1,0 +1,86 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml6075-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            integration: { value: '100' }
+        },
+        label: function() {
+            return this.name || ('VEML6075 @ 0x10 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="veml6075-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="VEML6075">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x10)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-integration"><i class="fa fa-clock-o"></i> Integration</label>
+        <select id="node-config-input-integration" style="width:240px">
+            <option value="50">50 ms</option>
+            <option value="100">100 ms</option>
+            <option value="200">200 ms</option>
+            <option value="400">400 ms</option>
+            <option value="800">800 ms</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('veml6075', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'veml6075-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-sun-o',
+        label:   function() { return this.name || 'VEML6075'; },
+        paletteLabel: 'VEML6075'
+    });
+</script>
+
+<script type="text/html" data-template-name="veml6075">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="VEML6075">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="veml6075">
+    <p>Reads UVA, UVB and the compensated UV index from a Vishay VEML6075 UVA and UVB light sensor (I²C address 0x10).</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any message reads the latest UVA, UVB and compensation results.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.uva <span class="property-type">number</span></dt>
+        <dd>Raw UVA counts (0–65535, peak sensitivity 365 nm).</dd>
+        <dt>payload.uvb <span class="property-type">number</span></dt>
+        <dd>Raw UVB counts (0–65535, peak sensitivity 330 nm).</dd>
+        <dt>payload.uv_index <span class="property-type">number</span></dt>
+        <dd>Dimensionless UV index with the visible and infrared contribution subtracted, using the open-air coefficients of Vishay application note 84339. A cover glass changes the result; calibrate against a reference meter.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the Linux I²C bus number (the address is fixed at 0x10). <b>Integration</b> selects 50–800 ms: longer times give more counts per µW/cm² and a slower update; the UV index is scaled so it does not depend on the integration time. Supply 1.7–3.6 V.</p>
+</script>

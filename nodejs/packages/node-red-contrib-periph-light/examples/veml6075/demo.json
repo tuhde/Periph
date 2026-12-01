@@ -1,0 +1,111 @@
+[
+    {
+        "id": "tab-veml6075-demo",
+        "type": "tab",
+        "label": "VEML6075 UV Index Demo",
+        "disabled": false,
+        "info": "UV-index monitor on a VEML6075 UVA and UVB light sensor (I²C 0x10). An inject node fires every second into veml6075, which outputs the raw UVA and UVB counts and the compensated UV index. A function node maps the UV index to a risk band (low < 3, moderate 3–5, high 6–7, very high 8–10, extreme ≥ 11) and passes the rounded index on with the band in msg.topic; a dashboard gauge shows the index with the band colours and a debug node logs it. Take the sensor outside or hold it under a UV lamp to see the index rise."
+    },
+    {
+        "id": "inj-read",
+        "type": "inject",
+        "name": "Read every 1 s",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "z": "tab-veml6075-demo",
+        "x": 150,
+        "y": 140,
+        "wires": [
+            [
+                "veml6075-node"
+            ]
+        ]
+    },
+    {
+        "id": "veml6075-device-1",
+        "type": "veml6075-device",
+        "name": "VEML6075",
+        "bus": "1",
+        "integration": "100"
+    },
+    {
+        "id": "veml6075-node",
+        "type": "veml6075",
+        "name": "VEML6075",
+        "z": "tab-veml6075-demo",
+        "x": 350,
+        "y": 140,
+        "wires": [
+            [
+                "fn-band"
+            ]
+        ],
+        "device": "veml6075-device-1"
+    },
+    {
+        "id": "fn-band",
+        "type": "function",
+        "name": "UV risk band",
+        "func": "// Map the UV index to the WHO risk band.\nconst uvi = msg.payload.uv_index;\nlet band;\nif (uvi < 3) band = 'low';\nelse if (uvi < 6) band = 'moderate';\nelse if (uvi < 8) band = 'high';\nelse if (uvi < 11) band = 'very high';\nelse band = 'extreme';\nnode.status({ text: uvi.toFixed(1) + ' ' + band });\nreturn { payload: Math.round(uvi * 10) / 10, band: band, topic: 'UV index ' + band };",
+        "outputs": 1,
+        "noerr": 0,
+        "z": "tab-veml6075-demo",
+        "x": 550,
+        "y": 140,
+        "wires": [
+            [
+                "gauge-uvi",
+                "dbg-uvi"
+            ]
+        ]
+    },
+    {
+        "id": "gauge-uvi",
+        "type": "ui_gauge",
+        "name": "UV index",
+        "group": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "UV index",
+        "label": "",
+        "format": "{{payload | number:1}}",
+        "min": "0",
+        "max": "12",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "3",
+        "seg2": "8",
+        "className": "",
+        "z": "tab-veml6075-demo",
+        "x": 760,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "dbg-uvi",
+        "type": "debug",
+        "name": "UV index",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "topic",
+        "statusType": "msg",
+        "z": "tab-veml6075-demo",
+        "x": 760,
+        "y": 180,
+        "wires": []
+    }
+]
