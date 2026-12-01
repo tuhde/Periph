@@ -205,17 +205,17 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [ ] Unit test `cpp/tests/gas/sgp30_test_unit/sgp30_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node.js
-- [ ] Driver `nodejs/packages/periph/src/chips/gas/sgp30.js` — JSDoc on every class and exported method
-- [ ] Examples `nodejs/packages/periph/examples/gas/sgp30/minimal.js` — Tier-1
-- [ ] Examples `nodejs/packages/periph/examples/gas/sgp30/complete.js` — Tier-1 + Tier-2
-- [ ] Examples `nodejs/packages/periph/examples/gas/sgp30/demo.js` — Tier-1 + Tier-3
-- [ ] Tests `nodejs/tests/gas/sgp30_test.js`
-- [ ] Unit test `nodejs/tests/gas/sgp30_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `nodejs/packages/periph/src/chips/gas/sgp30.js` — JSDoc on every class and exported method
+- [x] Examples `nodejs/packages/periph/examples/gas/sgp30/minimal.js` — Tier-1
+- [x] Examples `nodejs/packages/periph/examples/gas/sgp30/complete.js` — Tier-1 + Tier-2
+- [x] Examples `nodejs/packages/periph/examples/gas/sgp30/demo.js` — Tier-1 + Tier-3
+- [x] Tests `nodejs/tests/gas/sgp30_test.js`
+- [x] Unit test `nodejs/tests/gas/sgp30_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node-RED
-- [ ] Node runtime `nodejs/packages/node-red-contrib-periph-gas/nodes/sgp30/sgp30.js`
-- [ ] Node editor `nodejs/packages/node-red-contrib-periph-gas/nodes/sgp30/sgp30.html` — `data-help-name` section with inputs, outputs, and config description
-- [ ] Demo flow `nodejs/packages/node-red-contrib-periph-gas/examples/sgp30/demo.json` — tab `info` field describes the scenario
+- [x] Node runtime `nodejs/packages/node-red-contrib-periph-gas/nodes/sgp30/sgp30.js`
+- [x] Node editor `nodejs/packages/node-red-contrib-periph-gas/nodes/sgp30/sgp30.html` — `data-help-name` section with inputs, outputs, and config description
+- [x] Demo flow `nodejs/packages/node-red-contrib-periph-gas/examples/sgp30/demo.json` — tab `info` field describes the scenario
 
 ### Rust
 - [ ] Driver `rust/periph/src/chips/gas/sgp30.rs` — `//!` module doc + `///` on every `pub` item
