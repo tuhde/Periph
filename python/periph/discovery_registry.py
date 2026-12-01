@@ -420,7 +420,7 @@ CHIPS = (
     {"id": "vl6180x", "driver": "vl6180x", "write_sensitive": False, "aliased": False,
      "addresses": (0x29,),
      "probe": {"register": 0x00, "reg_bytes": 2, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0xB4,)}},
-    {"id": "veml7700", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "veml7700", "driver": "veml7700", "write_sensitive": False, "aliased": False,
      "addresses": (0x10,),
      "probe": {"register": 0x07, "reg_bytes": 1, "length": 2, "byte_order": "little", "mask": 0xFFFF, "expected": (0xC481,)}},
     {"id": "mpl3115a2", "driver": "mpl3115a2", "write_sensitive": False, "aliased": False,
