@@ -187,6 +187,7 @@ Each chip exposes two classes:
 | Scd41 | Gas sensor | `chips/gas/Scd41.h` |
 | SD_SPI | Memory | `chips/memory/SD_SPI.h` |
 | Sgp30 | Gas sensor | `chips/gas/Sgp30.h` |
+| Sgp40 | Gas sensor | `chips/gas/Sgp40.h` |
 | SH1106 | Display driver | `chips/display/SH1106.h` |
 | SHT31 | Humidity sensor | `chips/humidity/SHT31.h` |
 | Shtc3 | Humidity sensor | `chips/humidity/Shtc3.h` |
