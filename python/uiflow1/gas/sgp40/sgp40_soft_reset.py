@@ -1,0 +1,1 @@
+_periph_sgp40.soft_reset(_periph_i2c_conn(0x00, bus=_periph_sgp40_bus))

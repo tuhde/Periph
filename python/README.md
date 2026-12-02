@@ -193,6 +193,7 @@ Each chip exposes two classes:
 | SCD41 | Gas sensor | CO₂ sensor |
 | SD_SPI | Memory | SD card in SPI mode |
 | SGP30 | Gas sensor | Gas sensor |
+| SGP40 | Gas sensor | VOC sensor |
 | SH1106 | Display driver | 132 x 64 OLED controller-driver — minimal interface (I²C). |
 | SHT31 | Humidity sensor | Temperature and humidity sensor |
 | SHTC3 | Humidity sensor | Humidity and temperature sensor |

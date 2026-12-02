@@ -1,0 +1,1 @@
+_periph_sgp40.read_word(int(${_command}))

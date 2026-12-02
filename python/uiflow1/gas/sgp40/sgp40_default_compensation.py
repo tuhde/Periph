@@ -1,0 +1,1 @@
+_periph_sgp40.set_compensation(None, None)

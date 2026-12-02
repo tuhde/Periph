@@ -37,6 +37,10 @@
       "github:tuhde/Periph/python/periph/chips/gas/sgp30.py"
     ],
     [
+      "periph/chips/gas/sgp40.py",
+      "github:tuhde/Periph/python/periph/chips/gas/sgp40.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],
