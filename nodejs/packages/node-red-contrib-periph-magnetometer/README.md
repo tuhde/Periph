@@ -1,8 +1,8 @@
 # node-red-contrib-periph-magnetometer
 
-Node-RED nodes for magnetometer chips: AS5600, HMC5883L — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for magnetometer chips: AK8975, AS5600, HMC5883L — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (2):** AS5600, HMC5883L.
+**Supported chips (3):** AK8975, AS5600, HMC5883L.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-magnetometer/examples).
 
@@ -20,6 +20,8 @@ npm install node-red-contrib-periph-magnetometer
 
 | Node | Kind | Description |
 |------|------|-------------|
+| `ak8975-device` | config | I²C bus and address for an AK8975 |
+| `ak8975` | input | Reads the magnetic field from an AK8975 3-axis electronic compass over I²C. |
 | `as5600-device` | config | I²C bus and address for an AS5600 |
 | `as5600` | input | Reads the absolute angle, raw count, and magnet detection status from an AS5600 contactless rotary position sensor over I²C. |
 | `hmc5883l-device` | config | I²C bus and address for a HMC5883L |

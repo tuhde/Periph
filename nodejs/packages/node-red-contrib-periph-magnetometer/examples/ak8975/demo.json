@@ -1,0 +1,75 @@
+[
+    {
+        "id": "tab-ak8975-demo",
+        "type": "tab",
+        "label": "AK8975 Digital Compass",
+        "disabled": false,
+        "info": "Digital compass demo: reads the magnetic field from an AK8975 every 200 ms (one single measurement per message), formats the heading (0-360 degrees, board flat) and the field strength in µT for a debug node, and drives a gauge with the heading. The AK8975 sits at I²C address 0x0C-0x0F (CAD1/CAD0); set the local magnetic declination in the device config node. Keep the board away from magnets and steel for a meaningful heading."
+    },
+    {
+        "id": "cfg-ak8975",
+        "type": "ak8975-device",
+        "name": "AK8975",
+        "bus": "1",
+        "address": "0C",
+        "declination": "0"
+    },
+    {
+        "id": "inj-tick",
+        "type": "inject",
+        "name": "every 200 ms",
+        "repeat": "0.2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "z": "tab-ak8975-demo",
+        "x": 120,
+        "y": 160,
+        "wires": [["read-ak8975"]]
+    },
+    {
+        "id": "read-ak8975",
+        "type": "ak8975",
+        "name": "AK8975",
+        "device": "cfg-ak8975",
+        "z": "tab-ak8975-demo",
+        "x": 300,
+        "y": 160,
+        "wires": [["fmt-heading"]]
+    },
+    {
+        "id": "fmt-heading",
+        "type": "function",
+        "name": "format heading",
+        "func": "const { x, y, z, heading } = msg.payload;\nconst strength = Math.sqrt(x * x + y * y + z * z);\nmsg.payload = {\n    heading: heading.toFixed(1),\n    strength_uT: strength.toFixed(1),\n    x_uT: x.toFixed(1),\n    y_uT: y.toFixed(1),\n    z_uT: z.toFixed(1)\n};\nmsg.heading = heading;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "z": "tab-ak8975-demo",
+        "x": 480,
+        "y": 160,
+        "wires": [["dbg-readings"]]
+    },
+    {
+        "id": "dbg-readings",
+        "type": "debug",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.heading",
+        "statusType": "auto",
+        "z": "tab-ak8975-demo",
+        "x": 650,
+        "y": 160,
+        "wires": []
+    }
+]
