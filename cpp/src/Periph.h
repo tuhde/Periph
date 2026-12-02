@@ -155,6 +155,7 @@
 #include "chips/light/Veml6070.h"
 #include "chips/light/Veml6075.h"
 #include "chips/light/Veml7700.h"
+#include "chips/magnetometer/AK8975.h"
 #include "chips/magnetometer/AS5600.h"
 #include "chips/magnetometer/HMC5883L.h"
 #include "chips/memory/23X1024.h"
