@@ -1,0 +1,103 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf2116-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '3A', required: true },
+            layout:  { value: '2x24', required: true }
+        },
+        label: function() {
+            return this.name || ('PCF2116 @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf2116-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCF2116">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">I²C address (hex)</label>
+        <select id="node-config-input-address" style="width:100px">
+            <option value="3A">0x3A (SA0 = VSS)</option>
+            <option value="3B">0x3B (SA0 = VDD)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-layout">Layout</label>
+        <select id="node-config-input-layout" style="width:200px">
+            <option value="1x24">1 line x 24 characters (MUX 1:16)</option>
+            <option value="2x12">2 lines x 12 characters (PCF2114x, MUX 1:16)</option>
+            <option value="2x24" selected>2 lines x 24 characters (MUX 1:32)</option>
+            <option value="4x12">4 lines x 12 characters (MUX 1:32)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Display node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf2116', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'pcf2116-device', required: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'PCF2116'; },
+        paletteLabel: 'PCF2116'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf2116">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCF2116">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcf2116">
+    <p>Writes text on a PCF2116 / PCF2114 character LCD controller/driver (1 x 24, 2 x 12, 2 x 24 or 4 x 12 characters) over I²C. The driver is write-only: it waits the instruction times instead of reading the busy flag.</p>
+    <p>A string payload is written at the current cursor position. Characters other than ASCII <code>0x20..0x7E</code> become <code>?</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>Text written at the cursor.</dd>
+        <dt>payload.text <span class="property-type">string</span></dt>
+        <dd>Text to write; with <code>payload.col</code> and <code>payload.row</code> the cursor is moved first.</dd>
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the display.</dd>
+        <dt>payload.home <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> returns the cursor and a shifted display to the home position.</dd>
+        <dt>payload.cursor <span class="property-type">object</span></dt>
+        <dd><code>{ on, blink, col, row }</code>: show or hide the cursor and blinking; with <code>col</code> / <code>row</code> the cursor is moved.</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on or off (the text is kept).</dd>
+        <dt>payload.shift <span class="property-type">string</span></dt>
+        <dd><code>"left"</code> or <code>"right"</code>: shift the whole display one position.</dd>
+        <dt>payload.char <span class="property-type">object</span></dt>
+        <dd><code>{ index, rows }</code>: define custom character 0..15 from 8 row patterns of 5 bits (bit 4 = leftmost pixel). Write it with <code>payload.chars</code>.</dd>
+        <dt>payload.chars <span class="property-type">array</span></dt>
+        <dd>Raw character codes written at the cursor (use 0..15 for custom characters).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>None.</p>
+
+    <h3>Details</h3>
+    <p>I²C at 100 kHz at most, address 0x3A or 0x3B. The LCD contrast is set by the V0 input of the chip, not by software.</p>
+</script>

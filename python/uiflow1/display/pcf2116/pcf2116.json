@@ -1,0 +1,172 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "pcf2116_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init PCF2116, I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "layout (0=1x24, 1=2x12, 2=2x24, 3=4x12)",
+          "type": "label"
+        },
+        {
+          "name": "_layout",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 clear display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_home",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 return home",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_set_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 set cursor col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_write",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 write text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_print_at",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 print col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 display on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 cursor on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        },
+        {
+          "name": "blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2116_shift_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2116 shift display right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

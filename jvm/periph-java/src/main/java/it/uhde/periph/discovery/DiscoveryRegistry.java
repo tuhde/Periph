@@ -58,7 +58,7 @@ public final class DiscoveryRegistry {
         new Chip("es8311", "es8311", false, false, new int[] {0x18, 0x19}, null),
         new Chip("rda5807m", "rda5807m", true, false, new int[] {0x10}, null),
         new Chip("bu9796", "bu9796", true, false, new int[] {0x3E}, null),
-        new Chip("pcf2116", null, true, false, new int[] {0x3A, 0x3B}, null),
+        new Chip("pcf2116", "pcf2116", true, false, new int[] {0x3A, 0x3B}, null),
         new Chip("pcf8566", null, true, false, new int[] {0x3E, 0x3F}, null),
         new Chip("pcf8576", "pcf8576", true, false, new int[] {0x38, 0x39}, null),
         new Chip("pcf8577c", null, true, false, new int[] {0x3A}, null),

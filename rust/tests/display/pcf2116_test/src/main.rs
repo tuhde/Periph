@@ -1,0 +1,60 @@
+use linux_embedded_hal::{Delay, I2cdev};
+use periph::chips::display::pcf2116::Layout;
+use periph::chips::display::{Pcf2116Full, Pcf2116Minimal};
+
+macro_rules! check_true {
+    ($cond:expr, $label:expr, $passed:expr, $failed:expr) => {
+        if $cond { println!("PASS {}", $label); $passed += 1; }
+        else      { println!("FAIL {}", $label); $failed += 1; }
+    };
+}
+
+fn main() {
+    let i2c_bus: u8 = std::env::var("I2C_BUS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    let addr: u8 = std::env::var("I2C_ADDR")
+        .ok()
+        .and_then(|v| u8::from_str_radix(v.trim_start_matches("0x"), 16).ok())
+        .unwrap_or(0x3A);
+
+    let dev = I2cdev::new(format!("/dev/i2c-{}", i2c_bus)).expect("open i2c bus");
+
+    let mut passed = 0i32;
+    let mut failed = 0i32;
+
+    // Minimal
+    let mut lcd = Pcf2116Minimal::new(dev, Delay, addr);
+    check_true!(lcd.init().is_ok(), "init", passed, failed);
+    check_true!(lcd.clear().is_ok(), "clear", passed, failed);
+    check_true!(lcd.print_at(0, 0, "PCF2116 test").is_ok(), "print_at", passed, failed);
+    check_true!(lcd.set_cursor(30, 5).is_ok(), "set_cursor_out_of_range_ignored", passed, failed);
+    check_true!(lcd.write("caf\u{e9}").is_ok() && lcd.write_char(0x41).is_ok(), "write", passed, failed);
+    check_true!(lcd.home().is_ok(), "home", passed, failed);
+    let (dev, delay) = lcd.release();
+
+    // Full: the drivers are write-only, so every call must complete without a bus error
+    // (a NACK is an error); the display is judged by eye.
+    let mut full = Pcf2116Full::new(dev, delay, addr);
+    check_true!(full.init().is_ok(), "init_full", passed, failed);
+    let configured = full.configure(Layout::TwoLines24, false).is_ok();
+    check_true!(configured && full.lines() == 2 && full.columns() == 24, "configure", passed, failed);
+    let control_ok = full.display(true).is_ok()
+        && full.cursor(true, true).is_ok()
+        && full.cursor(false, false).is_ok()
+        && full.set_entry_mode(true, false).is_ok()
+        && full.shift_display(true).is_ok()
+        && full.shift_display(false).is_ok()
+        && full.shift_cursor(true).is_ok()
+        && full.shift_cursor(false).is_ok()
+        && full.home().is_ok();
+    check_true!(control_ok, "display_control", passed, failed);
+    let heart = [0x00, 0x0A, 0x1F, 0x1F, 0x0E, 0x04, 0x00, 0x00];
+    let chars_ok = full.create_char(0, &heart).is_ok()
+        && full.create_char(9, &heart).is_ok()
+        && full.write_chars(&[0, 1, 9]).is_ok();
+    check_true!(chars_ok, "custom_chars", passed, failed);
+    check_true!(full.create_char(16, &heart).is_err(), "create_char_invalid_index", passed, failed);
+    check_true!(full.reset_by_instruction().is_ok(), "reset_by_instruction", passed, failed);
+
+    println!("===DONE: {} passed, {} failed===", passed, failed);
+    std::process::exit(if failed == 0 { 0 } else { 1 });
+}
