@@ -62,6 +62,7 @@ Each chip exposes two structs:
 | AHT10 | Environmental sensor | Temperature and humidity sensor (ASAIR). |
 | AHT20 | Environmental sensor | Temperature and humidity sensor (ASAIR). |
 | AHT21 | Environmental sensor | Temperature and humidity sensor (ASAIR). |
+| AK8975 | Magnetometer | 3-axis magnetometer (Asahi Kasei Microdevices). |
 | AM2315 | Environmental sensor | Humidity and temperature sensor probe (Aosong). |
 | AM2320 | Environmental sensor | Humidity and temperature sensor probe (Aosong). |
 | APA102 | LED driver | Addressable RGB LED strip driver. |

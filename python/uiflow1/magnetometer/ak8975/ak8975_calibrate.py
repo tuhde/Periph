@@ -1,0 +1,1 @@
+_periph_ak8975.calibrate(float(${_seconds}))

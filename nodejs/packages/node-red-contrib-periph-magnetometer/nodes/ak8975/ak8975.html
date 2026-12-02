@@ -1,0 +1,86 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('ak8975-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            address:     { value: '0C', required: true },
+            declination: { value: '0', validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('AK8975 @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="ak8975-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="AK8975">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">Address (hex)</label>
+        <input type="text" id="node-config-input-address" placeholder="0C" style="width:80px"> &nbsp;0C–0F (CAD1/CAD0)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-declination">Declination (°)</label>
+        <input type="number" id="node-config-input-declination" step="0.1" style="width:80px"> &nbsp;added to the heading
+    </div>
+</script>
+
+<!-- Read node: trigger → measurement -->
+<script type="text/javascript">
+    RED.nodes.registerType('ak8975', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'ak8975-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-magnet',
+        label:   function() { return this.name || 'AK8975'; },
+        paletteLabel: 'AK8975'
+    });
+</script>
+
+<script type="text/html" data-template-name="ak8975">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="AK8975">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ak8975">
+    <p>Reads the magnetic field from an AK8975 3-axis electronic compass over I²C.</p>
+    <p>Any input message starts a single measurement (about 9 ms). The device is configured via an
+    <b>ak8975-device</b> config node.</p>
+
+    <h3>Output</h3>
+    <dl class="message-properties">
+        <dt>payload.x <span class="property-type">number</span></dt>
+        <dd>X-axis field in µT (sensitivity-adjusted).</dd>
+        <dt>payload.y <span class="property-type">number</span></dt>
+        <dd>Y-axis field in µT.</dd>
+        <dt>payload.z <span class="property-type">number</span></dt>
+        <dd>Z-axis field in µT.</dd>
+        <dt>payload.heading <span class="property-type">number</span></dt>
+        <dd>Compass heading in degrees (0–360) from X/Y with the board flat, plus the configured declination.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number and the address <code>0x0C</code>–<code>0x0F</code> (pins CAD1/CAD0;
+    the CSB pin must be tied to VID for I²C), and the magnetic declination in degrees.</p>
+    <p>A measurement that overflows (HOFL) or fails to read (DERR) raises an error instead of
+    sending a message.</p>
+</script>

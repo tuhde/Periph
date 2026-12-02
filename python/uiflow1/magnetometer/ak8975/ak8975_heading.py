@@ -1,0 +1,1 @@
+_periph_ak8975.heading(float(${_declination_deg}))

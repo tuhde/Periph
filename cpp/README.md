@@ -60,6 +60,7 @@ Each chip exposes two classes:
 | AHT10 | Environmental sensor | `chips/environmental/AHT10.h` |
 | AHT20 | Environmental sensor | `chips/environmental/AHT20.h` |
 | AHT21 | Environmental sensor | `chips/environmental/AHT21.h` |
+| AK8975 | Magnetometer | `chips/magnetometer/AK8975.h` |
 | AM2315 | Environmental sensor | `chips/environmental/AM2315.h` |
 | AM2320 | Environmental sensor | `chips/environmental/AM2320.h` |
 | APA102 | LED driver | `chips/led/APA102.h` |

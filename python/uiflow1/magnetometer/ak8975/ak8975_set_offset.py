@@ -1,0 +1,1 @@
+_periph_ak8975.set_offset(float(${_x}), float(${_y}), float(${_z}))

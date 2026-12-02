@@ -1,0 +1,1 @@
+_periph_ak8975.m = _periph_ak8975.read_field()

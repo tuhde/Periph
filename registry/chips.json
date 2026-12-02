@@ -1335,7 +1335,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "ak8975",
       "datasheet": "datasheets/magnetometer/ak8975.pdf"
     },
     {
