@@ -1,0 +1,1 @@
+_periph_sgp40.m = _periph_sgp40.read()

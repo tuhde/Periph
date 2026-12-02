@@ -1,0 +1,342 @@
+{
+  "category": "Sgp40",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_SGP40_LANGUAGES = {\n  \"CUSTOM_SGP40_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_SGP40_READ\": {\n    \"en\": \"%1 measure VOC (call every 1 s)\"\n  },\n  \"CUSTOM_SGP40_VOC_RAW\": {\n    \"en\": \"%1 raw signal (ticks)\"\n  },\n  \"CUSTOM_SGP40_VOC_INDEX\": {\n    \"en\": \"%1 VOC index\"\n  },\n  \"CUSTOM_SGP40_READ_RAW\": {\n    \"en\": \"%1 measure raw signal (ticks)\"\n  },\n  \"CUSTOM_SGP40_READ_VOC_INDEX\": {\n    \"en\": \"%1 measure VOC index\"\n  },\n  \"CUSTOM_SGP40_SET_COMPENSATION\": {\n    \"en\": \"%1 compensation %RH %2 and C %3\"\n  },\n  \"CUSTOM_SGP40_DEFAULT_COMPENSATION\": {\n    \"en\": \"%1 default compensation (50 %RH, 25 C)\"\n  },\n  \"CUSTOM_SGP40_RESET_ALGORITHM\": {\n    \"en\": \"%1 reset VOC algorithm\"\n  },\n  \"CUSTOM_SGP40_SELF_TEST\": {\n    \"en\": \"%1 self test passed\"\n  },\n  \"CUSTOM_SGP40_HEATER_OFF\": {\n    \"en\": \"%1 heater off\"\n  },\n  \"CUSTOM_SGP40_SERIAL_NUMBER\": {\n    \"en\": \"%1 serial number\"\n  },\n  \"CUSTOM_SGP40_SOFT_RESET\": {\n    \"en\": \"%1 general-call soft reset (whole bus)\"\n  },\n  \"CUSTOM_SGP40_READ_WORD\": {\n    \"en\": \"%1 raw read, command %2\"\n  },\n  \"CUSTOM_SGP40_WRITE_COMMAND\": {\n    \"en\": \"%1 raw write, command %2 word %3\"\n  }\n};\n\nconst initType = 'custom_sgp40_init';\nBlockly.BlockRegExpList['custom_sgp40'] = {\n  regexp: new RegExp(/^custom_sgp40_/),\n  code: \"from Sgp40 import Sgp40\",\n  initBlockType: initType,\n  categoryId: 'custom_sgp40',\n}\nBlockly.utils.registerLanguages(CUSTOM_SGP40_LANGUAGES)\n\nBlockly.Msg.CUSTOM_SGP40_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_SGP40 = 'Sgp40'\n\nBlockly.utils.getcustom_sgp40Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['sgp40_0', 'sgp40_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_sgp40_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_sgp40Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'sgp40_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Sgp40(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.read()\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_voc_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_VOC_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_voc_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.voc_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_voc_index\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_VOC_INDEX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_voc_index\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.voc_index()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_read_voc_index\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_READ_VOC_INDEX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_read_voc_index\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_voc_index()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_set_compensation\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_SET_COMPENSATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'humidity_rh'\n        },\n        {\n          'type': 'input_value',\n          'name': 'temperature_c'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_set_compensation\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var humidity_rh = Blockly.Python.valueToCode(block, 'humidity_rh', Blockly.Python.ORDER_FUNCTION_CALL);\n  var temperature_c = Blockly.Python.valueToCode(block, 'temperature_c', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_compensation(${humidity_rh}, ${temperature_c})\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_default_compensation\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_DEFAULT_COMPENSATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_default_compensation\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.default_compensation()\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_reset_algorithm\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_RESET_ALGORITHM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_reset_algorithm\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset_algorithm()\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_self_test\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_SELF_TEST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_self_test\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.self_test()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_heater_off\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_HEATER_OFF,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_heater_off\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.heater_off()\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_serial_number\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_SERIAL_NUMBER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_serial_number\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.serial_number()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_soft_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_SOFT_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_soft_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.soft_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_sgp40_read_word\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_READ_WORD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'command'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_read_word\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var command = Blockly.Python.valueToCode(block, 'command', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_word(${command})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sgp40_write_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SGP40_WRITE_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sgp40Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'command'\n        },\n        {\n          'type': 'input_value',\n          'name': 'word'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sgp40_write_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var command = Blockly.Python.valueToCode(block, 'command', Blockly.Python.ORDER_FUNCTION_CALL);\n  var word = Blockly.Python.valueToCode(block, 'word', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_command(${command}, ${word})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Sgp40\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_sgp40\">\n<title text=\"Sgp40\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_sgp40_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">89</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sgp40_read\"/><block type=\"custom_sgp40_voc_raw\"/><block type=\"custom_sgp40_voc_index\"/><block type=\"custom_sgp40_read_raw\"/><block type=\"custom_sgp40_read_voc_index\"/><block type=\"custom_sgp40_set_compensation\">\n  <value name=\"humidity_rh\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">50</field>\n    </shadow>\n  </value>\n  <value name=\"temperature_c\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">25</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sgp40_default_compensation\"/><block type=\"custom_sgp40_reset_algorithm\"/><block type=\"custom_sgp40_self_test\"/><block type=\"custom_sgp40_heater_off\"/><block type=\"custom_sgp40_serial_number\"/><block type=\"custom_sgp40_soft_reset\"/><block type=\"custom_sgp40_read_word\">\n  <value name=\"command\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sgp40_write_command\">\n  <value name=\"command\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"word\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_sgp40",
+    "block_type": [
+      "custom_sgp40___init__",
+      "custom_sgp40_read",
+      "custom_sgp40_voc_raw",
+      "custom_sgp40_voc_index",
+      "custom_sgp40_read_raw",
+      "custom_sgp40_read_voc_index",
+      "custom_sgp40_set_compensation",
+      "custom_sgp40_default_compensation",
+      "custom_sgp40_reset_algorithm",
+      "custom_sgp40_self_test",
+      "custom_sgp40_heater_off",
+      "custom_sgp40_serial_number",
+      "custom_sgp40_soft_reset",
+      "custom_sgp40_read_word",
+      "custom_sgp40_write_command"
+    ]
+  },
+  "data": {
+    "name": "Sgp40",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Sgp40",
+      "time": "2026-12-02",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.sgp40 import SGP40Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "89",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._bus = bus\n        connection = I2CConnection(address, bus=bus)\n        self._driver = SGP40Full(connection)\n        self._m = {}",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 measure VOC (call every 1 s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "voc_raw",
+        "note": {},
+        "label": {
+          "en": "%1 raw signal (ticks)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('voc_raw', 0)",
+        "ast_return": {
+          "code": "self._m.get('voc_raw', 0)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "voc_index",
+        "note": {},
+        "label": {
+          "en": "%1 VOC index"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('voc_index', 0)",
+        "ast_return": {
+          "code": "self._m.get('voc_index', 0)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "%1 measure raw signal (ticks)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_voc_index",
+        "note": {},
+        "label": {
+          "en": "%1 measure VOC index"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_voc_index()",
+        "ast_return": {
+          "code": "self._driver.read_voc_index()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_compensation",
+        "note": {},
+        "label": {
+          "en": "%1 compensation %RH %2 and C %3"
+        },
+        "params": [
+          {
+            "name": "humidity_rh",
+            "type": "float",
+            "default": "50",
+            "note": {},
+            "field": "number",
+            "max": "100",
+            "min": "0"
+          },
+          {
+            "name": "temperature_c",
+            "type": "float",
+            "default": "25",
+            "note": {},
+            "field": "number",
+            "max": "130",
+            "min": "-45"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_compensation(humidity_rh, temperature_c)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "default_compensation",
+        "note": {},
+        "label": {
+          "en": "%1 default compensation (50 %RH, 25 C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.set_compensation(None, None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset_algorithm",
+        "note": {},
+        "label": {
+          "en": "%1 reset VOC algorithm"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset_algorithm()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "self_test",
+        "note": {},
+        "label": {
+          "en": "%1 self test passed"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.self_test()",
+        "ast_return": {
+          "code": "self._driver.self_test()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "heater_off",
+        "note": {},
+        "label": {
+          "en": "%1 heater off"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.heater_off()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "serial_number",
+        "note": {},
+        "label": {
+          "en": "%1 serial number"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return '%012x' % self._driver.serial_number()",
+        "ast_return": {
+          "code": "'%012x' % self._driver.serial_number()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "soft_reset",
+        "note": {},
+        "label": {
+          "en": "%1 general-call soft reset (whole bus)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.soft_reset(I2CConnection(0x00, bus=self._bus))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_word",
+        "note": {},
+        "label": {
+          "en": "%1 raw read, command %2"
+        },
+        "params": [
+          {
+            "name": "command",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_word(command)",
+        "ast_return": {
+          "code": "self._driver.read_word(command)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_command",
+        "note": {},
+        "label": {
+          "en": "%1 raw write, command %2 word %3"
+        },
+        "params": [
+          {
+            "name": "command",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          },
+          {
+            "name": "word",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_command(command, bytes([(word >> 8) & 0xFF, word & 0xFF]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "sgp40"
+  },
+  "pyCode": "\"\"\"\nfile     Sgp40\ntime     2026-12-02\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.sgp40 import SGP40Full\n\n\nclass Sgp40:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 89):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '89'\n                field: number\n        \"\"\"\n        self._bus = bus\n        connection = I2CConnection(address, bus=bus)\n        self._driver = SGP40Full(connection)\n        self._m = {}\n\n    def read(self):\n        \"\"\"\n        label:\n            en: '%1 measure VOC (call every 1 s)'\n        \"\"\"\n        self._m = self._driver.read()\n\n    def voc_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw signal (ticks)'\n        \"\"\"\n        return self._m.get('voc_raw', 0)\n\n    def voc_index(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 VOC index'\n        \"\"\"\n        return self._m.get('voc_index', 0)\n\n    def read_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 measure raw signal (ticks)'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def read_voc_index(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 measure VOC index'\n        \"\"\"\n        return self._driver.read_voc_index()\n\n    def set_compensation(self, humidity_rh: float, temperature_c: float):\n        \"\"\"\n        label:\n            en: '%1 compensation %RH %2 and C %3'\n        params:\n            humidity_rh:\n                name: humidity_rh\n                type: float\n                default: '50'\n                field: number\n                max: '100'\n                min: '0'\n            temperature_c:\n                name: temperature_c\n                type: float\n                default: '25'\n                field: number\n                max: '130'\n                min: '-45'\n        \"\"\"\n        self._driver.set_compensation(humidity_rh, temperature_c)\n\n    def default_compensation(self):\n        \"\"\"\n        label:\n            en: '%1 default compensation (50 %RH, 25 C)'\n        \"\"\"\n        self._driver.set_compensation(None, None)\n\n    def reset_algorithm(self):\n        \"\"\"\n        label:\n            en: '%1 reset VOC algorithm'\n        \"\"\"\n        self._driver.reset_algorithm()\n\n    def self_test(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 self test passed'\n        \"\"\"\n        return self._driver.self_test()\n\n    def heater_off(self):\n        \"\"\"\n        label:\n            en: '%1 heater off'\n        \"\"\"\n        self._driver.heater_off()\n\n    def serial_number(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 serial number'\n        \"\"\"\n        return '%012x' % self._driver.serial_number()\n\n    def soft_reset(self):\n        \"\"\"\n        label:\n            en: '%1 general-call soft reset (whole bus)'\n        \"\"\"\n        self._driver.soft_reset(I2CConnection(0x00, bus=self._bus))\n\n    def read_word(self, command: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw read, command %2'\n        params:\n            command:\n                name: command\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        return self._driver.read_word(command)\n\n    def write_command(self, command: int, word: int):\n        \"\"\"\n        label:\n            en: '%1 raw write, command %2 word %3'\n        params:\n            command:\n                name: command\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n            word:\n                name: word\n                type: int\n                default: '0'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.write_command(command, bytes([(word >> 8) & 0xFF, word & 0xFF]))\n",
+  "version": "alpha2"
+}

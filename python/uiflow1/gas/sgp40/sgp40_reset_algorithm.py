@@ -1,0 +1,1 @@
+_periph_sgp40.reset_algorithm()

@@ -1,0 +1,200 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "sgp40_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SGP40",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 measure VOC (call every 1 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_voc_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 raw signal (ticks)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_voc_index",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 VOC index",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 measure raw signal (ticks)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_read_voc_index",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 measure VOC index",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_set_compensation",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 compensation %RH",
+          "type": "label"
+        },
+        {
+          "name": "_humidity_rh",
+          "type": "number"
+        },
+        {
+          "name": "and C",
+          "type": "label"
+        },
+        {
+          "name": "_temperature_c",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_default_compensation",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 default compensation (50 %RH, 25 C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_reset_algorithm",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 reset VOC algorithm",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 self test passed",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_heater_off",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 heater off",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_serial_number",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 serial number",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_soft_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 general-call soft reset (whole bus)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SGP40 raw read, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sgp40_write_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SGP40 raw write, command",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        },
+        {
+          "name": "word",
+          "type": "label"
+        },
+        {
+          "name": "_word",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

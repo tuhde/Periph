@@ -112,6 +112,7 @@ uiflow2/
 | [DS3502](adc_dac/ds3502/) | adc_dac | init, `set_wiper`, `get_wiper`, `set_voltage`, `get_voltage`, `set_ratio`, `get_ratio`, `get_resistance_low`, `get_resistance_high`, `increment`, `store_wiper`, `set_mode`, `get_mode`, `wait_ready`, `set_endpoints` |
 | [PCA9536](io_expander/pca9536/) | io_expander | init, `set_pin_mode`, `write_pin`, `read_pin`, `read_port`, `write_port`, `configure_polarity`, `set_direction`, `get_direction`, `poll_changes`, `reset` |
 | [Sgp30](gas/sgp30/) | gas | init, `read`, `co2eq`, `tvoc`, `read_co2eq`, `read_tvoc`, `read_raw`, `h2`, `ethanol`, `get_baseline`, `baseline_co2eq`, `baseline_tvoc`, `set_baseline`, `set_humidity`, `set_humidity_from_rh`, `init_air_quality`, `self_test`, `feature_set`, `serial_id`, `soft_reset`, `read_word`, `write_command` |
+| [Sgp40](gas/sgp40/) | gas | init, `read`, `voc_raw`, `voc_index`, `read_raw`, `read_voc_index`, `set_compensation`, `default_compensation`, `reset_algorithm`, `self_test`, `heater_off`, `serial_number`, `soft_reset`, `read_word`, `write_command` |
 
 ## Using these blocks
 

@@ -1,0 +1,1 @@
+getattr(_periph_sgp40, 'm', {}).get('voc_index', 0)

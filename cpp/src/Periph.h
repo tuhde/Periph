@@ -98,6 +98,7 @@
 #include "chips/gas/Scd40.h"
 #include "chips/gas/Scd41.h"
 #include "chips/gas/Sgp30.h"
+#include "chips/gas/Sgp40.h"
 #include "chips/gnss/NEO6.h"
 #include "chips/gyroscope/L3G4200D.h"
 #include "chips/gyroscope/L3gd20h.h"

@@ -1,0 +1,1 @@
+'%012x' % _periph_sgp40.serial_number()

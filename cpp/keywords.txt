@@ -168,6 +168,7 @@ FXOS8700Minimal	KEYWORD1
 Fault	KEYWORD1
 FifoEntry	KEYWORD1
 Flags	KEYWORD1
+GasIndexAlgorithm	KEYWORD1
 GlobalStatus	KEYWORD1
 HDC1008Full	KEYWORD1
 HDC1008Minimal	KEYWORD1
@@ -437,6 +438,9 @@ SDSPIOptions	KEYWORD1
 SGP30Full	KEYWORD1
 SGP30Measurement	KEYWORD1
 SGP30Minimal	KEYWORD1
+SGP40Full	KEYWORD1
+SGP40Measurement	KEYWORD1
+SGP40Minimal	KEYWORD1
 SH1106Bus	KEYWORD1
 SH1106Full	KEYWORD1
 SH1106I2CBus	KEYWORD1
@@ -677,6 +681,7 @@ clear_all_interrupts	KEYWORD2
 clear_als_interrupt	KEYWORD2
 clear_autorifp	KEYWORD2
 clear_autozero	KEYWORD2
+clear_compensation	KEYWORD2
 clear_errors	KEYWORD2
 clear_fail_flags	KEYWORD2
 clear_faults	KEYWORD2
@@ -705,6 +710,7 @@ command	KEYWORD2
 communicate_thru	KEYWORD2
 compensate	KEYWORD2
 compensate_temperature	KEYWORD2
+compensation_ticks	KEYWORD2
 config_gpio	KEYWORD2
 configure	KEYWORD2
 configureAlert	KEYWORD2
@@ -1098,6 +1104,7 @@ hdop	KEYWORD2
 heading	KEYWORD2
 headphoneGain	KEYWORD2
 heater	KEYWORD2
+heater_off	KEYWORD2
 heater_stable	KEYWORD2
 height	KEYWORD2
 high	KEYWORD2
@@ -1329,6 +1336,7 @@ present_password	KEYWORD2
 pressure	KEYWORD2
 pressure_hpa	KEYWORD2
 print_at	KEYWORD2
+process	KEYWORD2
 product_id	KEYWORD2
 profile_id	KEYWORD2
 programOtp	KEYWORD2
@@ -1577,6 +1585,7 @@ read_vdd_raw	KEYWORD2
 read_version	KEYWORD2
 read_virtual	KEYWORD2
 read_visible	KEYWORD2
+read_voc_index	KEYWORD2
 read_voltage	KEYWORD2
 read_weight	KEYWORD2
 read_white	KEYWORD2
@@ -1601,6 +1610,7 @@ resetGauge	KEYWORD2
 resetHighPass	KEYWORD2
 resetMagMinMax	KEYWORD2
 resetPrescaler	KEYWORD2
+reset_algorithm	KEYWORD2
 reset_fifo	KEYWORD2
 reset_high_pass	KEYWORD2
 reset_io	KEYWORD2
@@ -2693,9 +2703,11 @@ CMD_GET_ASC	LITERAL1
 CMD_GET_BASELINE	LITERAL1
 CMD_GET_FEATURE_SET	LITERAL1
 CMD_GET_SERIAL_ID	LITERAL1
+CMD_GET_SERIAL_NUMBER	LITERAL1
 CMD_GET_TEMPERATURE_OFFSET	LITERAL1
 CMD_GRAY_LINEAR	LITERAL1
 CMD_GRAY_TABLE	LITERAL1
+CMD_HEATER_OFF	LITERAL1
 CMD_HOME	LITERAL1
 CMD_ICONADDR	LITERAL1
 CMD_INIT_AIR_QUALITY	LITERAL1

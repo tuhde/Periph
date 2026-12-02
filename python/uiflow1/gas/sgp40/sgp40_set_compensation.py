@@ -1,0 +1,1 @@
+_periph_sgp40.set_compensation(float(${_humidity_rh}), float(${_temperature_c}))

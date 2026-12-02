@@ -1,0 +1,98 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('sgp40-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            humidity:    { value: '0', validate: RED.validators.number() },
+            temperature: { value: '25', validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('SGP40 @ 0x59 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="sgp40-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="SGP40">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x59)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-humidity"><i class="fa fa-tint"></i> Humidity</label>
+        <input type="number" id="node-config-input-humidity" min="0" max="100" step="0.1" style="width:80px"> &nbsp;%RH static compensation (0 = defaults 50 %RH / 25 °C)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-temperature"><i class="fa fa-thermometer-half"></i> Temperature</label>
+        <input type="number" id="node-config-input-temperature" min="-45" max="130" step="0.1" style="width:80px"> &nbsp;°C static compensation (used with the humidity)
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('sgp40', {
+        category:  'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'sgp40-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bridge.svg',
+        label:   function() { return this.name || 'SGP40'; },
+        paletteLabel: 'SGP40'
+    });
+</script>
+
+<script type="text/html" data-template-name="sgp40">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="SGP40">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="sgp40">
+    <p>Reads the raw VOC signal and the VOC Index from a Sensirion SGP40 MOx sensor over I²C (address 0x59), one
+    measurement per message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers one measurement. Trigger the node once per second: the Gas Index Algorithm
+        assumes that cadence.</dd>
+        <dt class="optional">humidity <span class="property-type">number</span></dt>
+        <dd>Relative humidity in %RH for the compensation. Used together with <code>temperature</code> and kept for
+        the following measurements.</dd>
+        <dt class="optional">temperature <span class="property-type">number</span></dt>
+        <dd>Temperature in °C for the compensation (used together with <code>humidity</code>).</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.voc_raw <span class="property-type">number</span></dt>
+        <dd>Raw signal SRAW_VOC in ticks (0–65535, proportional to the logarithm of the sensing resistance).</dd>
+        <dt>payload.voc_index <span class="property-type">number</span></dt>
+        <dd>VOC Index from the Gas Index Algorithm: 1–500, 100 = typical indoor air; 0 during the initial blackout
+        (about the first 45 s after deploy).</dd>
+    </dl>
+    <h3>Configuration</h3>
+    <dl class="message-properties">
+        <dt>I²C bus <span class="property-type">number</span></dt>
+        <dd>Linux bus number N of <code>/dev/i2c-N</code>. The address is fixed at 0x59.</dd>
+        <dt>Humidity / Temperature <span class="property-type">number</span></dt>
+        <dd>Static compensation applied at deploy; humidity 0 keeps the defaults (50 %RH, 25 °C). Messages carrying
+        <code>msg.humidity</code> and <code>msg.temperature</code> override it.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The VOC Index needs about 45–60 s before it is meaningful and up to an hour to reach the specified accuracy.
+    The Gas Index Algorithm is Sensirion's open-source reference implementation (BSD 3-Clause, Copyright (c) 2022
+    Sensirion AG), ported to JavaScript.</p>
+</script>
