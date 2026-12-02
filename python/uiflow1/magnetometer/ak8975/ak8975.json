@@ -1,0 +1,188 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "ak8975_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init AK8975",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_measure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "AK8975 measure magnetic field",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_field_x",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 field X (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_field_y",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 field Y (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_field_z",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 field Z (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_heading",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 heading (deg), declination",
+          "type": "label"
+        },
+        {
+          "name": "_declination_deg",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 self test passed",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_set_offset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "AK8975 offset X",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "Y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "Z",
+          "type": "label"
+        },
+        {
+          "name": "_z",
+          "type": "number"
+        },
+        {
+          "name": "(uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_calibrate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "AK8975 calibrate hard-iron offset for",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        },
+        {
+          "name": "s (rotate the board)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_power_down",
+      "type": "execute",
+      "params": [
+        {
+          "name": "AK8975 power down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_who_am_i",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 device ID",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ak8975_info",
+      "type": "value",
+      "params": [
+        {
+          "name": "AK8975 device information",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

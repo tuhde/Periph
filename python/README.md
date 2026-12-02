@@ -68,6 +68,7 @@ Each chip exposes two classes:
 | AHT10 | Environmental sensor | Temperature and humidity sensor |
 | AHT20 | Environmental sensor | Temperature and humidity sensor |
 | AHT21 | Environmental sensor | Temperature and humidity sensor |
+| AK8975 | Magnetometer | 3-axis magnetometer, the field in µT with one call. |
 | AM2315 | Environmental sensor | Humidity and temperature sensor |
 | AM2320 | Environmental sensor | Humidity and temperature sensor |
 | APA102 | LED driver | Addressable RGB LED strip |

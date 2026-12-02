@@ -1,0 +1,1 @@
+_periph_ak8975.self_test()[0]

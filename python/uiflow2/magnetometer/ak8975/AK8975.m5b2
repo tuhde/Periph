@@ -1,0 +1,310 @@
+{
+  "category": "AK8975",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_AK8975_LANGUAGES = {\n  \"CUSTOM_AK8975_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_AK8975_MEASURE\": {\n    \"en\": \"%1 measure magnetic field\"\n  },\n  \"CUSTOM_AK8975_FIELD_X\": {\n    \"en\": \"%1 field X (uT)\"\n  },\n  \"CUSTOM_AK8975_FIELD_Y\": {\n    \"en\": \"%1 field Y (uT)\"\n  },\n  \"CUSTOM_AK8975_FIELD_Z\": {\n    \"en\": \"%1 field Z (uT)\"\n  },\n  \"CUSTOM_AK8975_HEADING\": {\n    \"en\": \"%1 heading (deg), declination %2\"\n  },\n  \"CUSTOM_AK8975_SELF_TEST\": {\n    \"en\": \"%1 self test passed\"\n  },\n  \"CUSTOM_AK8975_DATA_READY\": {\n    \"en\": \"%1 data ready\"\n  },\n  \"CUSTOM_AK8975_SET_OFFSET\": {\n    \"en\": \"%1 offset X %2 Y %3 Z %4 (uT)\"\n  },\n  \"CUSTOM_AK8975_CALIBRATE\": {\n    \"en\": \"%1 calibrate hard-iron offset for %2 s (rotate the board)\"\n  },\n  \"CUSTOM_AK8975_POWER_DOWN\": {\n    \"en\": \"%1 power down\"\n  },\n  \"CUSTOM_AK8975_WHO_AM_I\": {\n    \"en\": \"%1 device ID\"\n  },\n  \"CUSTOM_AK8975_INFO\": {\n    \"en\": \"%1 device information\"\n  }\n};\n\nconst initType = 'custom_ak8975_init';\nBlockly.BlockRegExpList['custom_ak8975'] = {\n  regexp: new RegExp(/^custom_ak8975_/),\n  code: \"from AK8975 import AK8975\",\n  initBlockType: initType,\n  categoryId: 'custom_ak8975',\n}\nBlockly.utils.registerLanguages(CUSTOM_AK8975_LANGUAGES)\n\nBlockly.Msg.CUSTOM_AK8975_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_AK8975 = 'AK8975'\n\nBlockly.utils.getcustom_ak8975Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['ak8975_0', 'ak8975_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_ak8975_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_ak8975Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'ak8975_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = AK8975(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_ak8975_measure\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_MEASURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_measure\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.measure()\\n`\n}\n\nBlockly.Blocks[\"custom_ak8975_field_x\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_FIELD_X,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_field_x\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_x()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_field_y\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_FIELD_Y,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_field_y\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_y()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_field_z\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_FIELD_Z,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_field_z\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_z()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_heading\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_HEADING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'declination_deg'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_heading\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var declination_deg = Blockly.Python.valueToCode(block, 'declination_deg', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.heading(${declination_deg})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_self_test\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_SELF_TEST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_self_test\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.self_test()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_set_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_SET_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'z'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_set_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var z = Blockly.Python.valueToCode(block, 'z', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_offset(${x}, ${y}, ${z})\\n`\n}\n\nBlockly.Blocks[\"custom_ak8975_calibrate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_CALIBRATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_calibrate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.calibrate(${seconds})\\n`\n}\n\nBlockly.Blocks[\"custom_ak8975_power_down\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_POWER_DOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_power_down\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.power_down()\\n`\n}\n\nBlockly.Blocks[\"custom_ak8975_who_am_i\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_WHO_AM_I,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_who_am_i\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.who_am_i()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ak8975_info\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_AK8975_INFO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ak8975Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ak8975_info\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.info()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"AK8975\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_ak8975\">\n<title text=\"AK8975\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_ak8975_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">12</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ak8975_measure\"/><block type=\"custom_ak8975_field_x\"/><block type=\"custom_ak8975_field_y\"/><block type=\"custom_ak8975_field_z\"/><block type=\"custom_ak8975_heading\">\n  <value name=\"declination_deg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ak8975_self_test\"/><block type=\"custom_ak8975_data_ready\"/><block type=\"custom_ak8975_set_offset\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"z\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ak8975_calibrate\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ak8975_power_down\"/><block type=\"custom_ak8975_who_am_i\"/><block type=\"custom_ak8975_info\"/>\n</category>\n",
+    "toolboxitemid": "custom_ak8975",
+    "block_type": [
+      "custom_ak8975___init__",
+      "custom_ak8975_measure",
+      "custom_ak8975_field_x",
+      "custom_ak8975_field_y",
+      "custom_ak8975_field_z",
+      "custom_ak8975_heading",
+      "custom_ak8975_self_test",
+      "custom_ak8975_data_ready",
+      "custom_ak8975_set_offset",
+      "custom_ak8975_calibrate",
+      "custom_ak8975_power_down",
+      "custom_ak8975_who_am_i",
+      "custom_ak8975_info"
+    ]
+  },
+  "data": {
+    "name": "AK8975",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "AK8975",
+      "time": "2026-12-02",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.ak8975 import AK8975Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "12",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = AK8975Full(connection)\n        self._m = (0.0, 0.0, 0.0)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "measure",
+        "note": {},
+        "label": {
+          "en": "%1 measure magnetic field"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read_field()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_x",
+        "note": {},
+        "label": {
+          "en": "%1 field X (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[0]",
+        "ast_return": {
+          "code": "self._m[0]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_y",
+        "note": {},
+        "label": {
+          "en": "%1 field Y (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[1]",
+        "ast_return": {
+          "code": "self._m[1]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_z",
+        "note": {},
+        "label": {
+          "en": "%1 field Z (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[2]",
+        "ast_return": {
+          "code": "self._m[2]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "heading",
+        "note": {},
+        "label": {
+          "en": "%1 heading (deg), declination %2"
+        },
+        "params": [
+          {
+            "name": "declination_deg",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "180",
+            "min": "-180"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.heading(declination_deg)",
+        "ast_return": {
+          "code": "self._driver.heading(declination_deg)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "self_test",
+        "note": {},
+        "label": {
+          "en": "%1 self test passed"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.self_test()[0]",
+        "ast_return": {
+          "code": "self._driver.self_test()[0]",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_offset",
+        "note": {},
+        "label": {
+          "en": "%1 offset X %2 Y %3 Z %4 (uT)"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1300",
+            "min": "-1300"
+          },
+          {
+            "name": "y",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1300",
+            "min": "-1300"
+          },
+          {
+            "name": "z",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1300",
+            "min": "-1300"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_offset(x, y, z)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "calibrate",
+        "note": {},
+        "label": {
+          "en": "%1 calibrate hard-iron offset for %2 s (rotate the board)"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "float",
+            "default": "10",
+            "note": {},
+            "field": "number",
+            "max": "120",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.calibrate(seconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "power_down",
+        "note": {},
+        "label": {
+          "en": "%1 power down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.power_down()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "who_am_i",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.who_am_i()",
+        "ast_return": {
+          "code": "self._driver.who_am_i()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "info",
+        "note": {},
+        "label": {
+          "en": "%1 device information"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.info()",
+        "ast_return": {
+          "code": "self._driver.info()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "ak8975"
+  },
+  "pyCode": "\"\"\"\nfile     AK8975\ntime     2026-12-02\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.ak8975 import AK8975Full\n\n\nclass AK8975:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 12):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '12'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = AK8975Full(connection)\n        self._m = (0.0, 0.0, 0.0)\n\n    def measure(self):\n        \"\"\"\n        label:\n            en: '%1 measure magnetic field'\n        \"\"\"\n        self._m = self._driver.read_field()\n\n    def field_x(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field X (uT)'\n        \"\"\"\n        return self._m[0]\n\n    def field_y(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Y (uT)'\n        \"\"\"\n        return self._m[1]\n\n    def field_z(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Z (uT)'\n        \"\"\"\n        return self._m[2]\n\n    def heading(self, declination_deg: float) -> float:\n        \"\"\"\n        label:\n            en: '%1 heading (deg), declination %2'\n        params:\n            declination_deg:\n                name: declination_deg\n                type: float\n                default: '0'\n                field: number\n                max: '180'\n                min: '-180'\n        \"\"\"\n        return self._driver.heading(declination_deg)\n\n    def self_test(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 self test passed'\n        \"\"\"\n        return self._driver.self_test()[0]\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data ready'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def set_offset(self, x: float, y: float, z: float):\n        \"\"\"\n        label:\n            en: '%1 offset X %2 Y %3 Z %4 (uT)'\n        params:\n            x:\n                name: x\n                type: float\n                default: '0'\n                field: number\n                max: '1300'\n                min: '-1300'\n            y:\n                name: y\n                type: float\n                default: '0'\n                field: number\n                max: '1300'\n                min: '-1300'\n            z:\n                name: z\n                type: float\n                default: '0'\n                field: number\n                max: '1300'\n                min: '-1300'\n        \"\"\"\n        self._driver.set_offset(x, y, z)\n\n    def calibrate(self, seconds: float):\n        \"\"\"\n        label:\n            en: '%1 calibrate hard-iron offset for %2 s (rotate the board)'\n        params:\n            seconds:\n                name: seconds\n                type: float\n                default: '10'\n                field: number\n                max: '120'\n                min: '1'\n        \"\"\"\n        self._driver.calibrate(seconds)\n\n    def power_down(self):\n        \"\"\"\n        label:\n            en: '%1 power down'\n        \"\"\"\n        self._driver.power_down()\n\n    def who_am_i(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.who_am_i()\n\n    def info(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device information'\n        \"\"\"\n        return self._driver.info()\n",
+  "version": "alpha2"
+}
