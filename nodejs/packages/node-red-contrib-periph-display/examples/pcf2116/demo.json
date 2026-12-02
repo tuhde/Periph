@@ -1,0 +1,79 @@
+[
+ {
+  "id": "pcf2116_tab",
+  "type": "tab",
+  "label": "info",
+  "disabled": false,
+  "info": "Shows a status display on a 2 x 24 PCF2116 character LCD on I2C bus 1 (address 0x3A): row 0 shows the clock, row 1 a message. A one-shot inject defines a degree-sign character in CGRAM; the clock is refreshed every second. Replace the function node 'row 1 message' with a real source (e.g. a sensor flow)."
+ },
+ {
+  "id": "pcf2116_glyph_inject",
+  "type": "inject",
+  "z": "pcf2116_tab",
+  "name": "define glyph",
+  "props": [{ "p": "payload" }],
+  "repeat": "",
+  "once": true,
+  "onceDelay": "1",
+  "payload": "{\"char\":{\"index\":0,\"rows\":[6,9,9,6,0,0,0,0]}}",
+  "payloadType": "json",
+  "x": 130,
+  "y": 80,
+  "wires": [["pcf2116_node"]]
+ },
+ {
+  "id": "pcf2116_tick",
+  "type": "inject",
+  "z": "pcf2116_tab",
+  "name": "every 1 s",
+  "props": [{ "p": "payload" }],
+  "repeat": "1",
+  "once": true,
+  "onceDelay": "2",
+  "payload": "",
+  "payloadType": "date",
+  "x": 120,
+  "y": 160,
+  "wires": [["pcf2116_time", "pcf2116_row1"]]
+ },
+ {
+  "id": "pcf2116_time",
+  "type": "function",
+  "z": "pcf2116_tab",
+  "name": "Time HH:MM:SS",
+  "func": "const t = new Date(msg.payload).toTimeString().slice(0, 8);\nreturn { payload: { text: 'Time ' + t, col: 0, row: 0 } };",
+  "outputs": 1,
+  "x": 320,
+  "y": 140,
+  "wires": [["pcf2116_node"]]
+ },
+ {
+  "id": "pcf2116_row1",
+  "type": "function",
+  "z": "pcf2116_tab",
+  "name": "row 1 message",
+  "func": "const t = 21.5;\nreturn [{ payload: { text: 'Temp ' + t.toFixed(1), col: 0, row: 1 } },\n        { payload: { chars: [0] } },\n        { payload: { text: 'C        ' } }];",
+  "outputs": 1,
+  "x": 320,
+  "y": 200,
+  "wires": [["pcf2116_node"]]
+ },
+ {
+  "id": "pcf2116-device-1",
+  "type": "pcf2116-device",
+  "name": "PCF2116",
+  "bus": "1",
+  "address": "3A",
+  "layout": "2x24"
+ },
+ {
+  "id": "pcf2116_node",
+  "type": "pcf2116",
+  "z": "pcf2116_tab",
+  "name": "LCD 2 x 24",
+  "x": 540,
+  "y": 160,
+  "wires": [],
+  "device": "pcf2116-device-1"
+ }
+]

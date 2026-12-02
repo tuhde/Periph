@@ -156,6 +156,7 @@ Each chip exposes two classes:
 | PCA9539 | IO expander | `periph/src/chips/io_expander/pca9539` |
 | PCA9541 | Other | `periph/src/chips/other/pca9541` |
 | PCA9685 | LED driver | `periph/src/chips/led/pca9685` |
+| PCF2116 | Display driver | `periph/src/chips/display/pcf2116` |
 | PCF85063A | RTC | `periph/src/chips/rtc/pcf85063a` |
 | PCF8523 | RTC | `periph/src/chips/rtc/pcf8523` |
 | PCF8563 | RTC | `periph/src/chips/rtc/pcf8563` |
