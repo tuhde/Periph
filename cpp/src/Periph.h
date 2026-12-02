@@ -71,6 +71,7 @@
 #include "chips/display/BU9796.h"
 #include "chips/display/IL0373.h"
 #include "chips/display/MonoOledBase.h"
+#include "chips/display/PCF2116.h"
 #include "chips/display/PCF8576.h"
 #include "chips/display/PCF8578.h"
 #include "chips/display/PCF8579.h"
