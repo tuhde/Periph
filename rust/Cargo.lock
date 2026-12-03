@@ -3871,6 +3871,40 @@ dependencies = [
 ]
 
 [[package]]
+name = "mlx90614_complete"
+version = "0.1.0"
+dependencies = [
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "mlx90614_demo"
+version = "0.1.0"
+dependencies = [
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "mlx90614_minimal"
+version = "0.1.0"
+dependencies = [
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "mlx90614_test"
+version = "0.1.0"
+dependencies = [
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
 name = "mma8451q_complete"
 version = "0.1.0"
 dependencies = [
