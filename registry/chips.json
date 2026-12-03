@@ -1971,7 +1971,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "mlx90614",
       "datasheet": "datasheets/temperature/mlx90614.pdf"
     },
     {
