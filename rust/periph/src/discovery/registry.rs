@@ -215,7 +215,7 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "vcnl4040", driver: Some("vcnl4040"), write_sensitive: false, aliased: false, addresses: &[0x60], probe: Some(IdProbe { register: 0x0C, reg_bytes: 1, length: 2, little_endian: true, mask: 0xFFFF, expected: &[0x0186] }) },
     ChipEntry { id: "veml6070", driver: Some("veml6070"), write_sensitive: true, aliased: false, addresses: &[0x38, 0x39], probe: None },
     ChipEntry { id: "sgp30", driver: Some("sgp30"), write_sensitive: true, aliased: false, addresses: &[0x58], probe: None },
-    ChipEntry { id: "sps30", driver: None, write_sensitive: true, aliased: false, addresses: &[0x69], probe: None },
+    ChipEntry { id: "sps30", driver: Some("sps30"), write_sensitive: true, aliased: false, addresses: &[0x69], probe: None },
     ChipEntry { id: "mlx90632", driver: None, write_sensitive: false, aliased: false, addresses: &[0x3A, 0x3B], probe: None },
     ChipEntry { id: "mlx90640", driver: None, write_sensitive: false, aliased: false, addresses: &[0x33], probe: None },
     ChipEntry { id: "tea5767", driver: Some("tea5767"), write_sensitive: true, aliased: false, addresses: &[0x60], probe: None },

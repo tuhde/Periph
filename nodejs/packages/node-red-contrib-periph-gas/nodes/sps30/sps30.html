@@ -1,0 +1,91 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('sps30-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            bus:      { value: '1', required: true, validate: RED.validators.number() },
+            cleaning: { value: '', validate: function(v) { return v === '' || /^\d+$/.test(String(v)); } }
+        },
+        label: function() {
+            return this.name || ('SPS30 @ 0x69 (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="sps30-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="SPS30">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, address 0x69)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-cleaning"><i class="fa fa-refresh"></i> Cleaning</label>
+        <input type="text" id="node-config-input-cleaning" placeholder="keep stored" style="width:120px"> &nbsp;s auto-cleaning interval (empty = keep, 0 = off)
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('sps30', {
+        category:  'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'sps30-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bridge.svg',
+        label:   function() { return this.name || 'SPS30'; },
+        paletteLabel: 'SPS30'
+    });
+</script>
+
+<script type="text/html" data-template-name="sps30">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="SPS30">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="sps30">
+    <p>Reads particulate matter mass and number concentrations from a Sensirion SPS30 laser sensor over I²C
+    (address 0x69). The measurement (and the fan) starts at deploy; one new sample is available per second.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message returns the latest measurement. If no new sample is ready the node waits for the
+        next one (up to 4 s).</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.pm1_0, pm2_5, pm4_0, pm10 <span class="property-type">number</span></dt>
+        <dd>Mass concentrations PM1.0, PM2.5, PM4.0 and PM10 in µg/m³ (0–1000).</dd>
+        <dt>payload.nc0_5, nc1_0, nc2_5, nc4_0, nc10 <span class="property-type">number</span></dt>
+        <dd>Number concentrations in 1/cm³ (0–3000). The bins are cumulative from 0.3 µm (nc2_5 counts particles
+        of 0.3–2.5 µm).</dd>
+        <dt>payload.typical_size_um <span class="property-type">number</span></dt>
+        <dd>Typical particle size in µm.</dd>
+    </dl>
+    <h3>Configuration</h3>
+    <dl class="message-properties">
+        <dt>I²C bus <span class="property-type">number</span></dt>
+        <dd>Linux bus number N of <code>/dev/i2c-N</code>. The address is fixed at 0x69; the module's SEL pin must be
+        tied to GND before power-up to select I²C.</dd>
+        <dt>Cleaning <span class="property-type">number</span></dt>
+        <dd>Auto-cleaning interval in seconds (default 604800 = 7 days, 0 disables it). Empty keeps the stored value.
+        The interval is stored permanently in the module, so it is written only when it differs from the stored
+        one.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The first valid values appear less than 8 s after deploy. The measurement is stopped (fan off) when the flow
+    is stopped or redeployed.</p>
+</script>

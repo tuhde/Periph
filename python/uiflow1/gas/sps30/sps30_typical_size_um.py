@@ -1,0 +1,1 @@
+getattr(_periph_sps30, 'm', {}).get('typical_size_um', 0.0)

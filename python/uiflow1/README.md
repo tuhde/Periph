@@ -133,6 +133,7 @@ arguments. Every wrapped method already exists on the underlying driver in
 | [PCA9536](io_expander/pca9536/) | io_expander | `pca9536_init`, `pca9536_set_pin_mode`, `pca9536_write_pin`, `pca9536_read_pin`, `pca9536_read_port`, `pca9536_write_port`, `pca9536_configure_polarity`, `pca9536_set_direction`, `pca9536_get_direction`, `pca9536_poll_changes`, `pca9536_reset` |
 | [SGP30](gas/sgp30/) | gas | `sgp30_init`, `sgp30_read`, `sgp30_co2eq`, `sgp30_tvoc`, measured CO2eq / TVOC, raw H2 / ethanol signals, baseline read / restore, absolute humidity and humidity from %RH and temperature, init air quality, self test, feature set, serial ID, general-call soft reset, raw command read/write |
 | [SGP40](gas/sgp40/) | gas | `sgp40_init`, `sgp40_read`, `sgp40_voc_raw`, `sgp40_voc_index`, measured raw signal / VOC Index, humidity/temperature compensation (live or default), reset algorithm, self test, heater off, serial number, general-call soft reset, raw command read/write |
+| [SPS30](gas/sps30/) | gas | `sps30_init`, `sps30_read`, `sps30_pm1_0`, `sps30_pm2_5`, `sps30_pm4_0`, `sps30_pm10`, measured mass / number concentrations and typical particle size, data ready, start / stop measurement, auto-cleaning interval (read / permanent write), manual fan cleaning, article code, serial number, reset, raw pointer read / command |
 
 ## Using these blocks
 

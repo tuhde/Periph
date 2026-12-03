@@ -1,0 +1,1 @@
+_periph_sps30.m = _periph_sps30.read_all()

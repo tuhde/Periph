@@ -26,3 +26,6 @@ pub use sgp30::{Sgp30Minimal, Sgp30Full};
 
 pub mod sgp40;
 pub use sgp40::{Sgp40Minimal, Sgp40Full};
+
+pub mod sps30;
+pub use sps30::{Sps30Minimal, Sps30Full};

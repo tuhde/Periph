@@ -1,8 +1,8 @@
 # node-red-contrib-periph-gas
 
-Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41, SGP30, SGP40 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41, SGP30, SGP40, SPS30 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (9):** CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41, SGP30, SGP40.
+**Supported chips (10):** CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41, SGP30, SGP40, SPS30.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-gas/examples).
 
@@ -38,6 +38,8 @@ npm install node-red-contrib-periph-gas
 | `sgp30` | input | Reads TVOC and CO₂eq from a Sensirion SGP30 MOx gas sensor over I²C (address 0x58), one measurement per message. |
 | `sgp40-device` | config | Bus configuration for a SGP40 |
 | `sgp40` | input | Reads the raw VOC signal and the VOC Index from a Sensirion SGP40 MOx sensor over I²C (address 0x59), one measurement per message. |
+| `sps30-device` | config | Bus configuration for a SPS30 |
+| `sps30` | input | Reads particulate matter mass and number concentrations from a Sensirion SPS30 laser sensor over I²C (address 0x69). The measurement (and the fan) starts at deploy; one new sample is available per second. |
 
 ## Links
 
