@@ -171,6 +171,7 @@ Each chip exposes two structs:
 | PCF85063A | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8523 | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8563 | RTC | Real-time clock/calendar (NXP). |
+| PCF8566 | Display driver | 24 × 4 universal LCD segment driver (NXP). |
 | PCF8573 | RTC | Clock/calendar with power-fail detector (NXP / Philips). |
 | PCF8574 | IO expander | 8-bit quasi-bidirectional I/O port expander (Texas Instruments). |
 | PCF8575 | IO expander | 16-bit quasi-bidirectional I/O port expander (NXP). |
