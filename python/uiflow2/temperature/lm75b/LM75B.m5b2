@@ -1,0 +1,368 @@
+{
+  "category": "LM75B",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_LM75B_LANGUAGES = {\n  \"CUSTOM_LM75B_INIT\": {\n    \"en\": \"%1 init bus %2 address (72-79) %3\"\n  },\n  \"CUSTOM_LM75B_READ_TEMPERATURE\": {\n    \"en\": \"%1 temperature (°C)\"\n  },\n  \"CUSTOM_LM75B_READ_RAW\": {\n    \"en\": \"%1 raw count\"\n  },\n  \"CUSTOM_LM75B_READ_CONFIG\": {\n    \"en\": \"%1 Conf register\"\n  },\n  \"CUSTOM_LM75B_WRITE_CONFIG\": {\n    \"en\": \"%1 write Conf %2\"\n  },\n  \"CUSTOM_LM75B_SET_TOS\": {\n    \"en\": \"%1 set Tos (°C) %2\"\n  },\n  \"CUSTOM_LM75B_GET_TOS\": {\n    \"en\": \"%1 Tos (°C)\"\n  },\n  \"CUSTOM_LM75B_SET_THYST\": {\n    \"en\": \"%1 set Thyst (°C) %2\"\n  },\n  \"CUSTOM_LM75B_GET_THYST\": {\n    \"en\": \"%1 Thyst (°C)\"\n  },\n  \"CUSTOM_LM75B_SET_FAULT_QUEUE\": {\n    \"en\": \"%1 set fault queue (1/2/4/6) %2\"\n  },\n  \"CUSTOM_LM75B_SET_OS_POLARITY\": {\n    \"en\": \"%1 OS polarity (0=active low 1=active high) %2\"\n  },\n  \"CUSTOM_LM75B_SET_OS_MODE\": {\n    \"en\": \"%1 OS mode (0=comparator 1=interrupt) %2\"\n  },\n  \"CUSTOM_LM75B_SHUTDOWN\": {\n    \"en\": \"%1 shut down\"\n  },\n  \"CUSTOM_LM75B_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_LM75B_IS_SHUTDOWN\": {\n    \"en\": \"%1 shut down?\"\n  },\n  \"CUSTOM_LM75B_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt (OS active?)\"\n  }\n};\n\nconst initType = 'custom_lm75b_init';\nBlockly.BlockRegExpList['custom_lm75b'] = {\n  regexp: new RegExp(/^custom_lm75b_/),\n  code: \"from LM75B import LM75B\",\n  initBlockType: initType,\n  categoryId: 'custom_lm75b',\n}\nBlockly.utils.registerLanguages(CUSTOM_LM75B_LANGUAGES)\n\nBlockly.Msg.CUSTOM_LM75B_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_LM75B = 'LM75B'\n\nBlockly.utils.getcustom_lm75bOptions = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['lm75b_0', 'lm75b_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_lm75b_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_lm75bOptions },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'lm75b_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = LM75B(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_read_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_READ_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_read_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_read_config\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_READ_CONFIG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_read_config\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_config()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_write_config\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_WRITE_CONFIG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_write_config\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_config(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_set_tos\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SET_TOS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'celsius'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_set_tos\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var celsius = Blockly.Python.valueToCode(block, 'celsius', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_tos(${celsius})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_get_tos\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_GET_TOS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_get_tos\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_tos()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_set_thyst\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SET_THYST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'celsius'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_set_thyst\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var celsius = Blockly.Python.valueToCode(block, 'celsius', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_thyst(${celsius})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_get_thyst\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_GET_THYST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_get_thyst\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_thyst()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_set_fault_queue\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SET_FAULT_QUEUE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_set_fault_queue\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_fault_queue(${count})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_set_os_polarity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SET_OS_POLARITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'active_high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_set_os_polarity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var active_high = Blockly.Python.valueToCode(block, 'active_high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_os_polarity(${active_high})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_set_os_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SET_OS_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'interrupt'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_set_os_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var interrupt = Blockly.Python.valueToCode(block, 'interrupt', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_os_mode(${interrupt})\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_shutdown\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_SHUTDOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_shutdown\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.shutdown()\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_lm75b_is_shutdown\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_IS_SHUTDOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_is_shutdown\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.is_shutdown()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_lm75b_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_LM75B_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_lm75bOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_lm75b_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"LM75B\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_lm75b\">\n<title text=\"LM75B\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_lm75b_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">72</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_read_temperature\"/><block type=\"custom_lm75b_read_raw\"/><block type=\"custom_lm75b_read_config\"/><block type=\"custom_lm75b_write_config\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_set_tos\">\n  <value name=\"celsius\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">80.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_get_tos\"/><block type=\"custom_lm75b_set_thyst\">\n  <value name=\"celsius\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">75.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_get_thyst\"/><block type=\"custom_lm75b_set_fault_queue\">\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_set_os_polarity\">\n  <value name=\"active_high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_set_os_mode\">\n  <value name=\"interrupt\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_lm75b_shutdown\"/><block type=\"custom_lm75b_wake\"/><block type=\"custom_lm75b_is_shutdown\"/><block type=\"custom_lm75b_poll_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_lm75b",
+    "block_type": [
+      "custom_lm75b___init__",
+      "custom_lm75b_read_temperature",
+      "custom_lm75b_read_raw",
+      "custom_lm75b_read_config",
+      "custom_lm75b_write_config",
+      "custom_lm75b_set_tos",
+      "custom_lm75b_get_tos",
+      "custom_lm75b_set_thyst",
+      "custom_lm75b_get_thyst",
+      "custom_lm75b_set_fault_queue",
+      "custom_lm75b_set_os_polarity",
+      "custom_lm75b_set_os_mode",
+      "custom_lm75b_shutdown",
+      "custom_lm75b_wake",
+      "custom_lm75b_is_shutdown",
+      "custom_lm75b_poll_interrupt"
+    ]
+  },
+  "data": {
+    "name": "LM75B",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "LM75B",
+      "time": "2026-12-03",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.lm75b import LM75BFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address (72-79) %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "72",
+            "note": {},
+            "field": "number",
+            "min": "72",
+            "max": "79"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = LM75BFull(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 temperature (°C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_temperature()",
+        "ast_return": {
+          "code": "self._driver.read_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "%1 raw count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_config",
+        "note": {},
+        "label": {
+          "en": "%1 Conf register"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_config()",
+        "ast_return": {
+          "code": "self._driver.read_config()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_config",
+        "note": {},
+        "label": {
+          "en": "%1 write Conf %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "31"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_config(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_tos",
+        "note": {},
+        "label": {
+          "en": "%1 set Tos (°C) %2"
+        },
+        "params": [
+          {
+            "name": "celsius",
+            "type": "float",
+            "default": "80.0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_tos(celsius)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_tos",
+        "note": {},
+        "label": {
+          "en": "%1 Tos (°C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_tos()",
+        "ast_return": {
+          "code": "self._driver.get_tos()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_thyst",
+        "note": {},
+        "label": {
+          "en": "%1 set Thyst (°C) %2"
+        },
+        "params": [
+          {
+            "name": "celsius",
+            "type": "float",
+            "default": "75.0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_thyst(celsius)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_thyst",
+        "note": {},
+        "label": {
+          "en": "%1 Thyst (°C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_thyst()",
+        "ast_return": {
+          "code": "self._driver.get_thyst()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_fault_queue",
+        "note": {},
+        "label": {
+          "en": "%1 set fault queue (1/2/4/6) %2"
+        },
+        "params": [
+          {
+            "name": "count",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "6"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_fault_queue(count)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_os_polarity",
+        "note": {},
+        "label": {
+          "en": "%1 OS polarity (0=active low 1=active high) %2"
+        },
+        "params": [
+          {
+            "name": "active_high",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_os_polarity(bool(active_high))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_os_mode",
+        "note": {},
+        "label": {
+          "en": "%1 OS mode (0=comparator 1=interrupt) %2"
+        },
+        "params": [
+          {
+            "name": "interrupt",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_os_mode(bool(interrupt))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shutdown",
+        "note": {},
+        "label": {
+          "en": "%1 shut down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.shutdown()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "is_shutdown",
+        "note": {},
+        "label": {
+          "en": "%1 shut down?"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.is_shutdown()",
+        "ast_return": {
+          "code": "self._driver.is_shutdown()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt (OS active?)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "bool"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "lm75b"
+  },
+  "pyCode": "\"\"\"\nfile     LM75B\ntime     2026-12-03\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.lm75b import LM75BFull\n\n\nclass LM75B:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 72):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address (72-79) %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '72'\n                field: number\n                min: '72'\n                max: '79'\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = LM75BFull(connection)\n\n    def read_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 temperature (°C)'\n        \"\"\"\n        return self._driver.read_temperature()\n\n    def read_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw count'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def read_config(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 Conf register'\n        \"\"\"\n        return self._driver.read_config()\n\n    def write_config(self, value: int):\n        \"\"\"\n        label:\n            en: '%1 write Conf %2'\n        params:\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '31'\n        \"\"\"\n        self._driver.write_config(value)\n\n    def set_tos(self, celsius: float):\n        \"\"\"\n        label:\n            en: '%1 set Tos (°C) %2'\n        params:\n            celsius:\n                name: celsius\n                type: float\n                default: '80.0'\n                field: number\n        \"\"\"\n        self._driver.set_tos(celsius)\n\n    def get_tos(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 Tos (°C)'\n        \"\"\"\n        return self._driver.get_tos()\n\n    def set_thyst(self, celsius: float):\n        \"\"\"\n        label:\n            en: '%1 set Thyst (°C) %2'\n        params:\n            celsius:\n                name: celsius\n                type: float\n                default: '75.0'\n                field: number\n        \"\"\"\n        self._driver.set_thyst(celsius)\n\n    def get_thyst(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 Thyst (°C)'\n        \"\"\"\n        return self._driver.get_thyst()\n\n    def set_fault_queue(self, count: int):\n        \"\"\"\n        label:\n            en: '%1 set fault queue (1/2/4/6) %2'\n        params:\n            count:\n                name: count\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '6'\n        \"\"\"\n        self._driver.set_fault_queue(count)\n\n    def set_os_polarity(self, active_high: int):\n        \"\"\"\n        label:\n            en: '%1 OS polarity (0=active low 1=active high) %2'\n        params:\n            active_high:\n                name: active_high\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_os_polarity(bool(active_high))\n\n    def set_os_mode(self, interrupt: int):\n        \"\"\"\n        label:\n            en: '%1 OS mode (0=comparator 1=interrupt) %2'\n        params:\n            interrupt:\n                name: interrupt\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_os_mode(bool(interrupt))\n\n    def shutdown(self):\n        \"\"\"\n        label:\n            en: '%1 shut down'\n        \"\"\"\n        self._driver.shutdown()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def is_shutdown(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 shut down?'\n        \"\"\"\n        return self._driver.is_shutdown()\n\n    def poll_interrupt(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt (OS active?)'\n        \"\"\"\n        return self._driver.poll_interrupt()\n",
+  "version": "alpha2"
+}

@@ -390,7 +390,7 @@ CHIPS = (
     {"id": "pcf85063a", "driver": "pcf85063a", "write_sensitive": False, "aliased": False,
      "addresses": (0x51,),
      "probe": None},
-    {"id": "lm75b", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "lm75b", "driver": "lm75b", "write_sensitive": False, "aliased": False,
      "addresses": (0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,),
      "probe": None},
     {"id": "mcp9808", "driver": "mcp9808", "write_sensitive": False, "aliased": False,

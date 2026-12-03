@@ -135,6 +135,7 @@ Each chip exposes two classes:
 | LC709203F | Power monitor | 1-cell Li-ion fuel gauge |
 | LIS3DH | Accelerometer | 3-axis accelerometer |
 | LM25066 | Power monitor | Hot-swap controller / PMBus power monitor |
+| LM75B | Temperature sensor | Digital temperature sensor |
 | LPS22DF | Pressure sensor | Absolute pressure and temperature sensor |
 | LPS22HB | Pressure sensor | MEMS nano absolute pressure sensor |
 | LPS28DFW | Pressure sensor | Dual full-scale digital barometer |

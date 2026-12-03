@@ -179,23 +179,23 @@ Decoder id `lm75b`, input `['i2c']`. Matches I²C addresses `0x48`–`0x4F`. Ann
 Tick each box as the item is committed. The PR may not be opened until every box is ticked.
 
 ### Python
-- [ ] Driver `python/periph/chips/temperature/lm75b.py` — Google-style docstring on every class and public method
-- [ ] Examples `python/examples/temperature/lm75b/minimal.py` — Tier-1 signature comment on every call
-- [ ] Examples `python/examples/temperature/lm75b/complete.py` — Tier-1 + Tier-2
-- [ ] Examples `python/examples/temperature/lm75b/demo.py` — Tier-1 + Tier-3
-- [ ] Tests `python/tests/temperature/lm75b_test.py` (MicroPython)
-- [ ] Tests `python/tests/temperature/lm75b_test_cp.py` (CircuitPython)
-- [ ] Tests `python/tests/temperature/lm75b_test_linux.py` (Linux)
-- [ ] Unit test `python/tests/temperature/lm75b_test_unit.py` — mocked via `python/periph/connection/i2c_mock.py`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `python/periph/chips/temperature/lm75b.py` — Google-style docstring on every class and public method
+- [x] Examples `python/examples/temperature/lm75b/minimal.py` — Tier-1 signature comment on every call
+- [x] Examples `python/examples/temperature/lm75b/complete.py` — Tier-1 + Tier-2
+- [x] Examples `python/examples/temperature/lm75b/demo.py` — Tier-1 + Tier-3
+- [x] Tests `python/tests/temperature/lm75b_test.py` (MicroPython)
+- [x] Tests `python/tests/temperature/lm75b_test_cp.py` (CircuitPython)
+- [x] Tests `python/tests/temperature/lm75b_test_linux.py` (Linux)
+- [x] Unit test `python/tests/temperature/lm75b_test_unit.py` — mocked via `python/periph/connection/i2c_mock.py`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### UIFlow 1
-- [ ] Manifest `python/uiflow1/temperature/lm75b/lm75b.json` — `Periph` category, `#C084FC` color
-- [ ] Blocks `python/uiflow1/temperature/lm75b/lm75b_*.py` — one execute block for `init`, one value/execute block per other `Full`-class method wrapped
-- [ ] Generated `python/uiflow1/temperature/lm75b/lm75b.m5b` — run `python/uiflow1/generate.sh`, commit the output
+- [x] Manifest `python/uiflow1/temperature/lm75b/lm75b.json` — `Periph` category, `#C084FC` color
+- [x] Blocks `python/uiflow1/temperature/lm75b/lm75b_*.py` — one execute block for `init`, one value/execute block per other `Full`-class method wrapped
+- [x] Generated `python/uiflow1/temperature/lm75b/lm75b.m5b` — run `python/uiflow1/generate.sh`, commit the output
 
 ### UIFlow 2
-- [ ] Wrapper class `python/uiflow2/temperature/lm75b/LM75B.py` — YAML docstrings per `python/uiflow2/UIFLOW2_BLOCKS.md`, `Periph` category, `#C084FC` color; one method for `init`, one method per other `Full`-class method wrapped, with a return annotation only on methods that return a value
-- [ ] Exported `python/uiflow2/temperature/lm75b/LM75B.m5b2` — built by hand in the UiFlow 2 web IDE's Block Designer (no generator — see `python/uiflow2/UIFLOW2_BLOCKS.md` § Workflow), commit the output alongside the wrapper class
+- [x] Wrapper class `python/uiflow2/temperature/lm75b/LM75B.py` — YAML docstrings per `python/uiflow2/UIFLOW2_BLOCKS.md`, `Periph` category, `#C084FC` color; one method for `init`, one method per other `Full`-class method wrapped, with a return annotation only on methods that return a value
+- [x] Exported `python/uiflow2/temperature/lm75b/LM75B.m5b2` — built by hand in the UiFlow 2 web IDE's Block Designer (no generator — see `python/uiflow2/UIFLOW2_BLOCKS.md` § Workflow), commit the output alongside the wrapper class
 
 ### C++
 - [ ] Driver `cpp/src/chips/temperature/LM75B.h` — Doxygen `/** @brief */` on every class and public method
