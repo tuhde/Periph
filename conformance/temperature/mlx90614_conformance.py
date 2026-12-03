@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO_ROOT / 'conformance'))
 import _sigrok_conformance as sc  # noqa: E402
 
 TIMING_CONF = REPO_ROOT / 'specs' / 'temperature' / 'mlx90614_timing.conf'
-DECODER_ID = 'mlx90614'
+DECODER_ID = 'periph_mlx90614'
 
 CHECKS = {}
 

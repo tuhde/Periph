@@ -1,6 +1,10 @@
 """
 MLX90614 infra-red thermometer (Melexis) sigrok protocol decoder.
 
+Decoder id periph_mlx90614: libsigrokdecode already ships its own mlx90614
+decoder, so the Periph one is prefixed to avoid a package file clash and an
+ambiguous id.
+
 Stacks on the i2c decoder. Recognizes the factory slave address 0x5A. Every
 access is an SMBus word transfer with a PEC byte (CRC-8, polynomial 0x07):
 read word = [SA+W][cmd][Sr][SA+R][LSB][MSB][PEC], write word =

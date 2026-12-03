@@ -102,13 +102,13 @@ def _with_short(strings):
 
 class Decoder(srd.Decoder):
     api_version = 3
-    id = 'mlx90614'
-    name = 'MLX90614'
+    id = 'periph_mlx90614'
+    name = 'MLX90614 (Periph)'
     longname = 'Melexis MLX90614 infra-red thermometer'
     desc = 'Decode MLX90614 SMBus word transfers with PEC verification.'
     license = 'gplv2+'
     inputs = ['i2c']
-    outputs = ['mlx90614']
+    outputs = ['periph_mlx90614']
     tags = ['IC', 'Sensor']
 
     annotations = (
