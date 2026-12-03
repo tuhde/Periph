@@ -126,6 +126,7 @@ Each chip exposes two classes:
 | LC709203F | Power monitor | `chips/power/LC709203F.h` |
 | LIS3DH | Accelerometer | `chips/accelerometer/LIS3DH.h` |
 | LM25066 | Power monitor | `chips/power/LM25066.h` |
+| LM75B | Temperature sensor | `chips/temperature/LM75B.h` |
 | LPS22DF | Pressure sensor | `chips/pressure/LPS22DF.h` |
 | Lps22hb | Pressure sensor | `chips/pressure/Lps22hb.h` |
 | LPS28DFW | Pressure sensor | `chips/pressure/LPS28DFW.h` |

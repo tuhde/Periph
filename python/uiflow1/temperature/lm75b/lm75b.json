@@ -1,0 +1,230 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "lm75b_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init LM75B",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x48-0x4F)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_read_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B raw count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_read_config",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B Conf register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_write_config",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B write Conf",
+          "type": "label"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_set_tos",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B set Tos (°C)",
+          "type": "label"
+        },
+        {
+          "name": "celsius",
+          "type": "label"
+        },
+        {
+          "name": "_celsius",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_get_tos",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B Tos (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_set_thyst",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B set Thyst (°C)",
+          "type": "label"
+        },
+        {
+          "name": "celsius",
+          "type": "label"
+        },
+        {
+          "name": "_celsius",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_get_thyst",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B Thyst (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_set_fault_queue",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B set fault queue (1/2/4/6)",
+          "type": "label"
+        },
+        {
+          "name": "count",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_set_os_polarity",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B OS active high (1=high, 0=low)",
+          "type": "label"
+        },
+        {
+          "name": "active high",
+          "type": "label"
+        },
+        {
+          "name": "_active_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_set_os_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B OS interrupt mode (1=interrupt, 0=comparator)",
+          "type": "label"
+        },
+        {
+          "name": "interrupt",
+          "type": "label"
+        },
+        {
+          "name": "_interrupt",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_shutdown",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B shutdown",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LM75B wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_is_shutdown",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B is shut down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lm75b_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "LM75B poll interrupt (OS active)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

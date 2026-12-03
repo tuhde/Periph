@@ -213,6 +213,7 @@
 #include "chips/rtc/PCF8523.h"
 #include "chips/rtc/PCF8563.h"
 #include "chips/rtc/PCF8573.h"
+#include "chips/temperature/LM75B.h"
 #include "chips/temperature/MCP9808.h"
 #include "chips/temperature/TMP102.h"
 #include "chips/temperature/TMP117.h"

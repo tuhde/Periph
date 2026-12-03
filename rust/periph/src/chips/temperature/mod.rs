@@ -12,3 +12,5 @@ pub use tmp117::{
 };
 pub mod tmp102;
 pub use tmp102::{Tmp102Minimal, Tmp102Full, Tmp102Error, TMP102_I2C_ADDRESS};
+pub mod lm75b;
+pub use lm75b::{Lm75bMinimal, Lm75bFull, Lm75bError, LM75B_I2C_ADDRESS};

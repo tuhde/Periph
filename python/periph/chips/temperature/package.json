@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/temperature/lm75b.py",
+      "github:tuhde/Periph/python/periph/chips/temperature/lm75b.py"
+    ],
+    [
       "periph/chips/temperature/mcp9808.py",
       "github:tuhde/Periph/python/periph/chips/temperature/mcp9808.py"
     ],

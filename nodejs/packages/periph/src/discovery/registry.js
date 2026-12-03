@@ -134,7 +134,7 @@ const CHIPS = [
     {"id":"ds3231","driver":"ds3231","writeSensitive":false,"aliased":false,"addresses":[104],"probe":null},
     {"id":"pcf8523","driver":"pcf8523","writeSensitive":false,"aliased":false,"addresses":[104],"probe":null},
     {"id":"pcf85063a","driver":"pcf85063a","writeSensitive":false,"aliased":false,"addresses":[81],"probe":null},
-    {"id":"lm75b","driver":null,"writeSensitive":false,"aliased":false,"addresses":[72,73,74,75,76,77,78,79],"probe":null},
+    {"id":"lm75b","driver":"lm75b","writeSensitive":false,"aliased":false,"addresses":[72,73,74,75,76,77,78,79],"probe":null},
     {"id":"mcp9808","driver":"mcp9808","writeSensitive":false,"aliased":false,"addresses":[24,25,26,27,28,29,30,31],"probe":{"register":7,"regBytes":1,"length":2,"order":"big","mask":65280,"expected":[1024]}},
     {"id":"mlx90614","driver":null,"writeSensitive":true,"aliased":false,"addresses":[90],"probe":null},
     {"id":"stds75","driver":null,"writeSensitive":false,"aliased":false,"addresses":[72,73,74,75,76,77,78,79],"probe":null},

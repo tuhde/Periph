@@ -129,6 +129,7 @@ Each chip exposes two structs:
 | LC709203F | Power monitor | 1-cell lithium-ion / polymer battery fuel gauge ("Smart LiB Gauge", onsemi). |
 | LIS3DH | Accelerometer | 3-axis ultra-low-power MEMS accelerometer (STMicroelectronics). |
 | LM25066 | Power monitor | Hot-swap controller / PMBus power monitor (Texas Instruments). |
+| LM75B | Temperature sensor | Digital temperature sensor and thermal watchdog (NXP). |
 | LPS22DF | Pressure sensor | Absolute pressure and temperature sensor (STMicroelectronics). |
 | LPS22HB | Pressure sensor | MEMS nano absolute pressure sensor (STMicroelectronics). |
 | LPS28DFW | Pressure sensor | Dual full-scale digital barometer (STMicroelectronics). |
