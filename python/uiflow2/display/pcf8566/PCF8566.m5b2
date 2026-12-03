@@ -1,0 +1,363 @@
+{
+  "category": "PCF8566",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_PCF8566_LANGUAGES = {\n  \"CUSTOM_PCF8566_INIT\": {\n    \"en\": \"%1 init bus %2 address (62-63) %3\"\n  },\n  \"CUSTOM_PCF8566_CLEAR\": {\n    \"en\": \"%1 clear display\"\n  },\n  \"CUSTOM_PCF8566_WRITE_RAW\": {\n    \"en\": \"%1 write byte at address %2 data %3\"\n  },\n  \"CUSTOM_PCF8566_SET_DIGIT_7SEG\": {\n    \"en\": \"%1 set digit position %2 segments %3\"\n  },\n  \"CUSTOM_PCF8566_ENABLE\": {\n    \"en\": \"%1 enable display\"\n  },\n  \"CUSTOM_PCF8566_DISABLE\": {\n    \"en\": \"%1 disable display\"\n  },\n  \"CUSTOM_PCF8566_SET_MODE\": {\n    \"en\": \"%1 set mode backplanes %2 bias (0=1/3, 1=1/2) %3\"\n  },\n  \"CUSTOM_PCF8566_SET_POWER_SAVING\": {\n    \"en\": \"%1 power saving (0/1) %2\"\n  },\n  \"CUSTOM_PCF8566_SET_BLINK\": {\n    \"en\": \"%1 blink frequency (0-3) %2 alternate bank (0/1) %3\"\n  },\n  \"CUSTOM_PCF8566_SET_BANK\": {\n    \"en\": \"%1 RAM bank input %2 output %3\"\n  },\n  \"CUSTOM_PCF8566_DEVICE_SELECT\": {\n    \"en\": \"%1 device select subaddress %2\"\n  },\n  \"CUSTOM_PCF8566_COLUMNS_PER_BYTE\": {\n    \"en\": \"%1 columns per byte\"\n  }\n};\n\nconst initType = 'custom_pcf8566_init';\nBlockly.BlockRegExpList['custom_pcf8566'] = {\n  regexp: new RegExp(/^custom_pcf8566_/),\n  code: \"from PCF8566 import PCF8566\",\n  initBlockType: initType,\n  categoryId: 'custom_pcf8566',\n}\nBlockly.utils.registerLanguages(CUSTOM_PCF8566_LANGUAGES)\n\nBlockly.Msg.CUSTOM_PCF8566_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_PCF8566 = 'PCF8566'\n\nBlockly.utils.getcustom_pcf8566Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['pcf8566_0', 'pcf8566_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_pcf8566_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_pcf8566Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'pcf8566_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = PCF8566(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_write_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_WRITE_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'data'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_write_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var data = Blockly.Python.valueToCode(block, 'data', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_raw(${address}, ${data})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_set_digit_7seg\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_SET_DIGIT_7SEG,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'position'\n        },\n        {\n          'type': 'input_value',\n          'name': 'segments'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_set_digit_7seg\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var position = Blockly.Python.valueToCode(block, 'position', Blockly.Python.ORDER_FUNCTION_CALL);\n  var segments = Blockly.Python.valueToCode(block, 'segments', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_digit_7seg(${position}, ${segments})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_enable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_ENABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_enable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.enable()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_disable\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_DISABLE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_disable\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.disable()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_set_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_SET_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'backplanes'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bias'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_set_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var backplanes = Blockly.Python.valueToCode(block, 'backplanes', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bias = Blockly.Python.valueToCode(block, 'bias', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_mode(${backplanes}, ${bias})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_set_power_saving\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_SET_POWER_SAVING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_set_power_saving\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_power_saving(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_set_blink\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_SET_BLINK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'frequency'\n        },\n        {\n          'type': 'input_value',\n          'name': 'alternate_bank'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_set_blink\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var frequency = Blockly.Python.valueToCode(block, 'frequency', Blockly.Python.ORDER_FUNCTION_CALL);\n  var alternate_bank = Blockly.Python.valueToCode(block, 'alternate_bank', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_blink(${frequency}, ${alternate_bank})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_set_bank\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_SET_BANK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'input_bank'\n        },\n        {\n          'type': 'input_value',\n          'name': 'output_bank'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_set_bank\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var input_bank = Blockly.Python.valueToCode(block, 'input_bank', Blockly.Python.ORDER_FUNCTION_CALL);\n  var output_bank = Blockly.Python.valueToCode(block, 'output_bank', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_bank(${input_bank}, ${output_bank})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_device_select\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_DEVICE_SELECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'subaddress'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_device_select\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var subaddress = Blockly.Python.valueToCode(block, 'subaddress', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.device_select(${subaddress})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8566_columns_per_byte\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8566_COLUMNS_PER_BYTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8566Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8566_columns_per_byte\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.columns_per_byte()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"PCF8566\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_pcf8566\">\n<title text=\"PCF8566\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_pcf8566_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">62</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_clear\"/><block type=\"custom_pcf8566_write_raw\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"data\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_set_digit_7seg\">\n  <value name=\"position\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"segments\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_enable\"/><block type=\"custom_pcf8566_disable\"/><block type=\"custom_pcf8566_set_mode\">\n  <value name=\"backplanes\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">4</field>\n    </shadow>\n  </value>\n  <value name=\"bias\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_set_power_saving\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_set_blink\">\n  <value name=\"frequency\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"alternate_bank\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_set_bank\">\n  <value name=\"input_bank\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"output_bank\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_device_select\">\n  <value name=\"subaddress\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8566_columns_per_byte\"/>\n</category>\n",
+    "toolboxitemid": "custom_pcf8566",
+    "block_type": [
+      "custom_pcf8566___init__",
+      "custom_pcf8566_clear",
+      "custom_pcf8566_write_raw",
+      "custom_pcf8566_set_digit_7seg",
+      "custom_pcf8566_enable",
+      "custom_pcf8566_disable",
+      "custom_pcf8566_set_mode",
+      "custom_pcf8566_set_power_saving",
+      "custom_pcf8566_set_blink",
+      "custom_pcf8566_set_bank",
+      "custom_pcf8566_device_select",
+      "custom_pcf8566_columns_per_byte"
+    ]
+  },
+  "data": {
+    "name": "PCF8566",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "PCF8566",
+      "time": "2026-12-03",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf8566 import PCF8566Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address (62-63) %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "62",
+            "note": {},
+            "field": "number",
+            "min": "62",
+            "max": "63"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF8566Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_raw",
+        "note": {},
+        "label": {
+          "en": "%1 write byte at address %2 data %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "23"
+          },
+          {
+            "name": "data",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_raw(address, bytes([data]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_digit_7seg",
+        "note": {},
+        "label": {
+          "en": "%1 set digit position %2 segments %3"
+        },
+        "params": [
+          {
+            "name": "position",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "11"
+          },
+          {
+            "name": "segments",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_digit_7seg(position, segments)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable",
+        "note": {},
+        "label": {
+          "en": "%1 enable display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.enable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable",
+        "note": {},
+        "label": {
+          "en": "%1 disable display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.disable()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_mode",
+        "note": {},
+        "label": {
+          "en": "%1 set mode backplanes %2 bias (0=1/3, 1=1/2) %3"
+        },
+        "params": [
+          {
+            "name": "backplanes",
+            "type": "int",
+            "default": "4",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "4"
+          },
+          {
+            "name": "bias",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_mode(backplanes, bias)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_power_saving",
+        "note": {},
+        "label": {
+          "en": "%1 power saving (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_power_saving(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_blink",
+        "note": {},
+        "label": {
+          "en": "%1 blink frequency (0-3) %2 alternate bank (0/1) %3"
+        },
+        "params": [
+          {
+            "name": "frequency",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "3"
+          },
+          {
+            "name": "alternate_bank",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_blink(frequency, bool(alternate_bank))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_bank",
+        "note": {},
+        "label": {
+          "en": "%1 RAM bank input %2 output %3"
+        },
+        "params": [
+          {
+            "name": "input_bank",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "output_bank",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_bank(input_bank, output_bank)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "device_select",
+        "note": {},
+        "label": {
+          "en": "%1 device select subaddress %2"
+        },
+        "params": [
+          {
+            "name": "subaddress",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.device_select(subaddress)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "columns_per_byte",
+        "note": {},
+        "label": {
+          "en": "%1 columns per byte"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.columns_per_byte()",
+        "ast_return": {
+          "code": "self._driver.columns_per_byte()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "pcf8566"
+  },
+  "pyCode": "\"\"\"\nfile     PCF8566\ntime     2026-12-03\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf8566 import PCF8566Full\n\n\nclass PCF8566:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 62):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address (62-63) %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '62'\n                field: number\n                min: '62'\n                max: '63'\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF8566Full(connection)\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear display'\n        \"\"\"\n        self._driver.clear()\n\n    def write_raw(self, address: int = 0, data: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write byte at address %2 data %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '23'\n            data:\n                name: data\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n        \"\"\"\n        self._driver.write_raw(address, bytes([data]))\n\n    def set_digit_7seg(self, position: int = 0, segments: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set digit position %2 segments %3'\n        params:\n            position:\n                name: position\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '11'\n            segments:\n                name: segments\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n        \"\"\"\n        self._driver.set_digit_7seg(position, segments)\n\n    def enable(self):\n        \"\"\"\n        label:\n            en: '%1 enable display'\n        \"\"\"\n        self._driver.enable()\n\n    def disable(self):\n        \"\"\"\n        label:\n            en: '%1 disable display'\n        \"\"\"\n        self._driver.disable()\n\n    def set_mode(self, backplanes: int = 4, bias: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set mode backplanes %2 bias (0=1/3, 1=1/2) %3'\n        params:\n            backplanes:\n                name: backplanes\n                type: int\n                default: '4'\n                field: number\n                min: '1'\n                max: '4'\n            bias:\n                name: bias\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_mode(backplanes, bias)\n\n    def set_power_saving(self, on: int = 0):\n        \"\"\"\n        label:\n            en: '%1 power saving (0/1) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_power_saving(bool(on))\n\n    def set_blink(self, frequency: int = 0, alternate_bank: int = 0):\n        \"\"\"\n        label:\n            en: '%1 blink frequency (0-3) %2 alternate bank (0/1) %3'\n        params:\n            frequency:\n                name: frequency\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '3'\n            alternate_bank:\n                name: alternate_bank\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_blink(frequency, bool(alternate_bank))\n\n    def set_bank(self, input_bank: int = 0, output_bank: int = 0):\n        \"\"\"\n        label:\n            en: '%1 RAM bank input %2 output %3'\n        params:\n            input_bank:\n                name: input_bank\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            output_bank:\n                name: output_bank\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_bank(input_bank, output_bank)\n\n    def device_select(self, subaddress: int = 0):\n        \"\"\"\n        label:\n            en: '%1 device select subaddress %2'\n        params:\n            subaddress:\n                name: subaddress\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '7'\n        \"\"\"\n        self._driver.device_select(subaddress)\n\n    def columns_per_byte(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 columns per byte'\n        \"\"\"\n        return self._driver.columns_per_byte()\n",
+  "version": "alpha2"
+}

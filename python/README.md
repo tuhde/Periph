@@ -177,6 +177,7 @@ Each chip exposes two classes:
 | PCF85063A | RTC | Low-power I2C real-time clock |
 | PCF8523 | RTC | Low-power I2C real-time clock |
 | PCF8563 | RTC | Real-time clock |
+| PCF8566 | Display driver | LCD segment driver |
 | PCF8573 | RTC | Clock/calendar |
 | PCF8574 | IO expander | 8-bit quasi-bidirectional I/O port expander |
 | PCF8575 | IO expander | 16-bit quasi-bidirectional I/O port expander |

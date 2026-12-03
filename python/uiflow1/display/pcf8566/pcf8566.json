@@ -1,0 +1,234 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "pcf8566_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init PCF8566",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x3E/0x3F)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 clear display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_write_raw",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 write byte",
+          "type": "label"
+        },
+        {
+          "name": "address (0-23)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "data byte",
+          "type": "label"
+        },
+        {
+          "name": "_data",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_set_digit_7seg",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 set digit",
+          "type": "label"
+        },
+        {
+          "name": "position (0-11)",
+          "type": "label"
+        },
+        {
+          "name": "_position",
+          "type": "number"
+        },
+        {
+          "name": "segments byte",
+          "type": "label"
+        },
+        {
+          "name": "_segments",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_enable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 enable display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_disable",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 disable display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_set_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 set mode",
+          "type": "label"
+        },
+        {
+          "name": "backplanes (1-4)",
+          "type": "label"
+        },
+        {
+          "name": "_backplanes",
+          "type": "number"
+        },
+        {
+          "name": "bias (0=1/3, 1=1/2)",
+          "type": "label"
+        },
+        {
+          "name": "_bias",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_set_power_saving",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 power saving (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_set_blink",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 blink",
+          "type": "label"
+        },
+        {
+          "name": "frequency (0-3)",
+          "type": "label"
+        },
+        {
+          "name": "_frequency",
+          "type": "number"
+        },
+        {
+          "name": "alternate bank (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_alternate_bank",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_set_bank",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 RAM bank",
+          "type": "label"
+        },
+        {
+          "name": "input (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_input_bank",
+          "type": "number"
+        },
+        {
+          "name": "output (0/1)",
+          "type": "label"
+        },
+        {
+          "name": "_output_bank",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_device_select",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8566 device select",
+          "type": "label"
+        },
+        {
+          "name": "subaddress (0-7)",
+          "type": "label"
+        },
+        {
+          "name": "_subaddress",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8566_columns_per_byte",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF8566 columns per byte",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}
