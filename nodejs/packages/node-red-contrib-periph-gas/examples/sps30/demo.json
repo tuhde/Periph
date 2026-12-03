@@ -1,0 +1,135 @@
+[
+  {
+    "id": "sps30-tab-1",
+    "type": "tab",
+    "label": "SPS30 dust monitor",
+    "disabled": false,
+    "info": "Particulate matter monitor with a Sensirion SPS30 (SEL tied to GND for I²C). The measurement and the fan start at deploy; an inject node fires every 5 s and the SPS30 node returns the latest sample: mass concentrations PM1.0/PM2.5/PM4.0/PM10 in µg/m³, the cumulative number concentrations in 1/cm³ and the typical particle size in µm. A function node maps PM2.5 to an air-quality band (good below 12 µg/m³, moderate below 35, unhealthy for sensitive groups below 55, unhealthy above) and feeds a PM2.5 gauge and the debug sidebar. The first valid values appear less than 8 s after deploy. Leave the device node's cleaning interval empty to keep the value stored in the module: it is written to non-volatile memory."
+  },
+  {
+    "id": "sps30-inject-1",
+    "type": "inject",
+    "z": "sps30-tab-1",
+    "name": "every 5 s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 8,
+    "topic": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 120,
+    "wires": [
+      [
+        "sps30-node-1"
+      ]
+    ]
+  },
+  {
+    "id": "sps30-device-1",
+    "type": "sps30-device",
+    "name": "SPS30",
+    "bus": "1",
+    "cleaning": ""
+  },
+  {
+    "id": "sps30-node-1",
+    "type": "sps30",
+    "z": "sps30-tab-1",
+    "name": "SPS30",
+    "device": "sps30-device-1",
+    "x": 300,
+    "y": 120,
+    "wires": [
+      [
+        "sps30-func-1"
+      ]
+    ]
+  },
+  {
+    "id": "sps30-func-1",
+    "type": "function",
+    "z": "sps30-tab-1",
+    "name": "PM2.5 band",
+    "func": "const p = msg.payload;\nconst v = p.pm2_5;\np.band = v < 12 ? 'good' : v < 35 ? 'moderate' : v < 55 ? 'unhealthy for sensitive groups' : 'unhealthy';\nreturn [msg, { topic: 'PM2.5', payload: Math.round(v * 10) / 10 }];",
+    "outputs": 2,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 490,
+    "y": 120,
+    "wires": [
+      [
+        "sps30-debug-1"
+      ],
+      [
+        "sps30-gauge-1"
+      ]
+    ]
+  },
+  {
+    "id": "sps30-debug-1",
+    "type": "debug",
+    "z": "sps30-tab-1",
+    "name": "Measurement",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 720,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "sps30-gauge-1",
+    "type": "ui_gauge",
+    "z": "sps30-tab-1",
+    "name": "PM2.5 gauge",
+    "group": "sps30-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "PM2.5",
+    "label": "µg/m³",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 150,
+    "colors": [
+      "#00b500",
+      "#e6e600",
+      "#ca3838"
+    ],
+    "seg1": "12",
+    "seg2": "35",
+    "x": 710,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "sps30-group-1",
+    "type": "ui_group",
+    "name": "SPS30 particulate matter",
+    "tab": "sps30-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "sps30-ui-tab-1",
+    "type": "ui_tab",
+    "name": "SPS30 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
