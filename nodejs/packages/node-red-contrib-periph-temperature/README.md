@@ -1,8 +1,8 @@
 # node-red-contrib-periph-temperature
 
-Node-RED nodes for temperature sensor chips: MCP9808, TMP102, TMP117 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for temperature sensor chips: LM75B, MCP9808, TMP102, TMP117 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (3):** MCP9808, TMP102, TMP117.
+**Supported chips (4):** LM75B, MCP9808, TMP102, TMP117.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-temperature/examples).
 
@@ -20,6 +20,8 @@ npm install node-red-contrib-periph-temperature
 
 | Node | Kind | Description |
 |------|------|-------------|
+| `lm75b-device` | config | I²C bus and address for a LM75B |
+| `lm75b` | input | Reads the temperature from an LM75B digital temperature sensor and thermal watchdog over I²C. |
 | `mcp9808-device` | config | I²C bus and address for a MCP9808 |
 | `mcp9808` | input | Reads the ambient temperature from an MCP9808 ±0.5 °C digital temperature sensor over I²C, and optionally reports its TUPPER/TLOWER/TCRIT boundary alerts. |
 | `tmp102-device` | config | I²C bus and address for a TMP102 |

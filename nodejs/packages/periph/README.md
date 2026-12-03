@@ -117,6 +117,7 @@ Each chip exposes two classes:
 | LC709203F | Power monitor | `periph/src/chips/power/lc709203f` |
 | LIS3DH | Accelerometer | `periph/src/chips/accelerometer/lis3dh` |
 | LM25066 | Power monitor | `periph/src/chips/power/lm25066` |
+| LM75B | Temperature sensor | `periph/src/chips/temperature/lm75b` |
 | LPS22DF | Pressure sensor | `periph/src/chips/pressure/lps22df` |
 | LPS22HB | Pressure sensor | `periph/src/chips/pressure/lps22hb` |
 | LPS28DFW | Pressure sensor | `periph/src/chips/pressure/lps28dfw` |
