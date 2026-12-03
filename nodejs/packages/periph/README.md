@@ -138,6 +138,7 @@ Each chip exposes two classes:
 | MCP7940N | RTC | `periph/src/chips/rtc/mcp7940n` |
 | MCP9808 | Temperature sensor | `periph/src/chips/temperature/mcp9808` |
 | MFRC522 | RFID/NFC | `periph/src/chips/rfid/mfrc522` |
+| MLX90614 | Temperature sensor | `periph/src/chips/temperature/mlx90614` |
 | MMA8451Q | Accelerometer | `periph/src/chips/accelerometer/mma8451q` |
 | MPL115A2 | Pressure sensor | `periph/src/chips/pressure/mpl115a2` |
 | MPL3115A2 | Pressure sensor | `periph/src/chips/pressure/mpl3115a2` |

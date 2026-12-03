@@ -1,0 +1,139 @@
+[
+  {
+    "id": "tab-mlx90614-demo",
+    "type": "tab",
+    "label": "MLX90614 IR Thermometer Demo",
+    "disabled": false,
+    "info": "An Inject node fires every second, triggering the mlx90614 node to read the object temperature (IR zone 1) and the ambient temperature (0.02 °C resolution). A Function node formats the reading as \"obj 36.6 °C / amb 24.1 °C\" for a Debug node in the sidebar, and a dashboard gauge shows the object temperature. Select the I²C bus (100 kHz max), the address (default 0x5A) and the emissivity in the device configuration; a changed emissivity is written to EEPROM once and takes effect after a power cycle."
+  },
+  {
+    "id": "inj-read",
+    "type": "inject",
+    "name": "Read temperature (1s)",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "tab-mlx90614-demo",
+    "x": 160,
+    "y": 100,
+    "wires": [
+      [
+        "mlx90614-node"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90614-device-1",
+    "type": "mlx90614-device",
+    "name": "MLX90614",
+    "bus": "1",
+    "address": "0x5A",
+    "emissivity": "1.0"
+  },
+  {
+    "id": "mlx90614-node",
+    "type": "mlx90614",
+    "name": "MLX90614",
+    "z": "tab-mlx90614-demo",
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "fn-format",
+        "fn-gauge"
+      ]
+    ],
+    "device": "mlx90614-device-1"
+  },
+  {
+    "id": "fn-format",
+    "type": "function",
+    "name": "format °C",
+    "func": "msg.payload = 'obj ' + msg.payload.object.toFixed(1) + ' °C / amb ' + msg.payload.ambient.toFixed(1) + ' °C';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90614-demo",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      [
+        "dbg-temp"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-temp",
+    "type": "debug",
+    "name": "Temperature",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "z": "tab-mlx90614-demo",
+    "x": 820,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-gauge",
+    "type": "function",
+    "name": "object",
+    "func": "msg.topic = 'MLX90614';\nmsg.payload = msg.payload.object;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90614-demo",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      [
+        "mlx90614-gauge-1"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90614-gauge-1",
+    "type": "ui_gauge",
+    "name": "Object temperature",
+    "group": "mlx90614-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "gtype": "gage",
+    "title": "Object temperature",
+    "label": "°C",
+    "format": "{{value | number:1}}",
+    "min": -20,
+    "max": 120,
+    "colors": [
+      "#C084FC",
+      "#C084FC",
+      "#C084FC"
+    ],
+    "z": "tab-mlx90614-demo",
+    "x": 830,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "mlx90614-group-1",
+    "type": "ui_group",
+    "name": "MLX90614 Thermometer",
+    "tab": "mlx90614-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "mlx90614-ui-tab-1",
+    "type": "ui_tab",
+    "name": "MLX90614 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
