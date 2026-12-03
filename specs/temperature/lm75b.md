@@ -262,25 +262,25 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Unit test `go/periph/chips/temperature/lm75b_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### JVM
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/temperature/LM75BMinimal.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/temperature/LM75BFull.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/temperature/LM75BMinimal.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/temperature/LM75BFull.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/temperature/LM75BMinimal.groovy` — Groovydoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/temperature/LM75BFull.groovy` — Groovydoc on every class and public method
-- [ ] Examples `jvm/examples/java/temperature/lm75b/Minimal.java` — Tier-1
-- [ ] Examples `jvm/examples/java/temperature/lm75b/Complete.java` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/java/temperature/lm75b/Demo.java` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/kotlin/temperature/lm75b/Minimal.kt` — Tier-1
-- [ ] Examples `jvm/examples/kotlin/temperature/lm75b/Complete.kt` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/kotlin/temperature/lm75b/Demo.kt` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/groovy/temperature/lm75b/Minimal.groovy` — Tier-1
-- [ ] Examples `jvm/examples/groovy/temperature/lm75b/Complete.groovy` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/groovy/temperature/lm75b/Demo.groovy` — Tier-1 + Tier-3
-- [ ] Tests `jvm/tests/temperature/lm75b/LM75BTest.java` (Pi hardware, JBang)
-- [ ] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/temperature/LM75BTest.java` (JUnit)
-- [ ] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/temperature/LM75BTest.kt` (Kotest/JUnit5)
-- [ ] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/temperature/LM75BSpec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/temperature/LM75BMinimal.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/temperature/LM75BFull.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/temperature/LM75BMinimal.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/temperature/LM75BFull.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/temperature/LM75BMinimal.groovy` — Groovydoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/temperature/LM75BFull.groovy` — Groovydoc on every class and public method
+- [x] Examples `jvm/examples/java/temperature/lm75b/Minimal.java` — Tier-1
+- [x] Examples `jvm/examples/java/temperature/lm75b/Complete.java` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/java/temperature/lm75b/Demo.java` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/kotlin/temperature/lm75b/Minimal.kt` — Tier-1
+- [x] Examples `jvm/examples/kotlin/temperature/lm75b/Complete.kt` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/kotlin/temperature/lm75b/Demo.kt` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/groovy/temperature/lm75b/Minimal.groovy` — Tier-1
+- [x] Examples `jvm/examples/groovy/temperature/lm75b/Complete.groovy` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/groovy/temperature/lm75b/Demo.groovy` — Tier-1 + Tier-3
+- [x] Tests `jvm/tests/temperature/lm75b/LM75BTest.java` (Pi hardware, JBang)
+- [x] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/temperature/LM75BTest.java` (JUnit)
+- [x] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/temperature/LM75BTest.kt` (Kotest/JUnit5)
+- [x] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/temperature/LM75BSpec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
 
 ### Sigrok
 - [ ] Decoder `sigrok/lm75b/__init__.py` — module docstring describing transport input, addresses, and what is annotated
