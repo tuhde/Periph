@@ -250,16 +250,16 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [ ] Unit tests `#[cfg(test)] mod tests` colocated in `rust/periph/src/chips/temperature/lm75b.rs` — `embedded-hal-mock`, run via `cargo test -p periph --features std`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Go
-- [ ] Driver `go/periph/chips/temperature/lm75b.go` — Go doc comment on every exported type and method
-- [ ] Examples `go/examples/linux/temperature/lm75b/minimal/minimal.go` — Tier-1 signature comment on every call
-- [ ] Examples `go/examples/linux/temperature/lm75b/complete/complete.go` — Tier-1 + Tier-2
-- [ ] Examples `go/examples/linux/temperature/lm75b/demo/demo.go` — Tier-1 + Tier-3
-- [ ] Examples `go/examples/tinygo/temperature/lm75b/minimal/minimal.go` — Tier-1 (TinyGo)
-- [ ] Examples `go/examples/tinygo/temperature/lm75b/complete/complete.go` — Tier-1 + Tier-2 (TinyGo)
-- [ ] Examples `go/examples/tinygo/temperature/lm75b/demo/demo.go` — Tier-1 + Tier-3 (TinyGo)
-- [ ] Tests `go/tests/temperature/lm75b_test/main.go` — PASS/FAIL/===DONE=== protocol (host)
-- [ ] Tests `go/tests/temperature/lm75b_test_tinygo/main.go` — PASS/FAIL/===DONE=== protocol (TinyGo)
-- [ ] Unit test `go/periph/chips/temperature/lm75b_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `go/periph/chips/temperature/lm75b.go` — Go doc comment on every exported type and method
+- [x] Examples `go/examples/linux/temperature/lm75b/minimal/minimal.go` — Tier-1 signature comment on every call
+- [x] Examples `go/examples/linux/temperature/lm75b/complete/complete.go` — Tier-1 + Tier-2
+- [x] Examples `go/examples/linux/temperature/lm75b/demo/demo.go` — Tier-1 + Tier-3
+- [x] Examples `go/examples/tinygo/temperature/lm75b/minimal/minimal.go` — Tier-1 (TinyGo)
+- [x] Examples `go/examples/tinygo/temperature/lm75b/complete/complete.go` — Tier-1 + Tier-2 (TinyGo)
+- [x] Examples `go/examples/tinygo/temperature/lm75b/demo/demo.go` — Tier-1 + Tier-3 (TinyGo)
+- [x] Tests `go/tests/temperature/lm75b_test/main.go` — PASS/FAIL/===DONE=== protocol (host)
+- [x] Tests `go/tests/temperature/lm75b_test_tinygo/main.go` — PASS/FAIL/===DONE=== protocol (TinyGo)
+- [x] Unit test `go/periph/chips/temperature/lm75b_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### JVM
 - [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/temperature/LM75BMinimal.java` — Javadoc on every class and public method
