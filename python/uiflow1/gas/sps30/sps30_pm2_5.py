@@ -1,0 +1,1 @@
+getattr(_periph_sps30, 'm', {}).get('pm2_5', 0.0)

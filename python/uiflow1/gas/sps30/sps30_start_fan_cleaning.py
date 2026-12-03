@@ -1,0 +1,1 @@
+_periph_sps30.start_fan_cleaning()

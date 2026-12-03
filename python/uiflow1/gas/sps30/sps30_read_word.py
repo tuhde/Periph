@@ -1,0 +1,1 @@
+int.from_bytes(_periph_sps30.read_word(int(${_pointer})), 'big')

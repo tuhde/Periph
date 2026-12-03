@@ -1,0 +1,451 @@
+{
+  "category": "Sps30",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_SPS30_LANGUAGES = {\n  \"CUSTOM_SPS30_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_SPS30_READ\": {\n    \"en\": \"%1 measure (waits for next sample)\"\n  },\n  \"CUSTOM_SPS30_PM1_0\": {\n    \"en\": \"%1 PM1.0 (ug/m3)\"\n  },\n  \"CUSTOM_SPS30_PM2_5\": {\n    \"en\": \"%1 PM2.5 (ug/m3)\"\n  },\n  \"CUSTOM_SPS30_PM4_0\": {\n    \"en\": \"%1 PM4.0 (ug/m3)\"\n  },\n  \"CUSTOM_SPS30_PM10\": {\n    \"en\": \"%1 PM10 (ug/m3)\"\n  },\n  \"CUSTOM_SPS30_NC0_5\": {\n    \"en\": \"%1 particles < 0.5 um (1/cm3)\"\n  },\n  \"CUSTOM_SPS30_NC1_0\": {\n    \"en\": \"%1 particles < 1.0 um (1/cm3)\"\n  },\n  \"CUSTOM_SPS30_NC2_5\": {\n    \"en\": \"%1 particles < 2.5 um (1/cm3)\"\n  },\n  \"CUSTOM_SPS30_NC4_0\": {\n    \"en\": \"%1 particles < 4.0 um (1/cm3)\"\n  },\n  \"CUSTOM_SPS30_NC10\": {\n    \"en\": \"%1 particles < 10 um (1/cm3)\"\n  },\n  \"CUSTOM_SPS30_TYPICAL_SIZE_UM\": {\n    \"en\": \"%1 typical particle size (um)\"\n  },\n  \"CUSTOM_SPS30_DATA_READY\": {\n    \"en\": \"%1 new data ready\"\n  },\n  \"CUSTOM_SPS30_START\": {\n    \"en\": \"%1 start measurement (fan on)\"\n  },\n  \"CUSTOM_SPS30_STOP\": {\n    \"en\": \"%1 stop measurement (idle)\"\n  },\n  \"CUSTOM_SPS30_SET_CLEANING_INTERVAL\": {\n    \"en\": \"%1 set auto-cleaning interval (permanent) s %2\"\n  },\n  \"CUSTOM_SPS30_GET_CLEANING_INTERVAL\": {\n    \"en\": \"%1 auto-cleaning interval (s)\"\n  },\n  \"CUSTOM_SPS30_START_FAN_CLEANING\": {\n    \"en\": \"%1 fan cleaning (10 s)\"\n  },\n  \"CUSTOM_SPS30_ARTICLE_CODE\": {\n    \"en\": \"%1 article code\"\n  },\n  \"CUSTOM_SPS30_SERIAL_NUMBER\": {\n    \"en\": \"%1 serial number\"\n  },\n  \"CUSTOM_SPS30_RESET\": {\n    \"en\": \"%1 reset (idle)\"\n  },\n  \"CUSTOM_SPS30_READ_WORD\": {\n    \"en\": \"%1 raw read, pointer %2\"\n  },\n  \"CUSTOM_SPS30_WRITE_COMMAND\": {\n    \"en\": \"%1 raw command, pointer %2\"\n  }\n};\n\nconst initType = 'custom_sps30_init';\nBlockly.BlockRegExpList['custom_sps30'] = {\n  regexp: new RegExp(/^custom_sps30_/),\n  code: \"from Sps30 import Sps30\",\n  initBlockType: initType,\n  categoryId: 'custom_sps30',\n}\nBlockly.utils.registerLanguages(CUSTOM_SPS30_LANGUAGES)\n\nBlockly.Msg.CUSTOM_SPS30_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_SPS30 = 'Sps30'\n\nBlockly.utils.getcustom_sps30Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['sps30_0', 'sps30_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_sps30_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_sps30Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'sps30_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Sps30(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.read()\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_pm1_0\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_PM1_0,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_pm1_0\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.pm1_0()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_pm2_5\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_PM2_5,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_pm2_5\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.pm2_5()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_pm4_0\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_PM4_0,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_pm4_0\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.pm4_0()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_pm10\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_PM10,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_pm10\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.pm10()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_nc0_5\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_NC0_5,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_nc0_5\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.nc0_5()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_nc1_0\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_NC1_0,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_nc1_0\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.nc1_0()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_nc2_5\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_NC2_5,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_nc2_5\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.nc2_5()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_nc4_0\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_NC4_0,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_nc4_0\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.nc4_0()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_nc10\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_NC10,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_nc10\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.nc10()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_typical_size_um\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_TYPICAL_SIZE_UM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_typical_size_um\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.typical_size_um()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_start\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_START,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_start\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start()\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_stop\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_STOP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_stop\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.stop()\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_set_cleaning_interval\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_SET_CLEANING_INTERVAL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_set_cleaning_interval\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_cleaning_interval(${seconds})\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_get_cleaning_interval\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_GET_CLEANING_INTERVAL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_get_cleaning_interval\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_cleaning_interval()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_start_fan_cleaning\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_START_FAN_CLEANING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_start_fan_cleaning\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.start_fan_cleaning()\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_article_code\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_ARTICLE_CODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_article_code\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.article_code()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_serial_number\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_SERIAL_NUMBER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_serial_number\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.serial_number()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset()\\n`\n}\n\nBlockly.Blocks[\"custom_sps30_read_word\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_READ_WORD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'pointer'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_read_word\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var pointer = Blockly.Python.valueToCode(block, 'pointer', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_word(${pointer})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_sps30_write_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SPS30_WRITE_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_sps30Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'pointer'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_sps30_write_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var pointer = Blockly.Python.valueToCode(block, 'pointer', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_command(${pointer})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Sps30\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_sps30\">\n<title text=\"Sps30\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_sps30_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">105</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sps30_read\"/><block type=\"custom_sps30_pm1_0\"/><block type=\"custom_sps30_pm2_5\"/><block type=\"custom_sps30_pm4_0\"/><block type=\"custom_sps30_pm10\"/><block type=\"custom_sps30_nc0_5\"/><block type=\"custom_sps30_nc1_0\"/><block type=\"custom_sps30_nc2_5\"/><block type=\"custom_sps30_nc4_0\"/><block type=\"custom_sps30_nc10\"/><block type=\"custom_sps30_typical_size_um\"/><block type=\"custom_sps30_data_ready\"/><block type=\"custom_sps30_start\"/><block type=\"custom_sps30_stop\"/><block type=\"custom_sps30_set_cleaning_interval\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">604800</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sps30_get_cleaning_interval\"/><block type=\"custom_sps30_start_fan_cleaning\"/><block type=\"custom_sps30_article_code\"/><block type=\"custom_sps30_serial_number\"/><block type=\"custom_sps30_reset\"/><block type=\"custom_sps30_read_word\">\n  <value name=\"pointer\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">514</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_sps30_write_command\">\n  <value name=\"pointer\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">260</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_sps30",
+    "block_type": [
+      "custom_sps30___init__",
+      "custom_sps30_read",
+      "custom_sps30_pm1_0",
+      "custom_sps30_pm2_5",
+      "custom_sps30_pm4_0",
+      "custom_sps30_pm10",
+      "custom_sps30_nc0_5",
+      "custom_sps30_nc1_0",
+      "custom_sps30_nc2_5",
+      "custom_sps30_nc4_0",
+      "custom_sps30_nc10",
+      "custom_sps30_typical_size_um",
+      "custom_sps30_data_ready",
+      "custom_sps30_start",
+      "custom_sps30_stop",
+      "custom_sps30_set_cleaning_interval",
+      "custom_sps30_get_cleaning_interval",
+      "custom_sps30_start_fan_cleaning",
+      "custom_sps30_article_code",
+      "custom_sps30_serial_number",
+      "custom_sps30_reset",
+      "custom_sps30_read_word",
+      "custom_sps30_write_command"
+    ]
+  },
+  "data": {
+    "name": "Sps30",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Sps30",
+      "time": "2026-12-03",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.sps30 import SPS30Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "105",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = SPS30Full(connection)\n        self._m = {}",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 measure (waits for next sample)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read_all()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "pm1_0",
+        "note": {},
+        "label": {
+          "en": "%1 PM1.0 (ug/m3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('pm1_0', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('pm1_0', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "pm2_5",
+        "note": {},
+        "label": {
+          "en": "%1 PM2.5 (ug/m3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('pm2_5', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('pm2_5', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "pm4_0",
+        "note": {},
+        "label": {
+          "en": "%1 PM4.0 (ug/m3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('pm4_0', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('pm4_0', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "pm10",
+        "note": {},
+        "label": {
+          "en": "%1 PM10 (ug/m3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('pm10', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('pm10', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "nc0_5",
+        "note": {},
+        "label": {
+          "en": "%1 particles < 0.5 um (1/cm3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('nc0_5', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('nc0_5', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "nc1_0",
+        "note": {},
+        "label": {
+          "en": "%1 particles < 1.0 um (1/cm3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('nc1_0', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('nc1_0', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "nc2_5",
+        "note": {},
+        "label": {
+          "en": "%1 particles < 2.5 um (1/cm3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('nc2_5', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('nc2_5', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "nc4_0",
+        "note": {},
+        "label": {
+          "en": "%1 particles < 4.0 um (1/cm3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('nc4_0', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('nc4_0', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "nc10",
+        "note": {},
+        "label": {
+          "en": "%1 particles < 10 um (1/cm3)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('nc10', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('nc10', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "typical_size_um",
+        "note": {},
+        "label": {
+          "en": "%1 typical particle size (um)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m.get('typical_size_um', 0.0)",
+        "ast_return": {
+          "code": "self._m.get('typical_size_um', 0.0)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 new data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start",
+        "note": {},
+        "label": {
+          "en": "%1 start measurement (fan on)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "stop",
+        "note": {},
+        "label": {
+          "en": "%1 stop measurement (idle)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.stop()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_cleaning_interval",
+        "note": {},
+        "label": {
+          "en": "%1 set auto-cleaning interval (permanent) s %2"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "int",
+            "default": "604800",
+            "note": {},
+            "field": "number",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_cleaning_interval(seconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_cleaning_interval",
+        "note": {},
+        "label": {
+          "en": "%1 auto-cleaning interval (s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_cleaning_interval()",
+        "ast_return": {
+          "code": "self._driver.get_cleaning_interval()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "start_fan_cleaning",
+        "note": {},
+        "label": {
+          "en": "%1 fan cleaning (10 s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.start_fan_cleaning()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "article_code",
+        "note": {},
+        "label": {
+          "en": "%1 article code"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.article_code()",
+        "ast_return": {
+          "code": "self._driver.article_code()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "serial_number",
+        "note": {},
+        "label": {
+          "en": "%1 serial number"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.serial_number()",
+        "ast_return": {
+          "code": "self._driver.serial_number()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset",
+        "note": {},
+        "label": {
+          "en": "%1 reset (idle)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_word",
+        "note": {},
+        "label": {
+          "en": "%1 raw read, pointer %2"
+        },
+        "params": [
+          {
+            "name": "pointer",
+            "type": "int",
+            "default": "514",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        return int.from_bytes(self._driver.read_word(pointer), 'big')",
+        "ast_return": {
+          "code": "int.from_bytes(self._driver.read_word(pointer), 'big')",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_command",
+        "note": {},
+        "label": {
+          "en": "%1 raw command, pointer %2"
+        },
+        "params": [
+          {
+            "name": "pointer",
+            "type": "int",
+            "default": "260",
+            "note": {},
+            "field": "number",
+            "max": "65535",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_command(pointer)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "sps30"
+  },
+  "pyCode": "\"\"\"\nfile     Sps30\ntime     2026-12-03\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gas.sps30 import SPS30Full\n\n\nclass Sps30:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 105):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '105'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = SPS30Full(connection)\n        self._m = {}\n\n    def read(self):\n        \"\"\"\n        label:\n            en: '%1 measure (waits for next sample)'\n        \"\"\"\n        self._m = self._driver.read_all()\n\n    def pm1_0(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 PM1.0 (ug/m3)'\n        \"\"\"\n        return self._m.get('pm1_0', 0.0)\n\n    def pm2_5(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 PM2.5 (ug/m3)'\n        \"\"\"\n        return self._m.get('pm2_5', 0.0)\n\n    def pm4_0(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 PM4.0 (ug/m3)'\n        \"\"\"\n        return self._m.get('pm4_0', 0.0)\n\n    def pm10(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 PM10 (ug/m3)'\n        \"\"\"\n        return self._m.get('pm10', 0.0)\n\n    def nc0_5(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 particles < 0.5 um (1/cm3)'\n        \"\"\"\n        return self._m.get('nc0_5', 0.0)\n\n    def nc1_0(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 particles < 1.0 um (1/cm3)'\n        \"\"\"\n        return self._m.get('nc1_0', 0.0)\n\n    def nc2_5(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 particles < 2.5 um (1/cm3)'\n        \"\"\"\n        return self._m.get('nc2_5', 0.0)\n\n    def nc4_0(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 particles < 4.0 um (1/cm3)'\n        \"\"\"\n        return self._m.get('nc4_0', 0.0)\n\n    def nc10(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 particles < 10 um (1/cm3)'\n        \"\"\"\n        return self._m.get('nc10', 0.0)\n\n    def typical_size_um(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 typical particle size (um)'\n        \"\"\"\n        return self._m.get('typical_size_um', 0.0)\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 new data ready'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def start(self):\n        \"\"\"\n        label:\n            en: '%1 start measurement (fan on)'\n        \"\"\"\n        self._driver.start()\n\n    def stop(self):\n        \"\"\"\n        label:\n            en: '%1 stop measurement (idle)'\n        \"\"\"\n        self._driver.stop()\n\n    def set_cleaning_interval(self, seconds: int):\n        \"\"\"\n        label:\n            en: '%1 set auto-cleaning interval (permanent) s %2'\n        params:\n            seconds:\n                name: seconds\n                type: int\n                default: '604800'\n                field: number\n                min: '0'\n        \"\"\"\n        self._driver.set_cleaning_interval(seconds)\n\n    def get_cleaning_interval(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 auto-cleaning interval (s)'\n        \"\"\"\n        return self._driver.get_cleaning_interval()\n\n    def start_fan_cleaning(self):\n        \"\"\"\n        label:\n            en: '%1 fan cleaning (10 s)'\n        \"\"\"\n        self._driver.start_fan_cleaning()\n\n    def article_code(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 article code'\n        \"\"\"\n        return self._driver.article_code()\n\n    def serial_number(self) -> str:\n        \"\"\"\n        label:\n            en: '%1 serial number'\n        \"\"\"\n        return self._driver.serial_number()\n\n    def reset(self):\n        \"\"\"\n        label:\n            en: '%1 reset (idle)'\n        \"\"\"\n        self._driver.reset()\n\n    def read_word(self, pointer: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 raw read, pointer %2'\n        params:\n            pointer:\n                name: pointer\n                type: int\n                default: '514'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        return int.from_bytes(self._driver.read_word(pointer), 'big')\n\n    def write_command(self, pointer: int):\n        \"\"\"\n        label:\n            en: '%1 raw command, pointer %2'\n        params:\n            pointer:\n                name: pointer\n                type: int\n                default: '260'\n                field: number\n                max: '65535'\n                min: '0'\n        \"\"\"\n        self._driver.write_command(pointer)\n",
+  "version": "alpha2"
+}

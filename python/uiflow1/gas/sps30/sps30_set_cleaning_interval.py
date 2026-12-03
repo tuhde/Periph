@@ -1,0 +1,1 @@
+_periph_sps30.set_cleaning_interval(int(${_seconds}))

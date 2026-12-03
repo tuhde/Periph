@@ -1,0 +1,264 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "sps30_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SPS30",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sps30_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 measure (waits for next sample)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_pm1_0",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 PM1.0 (ug/m3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_pm2_5",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 PM2.5 (ug/m3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_pm4_0",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 PM4.0 (ug/m3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_pm10",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 PM10 (ug/m3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_nc0_5",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 particles < 0.5 um (1/cm3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_nc1_0",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 particles < 1.0 um (1/cm3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_nc2_5",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 particles < 2.5 um (1/cm3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_nc4_0",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 particles < 4.0 um (1/cm3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_nc10",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 particles < 10 um (1/cm3)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_typical_size_um",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 typical particle size (um)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 new data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_start",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 start measurement (fan on)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_stop",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 stop measurement (idle)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_set_cleaning_interval",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 set auto-cleaning interval (permanent) s",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sps30_get_cleaning_interval",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 auto-cleaning interval (s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_start_fan_cleaning",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 fan cleaning (10 s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_article_code",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 article code",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_serial_number",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 serial number",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 reset (idle)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sps30_read_word",
+      "type": "value",
+      "params": [
+        {
+          "name": "SPS30 raw read, pointer",
+          "type": "label"
+        },
+        {
+          "name": "_pointer",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sps30_write_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SPS30 raw command, pointer",
+          "type": "label"
+        },
+        {
+          "name": "_pointer",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

@@ -2963,7 +2963,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "sps30",
       "datasheet": "datasheets/gas/sps30.pdf"
     },
     {

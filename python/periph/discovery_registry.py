@@ -579,7 +579,7 @@ CHIPS = (
     {"id": "sgp30", "driver": "sgp30", "write_sensitive": True, "aliased": False,
      "addresses": (0x58,),
      "probe": None},
-    {"id": "sps30", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "sps30", "driver": "sps30", "write_sensitive": True, "aliased": False,
      "addresses": (0x69,),
      "probe": None},
     {"id": "mlx90632", "driver": None, "write_sensitive": False, "aliased": False,

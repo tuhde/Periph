@@ -113,6 +113,7 @@ uiflow2/
 | [PCA9536](io_expander/pca9536/) | io_expander | init, `set_pin_mode`, `write_pin`, `read_pin`, `read_port`, `write_port`, `configure_polarity`, `set_direction`, `get_direction`, `poll_changes`, `reset` |
 | [Sgp30](gas/sgp30/) | gas | init, `read`, `co2eq`, `tvoc`, `read_co2eq`, `read_tvoc`, `read_raw`, `h2`, `ethanol`, `get_baseline`, `baseline_co2eq`, `baseline_tvoc`, `set_baseline`, `set_humidity`, `set_humidity_from_rh`, `init_air_quality`, `self_test`, `feature_set`, `serial_id`, `soft_reset`, `read_word`, `write_command` |
 | [Sgp40](gas/sgp40/) | gas | init, `read`, `voc_raw`, `voc_index`, `read_raw`, `read_voc_index`, `set_compensation`, `default_compensation`, `reset_algorithm`, `self_test`, `heater_off`, `serial_number`, `soft_reset`, `read_word`, `write_command` |
+| [Sps30](gas/sps30/) | gas | init, `read`, `pm1_0`, `pm2_5`, `pm4_0`, `pm10`, `nc0_5`, `nc1_0`, `nc2_5`, `nc4_0`, `nc10`, `typical_size_um`, `data_ready`, `start`, `stop`, `set_cleaning_interval`, `get_cleaning_interval`, `start_fan_cleaning`, `article_code`, `serial_number`, `reset`, `read_word`, `write_command` |
 
 ## Using these blocks
 

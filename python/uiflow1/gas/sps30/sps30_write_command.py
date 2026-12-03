@@ -1,0 +1,1 @@
+_periph_sps30.write_command(int(${_pointer}))
