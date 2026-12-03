@@ -165,6 +165,7 @@ ENS160Full	KEYWORD1
 ENS160Minimal	KEYWORD1
 ES8311Full	KEYWORD1
 ES8311Minimal	KEYWORD1
+Error	KEYWORD1
 FXOS8700Full	KEYWORD1
 FXOS8700Minimal	KEYWORD1
 Fault	KEYWORD1
@@ -313,6 +314,8 @@ MCP9808Full	KEYWORD1
 MCP9808Minimal	KEYWORD1
 MFRC522Full	KEYWORD1
 MFRC522Minimal	KEYWORD1
+MLX90614Full	KEYWORD1
+MLX90614Minimal	KEYWORD1
 MMA8451QFull	KEYWORD1
 MMA8451QMinimal	KEYWORD1
 MPL115A2Full	KEYWORD1
@@ -995,6 +998,7 @@ generate_random_id	KEYWORD2
 gesture_available	KEYWORD2
 gesture_fifo_level	KEYWORD2
 getAccelOffset	KEYWORD2
+getAddress	KEYWORD2
 getAgingOffset	KEYWORD2
 getAlarm	KEYWORD2
 getAlarm1	KEYWORD2
@@ -1010,6 +1014,7 @@ getCriticalLimit	KEYWORD2
 getDataRate	KEYWORD2
 getDate	KEYWORD2
 getDatetime	KEYWORD2
+getEmissivity	KEYWORD2
 getGain	KEYWORD2
 getHighLimit	KEYWORD2
 getHysteresis	KEYWORD2
@@ -1025,6 +1030,7 @@ getPixel	KEYWORD2
 getPosition	KEYWORD2
 getPsThresholds	KEYWORD2
 getRail	KEYWORD2
+getRange	KEYWORD2
 getRatio	KEYWORD2
 getReference	KEYWORD2
 getResistance	KEYWORD2
@@ -1387,6 +1393,7 @@ readAcceleration	KEYWORD2
 readAccelerationRaw	KEYWORD2
 readAll	KEYWORD2
 readAls	KEYWORD2
+readAmbientTemperature	KEYWORD2
 readBlue	KEYWORD2
 readChannels	KEYWORD2
 readClickSource	KEYWORD2
@@ -1403,6 +1410,7 @@ readDiag	KEYWORD2
 readDifferential	KEYWORD2
 readDifferentialRaw	KEYWORD2
 readEemem	KEYWORD2
+readEeprom	KEYWORD2
 readEepromScratch	KEYWORD2
 readEncoderLatch	KEYWORD2
 readEncoderPosition	KEYWORD2
@@ -1434,6 +1442,8 @@ readMagnetic	KEYWORD2
 readMagneticRaw	KEYWORD2
 readMeasurement	KEYWORD2
 readMotionSource	KEYWORD2
+readObject2Temperature	KEYWORD2
+readObjectTemperature	KEYWORD2
 readOffset	KEYWORD2
 readOrientation	KEYWORD2
 readOtp	KEYWORD2
@@ -1448,6 +1458,7 @@ readRam	KEYWORD2
 readRampStatus	KEYWORD2
 readRaw	KEYWORD2
 readRawAccel	KEYWORD2
+readRawIr	KEYWORD2
 readRawMag	KEYWORD2
 readRed	KEYWORD2
 readRegister	KEYWORD2
@@ -1776,6 +1787,7 @@ setDriveTime	KEYWORD2
 setDriverProtection	KEYWORD2
 setDuty	KEYWORD2
 setEmergencyStop	KEYWORD2
+setEmissivity	KEYWORD2
 setEncoderConstant	KEYWORD2
 setEncoderDeviation	KEYWORD2
 setEncoderPosition	KEYWORD2
@@ -1788,6 +1800,7 @@ setFeedback	KEYWORD2
 setFifo	KEYWORD2
 setFifoGate	KEYWORD2
 setFifoTrigger	KEYWORD2
+setFilters	KEYWORD2
 setFrameRate	KEYWORD2
 setFreeFall	KEYWORD2
 setFreefallMotion	KEYWORD2
@@ -2472,6 +2485,7 @@ write	KEYWORD2
 writeConfig	KEYWORD2
 writeDataBuffer	KEYWORD2
 writeEemem	KEYWORD2
+writeEeprom	KEYWORD2
 writeEepromScratch	KEYWORD2
 writeMicrostepTable	KEYWORD2
 writeRam	KEYWORD2
@@ -3028,7 +3042,10 @@ FLAG_AD2F	LITERAL1
 FLAG_BORF	LITERAL1
 FLAG_COMP	LITERAL1
 FLAG_CTF	LITERAL1
+FLAG_EEBUSY	LITERAL1
+FLAG_EE_DEAD	LITERAL1
 FLAG_HIGH	LITERAL1
+FLAG_INIT	LITERAL1
 FLAG_LOW	LITERAL1
 FLAG_LPFF	LITERAL1
 FLAG_MIN	LITERAL1

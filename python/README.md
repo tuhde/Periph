@@ -156,6 +156,7 @@ Each chip exposes two classes:
 | MCP7940N | RTC | Real-time clock |
 | MCP9808 | Temperature sensor | ±0.5°C maximum accuracy digital temperature sensor |
 | MFRC522 | RFID/NFC | 13.56 MHz RFID/NFC reader |
+| MLX90614 | Temperature sensor | IR thermometer |
 | MMA8451Q | Accelerometer | 3-axis accelerometer |
 | MPL115A2 | Pressure sensor | Miniature I2C digital barometer (50-115 kPa) |
 | MPL3115A2 | Pressure sensor | I²C barometric pressure / altitude / temperature sensor |

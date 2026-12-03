@@ -1,0 +1,83 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('mlx90614-device', {
+        category: 'config',
+        defaults: {
+            name:       { value: '' },
+            bus:        { value: '1', required: true, validate: RED.validators.number() },
+            address:    { value: '0x5A' },
+            emissivity: { value: '1.0', validate: function(v) { const n = parseFloat(v); return n >= 0.1 && n <= 1.0; } }
+        },
+        label: function() {
+            return this.name || ('MLX90614 @ ' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="mlx90614-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="MLX90614">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N, 100 kHz max)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-map-marker"></i> I²C address</label>
+        <input type="text" id="node-config-input-address" placeholder="0x5A" style="width:80px"> &nbsp;(factory default 0x5A)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-emissivity"><i class="fa fa-sun-o"></i> Emissivity</label>
+        <input type="number" id="node-config-input-emissivity" min="0.1" max="1.0" step="0.01" style="width:80px"> &nbsp;(0.1–1.0)
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('mlx90614', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'mlx90614-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-thermometer-half',
+        label:   function() { return this.name || 'MLX90614'; },
+        paletteLabel: 'MLX90614'
+    });
+</script>
+
+<script type="text/html" data-template-name="mlx90614">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="MLX90614">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mlx90614">
+    <p>Reads the object and ambient temperature from an MLX90614 infra-red thermometer over SMBus (I²C with PEC).</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers one read.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.object <span class="property-type">number</span></dt>
+        <dd>Object temperature of IR zone 1 in °C (0.02 °C resolution).</dd>
+        <dt>payload.ambient <span class="property-type">number</span></dt>
+        <dd>Ambient (die) temperature in °C.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number (run it at 100 kHz or less) and the slave address (factory default <code>0x5A</code>). The <b>emissivity</b> (0.1–1.0) is stored in the chip's EEPROM: the node writes it once at deploy when it differs from the stored value, and the new value takes effect after the next power cycle.</p>
+</script>

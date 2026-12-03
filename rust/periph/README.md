@@ -150,6 +150,7 @@ Each chip exposes two structs:
 | MCP7940N | RTC | Battery-backed I²C real-time clock/calendar with SRAM (Microchip). |
 | MCP9808 | Temperature sensor | ±0.5°C maximum accuracy digital temperature sensor (Microchip). |
 | MFRC522 | RFID/NFC | 13.56 MHz contactless reader/writer (NXP). |
+| MLX90614 | Temperature sensor | Infra-red thermometer (Melexis). |
 | MMA8451Q | Accelerometer | 3-axis MEMS accelerometer (NXP / Freescale). |
 | MPL115A2 | Pressure sensor | Miniature I²C digital barometer, 50–115 kPa (NXP Semiconductors). |
 | MPL3115A2 | Pressure sensor | Barometric pressure, altitude and temperature sensor (NXP). |
