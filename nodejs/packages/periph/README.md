@@ -161,6 +161,7 @@ Each chip exposes two classes:
 | PCF85063A | RTC | `periph/src/chips/rtc/pcf85063a` |
 | PCF8523 | RTC | `periph/src/chips/rtc/pcf8523` |
 | PCF8563 | RTC | `periph/src/chips/rtc/pcf8563` |
+| PCF8566 | Display driver | `periph/src/chips/display/pcf8566` |
 | PCF8573 | RTC | `periph/src/chips/rtc/pcf8573` |
 | PCF8574 | IO expander | `periph/src/chips/io_expander/pcf8574` |
 | PCF8575 | IO expander | `periph/src/chips/io_expander/pcf8575` |
