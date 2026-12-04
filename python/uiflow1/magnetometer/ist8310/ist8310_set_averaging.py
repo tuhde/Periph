@@ -1,0 +1,1 @@
+_periph_ist8310.set_averaging(int(${_xz_samples}), int(${_y_samples}))

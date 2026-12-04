@@ -1,0 +1,1 @@
+_periph_ist8310.heading(float(${_declination_deg}))
