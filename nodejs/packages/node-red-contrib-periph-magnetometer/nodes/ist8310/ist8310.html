@@ -1,0 +1,86 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('ist8310-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            bus:         { value: '1', required: true, validate: RED.validators.number() },
+            address:     { value: '0E', required: true },
+            declination: { value: '0', validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('IST8310 @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="ist8310-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="IST8310">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">Address (hex)</label>
+        <input type="text" id="node-config-input-address" placeholder="0E" style="width:80px"> &nbsp;0C–0F (CAD0/CAD1; floating = 0E)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-declination">Declination (°)</label>
+        <input type="number" id="node-config-input-declination" step="0.1" style="width:80px"> &nbsp;added to the heading
+    </div>
+</script>
+
+<!-- Read node: trigger → measurement -->
+<script type="text/javascript">
+    RED.nodes.registerType('ist8310', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'ist8310-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-magnet',
+        label:   function() { return this.name || 'IST8310'; },
+        paletteLabel: 'IST8310'
+    });
+</script>
+
+<script type="text/html" data-template-name="ist8310">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="IST8310">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ist8310">
+    <p>Reads the magnetic field from an IST8310 3-axis AMR magnetometer over I²C.</p>
+    <p>Any input message starts a single measurement (16-sample averaging, DRDY polled with a
+    50 ms timeout). The device is configured via an <b>ist8310-device</b> config node.</p>
+
+    <h3>Output</h3>
+    <dl class="message-properties">
+        <dt>payload.x <span class="property-type">number</span></dt>
+        <dd>X-axis field in µT (3.3 LSB/µT, ±1600 µT).</dd>
+        <dt>payload.y <span class="property-type">number</span></dt>
+        <dd>Y-axis field in µT.</dd>
+        <dt>payload.z <span class="property-type">number</span></dt>
+        <dd>Z-axis field in µT (±2500 µT).</dd>
+        <dt>payload.heading <span class="property-type">number</span></dt>
+        <dd>Compass heading in degrees (0–360) from X/Y with the sensor plane level, plus the configured declination.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number, the address <code>0x0C</code>–<code>0x0F</code> (pins CAD0/CAD1;
+    floating pins select <code>0x0E</code>) and the magnetic declination in degrees.</p>
+    <p>A measurement that does not complete within 50 ms raises an error instead of sending a
+    message.</p>
+</script>
