@@ -1,0 +1,1 @@
+_periph_mag3110.calibrate_offsets(int(${_samples}))

@@ -1,0 +1,1 @@
+_periph_mag3110.set_offsets(int(${_x}), int(${_y}), int(${_z}))

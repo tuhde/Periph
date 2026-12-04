@@ -143,6 +143,7 @@ Each chip exposes two classes:
 | LPS33HW | Pressure sensor | Water-resistant MEMS absolute pressure sensor |
 | LSM303 | Accelerometer | Acceleration and magnetic field. |
 | LTC4151 | Power monitor | 7–80 V high-side current and voltage monitor |
+| MAG3110 | Magnetometer | 3-axis magnetometer, the field in µT with one call. |
 | MAX17048 | Power monitor | / MAX17049 lithium fuel gauge (ModelGauge) |
 | MAX31341 | RTC | Real-time clock |
 | MAX44009 | Light sensor | Ambient light sensor |

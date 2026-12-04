@@ -1,0 +1,1 @@
+_periph_mag3110.poll_interrupt()

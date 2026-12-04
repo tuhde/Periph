@@ -1,0 +1,1 @@
+_periph_mag3110.set_raw_mode(bool(int(${_raw})))
