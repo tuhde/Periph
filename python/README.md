@@ -160,6 +160,7 @@ Each chip exposes two classes:
 | MFRC522 | RFID/NFC | 13.56 MHz RFID/NFC reader |
 | MLX90614 | Temperature sensor | IR thermometer |
 | MLX90632 | Temperature sensor | Object and ambient temperature with one call. |
+| MLX90640 | Temperature sensor | A complete 24 × 32 thermal image with one call. |
 | MMA8451Q | Accelerometer | 3-axis accelerometer |
 | MPL115A2 | Pressure sensor | Miniature I2C digital barometer (50-115 kPa) |
 | MPL3115A2 | Pressure sensor | I²C barometric pressure / altitude / temperature sensor |

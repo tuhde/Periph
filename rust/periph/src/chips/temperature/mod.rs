@@ -21,3 +21,5 @@ pub use mlx90614::{
 };
 pub mod mlx90632;
 pub use mlx90632::{Mlx90632Minimal, Mlx90632Full, Mlx90632Error, Mlx90632Mode, MLX90632_I2C_ADDRESS};
+pub mod mlx90640;
+pub use mlx90640::{Mlx90640Minimal, Mlx90640Full, Mlx90640Error, Mlx90640SubpageMode, MLX90640_I2C_ADDRESS, MLX90640_PIXELS, MLX90640_RAM_WORDS};

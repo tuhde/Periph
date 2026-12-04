@@ -1,0 +1,561 @@
+{
+  "category": "Mlx90640",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_MLX90640_LANGUAGES = {\n  \"CUSTOM_MLX90640_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_MLX90640_READ_FRAME\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_READ_AMBIENT\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_READ_SUBPAGE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_READ_PIXEL\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_READ_RAW\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_DATA_READY\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_CLEAR_DATA_READY\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_REFRESH_RATE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_GET_REFRESH_RATE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_RESOLUTION\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_GET_RESOLUTION\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_CHESS_MODE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_SUBPAGE_MODE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_EMISSIVITY\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_GET_EMISSIVITY\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_REFLECTED_TEMPERATURE\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_STEP_MEASUREMENT\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_BAD_PIXELS\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_CORRECT_BAD_PIXELS\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_SET_I2C_ADDRESS\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_READ_REGISTER\": {\n    \"en\": \"{label}\"\n  },\n  \"CUSTOM_MLX90640_WRITE_REGISTER\": {\n    \"en\": \"{label}\"\n  }\n};\n\nconst initType = 'custom_mlx90640_init';\nBlockly.BlockRegExpList['custom_mlx90640'] = {\n  regexp: new RegExp(/^custom_mlx90640_/),\n  code: \"from Mlx90640 import Mlx90640\",\n  initBlockType: initType,\n  categoryId: 'custom_mlx90640',\n}\nBlockly.utils.registerLanguages(CUSTOM_MLX90640_LANGUAGES)\n\nBlockly.Msg.CUSTOM_MLX90640_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_MLX90640 = 'Mlx90640'\n\nBlockly.utils.getcustom_mlx90640Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['mlx90640_0', 'mlx90640_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_mlx90640_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_mlx90640Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'mlx90640_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Mlx90640(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_frame\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_FRAME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_frame\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_frame()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_ambient\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_AMBIENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_ambient\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_ambient()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_subpage\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_SUBPAGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_subpage\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_subpage()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n        {\n          'type': 'input_value',\n          'name': 'column'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  var column = Blockly.Python.valueToCode(block, 'column', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_pixel(${row}, ${column})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_clear_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_CLEAR_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_clear_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_data_ready()\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_refresh_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_REFRESH_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hertz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_refresh_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hertz = Blockly.Python.valueToCode(block, 'hertz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_refresh_rate(${hertz})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_get_refresh_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_GET_REFRESH_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_get_refresh_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_refresh_rate()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_resolution\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_RESOLUTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'bits'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_resolution\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bits = Blockly.Python.valueToCode(block, 'bits', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_resolution(${bits})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_get_resolution\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_GET_RESOLUTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_get_resolution\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_resolution()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_chess_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_CHESS_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'chess'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_chess_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var chess = Blockly.Python.valueToCode(block, 'chess', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_chess_mode(${chess})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_subpage_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_SUBPAGE_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_subpage_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_subpage_mode(${mode})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_emissivity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_EMISSIVITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'epsilon'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_emissivity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var epsilon = Blockly.Python.valueToCode(block, 'epsilon', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_emissivity(${epsilon})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_get_emissivity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_GET_EMISSIVITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_get_emissivity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_emissivity()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_reflected_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_REFLECTED_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'auto'\n        },\n        {\n          'type': 'input_value',\n          'name': 'celsius'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_reflected_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var auto = Blockly.Python.valueToCode(block, 'auto', Blockly.Python.ORDER_FUNCTION_CALL);\n  var celsius = Blockly.Python.valueToCode(block, 'celsius', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_reflected_temperature(${auto}, ${celsius})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_step_measurement\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_STEP_MEASUREMENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_step_measurement\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.step_measurement()\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_bad_pixels\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_BAD_PIXELS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_bad_pixels\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.bad_pixels()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_correct_bad_pixels\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_CORRECT_BAD_PIXELS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_correct_bad_pixels\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.correct_bad_pixels(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_set_i2c_address\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_SET_I2C_ADDRESS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_set_i2c_address\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_i2c_address(${address})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90640_read_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_READ_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_read_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_register(${address})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90640_write_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90640_WRITE_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90640Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90640_write_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_register(${address}, ${value})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Mlx90640\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_mlx90640\">\n<title text=\"Mlx90640\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_mlx90640_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">51</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_read_frame\"/><block type=\"custom_mlx90640_read_ambient\"/><block type=\"custom_mlx90640_read_subpage\"/><block type=\"custom_mlx90640_read_pixel\">\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">12</field>\n    </shadow>\n  </value>\n  <value name=\"column\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_read_raw\"/><block type=\"custom_mlx90640_data_ready\"/><block type=\"custom_mlx90640_clear_data_ready\"/><block type=\"custom_mlx90640_set_refresh_rate\">\n  <value name=\"hertz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_get_refresh_rate\"/><block type=\"custom_mlx90640_set_resolution\">\n  <value name=\"bits\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">18</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_get_resolution\"/><block type=\"custom_mlx90640_set_chess_mode\">\n  <value name=\"chess\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_set_subpage_mode\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_set_emissivity\">\n  <value name=\"epsilon\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_get_emissivity\"/><block type=\"custom_mlx90640_set_reflected_temperature\">\n  <value name=\"auto\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"celsius\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_step_measurement\"/><block type=\"custom_mlx90640_bad_pixels\"/><block type=\"custom_mlx90640_correct_bad_pixels\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_set_i2c_address\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">51</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_read_register\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">32781</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90640_write_register\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">32781</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_mlx90640",
+    "block_type": [
+      "custom_mlx90640___init__",
+      "custom_mlx90640_read_frame",
+      "custom_mlx90640_read_ambient",
+      "custom_mlx90640_read_subpage",
+      "custom_mlx90640_read_pixel",
+      "custom_mlx90640_read_raw",
+      "custom_mlx90640_data_ready",
+      "custom_mlx90640_clear_data_ready",
+      "custom_mlx90640_set_refresh_rate",
+      "custom_mlx90640_get_refresh_rate",
+      "custom_mlx90640_set_resolution",
+      "custom_mlx90640_get_resolution",
+      "custom_mlx90640_set_chess_mode",
+      "custom_mlx90640_set_subpage_mode",
+      "custom_mlx90640_set_emissivity",
+      "custom_mlx90640_get_emissivity",
+      "custom_mlx90640_set_reflected_temperature",
+      "custom_mlx90640_step_measurement",
+      "custom_mlx90640_bad_pixels",
+      "custom_mlx90640_correct_bad_pixels",
+      "custom_mlx90640_set_i2c_address",
+      "custom_mlx90640_read_register",
+      "custom_mlx90640_write_register"
+    ]
+  },
+  "data": {
+    "name": "Mlx90640",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Mlx90640",
+      "time": "2026-12-04",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.mlx90640 import MLX90640Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "51",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "127"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus, freq=400_000, reg_bytes=2)\n        self._driver = MLX90640Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_frame",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_frame()",
+        "ast_return": {
+          "code": "self._driver.read_frame()",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_ambient",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_ambient()",
+        "ast_return": {
+          "code": "self._driver.read_ambient()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_subpage",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_subpage()",
+        "ast_return": {
+          "code": "self._driver.read_subpage()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_pixel",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "row",
+            "type": "int",
+            "default": "12",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "23"
+          },
+          {
+            "name": "column",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "31"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_pixel(row, column)",
+        "ast_return": {
+          "code": "self._driver.read_pixel(row, column)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_data_ready",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_data_ready()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_refresh_rate",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "hertz",
+            "type": "float",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "min": "0.5",
+            "max": "64"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_refresh_rate(hertz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_refresh_rate",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_refresh_rate()",
+        "ast_return": {
+          "code": "self._driver.get_refresh_rate()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_resolution",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "bits",
+            "type": "int",
+            "default": "18",
+            "note": {},
+            "field": "number",
+            "min": "16",
+            "max": "19"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_resolution(bits)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_resolution",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_resolution()",
+        "ast_return": {
+          "code": "self._driver.get_resolution()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_chess_mode",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "chess",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_chess_mode(bool(chess))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_subpage_mode",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "2"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_subpage_mode(('alternate', 'subpage0', 'subpage1')[mode])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_emissivity",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "epsilon",
+            "type": "float",
+            "default": "1.0",
+            "note": {},
+            "field": "number",
+            "min": "0.1",
+            "max": "1.0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_emissivity(epsilon)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_emissivity",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_emissivity()",
+        "ast_return": {
+          "code": "self._driver.get_emissivity()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_reflected_temperature",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "auto",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "celsius",
+            "type": "float",
+            "default": "20",
+            "note": {},
+            "field": "number",
+            "min": "-40",
+            "max": "300"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_reflected_temperature(None if auto else celsius)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "step_measurement",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.step_measurement()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "bad_pixels",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.bad_pixels()",
+        "ast_return": {
+          "code": "self._driver.bad_pixels()",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "correct_bad_pixels",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.correct_bad_pixels(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_i2c_address",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "51",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "127"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_i2c_address(address, allow_eeprom_write=True)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_register",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "32781",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_register(address)",
+        "ast_return": {
+          "code": "self._driver.read_register(address)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_register",
+        "note": {},
+        "label": {
+          "en": "{label}"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "32781",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_register(address, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "mlx90640"
+  },
+  "pyCode": "\"\"\"\nfile     Mlx90640\ntime     2026-12-04\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.mlx90640 import MLX90640Full\n\n\nclass Mlx90640:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 51):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '51'\n                field: number\n                min: '1'\n                max: '127'\n        \"\"\"\n        connection = I2CConnection(address, bus=bus, freq=400_000, reg_bytes=2)\n        self._driver = MLX90640Full(connection)\n\n    def read_frame(self) -> list:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.read_frame()\n\n    def read_ambient(self) -> float:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.read_ambient()\n\n    def read_subpage(self) -> tuple:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.read_subpage()\n\n    def read_pixel(self, row: int, column: int) -> float:\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            row:\n                name: row\n                type: int\n                default: '12'\n                field: number\n                min: '0'\n                max: '23'\n            column:\n                name: column\n                type: int\n                default: '16'\n                field: number\n                min: '0'\n                max: '31'\n        \"\"\"\n        return self._driver.read_pixel(row, column)\n\n    def read_raw(self) -> list:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def clear_data_ready(self):\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        self._driver.clear_data_ready()\n\n    def set_refresh_rate(self, hertz: float):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            hertz:\n                name: hertz\n                type: float\n                default: '2'\n                field: number\n                min: '0.5'\n                max: '64'\n        \"\"\"\n        self._driver.set_refresh_rate(hertz)\n\n    def get_refresh_rate(self) -> float:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.get_refresh_rate()\n\n    def set_resolution(self, bits: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            bits:\n                name: bits\n                type: int\n                default: '18'\n                field: number\n                min: '16'\n                max: '19'\n        \"\"\"\n        self._driver.set_resolution(bits)\n\n    def get_resolution(self) -> int:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.get_resolution()\n\n    def set_chess_mode(self, chess: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            chess:\n                name: chess\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_chess_mode(bool(chess))\n\n    def set_subpage_mode(self, mode: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '2'\n        \"\"\"\n        self._driver.set_subpage_mode(('alternate', 'subpage0', 'subpage1')[mode])\n\n    def set_emissivity(self, epsilon: float):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            epsilon:\n                name: epsilon\n                type: float\n                default: '1.0'\n                field: number\n                min: '0.1'\n                max: '1.0'\n        \"\"\"\n        self._driver.set_emissivity(epsilon)\n\n    def get_emissivity(self) -> float:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.get_emissivity()\n\n    def set_reflected_temperature(self, auto: int, celsius: float):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            auto:\n                name: auto\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n            celsius:\n                name: celsius\n                type: float\n                default: '20'\n                field: number\n                min: '-40'\n                max: '300'\n        \"\"\"\n        self._driver.set_reflected_temperature(None if auto else celsius)\n\n    def step_measurement(self):\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        self._driver.step_measurement()\n\n    def bad_pixels(self) -> list:\n        \"\"\"\n        label:\n            en: '{label}'\n        \"\"\"\n        return self._driver.bad_pixels()\n\n    def correct_bad_pixels(self, on: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.correct_bad_pixels(bool(on))\n\n    def set_i2c_address(self, address: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            address:\n                name: address\n                type: int\n                default: '51'\n                field: number\n                min: '1'\n                max: '127'\n        \"\"\"\n        self._driver.set_i2c_address(address, allow_eeprom_write=True)\n\n    def read_register(self, address: int) -> int:\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            address:\n                name: address\n                type: int\n                default: '32781'\n                field: number\n                min: '0'\n                max: '65535'\n        \"\"\"\n        return self._driver.read_register(address)\n\n    def write_register(self, address: int, value: int):\n        \"\"\"\n        label:\n            en: '{label}'\n        params:\n            address:\n                name: address\n                type: int\n                default: '32781'\n                field: number\n                min: '0'\n                max: '65535'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '65535'\n        \"\"\"\n        self._driver.write_register(address, value)\n",
+  "version": "alpha2"
+}

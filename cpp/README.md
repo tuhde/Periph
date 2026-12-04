@@ -152,6 +152,7 @@ Each chip exposes two classes:
 | MFRC522 | RFID/NFC | `chips/rfid/MFRC522.h` |
 | MLX90614 | Temperature sensor | `chips/temperature/MLX90614.h` |
 | Mlx90632 | Temperature sensor | `chips/temperature/Mlx90632.h` |
+| Mlx90640 | Temperature sensor | `chips/temperature/Mlx90640.h` |
 | MMA8451Q | Accelerometer | `chips/accelerometer/MMA8451Q.h` |
 | MPL115A2 | Pressure sensor | `chips/pressure/MPL115A2.h` |
 | Mpl3115a2 | Pressure sensor | `chips/pressure/Mpl3115a2.h` |
