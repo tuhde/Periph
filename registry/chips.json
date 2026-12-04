@@ -1368,7 +1368,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "ist8310",
       "datasheet": "datasheets/magnetometer/ist8310.pdf"
     },
     {
