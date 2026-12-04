@@ -137,6 +137,7 @@ Each chip exposes two structs:
 | LPS33HW | Pressure sensor | Water-resistant MEMS absolute pressure sensor (STMicroelectronics). |
 | LSM303 | Accelerometer | 3-axis accelerometer + magnetometer e-compass (STMicroelectronics). |
 | LTC4151 | Power monitor | 7–80 V high-side current and voltage monitor (Linear Technology / Analog Devices). |
+| MAG3110 | Magnetometer | 3-axis magnetometer (Freescale / NXP Xtrinsic). |
 | MAX17048 | Power monitor | Lithium fuel gauge with ModelGauge (Maxim Integrated / Analog Devices). |
 | MAX31341 | RTC | Low-current I²C real-time clock with power management (Maxim / Analog Devices). |
 | MAX44009 | Light sensor | Ultra-low-power ambient light sensor with ADC (Maxim / Analog Devices). |
