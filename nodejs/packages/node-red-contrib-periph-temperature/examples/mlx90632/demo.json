@@ -1,0 +1,157 @@
+[
+  {
+    "id": "tab-mlx90632-demo",
+    "type": "tab",
+    "label": "MLX90632 Contactless Thermometer Demo",
+    "disabled": false,
+    "info": "An Inject node fires every second, triggering the mlx90632 node to read the object temperature and the sensor (ambient) temperature. A Function node flags object temperatures above 37.5 °C (\"FEVER\") and formats the reading as \"obj 36.6 °C / amb 24.1 °C\" for a Debug node in the sidebar; a dashboard chart plots the object and ambient temperature over time. Select the I²C bus, the address (0x3A, or 0x3B with ADDR high) and the emissivity (applied in the driver, not stored in the chip) in the device configuration."
+  },
+  {
+    "id": "inj-read",
+    "type": "inject",
+    "name": "Read temperature (1s)",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "tab-mlx90632-demo",
+    "x": 160,
+    "y": 100,
+    "wires": [
+      [
+        "mlx90632-node"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90632-device-1",
+    "type": "mlx90632-device",
+    "name": "MLX90632",
+    "bus": "1",
+    "address": "0x3A",
+    "emissivity": "1.0"
+  },
+  {
+    "id": "mlx90632-node",
+    "type": "mlx90632",
+    "name": "MLX90632",
+    "z": "tab-mlx90632-demo",
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "fn-format",
+        "fn-gauge"
+      ]
+    ],
+    "device": "mlx90632-device-1"
+  },
+  {
+    "id": "fn-format",
+    "type": "function",
+    "name": "flag > 37.5 °C",
+    "func": "const o = msg.payload.object_c;\nconst a = msg.payload.ambient_c;\nmsg.fever = o > 37.5;\nmsg.payload = (msg.fever ? 'FEVER ' : '') + 'obj ' + o.toFixed(1) + ' °C / amb ' + a.toFixed(1) + ' °C';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90632-demo",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      [
+        "dbg-temp"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-temp",
+    "type": "debug",
+    "name": "Temperature",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "z": "tab-mlx90632-demo",
+    "x": 820,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-gauge",
+    "type": "function",
+    "name": "chart series",
+    "func": "return [[\n    { topic: 'object', payload: msg.payload.object_c },\n    { topic: 'ambient', payload: msg.payload.ambient_c },\n]];",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90632-demo",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      [
+        "mlx90632-chart-1"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90632-chart-1",
+    "type": "ui_chart",
+    "name": "Temperatures",
+    "group": "mlx90632-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "label": "Temperature (°C)",
+    "chartType": "line",
+    "legend": "true",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 5,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "colors": [
+      "#C084FC",
+      "#7C3AED",
+      "#A855F7",
+      "#D8B4FE",
+      "#6B21A8",
+      "#E9D5FF",
+      "#9333EA",
+      "#F3E8FF",
+      "#581C87"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "z": "tab-mlx90632-demo",
+    "x": 830,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "mlx90632-group-1",
+    "type": "ui_group",
+    "name": "MLX90632 Thermometer",
+    "tab": "mlx90632-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "mlx90632-ui-tab-1",
+    "type": "ui_tab",
+    "name": "MLX90632 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
