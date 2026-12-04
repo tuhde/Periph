@@ -1,0 +1,262 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "mlx90632_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init MLX90632",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (default 0x3A)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_read",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 read (object °C, ambient °C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_read_object",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 object temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_read_ambient",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 ambient temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 raw RAM words",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_new_data",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 new data?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_clear_new_data",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 clear new data",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_cycle_position",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 cycle position",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_set_emissivity",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 set emissivity (0.1-1.0)",
+          "type": "label"
+        },
+        {
+          "name": "_epsilon",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_get_emissivity",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 emissivity",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_set_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 set mode (0 halt, 1 sleep step, 2 step, 3 continuous)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_measure_once",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 step measurement (object °C, ambient °C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_set_measurement_type",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 measurement type (0 medical/standard, 1 extended)",
+          "type": "label"
+        },
+        {
+          "name": "_extended",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_set_refresh_rate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 write refresh rate to EEPROM (Hz, 0.5-64)",
+          "type": "label"
+        },
+        {
+          "name": "_hertz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_get_refresh_rate",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 refresh rate (Hz)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_product_code",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 product code",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_chip_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 chip ID (id0, id1, id2)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_soft_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 soft reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_read_register",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90632 read register",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90632_write_register",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90632 write register",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

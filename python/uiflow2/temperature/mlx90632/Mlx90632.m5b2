@@ -1,0 +1,445 @@
+{
+  "category": "Mlx90632",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_MLX90632_LANGUAGES = {\n  \"CUSTOM_MLX90632_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_MLX90632_READ\": {\n    \"en\": \"%1 read (object °C, ambient °C)\"\n  },\n  \"CUSTOM_MLX90632_READ_OBJECT\": {\n    \"en\": \"%1 object temperature (°C)\"\n  },\n  \"CUSTOM_MLX90632_READ_AMBIENT\": {\n    \"en\": \"%1 ambient temperature (°C)\"\n  },\n  \"CUSTOM_MLX90632_READ_RAW\": {\n    \"en\": \"%1 raw RAM words\"\n  },\n  \"CUSTOM_MLX90632_NEW_DATA\": {\n    \"en\": \"%1 new data?\"\n  },\n  \"CUSTOM_MLX90632_CLEAR_NEW_DATA\": {\n    \"en\": \"%1 clear new data\"\n  },\n  \"CUSTOM_MLX90632_CYCLE_POSITION\": {\n    \"en\": \"%1 cycle position\"\n  },\n  \"CUSTOM_MLX90632_SET_EMISSIVITY\": {\n    \"en\": \"%1 set emissivity (0.1-1.0) %2\"\n  },\n  \"CUSTOM_MLX90632_GET_EMISSIVITY\": {\n    \"en\": \"%1 emissivity\"\n  },\n  \"CUSTOM_MLX90632_SET_MODE\": {\n    \"en\": \"%1 set mode %2 (0 halt, 1 sleep step, 2 step, 3 continuous)\"\n  },\n  \"CUSTOM_MLX90632_MEASURE_ONCE\": {\n    \"en\": \"%1 step measurement (object °C, ambient °C)\"\n  },\n  \"CUSTOM_MLX90632_SET_MEASUREMENT_TYPE\": {\n    \"en\": \"%1 extended range %2 (0 medical/standard, 1 extended)\"\n  },\n  \"CUSTOM_MLX90632_SET_REFRESH_RATE\": {\n    \"en\": \"%1 write refresh rate to EEPROM %2 Hz (0.5-64)\"\n  },\n  \"CUSTOM_MLX90632_GET_REFRESH_RATE\": {\n    \"en\": \"%1 refresh rate (Hz)\"\n  },\n  \"CUSTOM_MLX90632_PRODUCT_CODE\": {\n    \"en\": \"%1 product code\"\n  },\n  \"CUSTOM_MLX90632_CHIP_ID\": {\n    \"en\": \"%1 chip ID (id0, id1, id2)\"\n  },\n  \"CUSTOM_MLX90632_SOFT_RESET\": {\n    \"en\": \"%1 soft reset\"\n  },\n  \"CUSTOM_MLX90632_READ_REGISTER\": {\n    \"en\": \"%1 read register %2\"\n  },\n  \"CUSTOM_MLX90632_WRITE_REGISTER\": {\n    \"en\": \"%1 write register %2 value %3\"\n  }\n};\n\nconst initType = 'custom_mlx90632_init';\nBlockly.BlockRegExpList['custom_mlx90632'] = {\n  regexp: new RegExp(/^custom_mlx90632_/),\n  code: \"from Mlx90632 import Mlx90632\",\n  initBlockType: initType,\n  categoryId: 'custom_mlx90632',\n}\nBlockly.utils.registerLanguages(CUSTOM_MLX90632_LANGUAGES)\n\nBlockly.Msg.CUSTOM_MLX90632_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_MLX90632 = 'Mlx90632'\n\nBlockly.utils.getcustom_mlx90632Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['mlx90632_0', 'mlx90632_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_mlx90632_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_mlx90632Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'mlx90632_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = Mlx90632(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_read_object\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_READ_OBJECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_read_object\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_object()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_read_ambient\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_READ_AMBIENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_read_ambient\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_ambient()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_new_data\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_NEW_DATA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_new_data\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.new_data()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_clear_new_data\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_CLEAR_NEW_DATA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_clear_new_data\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_new_data()\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_cycle_position\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_CYCLE_POSITION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_cycle_position\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.cycle_position()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_set_emissivity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_SET_EMISSIVITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'epsilon'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_set_emissivity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var epsilon = Blockly.Python.valueToCode(block, 'epsilon', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_emissivity(${epsilon})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_get_emissivity\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_GET_EMISSIVITY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_get_emissivity\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_emissivity()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_set_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_SET_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_set_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_mode(${mode})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_measure_once\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_MEASURE_ONCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_measure_once\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.measure_once()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_set_measurement_type\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_SET_MEASUREMENT_TYPE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'extended'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_set_measurement_type\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var extended = Blockly.Python.valueToCode(block, 'extended', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_measurement_type(${extended})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_set_refresh_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_SET_REFRESH_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hertz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_set_refresh_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hertz = Blockly.Python.valueToCode(block, 'hertz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_refresh_rate(${hertz})\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_get_refresh_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_GET_REFRESH_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_get_refresh_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_refresh_rate()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_product_code\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_PRODUCT_CODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_product_code\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.product_code()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_chip_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_CHIP_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_chip_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.chip_id()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_soft_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_SOFT_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_soft_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.soft_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_mlx90632_read_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_READ_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_read_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_register(${address})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mlx90632_write_register\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MLX90632_WRITE_REGISTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mlx90632Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mlx90632_write_register\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_register(${address}, ${value})\\n`\n}\n",
+    "toolbox": "\n<category name=\"Mlx90632\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_mlx90632\">\n<title text=\"Mlx90632\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_mlx90632_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">58</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_read\"/><block type=\"custom_mlx90632_read_object\"/><block type=\"custom_mlx90632_read_ambient\"/><block type=\"custom_mlx90632_read_raw\"/><block type=\"custom_mlx90632_new_data\"/><block type=\"custom_mlx90632_clear_new_data\"/><block type=\"custom_mlx90632_cycle_position\"/><block type=\"custom_mlx90632_set_emissivity\">\n  <value name=\"epsilon\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_get_emissivity\"/><block type=\"custom_mlx90632_set_mode\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">3</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_measure_once\"/><block type=\"custom_mlx90632_set_measurement_type\">\n  <value name=\"extended\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_set_refresh_rate\">\n  <value name=\"hertz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_get_refresh_rate\"/><block type=\"custom_mlx90632_product_code\"/><block type=\"custom_mlx90632_chip_id\"/><block type=\"custom_mlx90632_soft_reset\"/><block type=\"custom_mlx90632_read_register\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">12289</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mlx90632_write_register\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">12289</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_mlx90632",
+    "block_type": [
+      "custom_mlx90632___init__",
+      "custom_mlx90632_read",
+      "custom_mlx90632_read_object",
+      "custom_mlx90632_read_ambient",
+      "custom_mlx90632_read_raw",
+      "custom_mlx90632_new_data",
+      "custom_mlx90632_clear_new_data",
+      "custom_mlx90632_cycle_position",
+      "custom_mlx90632_set_emissivity",
+      "custom_mlx90632_get_emissivity",
+      "custom_mlx90632_set_mode",
+      "custom_mlx90632_measure_once",
+      "custom_mlx90632_set_measurement_type",
+      "custom_mlx90632_set_refresh_rate",
+      "custom_mlx90632_get_refresh_rate",
+      "custom_mlx90632_product_code",
+      "custom_mlx90632_chip_id",
+      "custom_mlx90632_soft_reset",
+      "custom_mlx90632_read_register",
+      "custom_mlx90632_write_register"
+    ]
+  },
+  "data": {
+    "name": "Mlx90632",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "Mlx90632",
+      "time": "2026-12-04",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.mlx90632 import MLX90632Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "58",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "127"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus, freq=400_000, reg_bytes=2)\n        self._driver = MLX90632Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 read (object °C, ambient °C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read()",
+        "ast_return": {
+          "code": "self._driver.read()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_object",
+        "note": {},
+        "label": {
+          "en": "%1 object temperature (°C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_object()",
+        "ast_return": {
+          "code": "self._driver.read_object()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_ambient",
+        "note": {},
+        "label": {
+          "en": "%1 ambient temperature (°C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_ambient()",
+        "ast_return": {
+          "code": "self._driver.read_ambient()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "%1 raw RAM words"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "new_data",
+        "note": {},
+        "label": {
+          "en": "%1 new data?"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.new_data()",
+        "ast_return": {
+          "code": "self._driver.new_data()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_new_data",
+        "note": {},
+        "label": {
+          "en": "%1 clear new data"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_new_data()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "cycle_position",
+        "note": {},
+        "label": {
+          "en": "%1 cycle position"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.cycle_position()",
+        "ast_return": {
+          "code": "self._driver.cycle_position()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_emissivity",
+        "note": {},
+        "label": {
+          "en": "%1 set emissivity (0.1-1.0) %2"
+        },
+        "params": [
+          {
+            "name": "epsilon",
+            "type": "float",
+            "default": "1.0",
+            "note": {},
+            "field": "number",
+            "min": "0.1",
+            "max": "1.0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_emissivity(epsilon)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_emissivity",
+        "note": {},
+        "label": {
+          "en": "%1 emissivity"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_emissivity()",
+        "ast_return": {
+          "code": "self._driver.get_emissivity()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_mode",
+        "note": {},
+        "label": {
+          "en": "%1 set mode %2 (0 halt, 1 sleep step, 2 step, 3 continuous)"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "3",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "3"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_mode(('halt', 'sleep_step', 'step', 'continuous')[mode])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "measure_once",
+        "note": {},
+        "label": {
+          "en": "%1 step measurement (object °C, ambient °C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.measure_once()",
+        "ast_return": {
+          "code": "self._driver.measure_once()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_measurement_type",
+        "note": {},
+        "label": {
+          "en": "%1 extended range %2 (0 medical/standard, 1 extended)"
+        },
+        "params": [
+          {
+            "name": "extended",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_measurement_type(bool(extended))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_refresh_rate",
+        "note": {},
+        "label": {
+          "en": "%1 write refresh rate to EEPROM %2 Hz (0.5-64)"
+        },
+        "params": [
+          {
+            "name": "hertz",
+            "type": "float",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "min": "0.5",
+            "max": "64"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_refresh_rate(hertz, allow_eeprom_write=True)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_refresh_rate",
+        "note": {},
+        "label": {
+          "en": "%1 refresh rate (Hz)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_refresh_rate()",
+        "ast_return": {
+          "code": "self._driver.get_refresh_rate()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "product_code",
+        "note": {},
+        "label": {
+          "en": "%1 product code"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.product_code()",
+        "ast_return": {
+          "code": "self._driver.product_code()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "chip_id",
+        "note": {},
+        "label": {
+          "en": "%1 chip ID (id0, id1, id2)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.chip_id()",
+        "ast_return": {
+          "code": "self._driver.chip_id()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "soft_reset",
+        "note": {},
+        "label": {
+          "en": "%1 soft reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.soft_reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_register",
+        "note": {},
+        "label": {
+          "en": "%1 read register %2"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "12289",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_register(address)",
+        "ast_return": {
+          "code": "self._driver.read_register(address)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_register",
+        "note": {},
+        "label": {
+          "en": "%1 write register %2 value %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "12289",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "65535"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_register(address, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "mlx90632"
+  },
+  "pyCode": "\"\"\"\nfile     Mlx90632\ntime     2026-12-04\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.mlx90632 import MLX90632Full\n\n\nclass Mlx90632:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 58):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '58'\n                field: number\n                min: '1'\n                max: '127'\n        \"\"\"\n        connection = I2CConnection(address, bus=bus, freq=400_000, reg_bytes=2)\n        self._driver = MLX90632Full(connection)\n\n    def read(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read (object °C, ambient °C)'\n        \"\"\"\n        return self._driver.read()\n\n    def read_object(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 object temperature (°C)'\n        \"\"\"\n        return self._driver.read_object()\n\n    def read_ambient(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 ambient temperature (°C)'\n        \"\"\"\n        return self._driver.read_ambient()\n\n    def read_raw(self) -> list:\n        \"\"\"\n        label:\n            en: '%1 raw RAM words'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def new_data(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 new data?'\n        \"\"\"\n        return self._driver.new_data()\n\n    def clear_new_data(self):\n        \"\"\"\n        label:\n            en: '%1 clear new data'\n        \"\"\"\n        self._driver.clear_new_data()\n\n    def cycle_position(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 cycle position'\n        \"\"\"\n        return self._driver.cycle_position()\n\n    def set_emissivity(self, epsilon: float):\n        \"\"\"\n        label:\n            en: '%1 set emissivity (0.1-1.0) %2'\n        params:\n            epsilon:\n                name: epsilon\n                type: float\n                default: '1.0'\n                field: number\n                min: '0.1'\n                max: '1.0'\n        \"\"\"\n        self._driver.set_emissivity(epsilon)\n\n    def get_emissivity(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 emissivity'\n        \"\"\"\n        return self._driver.get_emissivity()\n\n    def set_mode(self, mode: int):\n        \"\"\"\n        label:\n            en: '%1 set mode %2 (0 halt, 1 sleep step, 2 step, 3 continuous)'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '3'\n                field: number\n                min: '0'\n                max: '3'\n        \"\"\"\n        self._driver.set_mode(('halt', 'sleep_step', 'step', 'continuous')[mode])\n\n    def measure_once(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 step measurement (object °C, ambient °C)'\n        \"\"\"\n        return self._driver.measure_once()\n\n    def set_measurement_type(self, extended: int):\n        \"\"\"\n        label:\n            en: '%1 extended range %2 (0 medical/standard, 1 extended)'\n        params:\n            extended:\n                name: extended\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_measurement_type(bool(extended))\n\n    def set_refresh_rate(self, hertz: float):\n        \"\"\"\n        label:\n            en: '%1 write refresh rate to EEPROM %2 Hz (0.5-64)'\n        params:\n            hertz:\n                name: hertz\n                type: float\n                default: '2'\n                field: number\n                min: '0.5'\n                max: '64'\n        \"\"\"\n        self._driver.set_refresh_rate(hertz, allow_eeprom_write=True)\n\n    def get_refresh_rate(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 refresh rate (Hz)'\n        \"\"\"\n        return self._driver.get_refresh_rate()\n\n    def product_code(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 product code'\n        \"\"\"\n        return self._driver.product_code()\n\n    def chip_id(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 chip ID (id0, id1, id2)'\n        \"\"\"\n        return self._driver.chip_id()\n\n    def soft_reset(self):\n        \"\"\"\n        label:\n            en: '%1 soft reset'\n        \"\"\"\n        self._driver.soft_reset()\n\n    def read_register(self, address: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 read register %2'\n        params:\n            address:\n                name: address\n                type: int\n                default: '12289'\n                field: number\n                min: '0'\n                max: '65535'\n        \"\"\"\n        return self._driver.read_register(address)\n\n    def write_register(self, address: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 write register %2 value %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '12289'\n                field: number\n                min: '0'\n                max: '65535'\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '65535'\n        \"\"\"\n        self._driver.write_register(address, value)\n",
+  "version": "alpha2"
+}

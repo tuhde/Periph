@@ -1,8 +1,8 @@
 # node-red-contrib-periph-temperature
 
-Node-RED nodes for temperature sensor chips: LM75B, MCP9808, MLX90614, TMP102, TMP117 — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for temperature sensor chips: LM75B, MCP9808, MLX90614, MLX90632, TMP102, TMP117 — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (5):** LM75B, MCP9808, MLX90614, TMP102, TMP117.
+**Supported chips (6):** LM75B, MCP9808, MLX90614, MLX90632, TMP102, TMP117.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-temperature/examples).
 
@@ -26,6 +26,8 @@ npm install node-red-contrib-periph-temperature
 | `mcp9808` | input | Reads the ambient temperature from an MCP9808 ±0.5 °C digital temperature sensor over I²C, and optionally reports its TUPPER/TLOWER/TCRIT boundary alerts. |
 | `mlx90614-device` | config | I²C bus and address for a MLX90614 |
 | `mlx90614` | input | Reads the object and ambient temperature from an MLX90614 infra-red thermometer over SMBus (I²C with PEC). |
+| `mlx90632-device` | config | I²C bus and address for a MLX90632 |
+| `mlx90632` | input | Reads the object and ambient (sensor) temperature from an MLX90632 far-infrared thermometer over I²C (16-bit register addresses). |
 | `tmp102-device` | config | I²C bus and address for a TMP102 |
 | `tmp102` | input | Reads the temperature from a TMP102 12-bit digital temperature sensor over I²C. |
 | `tmp117-device` | config | I²C bus and address for a TMP117 |
