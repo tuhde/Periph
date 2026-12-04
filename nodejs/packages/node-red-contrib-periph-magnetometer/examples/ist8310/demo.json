@@ -1,0 +1,75 @@
+[
+    {
+        "id": "tab-ist8310-demo",
+        "type": "tab",
+        "label": "IST8310 Digital Compass",
+        "disabled": false,
+        "info": "Digital compass demo: reads the magnetic field from an IST8310 every 200 ms (one single measurement per message) and formats the heading (0-360 degrees, sensor plane level) and the field strength in µT for a debug node; msg.heading can drive a dashboard gauge. The IST8310 sits at I²C address 0x0C-0x0F (CAD0/CAD1, floating pins give 0x0E); set the local magnetic declination in the device config node. Keep the board away from magnets and steel for a meaningful heading."
+    },
+    {
+        "id": "cfg-ist8310",
+        "type": "ist8310-device",
+        "name": "IST8310",
+        "bus": "1",
+        "address": "0E",
+        "declination": "0"
+    },
+    {
+        "id": "inj-tick",
+        "type": "inject",
+        "name": "every 200 ms",
+        "repeat": "0.2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "z": "tab-ist8310-demo",
+        "x": 120,
+        "y": 160,
+        "wires": [["read-ist8310"]]
+    },
+    {
+        "id": "read-ist8310",
+        "type": "ist8310",
+        "name": "IST8310",
+        "device": "cfg-ist8310",
+        "z": "tab-ist8310-demo",
+        "x": 300,
+        "y": 160,
+        "wires": [["fmt-heading"]]
+    },
+    {
+        "id": "fmt-heading",
+        "type": "function",
+        "name": "format heading",
+        "func": "const { x, y, z, heading } = msg.payload;\nconst strength = Math.sqrt(x * x + y * y + z * z);\nmsg.payload = {\n    heading: heading.toFixed(1),\n    strength_uT: strength.toFixed(1),\n    x_uT: x.toFixed(1),\n    y_uT: y.toFixed(1),\n    z_uT: z.toFixed(1)\n};\nmsg.heading = heading;\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "z": "tab-ist8310-demo",
+        "x": 480,
+        "y": 160,
+        "wires": [["dbg-readings"]]
+    },
+    {
+        "id": "dbg-readings",
+        "type": "debug",
+        "name": "",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "payload.heading",
+        "statusType": "auto",
+        "z": "tab-ist8310-demo",
+        "x": 650,
+        "y": 160,
+        "wires": []
+    }
+]

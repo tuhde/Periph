@@ -1,0 +1,1 @@
+_periph_ist8310.soft_reset()

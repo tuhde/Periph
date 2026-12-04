@@ -1,0 +1,1 @@
+_periph_ist8310.m = _periph_ist8310.read_field()

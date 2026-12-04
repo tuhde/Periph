@@ -1,0 +1,329 @@
+{
+  "category": "IST8310",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_IST8310_LANGUAGES = {\n  \"CUSTOM_IST8310_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_IST8310_MEASURE\": {\n    \"en\": \"%1 measure magnetic field\"\n  },\n  \"CUSTOM_IST8310_FIELD_X\": {\n    \"en\": \"%1 field X (uT)\"\n  },\n  \"CUSTOM_IST8310_FIELD_Y\": {\n    \"en\": \"%1 field Y (uT)\"\n  },\n  \"CUSTOM_IST8310_FIELD_Z\": {\n    \"en\": \"%1 field Z (uT)\"\n  },\n  \"CUSTOM_IST8310_HEADING\": {\n    \"en\": \"%1 heading (deg), declination %2\"\n  },\n  \"CUSTOM_IST8310_DATA_READY\": {\n    \"en\": \"%1 data ready\"\n  },\n  \"CUSTOM_IST8310_DATA_OVERRUN\": {\n    \"en\": \"%1 data overrun\"\n  },\n  \"CUSTOM_IST8310_SET_OFFSET\": {\n    \"en\": \"%1 offset X %2 Y %3 Z %4 (uT)\"\n  },\n  \"CUSTOM_IST8310_CALIBRATE\": {\n    \"en\": \"%1 calibrate hard-iron offset for %2 s (rotate the board)\"\n  },\n  \"CUSTOM_IST8310_SET_AVERAGING\": {\n    \"en\": \"%1 averaging X/Z %2 Y %3 samples (1, 2, 4, 8, 16)\"\n  },\n  \"CUSTOM_IST8310_SOFT_RESET\": {\n    \"en\": \"%1 soft reset\"\n  },\n  \"CUSTOM_IST8310_WHO_AM_I\": {\n    \"en\": \"%1 device ID\"\n  }\n};\n\nconst initType = 'custom_ist8310_init';\nBlockly.BlockRegExpList['custom_ist8310'] = {\n  regexp: new RegExp(/^custom_ist8310_/),\n  code: \"from IST8310 import IST8310\",\n  initBlockType: initType,\n  categoryId: 'custom_ist8310',\n}\nBlockly.utils.registerLanguages(CUSTOM_IST8310_LANGUAGES)\n\nBlockly.Msg.CUSTOM_IST8310_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_IST8310 = 'IST8310'\n\nBlockly.utils.getcustom_ist8310Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['ist8310_0', 'ist8310_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_ist8310_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_ist8310Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'ist8310_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = IST8310(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_measure\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_MEASURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_measure\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.measure()\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_field_x\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_FIELD_X,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_field_x\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_x()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_field_y\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_FIELD_Y,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_field_y\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_y()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_field_z\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_FIELD_Z,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_field_z\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_z()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_heading\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_HEADING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'declination_deg'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_heading\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var declination_deg = Blockly.Python.valueToCode(block, 'declination_deg', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.heading(${declination_deg})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_data_overrun\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_DATA_OVERRUN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_data_overrun\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_overrun()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_ist8310_set_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_SET_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'z'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_set_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var z = Blockly.Python.valueToCode(block, 'z', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_offset(${x}, ${y}, ${z})\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_calibrate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_CALIBRATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'seconds'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_calibrate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var seconds = Blockly.Python.valueToCode(block, 'seconds', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.calibrate(${seconds})\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_set_averaging\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_SET_AVERAGING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'xz_samples'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y_samples'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_set_averaging\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var xz_samples = Blockly.Python.valueToCode(block, 'xz_samples', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y_samples = Blockly.Python.valueToCode(block, 'y_samples', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_averaging(${xz_samples}, ${y_samples})\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_soft_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_SOFT_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_soft_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.soft_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_ist8310_who_am_i\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_IST8310_WHO_AM_I,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ist8310Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ist8310_who_am_i\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.who_am_i()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"IST8310\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_ist8310\">\n<title text=\"IST8310\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_ist8310_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">14</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ist8310_measure\"/><block type=\"custom_ist8310_field_x\"/><block type=\"custom_ist8310_field_y\"/><block type=\"custom_ist8310_field_z\"/><block type=\"custom_ist8310_heading\">\n  <value name=\"declination_deg\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ist8310_data_ready\"/><block type=\"custom_ist8310_data_overrun\"/><block type=\"custom_ist8310_set_offset\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"z\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ist8310_calibrate\">\n  <value name=\"seconds\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ist8310_set_averaging\">\n  <value name=\"xz_samples\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n  <value name=\"y_samples\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ist8310_soft_reset\"/><block type=\"custom_ist8310_who_am_i\"/>\n</category>\n",
+    "toolboxitemid": "custom_ist8310",
+    "block_type": [
+      "custom_ist8310___init__",
+      "custom_ist8310_measure",
+      "custom_ist8310_field_x",
+      "custom_ist8310_field_y",
+      "custom_ist8310_field_z",
+      "custom_ist8310_heading",
+      "custom_ist8310_data_ready",
+      "custom_ist8310_data_overrun",
+      "custom_ist8310_set_offset",
+      "custom_ist8310_calibrate",
+      "custom_ist8310_set_averaging",
+      "custom_ist8310_soft_reset",
+      "custom_ist8310_who_am_i"
+    ]
+  },
+  "data": {
+    "name": "IST8310",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "IST8310",
+      "time": "2026-12-04",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.ist8310 import IST8310Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "14",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = IST8310Full(connection)\n        self._m = (0.0, 0.0, 0.0)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "measure",
+        "note": {},
+        "label": {
+          "en": "%1 measure magnetic field"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read_field()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_x",
+        "note": {},
+        "label": {
+          "en": "%1 field X (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[0]",
+        "ast_return": {
+          "code": "self._m[0]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_y",
+        "note": {},
+        "label": {
+          "en": "%1 field Y (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[1]",
+        "ast_return": {
+          "code": "self._m[1]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_z",
+        "note": {},
+        "label": {
+          "en": "%1 field Z (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[2]",
+        "ast_return": {
+          "code": "self._m[2]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "heading",
+        "note": {},
+        "label": {
+          "en": "%1 heading (deg), declination %2"
+        },
+        "params": [
+          {
+            "name": "declination_deg",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "180",
+            "min": "-180"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.heading(declination_deg)",
+        "ast_return": {
+          "code": "self._driver.heading(declination_deg)",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_overrun",
+        "note": {},
+        "label": {
+          "en": "%1 data overrun"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_overrun()",
+        "ast_return": {
+          "code": "self._driver.data_overrun()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_offset",
+        "note": {},
+        "label": {
+          "en": "%1 offset X %2 Y %3 Z %4 (uT)"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "2500",
+            "min": "-2500"
+          },
+          {
+            "name": "y",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "2500",
+            "min": "-2500"
+          },
+          {
+            "name": "z",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "2500",
+            "min": "-2500"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_offset(x, y, z)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "calibrate",
+        "note": {},
+        "label": {
+          "en": "%1 calibrate hard-iron offset for %2 s (rotate the board)"
+        },
+        "params": [
+          {
+            "name": "seconds",
+            "type": "float",
+            "default": "10",
+            "note": {},
+            "field": "number",
+            "max": "120",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.calibrate(seconds)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_averaging",
+        "note": {},
+        "label": {
+          "en": "%1 averaging X/Z %2 Y %3 samples (1, 2, 4, 8, 16)"
+        },
+        "params": [
+          {
+            "name": "xz_samples",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number",
+            "max": "16",
+            "min": "1"
+          },
+          {
+            "name": "y_samples",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number",
+            "max": "16",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_averaging(xz_samples, y_samples)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "soft_reset",
+        "note": {},
+        "label": {
+          "en": "%1 soft reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.soft_reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "who_am_i",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.who_am_i()",
+        "ast_return": {
+          "code": "self._driver.who_am_i()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "ist8310"
+  },
+  "pyCode": "\"\"\"\nfile     IST8310\ntime     2026-12-04\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.ist8310 import IST8310Full\n\n\nclass IST8310:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 14):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '14'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = IST8310Full(connection)\n        self._m = (0.0, 0.0, 0.0)\n\n    def measure(self):\n        \"\"\"\n        label:\n            en: '%1 measure magnetic field'\n        \"\"\"\n        self._m = self._driver.read_field()\n\n    def field_x(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field X (uT)'\n        \"\"\"\n        return self._m[0]\n\n    def field_y(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Y (uT)'\n        \"\"\"\n        return self._m[1]\n\n    def field_z(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Z (uT)'\n        \"\"\"\n        return self._m[2]\n\n    def heading(self, declination_deg: float) -> float:\n        \"\"\"\n        label:\n            en: '%1 heading (deg), declination %2'\n        params:\n            declination_deg:\n                name: declination_deg\n                type: float\n                default: '0'\n                field: number\n                max: '180'\n                min: '-180'\n        \"\"\"\n        return self._driver.heading(declination_deg)\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data ready'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def data_overrun(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data overrun'\n        \"\"\"\n        return self._driver.data_overrun()\n\n    def set_offset(self, x: float, y: float, z: float):\n        \"\"\"\n        label:\n            en: '%1 offset X %2 Y %3 Z %4 (uT)'\n        params:\n            x:\n                name: x\n                type: float\n                default: '0'\n                field: number\n                max: '2500'\n                min: '-2500'\n            y:\n                name: y\n                type: float\n                default: '0'\n                field: number\n                max: '2500'\n                min: '-2500'\n            z:\n                name: z\n                type: float\n                default: '0'\n                field: number\n                max: '2500'\n                min: '-2500'\n        \"\"\"\n        self._driver.set_offset(x, y, z)\n\n    def calibrate(self, seconds: float):\n        \"\"\"\n        label:\n            en: '%1 calibrate hard-iron offset for %2 s (rotate the board)'\n        params:\n            seconds:\n                name: seconds\n                type: float\n                default: '10'\n                field: number\n                max: '120'\n                min: '1'\n        \"\"\"\n        self._driver.calibrate(seconds)\n\n    def set_averaging(self, xz_samples: int, y_samples: int):\n        \"\"\"\n        label:\n            en: '%1 averaging X/Z %2 Y %3 samples (1, 2, 4, 8, 16)'\n        params:\n            xz_samples:\n                name: xz_samples\n                type: int\n                default: '16'\n                field: number\n                max: '16'\n                min: '1'\n            y_samples:\n                name: y_samples\n                type: int\n                default: '16'\n                field: number\n                max: '16'\n                min: '1'\n        \"\"\"\n        self._driver.set_averaging(xz_samples, y_samples)\n\n    def soft_reset(self):\n        \"\"\"\n        label:\n            en: '%1 soft reset'\n        \"\"\"\n        self._driver.soft_reset()\n\n    def who_am_i(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.who_am_i()\n",
+  "version": "alpha2"
+}

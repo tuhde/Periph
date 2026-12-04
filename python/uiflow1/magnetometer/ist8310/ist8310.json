@@ -1,0 +1,204 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "ist8310_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init IST8310",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_measure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "IST8310 measure magnetic field",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_field_x",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 field X (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_field_y",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 field Y (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_field_z",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 field Z (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_heading",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 heading (deg), declination",
+          "type": "label"
+        },
+        {
+          "name": "_declination_deg",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_data_overrun",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 data overrun",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_set_offset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "IST8310 offset X",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "Y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "Z",
+          "type": "label"
+        },
+        {
+          "name": "_z",
+          "type": "number"
+        },
+        {
+          "name": "(uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_calibrate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "IST8310 calibrate hard-iron offset for",
+          "type": "label"
+        },
+        {
+          "name": "_seconds",
+          "type": "number"
+        },
+        {
+          "name": "s (rotate the board)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_set_averaging",
+      "type": "execute",
+      "params": [
+        {
+          "name": "IST8310 averaging X/Z",
+          "type": "label"
+        },
+        {
+          "name": "_xz_samples",
+          "type": "number"
+        },
+        {
+          "name": "Y",
+          "type": "label"
+        },
+        {
+          "name": "_y_samples",
+          "type": "number"
+        },
+        {
+          "name": "samples (1, 2, 4, 8, 16)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_soft_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "IST8310 soft reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "ist8310_who_am_i",
+      "type": "value",
+      "params": [
+        {
+          "name": "IST8310 device ID",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

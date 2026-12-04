@@ -161,6 +161,7 @@
 #include "chips/magnetometer/AK8975.h"
 #include "chips/magnetometer/AS5600.h"
 #include "chips/magnetometer/HMC5883L.h"
+#include "chips/magnetometer/IST8310.h"
 #include "chips/memory/23X1024.h"
 #include "chips/memory/24AA02UID.h"
 #include "chips/memory/AT24C02N.h"
