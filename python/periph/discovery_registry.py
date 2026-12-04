@@ -585,7 +585,7 @@ CHIPS = (
     {"id": "mlx90632", "driver": "mlx90632", "write_sensitive": False, "aliased": False,
      "addresses": (0x3A, 0x3B,),
      "probe": None},
-    {"id": "mlx90640", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "mlx90640", "driver": "mlx90640", "write_sensitive": False, "aliased": False,
      "addresses": (0x33,),
      "probe": None},
     {"id": "tea5767", "driver": "tea5767", "write_sensitive": True, "aliased": False,

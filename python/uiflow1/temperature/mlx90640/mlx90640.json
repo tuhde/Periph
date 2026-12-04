@@ -1,0 +1,336 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "mlx90640_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init MLX90640",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (default 0x33)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_frame",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 frame (768 °C, row-major 24 × 32)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_ambient",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 ambient temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_subpage",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 read subpage (subpage, 768 °C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_pixel",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 pixel temperature (°C)",
+          "type": "label"
+        },
+        {
+          "name": "row (0-23)",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        },
+        {
+          "name": "column (0-31)",
+          "type": "label"
+        },
+        {
+          "name": "_column",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 raw RAM words (832)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 new data?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_clear_data_ready",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 clear new data",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_refresh_rate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 set refresh rate (Hz, 0.5-64)",
+          "type": "label"
+        },
+        {
+          "name": "_hertz",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_get_refresh_rate",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 refresh rate (Hz)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_resolution",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 set ADC resolution (bits, 16-19)",
+          "type": "label"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_get_resolution",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 ADC resolution (bits)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_chess_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 reading pattern (1 chess, 0 interleaved)",
+          "type": "label"
+        },
+        {
+          "name": "_chess",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_subpage_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 subpage mode (0 alternate, 1 subpage 0, 2 subpage 1)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_emissivity",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 set emissivity (0.1-1.0)",
+          "type": "label"
+        },
+        {
+          "name": "_epsilon",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_get_emissivity",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 emissivity",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_reflected_temperature",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 reflected temperature",
+          "type": "label"
+        },
+        {
+          "name": "auto Ta − 8 °C (1 yes, 0 no)",
+          "type": "label"
+        },
+        {
+          "name": "_auto",
+          "type": "number"
+        },
+        {
+          "name": "°C",
+          "type": "label"
+        },
+        {
+          "name": "_celsius",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_step_measurement",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 start step measurement",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_bad_pixels",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 bad pixels (frame indices)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_correct_bad_pixels",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 correct bad pixels (1 on, 0 off)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_set_i2c_address",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 write I2C address to EEPROM (0x01-0x7F)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_read_register",
+      "type": "value",
+      "params": [
+        {
+          "name": "MLX90640 read register",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mlx90640_write_register",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MLX90640 write register",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}
