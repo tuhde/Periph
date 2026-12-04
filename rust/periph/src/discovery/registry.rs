@@ -217,6 +217,6 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "sgp30", driver: Some("sgp30"), write_sensitive: true, aliased: false, addresses: &[0x58], probe: None },
     ChipEntry { id: "sps30", driver: Some("sps30"), write_sensitive: true, aliased: false, addresses: &[0x69], probe: None },
     ChipEntry { id: "mlx90632", driver: Some("mlx90632"), write_sensitive: false, aliased: false, addresses: &[0x3A, 0x3B], probe: None },
-    ChipEntry { id: "mlx90640", driver: None, write_sensitive: false, aliased: false, addresses: &[0x33], probe: None },
+    ChipEntry { id: "mlx90640", driver: Some("mlx90640"), write_sensitive: false, aliased: false, addresses: &[0x33], probe: None },
     ChipEntry { id: "tea5767", driver: Some("tea5767"), write_sensitive: true, aliased: false, addresses: &[0x60], probe: None },
 ];

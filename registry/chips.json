@@ -2987,7 +2987,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "mlx90640",
       "datasheet": "datasheets/temperature/mlx90640.pdf"
     },
     {
