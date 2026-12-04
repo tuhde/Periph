@@ -345,6 +345,9 @@ Max31341Full	KEYWORD1
 Max31341Minimal	KEYWORD1
 Measurement	KEYWORD1
 MinuteInterrupt	KEYWORD1
+Mlx90632Full	KEYWORD1
+Mlx90632Minimal	KEYWORD1
+Mlx90632Mode	KEYWORD1
 Mode	KEYWORD1
 MonoFramebuffer	KEYWORD1
 MonoOledBus	KEYWORD1
@@ -671,6 +674,7 @@ channels	KEYWORD2
 chargeState	KEYWORD2
 charge_rate	KEYWORD2
 checksum	KEYWORD2
+chipId	KEYWORD2
 chip_erase	KEYWORD2
 chip_id	KEYWORD2
 cid	KEYWORD2
@@ -685,6 +689,7 @@ clearFault	KEYWORD2
 clearFlags	KEYWORD2
 clearGlobalStatus	KEYWORD2
 clearInterrupt	KEYWORD2
+clearNewData	KEYWORD2
 clearOscillatorFail	KEYWORD2
 clearOscillatorFlag	KEYWORD2
 clearOscillatorStop	KEYWORD2
@@ -822,6 +827,7 @@ currentB	KEYWORD2
 current_avg	KEYWORD2
 current_frame	KEYWORD2
 cursor	KEYWORD2
+cyclePosition	KEYWORD2
 data	KEYWORD2
 dataRateSps	KEYWORD2
 dataReady	KEYWORD2
@@ -1036,6 +1042,7 @@ getRail	KEYWORD2
 getRange	KEYWORD2
 getRatio	KEYWORD2
 getReference	KEYWORD2
+getRefreshRate	KEYWORD2
 getResistance	KEYWORD2
 getResistanceWa	KEYWORD2
 getResolution	KEYWORD2
@@ -1261,6 +1268,7 @@ max_chunk	KEYWORD2
 max_position	KEYWORD2
 measure	KEYWORD2
 measureMagOnce	KEYWORD2
+measureOnce	KEYWORD2
 measure_once	KEYWORD2
 measure_single_shot	KEYWORD2
 measure_single_shot_rht_only	KEYWORD2
@@ -1289,6 +1297,7 @@ mutePcm	KEYWORD2
 needs_erase	KEYWORD2
 neopixel_hsv_to_rgb	KEYWORD2
 newAccelData	KEYWORD2
+newData	KEYWORD2
 newDataAvailable	KEYWORD2
 newMagData	KEYWORD2
 new_data_available	KEYWORD2
@@ -1365,6 +1374,7 @@ pressure	KEYWORD2
 pressure_hpa	KEYWORD2
 print_at	KEYWORD2
 process	KEYWORD2
+productCode	KEYWORD2
 product_id	KEYWORD2
 profile_id	KEYWORD2
 programOtp	KEYWORD2
@@ -1396,6 +1406,7 @@ readAcceleration	KEYWORD2
 readAccelerationRaw	KEYWORD2
 readAll	KEYWORD2
 readAls	KEYWORD2
+readAmbient	KEYWORD2
 readAmbientTemperature	KEYWORD2
 readBlue	KEYWORD2
 readChannels	KEYWORD2
@@ -1445,6 +1456,7 @@ readMagnetic	KEYWORD2
 readMagneticRaw	KEYWORD2
 readMeasurement	KEYWORD2
 readMotionSource	KEYWORD2
+readObject	KEYWORD2
 readObject2Temperature	KEYWORD2
 readObjectTemperature	KEYWORD2
 readOffset	KEYWORD2
@@ -1861,6 +1873,7 @@ setMagRaw	KEYWORD2
 setMagReset	KEYWORD2
 setManual	KEYWORD2
 setMeasurementRate	KEYWORD2
+setMeasurementType	KEYWORD2
 setMicrosteps	KEYWORD2
 setMinSystemVoltage	KEYWORD2
 setMinuteInterrupt	KEYWORD2
@@ -1925,6 +1938,7 @@ setRatio	KEYWORD2
 setReactiveEnergyMode	KEYWORD2
 setRecalibrate	KEYWORD2
 setReference	KEYWORD2
+setRefreshRate	KEYWORD2
 setResistance	KEYWORD2
 setResistanceWa	KEYWORD2
 setResolution	KEYWORD2
