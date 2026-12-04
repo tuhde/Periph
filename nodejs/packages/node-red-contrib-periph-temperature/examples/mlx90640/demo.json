@@ -1,0 +1,136 @@
+[
+  {
+    "id": "tab-mlx90640-demo",
+    "type": "tab",
+    "label": "MLX90640 Thermal Camera Demo",
+    "disabled": false,
+    "info": "An Inject node fires every second, triggering the mlx90640 node to read a complete 24 × 32 thermal frame plus the ambient temperature. A Function node extracts the hotspot and raises a person-presence flag when at least 4 pixels exceed 30 °C, and formats a one-line summary for a Debug node in the sidebar. A second Function node turns the frame into an HTML table that a dashboard template node shows as a colour heat-map (blue = coldest, red = hottest pixel of the frame).\n\nRequires node-red-dashboard for the heat-map; the Debug output works without it."
+  },
+  {
+    "id": "inj-frame",
+    "type": "inject",
+    "name": "Read frame (1s)",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "tab-mlx90640-demo",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "mlx90640-node"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90640-device-1",
+    "type": "mlx90640-device",
+    "name": "MLX90640",
+    "bus": "1",
+    "address": "0x33",
+    "refreshRate": "4",
+    "emissivity": "1.0"
+  },
+  {
+    "id": "mlx90640-node",
+    "type": "mlx90640",
+    "name": "MLX90640",
+    "z": "tab-mlx90640-demo",
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "fn-presence",
+        "fn-heatmap"
+      ]
+    ],
+    "device": "mlx90640-device-1"
+  },
+  {
+    "id": "fn-presence",
+    "type": "function",
+    "name": "hotspot + presence",
+    "func": "const p = msg.payload;\nlet warm = 0;\nfor (const row of p.frame) for (const t of row) if (t > 30) warm++;\nmsg.presence = warm >= 4;\nmsg.payload = (msg.presence ? 'PERSON ' : '') + 'hotspot ' + p.hotspot.c.toFixed(1) + ' °C at row ' + p.hotspot.row + ' column ' + p.hotspot.column + ', min ' + p.min_c.toFixed(1) + ' °C, ambient ' + p.ambient_c.toFixed(1) + ' °C';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90640-demo",
+    "x": 580,
+    "y": 80,
+    "wires": [
+      [
+        "dbg-frame"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-frame",
+    "type": "debug",
+    "name": "Thermal summary",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "z": "tab-mlx90640-demo",
+    "x": 810,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-heatmap",
+    "type": "function",
+    "name": "frame → HTML heat-map",
+    "func": "const p = msg.payload;\nconst span = (p.max_c - p.min_c) || 1;\nlet html = '<table style=\"border-collapse:collapse\">';\nfor (const row of p.frame) {\n    html += '<tr>';\n    for (const t of row) {\n        const f = Number.isNaN(t) ? 0 : (t - p.min_c) / span;\n        const hue = Math.round(240 - 240 * f);\n        html += '<td style=\"width:9px;height:9px;padding:0;background:hsl(' + hue + ',90%,50%)\"></td>';\n    }\n    html += '</tr>';\n}\nhtml += '</table>';\nmsg.payload = html;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-mlx90640-demo",
+    "x": 590,
+    "y": 140,
+    "wires": [
+      [
+        "mlx90640-heatmap-1"
+      ]
+    ]
+  },
+  {
+    "id": "mlx90640-heatmap-1",
+    "type": "ui_template",
+    "group": "mlx90640-group-1",
+    "name": "Heat-map",
+    "order": 1,
+    "width": 6,
+    "height": 6,
+    "format": "<div ng-bind-html=\"msg.payload\"></div>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "z": "tab-mlx90640-demo",
+    "x": 820,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "mlx90640-group-1",
+    "type": "ui_group",
+    "name": "MLX90640 Thermal Camera",
+    "tab": "mlx90640-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "mlx90640-ui-tab-1",
+    "type": "ui_tab",
+    "name": "MLX90640 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
