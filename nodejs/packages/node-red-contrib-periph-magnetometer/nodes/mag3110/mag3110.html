@@ -1,0 +1,109 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('mag3110-device', {
+        category: 'config',
+        defaults: {
+            name:         { value: '' },
+            bus:          { value: '1', required: true, validate: RED.validators.number() },
+            address:      { value: '0E', required: true },
+            rate:         { value: '80', validate: RED.validators.number() },
+            oversampling: { value: '16' },
+            raw:          { value: false }
+        },
+        label: function() {
+            return this.name || ('MAG3110 @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="mag3110-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="MAG3110">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">Address (hex)</label>
+        <input type="text" id="node-config-input-address" placeholder="0E" style="width:80px"> &nbsp;0E (FXMS3110CD: 0F)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rate">Data rate (Hz)</label>
+        <input type="number" id="node-config-input-rate" step="0.01" style="width:80px"> &nbsp;80 … 0.08, nearest 80 / 2^n
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-oversampling">Oversampling</label>
+        <select id="node-config-input-oversampling" style="width:80px">
+            <option value="16">16</option>
+            <option value="32">32</option>
+            <option value="64">64</option>
+            <option value="128">128</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-raw">Raw mode</label>
+        <input type="checkbox" id="node-config-input-raw" style="width:auto"> &nbsp;ignore the user offset registers
+    </div>
+</script>
+
+<!-- Read node: trigger → reading -->
+<script type="text/javascript">
+    RED.nodes.registerType('mag3110', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'mag3110-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-magnet',
+        label:   function() { return this.name || 'MAG3110'; },
+        paletteLabel: 'MAG3110'
+    });
+</script>
+
+<script type="text/html" data-template-name="mag3110">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="MAG3110">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mag3110">
+    <p>Reads the magnetic field, a compass heading and the die temperature from a MAG3110 3-axis
+    magnetometer over I²C.</p>
+
+    <h3>Input</h3>
+    <p>Any message triggers one reading: the node waits for the next sample of the continuous
+    measurement (<code>ZYXDR</code>) and reads it. The device is configured via a
+    <b>mag3110-device</b> config node.</p>
+
+    <h3>Output</h3>
+    <dl class="message-properties">
+        <dt>payload.x <span class="property-type">number</span></dt>
+        <dd>X-axis field in µT (0.10 µT/LSB, ±1000 µT).</dd>
+        <dt>payload.y <span class="property-type">number</span></dt>
+        <dd>Y-axis field in µT.</dd>
+        <dt>payload.z <span class="property-type">number</span></dt>
+        <dd>Z-axis field in µT.</dd>
+        <dt>payload.heading <span class="property-type">number</span></dt>
+        <dd>Compass heading in degrees (0–360) from <code>atan2(y, x)</code>; the board must be level.</dd>
+        <dt>payload.temperature_c <span class="property-type">number</span></dt>
+        <dd>Die temperature in °C (1 °C/LSB, offset not trimmed).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number and the address (<code>0x0E</code>; the FXMS3110CD variant uses
+    <code>0x0F</code>), the output data rate (the nearest of 80 / 2<sup>n</sup> Hz for the chosen
+    oversampling, 80 Hz … 0.08 Hz), the oversampling ratio (16, 32, 64 or 128) and raw mode
+    (ignore the user offset registers).</p>
+    <p>A reading that does not arrive within the timeout (100 ms, or two output periods at slow
+    rates) raises an error instead of sending a message.</p>
+</script>
