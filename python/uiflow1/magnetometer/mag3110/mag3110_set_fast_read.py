@@ -1,0 +1,1 @@
+_periph_mag3110.set_fast_read(bool(int(${_on})))

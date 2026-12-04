@@ -1,0 +1,155 @@
+[
+    {
+        "id": "tab-mag3110-demo",
+        "type": "tab",
+        "label": "MAG3110 Compass",
+        "disabled": false,
+        "info": "Compass demo: reads a MAG3110 every 200 ms (field in µT, heading and die temperature), extracts the heading for a compass gauge (0-360 degrees, board level) and charts the field strength in µT (25-65 µT for the Earth's field). The MAG3110 sits at I²C address 0x0E; set the bus, data rate (80 Hz default) and oversampling in the device config node. Keep the board away from magnets and steel for a meaningful heading."
+    },
+    {
+        "id": "cfg-mag3110",
+        "type": "mag3110-device",
+        "name": "MAG3110",
+        "bus": "1",
+        "address": "0E",
+        "rate": "80",
+        "oversampling": "16",
+        "raw": false
+    },
+    {
+        "id": "inj-tick",
+        "type": "inject",
+        "name": "every 200 ms",
+        "repeat": "0.2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "z": "tab-mag3110-demo",
+        "x": 120,
+        "y": 160,
+        "wires": [
+            [
+                "read-mag3110"
+            ]
+        ]
+    },
+    {
+        "id": "read-mag3110",
+        "type": "mag3110",
+        "name": "MAG3110",
+        "device": "cfg-mag3110",
+        "z": "tab-mag3110-demo",
+        "x": 290,
+        "y": 160,
+        "wires": [
+            [
+                "fn-heading",
+                "fn-strength"
+            ]
+        ]
+    },
+    {
+        "id": "fn-heading",
+        "type": "function",
+        "name": "extract heading",
+        "func": "msg.payload = Math.round(msg.payload.heading * 10) / 10;\nmsg.topic = 'heading';\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "z": "tab-mag3110-demo",
+        "x": 480,
+        "y": 120,
+        "wires": [
+            [
+                "gauge-heading"
+            ]
+        ]
+    },
+    {
+        "id": "fn-strength",
+        "type": "function",
+        "name": "field strength",
+        "func": "const { x, y, z } = msg.payload;\nmsg.payload = Math.round(Math.sqrt(x * x + y * y + z * z) * 10) / 10;\nmsg.topic = 'field (µT)';\nreturn msg;",
+        "outputs": 1,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "z": "tab-mag3110-demo",
+        "x": 480,
+        "y": 200,
+        "wires": [
+            [
+                "chart-strength"
+            ]
+        ]
+    },
+    {
+        "id": "gauge-heading",
+        "type": "ui_gauge",
+        "name": "Compass",
+        "group": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "compass",
+        "title": "Heading",
+        "label": "deg",
+        "format": "{{value | number:1}}",
+        "min": "0",
+        "max": "360",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "className": "",
+        "z": "tab-mag3110-demo",
+        "x": 680,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "chart-strength",
+        "type": "ui_chart",
+        "name": "Field strength",
+        "group": "",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "label": "Field (µT)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "100",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#C084FC"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "z": "tab-mag3110-demo",
+        "x": 690,
+        "y": 200,
+        "wires": [
+            []
+        ]
+    }
+]

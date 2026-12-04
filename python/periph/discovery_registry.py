@@ -288,7 +288,7 @@ CHIPS = (
     {"id": "ist8310", "driver": "ist8310", "write_sensitive": False, "aliased": False,
      "addresses": (0x0C, 0x0D, 0x0E, 0x0F,),
      "probe": {"register": 0x00, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0x10,)}},
-    {"id": "mag3110", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "mag3110", "driver": "mag3110", "write_sensitive": False, "aliased": False,
      "addresses": (0x0E,),
      "probe": {"register": 0x07, "reg_bytes": 1, "length": 1, "byte_order": "big", "mask": 0xFF, "expected": (0xC4,)}},
     {"id": "hmc5883l", "driver": "hmc5883l", "write_sensitive": False, "aliased": False,

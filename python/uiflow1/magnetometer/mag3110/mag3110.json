@@ -1,0 +1,288 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "mag3110_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init MAG3110",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_measure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 read magnetic field",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_field_x",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 field X (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_field_y",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 field Y (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_field_z",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 field Z (uT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_heading",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 heading (deg)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 die temperature (C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 DR_STATUS",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_set_rate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 data rate",
+          "type": "label"
+        },
+        {
+          "name": "_odr_hz",
+          "type": "number"
+        },
+        {
+          "name": "Hz, oversampling",
+          "type": "label"
+        },
+        {
+          "name": "_oversampling",
+          "type": "number"
+        },
+        {
+          "name": "(16, 32, 64, 128)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_rate",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 data rate (Hz)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_oversampling",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 oversampling",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_standby",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 standby",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_active",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 active",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_trigger",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 triggered measurement",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_set_fast_read",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 fast read (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_set_raw_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 raw mode (0 off, 1 on)",
+          "type": "label"
+        },
+        {
+          "name": "_raw",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_set_offsets",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 offsets X",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "Y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "Z",
+          "type": "label"
+        },
+        {
+          "name": "_z",
+          "type": "number"
+        },
+        {
+          "name": "(counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_calibrate_offsets",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 calibrate offsets with",
+          "type": "label"
+        },
+        {
+          "name": "_samples",
+          "type": "number"
+        },
+        {
+          "name": "samples (rotate the board)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_sensor_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "MAG3110 magnetic sensor reset",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "mag3110_who_am_i",
+      "type": "value",
+      "params": [
+        {
+          "name": "MAG3110 device ID",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

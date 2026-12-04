@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-magnetometer",
   "version": "1.6.1",
-  "description": "Node-RED nodes for magnetometer chips: AK8975, AS5600, HMC5883L, IST8310",
+  "description": "Node-RED nodes for magnetometer chips: AK8975, AS5600, HMC5883L, IST8310, MAG3110",
   "keywords": [
     "node-red",
     "magnetometer",
@@ -13,7 +13,8 @@
     "ak8975",
     "as5600",
     "hmc5883l",
-    "ist8310"
+    "ist8310",
+    "mag3110"
   ],
   "node-red": {
     "version": ">=3.0.0",
@@ -21,7 +22,8 @@
       "ak8975": "nodes/ak8975/ak8975.js",
       "as5600": "nodes/as5600/as5600.js",
       "hmc5883l": "nodes/hmc5883l/hmc5883l.js",
-      "ist8310": "nodes/ist8310/ist8310.js"
+      "ist8310": "nodes/ist8310/ist8310.js",
+      "mag3110": "nodes/mag3110/mag3110.js"
     }
   },
   "dependencies": {

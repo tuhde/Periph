@@ -1,0 +1,1 @@
+_periph_mag3110.set_rate(float(${_odr_hz}), int(${_oversampling}))

@@ -1,0 +1,25 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//JAVA 22+
+//JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
+//DEPS it.uhde:periph-connection:1.6.1
+//DEPS it.uhde:periph-groovy:1.6.1
+
+import it.uhde.periph.connection.I2CConnection
+import it.uhde.periph.chips.magnetometer.MAG3110Minimal
+
+def bus  = System.getenv().getOrDefault("I2C_BUS", "1") as int
+def addr = Integer.parseInt(System.getenv().getOrDefault("I2C_ADDR", "0x0E").replaceFirst("^0[xX]", ""), 16)
+
+def connection = new I2CConnection(bus, addr)
+try {
+    def sensor = new MAG3110Minimal(connection)                                                      // Create MAG3110 driver, (connection) → MAG3110Minimal
+    sensor.init()                                                                                   // Check WHO_AM_I, start 80 Hz / OSR 16, () → void
+
+    while (true) {
+        def f = sensor.readField()                                                                  // Read magnetic field, () → double[] {x, y, z} µT
+        System.out.printf("X=%.1f uT  Y=%.1f uT  Z=%.1f uT%n", f[0], f[1], f[2])
+        Thread.sleep(200)
+    }
+} finally {
+    connection.close()
+}

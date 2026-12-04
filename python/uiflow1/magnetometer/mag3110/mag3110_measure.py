@@ -1,0 +1,1 @@
+_periph_mag3110.m = _periph_mag3110.read_field()

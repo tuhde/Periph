@@ -1,0 +1,1 @@
+_periph_mag3110.get_rate()[1]

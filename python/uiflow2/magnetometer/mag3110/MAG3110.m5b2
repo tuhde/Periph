@@ -1,0 +1,467 @@
+{
+  "category": "MAG3110",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_MAG3110_LANGUAGES = {\n  \"CUSTOM_MAG3110_INIT\": {\n    \"en\": \"%1 init bus %2 address %3\"\n  },\n  \"CUSTOM_MAG3110_MEASURE\": {\n    \"en\": \"%1 read magnetic field\"\n  },\n  \"CUSTOM_MAG3110_FIELD_X\": {\n    \"en\": \"%1 field X (uT)\"\n  },\n  \"CUSTOM_MAG3110_FIELD_Y\": {\n    \"en\": \"%1 field Y (uT)\"\n  },\n  \"CUSTOM_MAG3110_FIELD_Z\": {\n    \"en\": \"%1 field Z (uT)\"\n  },\n  \"CUSTOM_MAG3110_HEADING\": {\n    \"en\": \"%1 heading (deg)\"\n  },\n  \"CUSTOM_MAG3110_READ_TEMPERATURE\": {\n    \"en\": \"%1 die temperature (C)\"\n  },\n  \"CUSTOM_MAG3110_READ_STATUS\": {\n    \"en\": \"%1 DR_STATUS\"\n  },\n  \"CUSTOM_MAG3110_DATA_READY\": {\n    \"en\": \"%1 data ready\"\n  },\n  \"CUSTOM_MAG3110_SET_RATE\": {\n    \"en\": \"%1 data rate %2 Hz oversampling %3 (16, 32, 64, 128)\"\n  },\n  \"CUSTOM_MAG3110_RATE\": {\n    \"en\": \"%1 data rate (Hz)\"\n  },\n  \"CUSTOM_MAG3110_OVERSAMPLING\": {\n    \"en\": \"%1 oversampling\"\n  },\n  \"CUSTOM_MAG3110_STANDBY\": {\n    \"en\": \"%1 standby\"\n  },\n  \"CUSTOM_MAG3110_ACTIVE\": {\n    \"en\": \"%1 active\"\n  },\n  \"CUSTOM_MAG3110_TRIGGER\": {\n    \"en\": \"%1 triggered measurement\"\n  },\n  \"CUSTOM_MAG3110_SET_FAST_READ\": {\n    \"en\": \"%1 fast read %2 (0 off, 1 on)\"\n  },\n  \"CUSTOM_MAG3110_SET_RAW_MODE\": {\n    \"en\": \"%1 raw mode %2 (0 off, 1 on)\"\n  },\n  \"CUSTOM_MAG3110_SET_OFFSETS\": {\n    \"en\": \"%1 offsets X %2 Y %3 Z %4 (counts)\"\n  },\n  \"CUSTOM_MAG3110_CALIBRATE_OFFSETS\": {\n    \"en\": \"%1 calibrate offsets with %2 samples (rotate the board)\"\n  },\n  \"CUSTOM_MAG3110_SENSOR_RESET\": {\n    \"en\": \"%1 magnetic sensor reset\"\n  },\n  \"CUSTOM_MAG3110_WHO_AM_I\": {\n    \"en\": \"%1 device ID\"\n  }\n};\n\nconst initType = 'custom_mag3110_init';\nBlockly.BlockRegExpList['custom_mag3110'] = {\n  regexp: new RegExp(/^custom_mag3110_/),\n  code: \"from MAG3110 import MAG3110\",\n  initBlockType: initType,\n  categoryId: 'custom_mag3110',\n}\nBlockly.utils.registerLanguages(CUSTOM_MAG3110_LANGUAGES)\n\nBlockly.Msg.CUSTOM_MAG3110_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_MAG3110 = 'MAG3110'\n\nBlockly.utils.getcustom_mag3110Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['mag3110_0', 'mag3110_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_mag3110_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_mag3110Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'mag3110_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = MAG3110(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_measure\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_MEASURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_measure\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.measure()\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_field_x\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_FIELD_X,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_field_x\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_x()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_field_y\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_FIELD_Y,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_field_y\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_y()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_field_z\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_FIELD_Z,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_field_z\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.field_z()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_heading\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_HEADING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_heading\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.heading()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_read_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_READ_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_read_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_read_status\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_READ_STATUS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_read_status\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_status()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_set_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_SET_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'odr_hz'\n        },\n        {\n          'type': 'input_value',\n          'name': 'oversampling'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_set_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var odr_hz = Blockly.Python.valueToCode(block, 'odr_hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  var oversampling = Blockly.Python.valueToCode(block, 'oversampling', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_rate(${odr_hz}, ${oversampling})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.rate()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_oversampling\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_OVERSAMPLING,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_oversampling\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.oversampling()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_mag3110_standby\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_STANDBY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_standby\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.standby()\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_active\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_ACTIVE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_active\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.active()\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_trigger\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_TRIGGER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_trigger\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.trigger()\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_set_fast_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_SET_FAST_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_set_fast_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_fast_read(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_set_raw_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_SET_RAW_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'raw'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_set_raw_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var raw = Blockly.Python.valueToCode(block, 'raw', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_raw_mode(${raw})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_set_offsets\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_SET_OFFSETS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'z'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_set_offsets\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var z = Blockly.Python.valueToCode(block, 'z', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_offsets(${x}, ${y}, ${z})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_calibrate_offsets\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_CALIBRATE_OFFSETS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'samples'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_calibrate_offsets\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var samples = Blockly.Python.valueToCode(block, 'samples', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.calibrate_offsets(${samples})\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_sensor_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_SENSOR_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_sensor_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.sensor_reset()\\n`\n}\n\nBlockly.Blocks[\"custom_mag3110_who_am_i\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_MAG3110_WHO_AM_I,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_mag3110Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_mag3110_who_am_i\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.who_am_i()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"MAG3110\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_mag3110\">\n<title text=\"MAG3110\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_mag3110_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">14</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_measure\"/><block type=\"custom_mag3110_field_x\"/><block type=\"custom_mag3110_field_y\"/><block type=\"custom_mag3110_field_z\"/><block type=\"custom_mag3110_heading\"/><block type=\"custom_mag3110_read_temperature\"/><block type=\"custom_mag3110_read_status\"/><block type=\"custom_mag3110_data_ready\"/><block type=\"custom_mag3110_set_rate\">\n  <value name=\"odr_hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">80</field>\n    </shadow>\n  </value>\n  <value name=\"oversampling\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_rate\"/><block type=\"custom_mag3110_oversampling\"/><block type=\"custom_mag3110_standby\"/><block type=\"custom_mag3110_active\"/><block type=\"custom_mag3110_trigger\"/><block type=\"custom_mag3110_set_fast_read\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_set_raw_mode\">\n  <value name=\"raw\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_set_offsets\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"z\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_calibrate_offsets\">\n  <value name=\"samples\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_mag3110_sensor_reset\"/><block type=\"custom_mag3110_who_am_i\"/>\n</category>\n",
+    "toolboxitemid": "custom_mag3110",
+    "block_type": [
+      "custom_mag3110___init__",
+      "custom_mag3110_measure",
+      "custom_mag3110_field_x",
+      "custom_mag3110_field_y",
+      "custom_mag3110_field_z",
+      "custom_mag3110_heading",
+      "custom_mag3110_read_temperature",
+      "custom_mag3110_read_status",
+      "custom_mag3110_data_ready",
+      "custom_mag3110_set_rate",
+      "custom_mag3110_rate",
+      "custom_mag3110_oversampling",
+      "custom_mag3110_standby",
+      "custom_mag3110_active",
+      "custom_mag3110_trigger",
+      "custom_mag3110_set_fast_read",
+      "custom_mag3110_set_raw_mode",
+      "custom_mag3110_set_offsets",
+      "custom_mag3110_calibrate_offsets",
+      "custom_mag3110_sensor_reset",
+      "custom_mag3110_who_am_i"
+    ]
+  },
+  "data": {
+    "name": "MAG3110",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "MAG3110",
+      "time": "2026-12-04",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.mag3110 import MAG3110Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "14",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = MAG3110Full(connection)\n        self._m = (0.0, 0.0, 0.0)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "measure",
+        "note": {},
+        "label": {
+          "en": "%1 read magnetic field"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.read_field()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_x",
+        "note": {},
+        "label": {
+          "en": "%1 field X (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[0]",
+        "ast_return": {
+          "code": "self._m[0]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_y",
+        "note": {},
+        "label": {
+          "en": "%1 field Y (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[1]",
+        "ast_return": {
+          "code": "self._m[1]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "field_z",
+        "note": {},
+        "label": {
+          "en": "%1 field Z (uT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._m[2]",
+        "ast_return": {
+          "code": "self._m[2]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "heading",
+        "note": {},
+        "label": {
+          "en": "%1 heading (deg)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.heading()",
+        "ast_return": {
+          "code": "self._driver.heading()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 die temperature (C)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_temperature()",
+        "ast_return": {
+          "code": "self._driver.read_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_status",
+        "note": {},
+        "label": {
+          "en": "%1 DR_STATUS"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_status()",
+        "ast_return": {
+          "code": "self._driver.read_status()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_rate",
+        "note": {},
+        "label": {
+          "en": "%1 data rate %2 Hz oversampling %3 (16, 32, 64, 128)"
+        },
+        "params": [
+          {
+            "name": "odr_hz",
+            "type": "float",
+            "default": "80",
+            "note": {},
+            "field": "number",
+            "max": "80",
+            "min": "0.08"
+          },
+          {
+            "name": "oversampling",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number",
+            "max": "128",
+            "min": "16"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_rate(odr_hz, oversampling)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "rate",
+        "note": {},
+        "label": {
+          "en": "%1 data rate (Hz)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_rate()[0]",
+        "ast_return": {
+          "code": "self._driver.get_rate()[0]",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "oversampling",
+        "note": {},
+        "label": {
+          "en": "%1 oversampling"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_rate()[1]",
+        "ast_return": {
+          "code": "self._driver.get_rate()[1]",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "standby",
+        "note": {},
+        "label": {
+          "en": "%1 standby"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.standby()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "active",
+        "note": {},
+        "label": {
+          "en": "%1 active"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.active()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "trigger",
+        "note": {},
+        "label": {
+          "en": "%1 triggered measurement"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._m = self._driver.trigger()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_fast_read",
+        "note": {},
+        "label": {
+          "en": "%1 fast read %2 (0 off, 1 on)"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_fast_read(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_raw_mode",
+        "note": {},
+        "label": {
+          "en": "%1 raw mode %2 (0 off, 1 on)"
+        },
+        "params": [
+          {
+            "name": "raw",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "1",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_raw_mode(bool(raw))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_offsets",
+        "note": {},
+        "label": {
+          "en": "%1 offsets X %2 Y %3 Z %4 (counts)"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "10000",
+            "min": "-10000"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "10000",
+            "min": "-10000"
+          },
+          {
+            "name": "z",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "10000",
+            "min": "-10000"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_offsets(x, y, z)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "calibrate_offsets",
+        "note": {},
+        "label": {
+          "en": "%1 calibrate offsets with %2 samples (rotate the board)"
+        },
+        "params": [
+          {
+            "name": "samples",
+            "type": "int",
+            "default": "100",
+            "note": {},
+            "field": "number",
+            "max": "10000",
+            "min": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.calibrate_offsets(samples)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sensor_reset",
+        "note": {},
+        "label": {
+          "en": "%1 magnetic sensor reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.sensor_reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "who_am_i",
+        "note": {},
+        "label": {
+          "en": "%1 device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.who_am_i()",
+        "ast_return": {
+          "code": "self._driver.who_am_i()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "mag3110"
+  },
+  "pyCode": "\"\"\"\nfile     MAG3110\ntime     2026-12-04\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.magnetometer.mag3110 import MAG3110Full\n\n\nclass MAG3110:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 14):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '14'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = MAG3110Full(connection)\n        self._m = (0.0, 0.0, 0.0)\n\n    def measure(self):\n        \"\"\"\n        label:\n            en: '%1 read magnetic field'\n        \"\"\"\n        self._m = self._driver.read_field()\n\n    def field_x(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field X (uT)'\n        \"\"\"\n        return self._m[0]\n\n    def field_y(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Y (uT)'\n        \"\"\"\n        return self._m[1]\n\n    def field_z(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 field Z (uT)'\n        \"\"\"\n        return self._m[2]\n\n    def heading(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 heading (deg)'\n        \"\"\"\n        return self._driver.heading()\n\n    def read_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 die temperature (C)'\n        \"\"\"\n        return self._driver.read_temperature()\n\n    def read_status(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 DR_STATUS'\n        \"\"\"\n        return self._driver.read_status()\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data ready'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def set_rate(self, odr_hz: float, oversampling: int):\n        \"\"\"\n        label:\n            en: '%1 data rate %2 Hz oversampling %3 (16, 32, 64, 128)'\n        params:\n            odr_hz:\n                name: odr_hz\n                type: float\n                default: '80'\n                field: number\n                max: '80'\n                min: '0.08'\n            oversampling:\n                name: oversampling\n                type: int\n                default: '16'\n                field: number\n                max: '128'\n                min: '16'\n        \"\"\"\n        self._driver.set_rate(odr_hz, oversampling)\n\n    def rate(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 data rate (Hz)'\n        \"\"\"\n        return self._driver.get_rate()[0]\n\n    def oversampling(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 oversampling'\n        \"\"\"\n        return self._driver.get_rate()[1]\n\n    def standby(self):\n        \"\"\"\n        label:\n            en: '%1 standby'\n        \"\"\"\n        self._driver.standby()\n\n    def active(self):\n        \"\"\"\n        label:\n            en: '%1 active'\n        \"\"\"\n        self._driver.active()\n\n    def trigger(self):\n        \"\"\"\n        label:\n            en: '%1 triggered measurement'\n        \"\"\"\n        self._m = self._driver.trigger()\n\n    def set_fast_read(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 fast read %2 (0 off, 1 on)'\n        params:\n            on:\n                name: on\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_fast_read(bool(on))\n\n    def set_raw_mode(self, raw: int):\n        \"\"\"\n        label:\n            en: '%1 raw mode %2 (0 off, 1 on)'\n        params:\n            raw:\n                name: raw\n                type: int\n                default: '0'\n                field: number\n                max: '1'\n                min: '0'\n        \"\"\"\n        self._driver.set_raw_mode(bool(raw))\n\n    def set_offsets(self, x: int, y: int, z: int):\n        \"\"\"\n        label:\n            en: '%1 offsets X %2 Y %3 Z %4 (counts)'\n        params:\n            x:\n                name: x\n                type: int\n                default: '0'\n                field: number\n                max: '10000'\n                min: '-10000'\n            y:\n                name: y\n                type: int\n                default: '0'\n                field: number\n                max: '10000'\n                min: '-10000'\n            z:\n                name: z\n                type: int\n                default: '0'\n                field: number\n                max: '10000'\n                min: '-10000'\n        \"\"\"\n        self._driver.set_offsets(x, y, z)\n\n    def calibrate_offsets(self, samples: int):\n        \"\"\"\n        label:\n            en: '%1 calibrate offsets with %2 samples (rotate the board)'\n        params:\n            samples:\n                name: samples\n                type: int\n                default: '100'\n                field: number\n                max: '10000'\n                min: '1'\n        \"\"\"\n        self._driver.calibrate_offsets(samples)\n\n    def sensor_reset(self):\n        \"\"\"\n        label:\n            en: '%1 magnetic sensor reset'\n        \"\"\"\n        self._driver.sensor_reset()\n\n    def who_am_i(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 device ID'\n        \"\"\"\n        return self._driver.who_am_i()\n",
+  "version": "alpha2"
+}

@@ -1389,7 +1389,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "mag3110",
       "datasheet": "datasheets/magnetometer/mag3110.pdf"
     },
     {

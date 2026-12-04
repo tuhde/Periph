@@ -125,6 +125,7 @@ Each chip exposes two classes:
 | LPS33HW | Pressure sensor | `periph/src/chips/pressure/lps33hw` |
 | LSM303 | Accelerometer | `periph/src/chips/accelerometer/lsm303` |
 | LTC4151 | Power monitor | `periph/src/chips/power/ltc4151` |
+| MAG3110 | Magnetometer | `periph/src/chips/magnetometer/mag3110` |
 | MAX17048 | Power monitor | `periph/src/chips/power/max17048` |
 | MAX31341 | RTC | `periph/src/chips/rtc/max31341` |
 | MAX44009 | Light sensor | `periph/src/chips/light/max44009` |

@@ -134,6 +134,7 @@ Each chip exposes two classes:
 | Lps33hw | Pressure sensor | `chips/pressure/Lps33hw.h` |
 | LSM303 | Accelerometer | `chips/accelerometer/LSM303.h` |
 | LTC4151 | Power monitor | `chips/power/LTC4151.h` |
+| MAG3110 | Magnetometer | `chips/magnetometer/MAG3110.h` |
 | Max17048 | Power monitor | `chips/power/Max17048.h` |
 | Max31341 | RTC | `chips/rtc/Max31341.h` |
 | MAX44009 | Light sensor | `chips/light/MAX44009.h` |
