@@ -1,3 +1,6 @@
+pub mod _47xxx;
+pub use _47xxx::{Eeram47xxxMinimal, Eeram47xxxFull};
+
 pub mod _24aa02uid;
 pub use _24aa02uid::{Eeprom24Aa02UidMinimal, Eeprom24Aa02UidFull};
 

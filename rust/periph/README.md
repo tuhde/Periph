@@ -44,6 +44,7 @@ Each chip exposes two structs:
 |------|----------|-------------|
 | 23X1024 | Memory | 1-Mbit SPI serial SRAM (Microchip 23LC1024 / 23A1024). |
 | 24AA02UID | Memory | 2 Kbit I²C EEPROM with 32-bit unique serial number. |
+| 47XXX | Memory | 4/16 Kbit I²C EERAM (SRAM with EEPROM backup). |
 | AD5243 | ADC/DAC | Dual 256-position I²C digital potentiometer (Analog Devices). |
 | AD5248 | ADC/DAC | Dual 256-position I²C digital rheostat (Analog Devices). |
 | AD5251 | ADC/DAC | Dual 64-position I²C digital potentiometer with EEMEM (Analog Devices). |
