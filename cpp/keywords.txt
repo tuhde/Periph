@@ -161,6 +161,8 @@ Ds1371Full	KEYWORD1
 Ds1371Minimal	KEYWORD1
 EEPROM24AA02UIDFull	KEYWORD1
 EEPROM24AA02UIDMinimal	KEYWORD1
+EERAM47XXXFull	KEYWORD1
+EERAM47XXXMinimal	KEYWORD1
 ENS160Full	KEYWORD1
 ENS160Minimal	KEYWORD1
 ES8311Full	KEYWORD1
@@ -630,10 +632,12 @@ apparentEnergy	KEYWORD2
 apparentEnergyB	KEYWORD2
 apparentPower	KEYWORD2
 apparentPowerB	KEYWORD2
+array_modified	KEYWORD2
 article_code	KEYWORD2
 authenticate	KEYWORD2
 autoGain	KEYWORD2
 autoRange	KEYWORD2
+auto_store_enabled	KEYWORD2
 autorefp	KEYWORD2
 autozero	KEYWORD2
 aux_read_byte	KEYWORD2
@@ -652,6 +656,7 @@ black_box	KEYWORD2
 blank	KEYWORD2
 blit	KEYWORD2
 block_count	KEYWORD2
+block_protect	KEYWORD2
 block_size	KEYWORD2
 both	KEYWORD2
 brake	KEYWORD2
@@ -716,6 +721,7 @@ clear_autorifp	KEYWORD2
 clear_autozero	KEYWORD2
 clear_compensation	KEYWORD2
 clear_errors	KEYWORD2
+clear_event	KEYWORD2
 clear_fail_flags	KEYWORD2
 clear_faults	KEYWORD2
 clear_frame	KEYWORD2
@@ -968,6 +974,7 @@ erase_size	KEYWORD2
 error	KEYWORD2
 error_count	KEYWORD2
 euler	KEYWORD2
+event	KEYWORD2
 exitDataRetention	KEYWORD2
 exit_programming_mode	KEYWORD2
 factory_reset	KEYWORD2
@@ -1658,6 +1665,7 @@ read_word	KEYWORD2
 reboot	KEYWORD2
 recalibrate	KEYWORD2
 recalibrate_vhv	KEYWORD2
+recall	KEYWORD2
 receive	KEYWORD2
 receive_continuous	KEYWORD2
 recoverBus	KEYWORD2
@@ -2064,6 +2072,7 @@ set_audio_rate	KEYWORD2
 set_audio_sync	KEYWORD2
 set_auto_calibration	KEYWORD2
 set_auto_sleep	KEYWORD2
+set_auto_store	KEYWORD2
 set_autorifp	KEYWORD2
 set_autosleep	KEYWORD2
 set_autozero	KEYWORD2
@@ -2081,6 +2090,7 @@ set_bias_ratio	KEYWORD2
 set_blink	KEYWORD2
 set_blink_all	KEYWORD2
 set_block_data_update	KEYWORD2
+set_block_protect	KEYWORD2
 set_booster	KEYWORD2
 set_both	KEYWORD2
 set_breath	KEYWORD2

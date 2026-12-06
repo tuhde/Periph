@@ -92,6 +92,7 @@ uiflow2/
 | [PCA9541](other/pca9541/) | other | init, `has_control`, `acquire`, `release`, `recover_bus`, `is_connected`, `connect`, `disconnect`, `get_control`, `set_interrupt_mask`, `get_interrupt_mask`, `test_interrupt`, `poll_interrupt` |
 | [AS5600](magnetometer/as5600/) | magnetometer | init, `angle`, `angle_raw`, `is_magnet_detected`, `is_magnet_too_strong`, `is_magnet_too_weak` |
 | [EEPROM24AA02UID](memory/24aa02uid/) | memory | init, `read_uid`, `read_byte`, `write_byte` |
+| [EERAM47XXX](memory/47xxx/) | memory | init, `read_byte`, `write_byte`, `read`, `write`, `fill`, `size`, `read_status`, `array_modified`, `auto_store_enabled`, `set_auto_store`, `event`, `clear_event`, `block_protect`, `set_block_protect`, `store`, `recall` |
 | [MB85RC](memory/mb85rc/) | memory | init, `read_byte`, `write_byte`, `read`, `write`, `fill`, `size`, `read_device_id` |
 | [INA219](power/ina219/) | power | init, `voltage`, `shunt_voltage`, `current`, `power` |
 | [INA226](power/ina226/) | power | init, `read_voltage`, `read_current`, `read_power` |

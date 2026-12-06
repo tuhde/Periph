@@ -1,0 +1,144 @@
+[
+    {
+        "id": "tab-47xxx-demo",
+        "type": "tab",
+        "label": "47XXX Power-Fail Counter",
+        "disabled": false,
+        "info": "Demonstrates power-fail-safe state in an EERAM. Every 5 seconds a function node reads a 4-byte big-endian counter at address 0 through 47xxx, increments it and writes it back (no write delay needed). A second Inject node sends { op: \"store\" } to copy the SRAM to the backup EEPROM; with a VCAP capacitor fitted Auto-Store does this automatically on power loss. The Debug nodes show the counter, which survives a power cycle."
+    },
+    {
+        "id": "cfg-47xxx",
+        "type": "47xxx-device",
+        "name": "47XXX",
+        "bus": "1",
+        "address": "50",
+        "size": "512"
+    },
+    {
+        "id": "inj-tick",
+        "type": "inject",
+        "name": "every 5 s",
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "z": "tab-47xxx-demo",
+        "x": 130,
+        "y": 120,
+        "wires": [
+            [
+                "rd"
+            ]
+        ]
+    },
+    {
+        "id": "rd",
+        "type": "47xxx",
+        "name": "Read counter",
+        "device": "cfg-47xxx",
+        "z": "tab-47xxx-demo",
+        "x": 310,
+        "y": 120,
+        "wires": [
+            [
+                "inc"
+            ]
+        ]
+    },
+    {
+        "id": "inc",
+        "type": "function",
+        "name": "increment",
+        "func": "const d = msg.payload.data || [0, 0, 0, 0];\nconst n = (((d[0] << 24) >>> 0) + (d[1] << 16) + (d[2] << 8) + d[3] + 1) >>> 0;\nmsg.count = n;\nmsg.payload = { op: 'write', address: 0, data: [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255] };\nreturn msg;",
+        "outputs": 1,
+        "z": "tab-47xxx-demo",
+        "x": 490,
+        "y": 120,
+        "wires": [
+            [
+                "wr"
+            ]
+        ]
+    },
+    {
+        "id": "wr",
+        "type": "47xxx",
+        "name": "Write counter",
+        "device": "cfg-47xxx",
+        "z": "tab-47xxx-demo",
+        "x": 670,
+        "y": 120,
+        "wires": [
+            [
+                "dbg"
+            ]
+        ]
+    },
+    {
+        "id": "dbg",
+        "type": "debug",
+        "name": "Counter",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "count",
+        "targetType": "msg",
+        "z": "tab-47xxx-demo",
+        "x": 850,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "inj-store",
+        "type": "inject",
+        "name": "Store",
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"op\":\"store\"}",
+        "payloadType": "json",
+        "z": "tab-47xxx-demo",
+        "x": 130,
+        "y": 200,
+        "wires": [
+            [
+                "st"
+            ]
+        ]
+    },
+    {
+        "id": "st",
+        "type": "47xxx",
+        "name": "Software Store",
+        "device": "cfg-47xxx",
+        "z": "tab-47xxx-demo",
+        "x": 310,
+        "y": 200,
+        "wires": [
+            [
+                "dbg2"
+            ]
+        ]
+    },
+    {
+        "id": "dbg2",
+        "type": "debug",
+        "name": "Store result",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "z": "tab-47xxx-demo",
+        "x": 500,
+        "y": 200,
+        "wires": []
+    }
+]

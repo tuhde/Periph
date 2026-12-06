@@ -50,6 +50,7 @@ Each chip exposes two classes:
 |------|----------|-------------|
 | 23X1024 | Memory | 23LC1024 / 23A1024 1-Mbit SPI serial SRAM |
 | 24AA02UID | Memory | 2K I2C EEPROM with 32-bit unique serial number |
+| 47XXX | Memory | 47L04/47C04/47L16/47C16 4/16 Kbit I2C EERAM |
 | AD5243 | ADC/DAC | Dual digital potentiometer |
 | AD5248 | ADC/DAC | Dual 256-position I²C digital rheostat |
 | AD5251 | ADC/DAC | Dual digital potentiometer |

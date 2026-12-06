@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-memory",
   "version": "1.6.1",
-  "description": "Node-RED nodes for memory chips: 23X1024, 24AA02UID, AT24C02N, AT24C64, CAT24C512, MB85RC, MX25L12845E, SD_SPI",
+  "description": "Node-RED nodes for memory chips: 23X1024, 24AA02UID, 47XXX, AT24C02N, AT24C64, CAT24C512, MB85RC, MX25L12845E, SD_SPI",
   "keywords": [
     "node-red",
     "memory",
@@ -15,6 +15,7 @@
     "node-red-contrib",
     "23x1024",
     "24aa02uid",
+    "47xxx",
     "at24c02n",
     "at24c64",
     "cat24c512",
@@ -27,6 +28,7 @@
     "nodes": {
       "23x1024": "nodes/23x1024/23x1024.js",
       "24aa02uid": "nodes/24aa02uid/24aa02uid.js",
+      "47xxx": "nodes/47xxx/47xxx.js",
       "at24c02n": "nodes/at24c02n/at24c02n.js",
       "at24c64": "nodes/at24c64/at24c64.js",
       "cat24c512": "nodes/cat24c512/cat24c512.js",

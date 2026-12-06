@@ -1,0 +1,105 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('47xxx-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '50', required: true },
+            size:    { value: '512', required: true }
+        },
+        label: function() {
+            return this.name || ('47XXX @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="47xxx-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="47XXX">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">SRAM address (hex)</label>
+        <select id="node-config-input-address" style="width:80px">
+            <option value="50">50</option>
+            <option value="52">52</option>
+            <option value="54">54</option>
+            <option value="56">56</option>
+        </select> &nbsp;A2:A1 pins; the control address (18/1A/1C/1E) is derived
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-size">Size (bytes)</label>
+        <select id="node-config-input-size" style="width:100px">
+            <option value="512">512 (47X04)</option>
+            <option value="2048">2048 (47X16)</option>
+        </select>
+    </div>
+</script>
+
+<!-- EERAM node: trigger → read / write / status / store / recall -->
+<script type="text/javascript">
+    RED.nodes.registerType('47xxx', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: '47xxx-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-database',
+        label:   function() { return this.name || '47XXX'; },
+        paletteLabel: '47XXX'
+    });
+</script>
+
+<script type="text/html" data-template-name="47xxx">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="47XXX">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="47xxx">
+    <p>Reads and writes the SRAM of a 47L04/47C04/47L16/47C16 I²C EERAM and drives its
+    Store and Recall commands. SRAM accesses complete at bus speed with unlimited endurance;
+    the contents are copied to the backup EEPROM on power loss (with a VCAP capacitor), on a
+    Hardware Store pulse or on <code>store</code>.</p>
+    <p>The device is configured via a <b>47xxx-device</b> config node.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.op <span class="property-type">string</span></dt>
+        <dd><code>read</code> (default), <code>write</code>, <code>status</code>, <code>store</code> or <code>recall</code>.</dd>
+        <dt>payload.address <span class="property-type">number</span></dt>
+        <dd>Start address (<code>read</code>, <code>write</code>). Ranges past the last address are rejected.</dd>
+        <dt>payload.length <span class="property-type">number</span></dt>
+        <dd>Number of bytes (<code>read</code>).</dd>
+        <dt>payload.data <span class="property-type">array of numbers</span></dt>
+        <dd>Bytes to write (<code>write</code>).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.data <span class="property-type">array of numbers</span></dt>
+        <dd>Bytes read. <code>read</code> only.</dd>
+        <dt>payload.am, ase, bp, event</dt>
+        <dd>Decoded STATUS: array modified, Auto-Store enabled, block protect (0–7), event flag. <code>status</code> only.</dd>
+        <dt>payload.ok <span class="property-type">boolean</span></dt>
+        <dd>True on success. <code>write</code>, <code>store</code> and <code>recall</code> only.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number, the SRAM address (<code>0x50</code>, <code>0x52</code>,
+    <code>0x54</code> or <code>0x56</code>, selected by pins A2:A1; the control register
+    address is derived) and the array size (512 or 2048 bytes) in the device config node.</p>
+</script>

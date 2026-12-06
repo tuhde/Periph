@@ -1,0 +1,413 @@
+{
+  "category": "EERAM47XXX",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_47XXX_LANGUAGES = {\n  \"CUSTOM_47XXX_INIT\": {\n    \"en\": \"%1 init bus %2 SRAM address %3 size %4\"\n  },\n  \"CUSTOM_47XXX_READ_BYTE\": {\n    \"en\": \"%1 read byte address %2\"\n  },\n  \"CUSTOM_47XXX_WRITE_BYTE\": {\n    \"en\": \"%1 write byte address %2 value %3\"\n  },\n  \"CUSTOM_47XXX_READ\": {\n    \"en\": \"%1 read address %2 length %3 (hex)\"\n  },\n  \"CUSTOM_47XXX_WRITE\": {\n    \"en\": \"%1 write address %2 data (hex) %3\"\n  },\n  \"CUSTOM_47XXX_FILL\": {\n    \"en\": \"%1 fill address %2 length %3 value %4\"\n  },\n  \"CUSTOM_47XXX_SIZE\": {\n    \"en\": \"%1 size (bytes)\"\n  },\n  \"CUSTOM_47XXX_READ_STATUS\": {\n    \"en\": \"%1 STATUS register\"\n  },\n  \"CUSTOM_47XXX_ARRAY_MODIFIED\": {\n    \"en\": \"%1 array modified (AM)\"\n  },\n  \"CUSTOM_47XXX_AUTO_STORE_ENABLED\": {\n    \"en\": \"%1 Auto-Store enabled (ASE)\"\n  },\n  \"CUSTOM_47XXX_SET_AUTO_STORE\": {\n    \"en\": \"%1 set Auto-Store enable %2 (1 = on, 0 = off)\"\n  },\n  \"CUSTOM_47XXX_EVENT\": {\n    \"en\": \"%1 event flag (EVENT)\"\n  },\n  \"CUSTOM_47XXX_CLEAR_EVENT\": {\n    \"en\": \"%1 clear event flag\"\n  },\n  \"CUSTOM_47XXX_BLOCK_PROTECT\": {\n    \"en\": \"%1 block protect (BP 0-7)\"\n  },\n  \"CUSTOM_47XXX_SET_BLOCK_PROTECT\": {\n    \"en\": \"%1 set block protect %2 (0-7)\"\n  },\n  \"CUSTOM_47XXX_STORE\": {\n    \"en\": \"%1 software Store\"\n  },\n  \"CUSTOM_47XXX_RECALL\": {\n    \"en\": \"%1 software Recall\"\n  }\n};\n\nconst initType = 'custom_47xxx_init';\nBlockly.BlockRegExpList['custom_47xxx'] = {\n  regexp: new RegExp(/^custom_47xxx_/),\n  code: \"from EERAM47XXX import EERAM47XXX\",\n  initBlockType: initType,\n  categoryId: 'custom_47xxx',\n}\nBlockly.utils.registerLanguages(CUSTOM_47XXX_LANGUAGES)\n\nBlockly.Msg.CUSTOM_47XXX_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_47XXX = 'EERAM47XXX'\n\nBlockly.utils.getcustom_47xxxOptions = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['47xxx_0', '47xxx_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_47xxx_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_47xxxOptions },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': '47xxx_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'size'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var size = Blockly.Python.valueToCode(block, 'size', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = EERAM47XXX(${bus}, ${address}, ${size})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_read_byte\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_READ_BYTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_read_byte\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read_byte(${address})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_write_byte\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_WRITE_BYTE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_write_byte\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_byte(${address}, ${value})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_read\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_READ,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'length'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_read\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var length = Blockly.Python.valueToCode(block, 'length', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.read(${address}, ${length})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_write\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_WRITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'data'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_write\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var data = Blockly.Python.valueToCode(block, 'data', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write(${address}, ${data})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_fill\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_FILL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'length'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_fill\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var length = Blockly.Python.valueToCode(block, 'length', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.fill(${address}, ${length}, ${value})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_size\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_SIZE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_size\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.size()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_read_status\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_READ_STATUS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_read_status\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_status()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_array_modified\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_ARRAY_MODIFIED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_array_modified\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.array_modified()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_auto_store_enabled\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_AUTO_STORE_ENABLED,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_auto_store_enabled\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.auto_store_enabled()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_set_auto_store\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_SET_AUTO_STORE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_set_auto_store\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_auto_store(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_event\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_EVENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_event\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.event()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_clear_event\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_CLEAR_EVENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_clear_event\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_event()\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_block_protect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_BLOCK_PROTECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_block_protect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.block_protect()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_47xxx_set_block_protect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_SET_BLOCK_PROTECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bp'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_set_block_protect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bp = Blockly.Python.valueToCode(block, 'bp', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_block_protect(${bp})\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_store\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_STORE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_store\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.store()\\n`\n}\n\nBlockly.Blocks[\"custom_47xxx_recall\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_47XXX_RECALL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_47xxxOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_47xxx_recall\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.recall()\\n`\n}\n",
+    "toolbox": "\n<category name=\"EERAM47XXX\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_47xxx\"><title text=\"EERAM47XXX\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_47xxx_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">80</field>\n    </shadow>\n  </value>\n  <value name=\"size\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">512</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_read_byte\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_write_byte\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_read\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"length\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_write\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"data\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_fill\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"length\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_size\"/><block type=\"custom_47xxx_read_status\"/><block type=\"custom_47xxx_array_modified\"/><block type=\"custom_47xxx_auto_store_enabled\"/><block type=\"custom_47xxx_set_auto_store\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_event\"/><block type=\"custom_47xxx_clear_event\"/><block type=\"custom_47xxx_block_protect\"/><block type=\"custom_47xxx_set_block_protect\">\n  <value name=\"bp\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_47xxx_store\"/><block type=\"custom_47xxx_recall\"/>\n</category>\n",
+    "toolboxitemid": "custom_47xxx",
+    "block_type": [
+      "custom_47xxx___init__",
+      "custom_47xxx_read_byte",
+      "custom_47xxx_write_byte",
+      "custom_47xxx_read",
+      "custom_47xxx_write",
+      "custom_47xxx_fill",
+      "custom_47xxx_size",
+      "custom_47xxx_read_status",
+      "custom_47xxx_array_modified",
+      "custom_47xxx_auto_store_enabled",
+      "custom_47xxx_set_auto_store",
+      "custom_47xxx_event",
+      "custom_47xxx_clear_event",
+      "custom_47xxx_block_protect",
+      "custom_47xxx_set_block_protect",
+      "custom_47xxx_store",
+      "custom_47xxx_recall"
+    ]
+  },
+  "data": {
+    "name": "EERAM47XXX",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "EERAM47XXX",
+      "time": "2026-12-06",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.memory._47xxx import EERAM47XXXFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 SRAM address %3 size %4"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "80",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "size",
+            "type": "int",
+            "default": "512",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = EERAM47XXXFull(\n            I2CConnection(address, bus=bus, reg_bytes=2), size,\n            I2CConnection(address - 0x38, bus=bus, reg_bytes=1))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_byte",
+        "note": {},
+        "label": {
+          "en": "%1 read byte address %2"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read_byte(address)",
+        "ast_return": {
+          "code": "self._driver.read_byte(address)",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_byte",
+        "note": {},
+        "label": {
+          "en": "%1 write byte address %2 value %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_byte(address, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read",
+        "note": {},
+        "label": {
+          "en": "%1 read address %2 length %3 (hex)"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "length",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.read(address, length).hex()",
+        "ast_return": {
+          "code": "self._driver.read(address, length).hex()",
+          "id": "str"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write",
+        "note": {},
+        "label": {
+          "en": "%1 write address %2 data (hex) %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "data",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write(address, bytes.fromhex(data))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fill",
+        "note": {},
+        "label": {
+          "en": "%1 fill address %2 length %3 value %4"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "length",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.fill(address, length, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "size",
+        "note": {},
+        "label": {
+          "en": "%1 size (bytes)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.size()",
+        "ast_return": {
+          "code": "self._driver.size()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_status",
+        "note": {},
+        "label": {
+          "en": "%1 STATUS register"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_status()",
+        "ast_return": {
+          "code": "self._driver.read_status()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "array_modified",
+        "note": {},
+        "label": {
+          "en": "%1 array modified (AM)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.array_modified()",
+        "ast_return": {
+          "code": "self._driver.array_modified()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "auto_store_enabled",
+        "note": {},
+        "label": {
+          "en": "%1 Auto-Store enabled (ASE)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.auto_store_enabled()",
+        "ast_return": {
+          "code": "self._driver.auto_store_enabled()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_auto_store",
+        "note": {},
+        "label": {
+          "en": "%1 set Auto-Store enable %2 (1 = on, 0 = off)"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_auto_store(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "event",
+        "note": {},
+        "label": {
+          "en": "%1 event flag (EVENT)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.event()",
+        "ast_return": {
+          "code": "self._driver.event()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_event",
+        "note": {},
+        "label": {
+          "en": "%1 clear event flag"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_event()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "block_protect",
+        "note": {},
+        "label": {
+          "en": "%1 block protect (BP 0-7)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.block_protect()",
+        "ast_return": {
+          "code": "self._driver.block_protect()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_block_protect",
+        "note": {},
+        "label": {
+          "en": "%1 set block protect %2 (0-7)"
+        },
+        "params": [
+          {
+            "name": "bp",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_block_protect(bp)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "store",
+        "note": {},
+        "label": {
+          "en": "%1 software Store"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.store()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "recall",
+        "note": {},
+        "label": {
+          "en": "%1 software Recall"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.recall()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "47xxx"
+  },
+  "pyCode": "\"\"\"\nfile     EERAM47XXX\ntime     2026-12-06\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.memory._47xxx import EERAM47XXXFull\n\n\nclass EERAM47XXX:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 80, size: int = 512):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 SRAM address %3 size %4'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '80'\n                field: number\n            size:\n                name: size\n                type: int\n                default: '512'\n                field: number\n        \"\"\"\n        self._driver = EERAM47XXXFull(\n            I2CConnection(address, bus=bus, reg_bytes=2), size,\n            I2CConnection(address - 0x38, bus=bus, reg_bytes=1))\n\n    def read_byte(self, address: int) -> int:\n        \"\"\"\n        label:\n            en: '%1 read byte address %2'\n        params:\n            address:\n                name: address\n                type: int\n                field: number\n        \"\"\"\n        return self._driver.read_byte(address)\n\n    def write_byte(self, address: int, value: int):\n        \"\"\"\n        label:\n            en: '%1 write byte address %2 value %3'\n        params:\n            address:\n                name: address\n                type: int\n                field: number\n            value:\n                name: value\n                type: int\n                field: number\n        \"\"\"\n        self._driver.write_byte(address, value)\n\n    def read(self, address: int, length: int) -> str:\n        \"\"\"\n        label:\n            en: '%1 read address %2 length %3 (hex)'\n        params:\n            address:\n                name: address\n                type: int\n                field: number\n            length:\n                name: length\n                type: int\n                field: number\n        \"\"\"\n        return self._driver.read(address, length).hex()\n\n    def write(self, address: int, data: str):\n        \"\"\"\n        label:\n            en: '%1 write address %2 data (hex) %3'\n        params:\n            address:\n                name: address\n                type: int\n                field: number\n            data:\n                name: data\n                type: str\n        \"\"\"\n        self._driver.write(address, bytes.fromhex(data))\n\n    def fill(self, address: int, length: int, value: int = 0):\n        \"\"\"\n        label:\n            en: '%1 fill address %2 length %3 value %4'\n        params:\n            address:\n                name: address\n                type: int\n                field: number\n            length:\n                name: length\n                type: int\n                field: number\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.fill(address, length, value)\n\n    def size(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 size (bytes)'\n        \"\"\"\n        return self._driver.size()\n\n    def read_status(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 STATUS register'\n        \"\"\"\n        return self._driver.read_status()\n\n    def array_modified(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 array modified (AM)'\n        \"\"\"\n        return self._driver.array_modified()\n\n    def auto_store_enabled(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 Auto-Store enabled (ASE)'\n        \"\"\"\n        return self._driver.auto_store_enabled()\n\n    def set_auto_store(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 set Auto-Store enable %2 (1 = on, 0 = off)'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.set_auto_store(bool(enable))\n\n    def event(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 event flag (EVENT)'\n        \"\"\"\n        return self._driver.event()\n\n    def clear_event(self):\n        \"\"\"\n        label:\n            en: '%1 clear event flag'\n        \"\"\"\n        self._driver.clear_event()\n\n    def block_protect(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 block protect (BP 0-7)'\n        \"\"\"\n        return self._driver.block_protect()\n\n    def set_block_protect(self, bp: int):\n        \"\"\"\n        label:\n            en: '%1 set block protect %2 (0-7)'\n        params:\n            bp:\n                name: bp\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_block_protect(bp)\n\n    def store(self):\n        \"\"\"\n        label:\n            en: '%1 software Store'\n        \"\"\"\n        self._driver.store()\n\n    def recall(self):\n        \"\"\"\n        label:\n            en: '%1 software Recall'\n        \"\"\"\n        self._driver.recall()\n",
+  "version": "alpha2"
+}

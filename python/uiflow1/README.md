@@ -109,6 +109,7 @@ arguments. Every wrapped method already exists on the underlying driver in
 | [PCA9541](other/pca9541/) | other | `pca9541_init`, `pca9541_has_control`, `pca9541_acquire`, `pca9541_release`, `pca9541_recover_bus`, `pca9541_is_connected`, `pca9541_connect`, `pca9541_disconnect`, `pca9541_get_control`, `pca9541_set_interrupt_mask`, `pca9541_get_interrupt_mask`, `pca9541_test_interrupt`, `pca9541_poll_interrupt` |
 | [AS5600](magnetometer/as5600/) | magnetometer | `as5600_init`, `as5600_angle`, `as5600_angle_raw`, `as5600_is_magnet_detected`, `as5600_is_magnet_too_strong`, `as5600_is_magnet_too_weak` |
 | [24AA02UID](memory/24aa02uid/) | memory | `24aa02uid_init`, `24aa02uid_read_uid`, `24aa02uid_read_byte`, `24aa02uid_write_byte` |
+| [47XXX](memory/47xxx/) | memory | `47xxx_init`, `47xxx_read_byte`, `47xxx_write_byte`, `47xxx_read`, `47xxx_write`, `47xxx_fill`, `47xxx_size`, `47xxx_read_status`, `47xxx_array_modified`, `47xxx_auto_store_enabled`, `47xxx_set_auto_store`, `47xxx_event`, `47xxx_clear_event`, `47xxx_block_protect`, `47xxx_set_block_protect`, `47xxx_store`, `47xxx_recall` |
 | [MB85RC](memory/mb85rc/) | memory | `mb85rc_init`, `mb85rc_read_byte`, `mb85rc_write_byte`, `mb85rc_read`, `mb85rc_write`, `mb85rc_fill`, `mb85rc_size`, `mb85rc_read_device_id` |
 | [INA219](power/ina219/) | power | `ina219_init`, `ina219_voltage`, `ina219_shunt_voltage`, `ina219_current`, `ina219_power` |
 | [INA226](power/ina226/) | power | `ina226_init`, `ina226_read_voltage`, `ina226_read_current`, `ina226_read_power` |

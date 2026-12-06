@@ -1449,7 +1449,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "47xxx",
       "datasheet": "datasheets/memory/47xxx.pdf"
     },
     {
