@@ -399,7 +399,7 @@ CHIPS = (
     {"id": "mlx90614", "driver": "mlx90614", "write_sensitive": True, "aliased": False,
      "addresses": (0x5A,),
      "probe": None},
-    {"id": "stds75", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "stds75", "driver": "stds75", "write_sensitive": False, "aliased": False,
      "addresses": (0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,),
      "probe": None},
     {"id": "tmp007", "driver": None, "write_sensitive": False, "aliased": False,

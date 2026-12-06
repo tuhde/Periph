@@ -511,6 +511,8 @@ ST25DVMinimal	KEYWORD1
 ST25DVSource	KEYWORD1
 ST7036Full	KEYWORD1
 ST7036Minimal	KEYWORD1
+STDS75Full	KEYWORD1
+STDS75Minimal	KEYWORD1
 SequenceStep	KEYWORD1
 Si1132Full	KEYWORD1
 Si1132Minimal	KEYWORD1
@@ -831,6 +833,7 @@ configure_wait	KEYWORD2
 configure_wake_on_motion	KEYWORD2
 connect	KEYWORD2
 connection	KEYWORD2
+conversionTime	KEYWORD2
 conversion_ready	KEYWORD2
 conversion_time	KEYWORD2
 copy_frame	KEYWORD2
@@ -1073,6 +1076,7 @@ getTemperatureOffset	KEYWORD2
 getThresholdDelay	KEYWORD2
 getThresholds	KEYWORD2
 getThresholdsRaw	KEYWORD2
+getThys	KEYWORD2
 getThyst	KEYWORD2
 getTime	KEYWORD2
 getTos	KEYWORD2
@@ -1843,6 +1847,7 @@ setExtendedMode	KEYWORD2
 setExternalClock	KEYWORD2
 setFastStandstill	KEYWORD2
 setFaultQueue	KEYWORD2
+setFaultTolerance	KEYWORD2
 setFeedback	KEYWORD2
 setFifo	KEYWORD2
 setFifoGate	KEYWORD2
@@ -2008,6 +2013,7 @@ setThermalRegulation	KEYWORD2
 setThermostatMode	KEYWORD2
 setThresholdDelay	KEYWORD2
 setThresholds	KEYWORD2
+setThys	KEYWORD2
 setThyst	KEYWORD2
 setTime	KEYWORD2
 setTimeOffsets	KEYWORD2

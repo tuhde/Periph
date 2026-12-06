@@ -25,6 +25,10 @@
       "github:tuhde/Periph/python/periph/chips/temperature/mlx90640.py"
     ],
     [
+      "periph/chips/temperature/stds75.py",
+      "github:tuhde/Periph/python/periph/chips/temperature/stds75.py"
+    ],
+    [
       "periph/chips/temperature/tmp102.py",
       "github:tuhde/Periph/python/periph/chips/temperature/tmp102.py"
     ],
