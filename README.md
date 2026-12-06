@@ -105,7 +105,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 |------|----------|--------|-----|---------|----------|------|----|-----|--------|
 | 23X1024 | Serial SRAM (1 Mbit) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | 24AA02UID | 2 Kbit EEPROM with unique ID | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 47XXX | EERAM 47L04/47C04/47L16/47C16 (4/16 Kbit SRAM with EEPROM backup) |  |  |  |  |  |  |  |  |
+| 47XXX | EERAM 47L04/47C04/47L16/47C16 (4/16 Kbit SRAM with EEPROM backup) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | AD5243 | Dual digital potentiometer (256-pos) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | AD5248 | Dual digital rheostat (256-pos) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | AD5251 | Dual 64-position digital potentiometer, I²C, nonvolatile wiper memory (EEMEM) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

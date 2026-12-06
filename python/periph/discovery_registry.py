@@ -300,7 +300,7 @@ CHIPS = (
     {"id": "24aa025uid", "driver": None, "write_sensitive": False, "aliased": False,
      "addresses": (0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57,),
      "probe": None},
-    {"id": "47xxx", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "47xxx", "driver": "47xxx", "write_sensitive": False, "aliased": False,
      "addresses": (0x50, 0x52, 0x54, 0x56,),
      "probe": None},
     {"id": "at24c02n", "driver": "at24c02n", "write_sensitive": False, "aliased": False,
