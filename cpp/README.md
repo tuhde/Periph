@@ -183,6 +183,7 @@ Each chip exposes two classes:
 | PCF8574 | IO expander | `chips/io_expander/PCF8574.h` |
 | PCF8575 | IO expander | `chips/io_expander/PCF8575.h` |
 | PCF8576 | Display driver | `chips/display/PCF8576.h` |
+| PCF8577C | Display driver | `chips/display/PCF8577C.h` |
 | PCF8578 | Display driver | `chips/display/PCF8578.h` |
 | PCF8579 | Display driver | `chips/display/PCF8579.h` |
 | PCF8591 | ADC/DAC | `chips/adc_dac/PCF8591.h` |

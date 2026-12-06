@@ -1,0 +1,1 @@
+_periph_pcf8577c.set_segment(int(${_segment}), bool(int(${_on})))

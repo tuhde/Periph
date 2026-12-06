@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, ST7036, UC1611S, UC8159, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, ST7036, UC1611S, UC8159, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (15):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, ST7036, UC1611S, UC8159, UC8276C.
+**Supported chips (16):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, ST7036, UC1611S, UC8159, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -30,6 +30,8 @@ npm install node-red-contrib-periph-display
 | `pcf8566` | output | Shows digits on a 7-segment LCD driven by a PCF8566 24-segment LCD driver over I²C (1:4 multiplex, 1/3 bias, up to 12 digits). The chip is write-only, so the node has no output. |
 | `pcf8576-device` | config | I²C bus and address for a PCF8576 |
 | `pcf8576` | input | Writes 7-segment digits or raw data to a PCF8576 40x4 universal LCD segment driver over I²C. The chip is write-only; any incoming message triggers a single write to display RAM. |
+| `pcf8577c-device` | config | Bus configuration for a PCF8577C |
+| `pcf8577c` | output | Drives an LCD with a PCF8577C 32/64-segment LCD driver over I²C (fixed address 0x3A): up to 32 segments in direct drive (one backplane) or 64 segments in duplex drive (two backplanes). The chip is write-only, so the node has no output. |
 | `pcf8578-device` | config | I²C bus and address for a PCF8578 |
 | `pcf8578` | input | Draws on a PCF8578 row/column LCD dot-matrix driver over I²C (stand-alone mixed mode). Any incoming message triggers the writes described below. The device is configured via a pcf8578-device config node. |
 | `pcf8579-device` | config | I²C bus and address for a PCF8579 |

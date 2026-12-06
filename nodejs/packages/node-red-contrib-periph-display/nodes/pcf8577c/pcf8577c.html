@@ -1,0 +1,94 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8577c-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:  { value: '1', required: true, validate: RED.validators.number() },
+            mode: { value: 'direct', required: true }
+        },
+        label: function() {
+            return this.name || ('PCF8577C @ 0x3A (bus ' + this.bus + ', ' + this.mode + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8577c-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCF8577C">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-mode">Drive mode</label>
+        <select id="node-config-input-mode" style="width:200px">
+            <option value="direct">Direct drive (32 segments)</option>
+            <option value="duplex">Duplex (64 segments)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Write node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf8577c', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'pcf8577c-device', required: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'PCF8577C'; },
+        paletteLabel: 'PCF8577C'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf8577c">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCF8577C">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcf8577c">
+    <p>Drives an LCD with a PCF8577C 32/64-segment LCD driver over I²C (fixed address 0x3A): up to 32 segments
+       in direct drive (one backplane) or 64 segments in duplex drive (two backplanes). The chip is write-only,
+       so the node has no output.</p>
+    <p>The bus and the drive mode are set in a <b>pcf8577c-device</b> config node.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">number</span></dt>
+        <dd>32-bit segment mask, bit 0 = S1 … bit 31 = S32 (1 = on). In duplex mode this loads backplane 1 and
+            keeps backplane 2.</dd>
+        <dt>payload <span class="property-type">{ bp1, bp2 }</span></dt>
+        <dd>Segment masks for backplane 1 and backplane 2 (duplex drive, written in one transaction).</dd>
+        <dt>payload <span class="property-type">{ bank[, bits] }</span></dt>
+        <dd>Direct drive keeps two display memories. With <code>bits</code> the node loads memory
+            <code>bank</code> (0 or 1) without displaying it; without <code>bits</code> it displays that bank
+            (control byte only, the segment data stay untouched).</dd>
+        <dt>payload <span class="property-type">{ segment[, on, backplane] }</span></dt>
+        <dd>Switches one segment (1–32) on (default) or off; with <code>backplane</code> (1 or 2) it addresses a
+            duplex segment.</dd>
+        <dt>payload <span class="property-type">{ clear: true }</span></dt>
+        <dd>Switches all segments off.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>None.</p>
+
+    <h3>Configuration</h3>
+    <dl class="message-properties">
+        <dt>I²C bus</dt><dd>Linux bus number (<code>/dev/i2c-N</code>).</dd>
+        <dt>Drive mode</dt><dd>Direct drive (32 segments on BP1) or duplex drive (64 segments on BP1/BP2).</dd>
+    </dl>
+</script>

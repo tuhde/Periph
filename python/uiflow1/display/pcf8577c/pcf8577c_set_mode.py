@@ -1,0 +1,1 @@
+_periph_pcf8577c.set_mode(bool(int(${_duplex})))

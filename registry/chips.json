@@ -673,7 +673,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "pcf8577c",
       "datasheet": "datasheets/display/pcf8577c.pdf"
     },
     {

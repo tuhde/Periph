@@ -1,0 +1,1 @@
+_periph_pcf8577c.output_expander(int(${_bits}))

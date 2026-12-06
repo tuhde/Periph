@@ -1,0 +1,1 @@
+_periph_pcf8577c.write_duplex(int(${_bp1}), int(${_bp2}))
