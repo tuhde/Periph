@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_mode(['standby', 'ready', 'active'][int(${_mode})])

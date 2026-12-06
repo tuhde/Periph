@@ -103,6 +103,7 @@ Each chip exposes two structs:
 | DS3502 | ADC/DAC | 7-bit nonvolatile high-voltage I²C digital potentiometer (Maxim). |
 | ENS160 | Gas sensor | Digital multi-gas sensor driver. |
 | ES8311 | ADC/DAC | Low-power mono audio codec, I²C control port (Everest Semiconductor). |
+| FXAS21002C | Gyroscope | Three-axis MEMS gyroscope (NXP). |
 | FXOS8700 | Accelerometer | 6-axis e-compass: 14-bit accelerometer + 16-bit magnetometer (NXP). |
 | HDC1008 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |
 | HDC1080 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |

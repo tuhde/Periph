@@ -1,0 +1,595 @@
+{
+  "category": "FXAS21002C",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_FXAS21002C_LANGUAGES = {\n  \"CUSTOM_FXAS21002C_INIT\": {\n    \"en\": \"%1 init I2C bus %2 address %3\"\n  },\n  \"CUSTOM_FXAS21002C_GYRO\": {\n    \"en\": \"%1 read angular rate (rad/s)\"\n  },\n  \"CUSTOM_FXAS21002C_CONFIGURE\": {\n    \"en\": \"%1 configure ODR %2 full_scale %3 bandwidth %4 double_range %5\"\n  },\n  \"CUSTOM_FXAS21002C_GYRO_RAW\": {\n    \"en\": \"%1 read raw angular rate\"\n  },\n  \"CUSTOM_FXAS21002C_GYRO_DPS\": {\n    \"en\": \"%1 read angular rate (deg/s)\"\n  },\n  \"CUSTOM_FXAS21002C_TEMPERATURE\": {\n    \"en\": \"%1 read temperature (degC)\"\n  },\n  \"CUSTOM_FXAS21002C_DATA_READY\": {\n    \"en\": \"%1 data ready\"\n  },\n  \"CUSTOM_FXAS21002C_READ_STATUS\": {\n    \"en\": \"%1 read DR_STATUS\"\n  },\n  \"CUSTOM_FXAS21002C_SET_MODE\": {\n    \"en\": \"%1 set mode %2\"\n  },\n  \"CUSTOM_FXAS21002C_RESET\": {\n    \"en\": \"%1 reset\"\n  },\n  \"CUSTOM_FXAS21002C_SELF_TEST\": {\n    \"en\": \"%1 self-test\"\n  },\n  \"CUSTOM_FXAS21002C_SET_HIGH_PASS\": {\n    \"en\": \"%1 set high-pass enable %2 cutoff %3\"\n  },\n  \"CUSTOM_FXAS21002C_SET_FIFO\": {\n    \"en\": \"%1 set FIFO mode %2 watermark %3\"\n  },\n  \"CUSTOM_FXAS21002C_FIFO_COUNT\": {\n    \"en\": \"%1 FIFO sample count\"\n  },\n  \"CUSTOM_FXAS21002C_READ_FIFO\": {\n    \"en\": \"%1 read FIFO samples\"\n  },\n  \"CUSTOM_FXAS21002C_SET_WRAP_TO_ONE\": {\n    \"en\": \"%1 set wrap-to-one %2\"\n  },\n  \"CUSTOM_FXAS21002C_SET_RATE_THRESHOLD\": {\n    \"en\": \"%1 set rate threshold %2 dps count %3 latch %4\"\n  },\n  \"CUSTOM_FXAS21002C_READ_RATE_THRESHOLD\": {\n    \"en\": \"%1 read RT_SRC\"\n  },\n  \"CUSTOM_FXAS21002C_SET_INTERRUPT_PIN\": {\n    \"en\": \"%1 set INT pins active_high %2 open_drain %3\"\n  },\n  \"CUSTOM_FXAS21002C_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt source %2 pin %3\"\n  },\n  \"CUSTOM_FXAS21002C_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt source %2\"\n  },\n  \"CUSTOM_FXAS21002C_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt\"\n  },\n  \"CUSTOM_FXAS21002C_WHO_AM_I\": {\n    \"en\": \"%1 read WHO_AM_I\"\n  }\n};\n\nconst initType = 'custom_fxas21002c_init';\nBlockly.BlockRegExpList['custom_fxas21002c'] = {\n  regexp: new RegExp(/^custom_fxas21002c_/),\n  code: \"from FXAS21002C import FXAS21002C\",\n  initBlockType: initType,\n  categoryId: 'custom_fxas21002c',\n}\nBlockly.utils.registerLanguages(CUSTOM_FXAS21002C_LANGUAGES)\n\nBlockly.Msg.CUSTOM_FXAS21002C_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_FXAS21002C = 'FXAS21002C'\n\nBlockly.utils.getcustom_fxas21002cOptions = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['fxas21002c_0', 'fxas21002c_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_fxas21002c_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_fxas21002cOptions },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'fxas21002c_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = FXAS21002C(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_gyro\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_GYRO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_gyro\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.gyro()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_configure\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_CONFIGURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'odr'\n        },\n        {\n          'type': 'input_value',\n          'name': 'full_scale'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bandwidth'\n        },\n        {\n          'type': 'input_value',\n          'name': 'double_range'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_configure\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var odr = Blockly.Python.valueToCode(block, 'odr', Blockly.Python.ORDER_FUNCTION_CALL);\n  var full_scale = Blockly.Python.valueToCode(block, 'full_scale', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bandwidth = Blockly.Python.valueToCode(block, 'bandwidth', Blockly.Python.ORDER_FUNCTION_CALL);\n  var double_range = Blockly.Python.valueToCode(block, 'double_range', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.configure(${odr}, ${full_scale}, ${bandwidth}, ${double_range})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_gyro_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_GYRO_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_gyro_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.gyro_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_gyro_dps\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_GYRO_DPS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_gyro_dps\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.gyro_dps()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_read_status\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_READ_STATUS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_read_status\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_status()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_mode(${mode})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset()\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_self_test\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SELF_TEST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_self_test\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.self_test()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_high_pass\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_HIGH_PASS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n        {\n          'type': 'input_value',\n          'name': 'cutoff'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_high_pass\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  var cutoff = Blockly.Python.valueToCode(block, 'cutoff', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_high_pass(${enable}, ${cutoff})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_fifo\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_FIFO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'mode'\n        },\n        {\n          'type': 'input_value',\n          'name': 'watermark'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_fifo\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mode = Blockly.Python.valueToCode(block, 'mode', Blockly.Python.ORDER_FUNCTION_CALL);\n  var watermark = Blockly.Python.valueToCode(block, 'watermark', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_fifo(${mode}, ${watermark})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_fifo_count\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_FIFO_COUNT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_fifo_count\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.fifo_count()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_read_fifo\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_READ_FIFO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_read_fifo\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_fifo()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_wrap_to_one\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_WRAP_TO_ONE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_wrap_to_one\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_wrap_to_one(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_rate_threshold\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_RATE_THRESHOLD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'threshold_dps'\n        },\n        {\n          'type': 'input_value',\n          'name': 'count'\n        },\n        {\n          'type': 'input_value',\n          'name': 'latch'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_rate_threshold\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var threshold_dps = Blockly.Python.valueToCode(block, 'threshold_dps', Blockly.Python.ORDER_FUNCTION_CALL);\n  var count = Blockly.Python.valueToCode(block, 'count', Blockly.Python.ORDER_FUNCTION_CALL);\n  var latch = Blockly.Python.valueToCode(block, 'latch', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_rate_threshold(${threshold_dps}, ${count}, ${latch})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_read_rate_threshold\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_READ_RATE_THRESHOLD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_read_rate_threshold\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_rate_threshold()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_set_interrupt_pin\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_SET_INTERRUPT_PIN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'active_high'\n        },\n        {\n          'type': 'input_value',\n          'name': 'open_drain'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_set_interrupt_pin\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var active_high = Blockly.Python.valueToCode(block, 'active_high', Blockly.Python.ORDER_FUNCTION_CALL);\n  var open_drain = Blockly.Python.valueToCode(block, 'open_drain', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_interrupt_pin(${active_high}, ${open_drain})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n        {\n          'type': 'input_value',\n          'name': 'pin'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source}, ${pin})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_fxas21002c_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_fxas21002c_who_am_i\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_FXAS21002C_WHO_AM_I,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_fxas21002cOptions\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_fxas21002c_who_am_i\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.who_am_i()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"FXAS21002C\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_fxas21002c\">\n<title text=\"FXAS21002C\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_fxas21002c_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">32</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_gyro\"/><block type=\"custom_fxas21002c_configure\">\n  <value name=\"odr\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">3</field>\n    </shadow>\n  </value>\n  <value name=\"full_scale\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"bandwidth\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"double_range\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_gyro_raw\"/><block type=\"custom_fxas21002c_gyro_dps\"/><block type=\"custom_fxas21002c_temperature\"/><block type=\"custom_fxas21002c_data_ready\"/><block type=\"custom_fxas21002c_read_status\"/><block type=\"custom_fxas21002c_set_mode\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_reset\"/><block type=\"custom_fxas21002c_self_test\"/><block type=\"custom_fxas21002c_set_high_pass\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"cutoff\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_set_fifo\">\n  <value name=\"mode\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"watermark\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_fifo_count\"/><block type=\"custom_fxas21002c_read_fifo\"/><block type=\"custom_fxas21002c_set_wrap_to_one\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_set_rate_threshold\">\n  <value name=\"threshold_dps\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100.0</field>\n    </shadow>\n  </value>\n  <value name=\"count\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">5</field>\n    </shadow>\n  </value>\n  <value name=\"latch\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_read_rate_threshold\"/><block type=\"custom_fxas21002c_set_interrupt_pin\">\n  <value name=\"active_high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"open_drain\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"pin\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_fxas21002c_poll_interrupt\"/><block type=\"custom_fxas21002c_who_am_i\"/>\n</category>\n",
+    "toolboxitemid": "custom_fxas21002c",
+    "block_type": [
+      "custom_fxas21002c___init__",
+      "custom_fxas21002c_gyro",
+      "custom_fxas21002c_configure",
+      "custom_fxas21002c_gyro_raw",
+      "custom_fxas21002c_gyro_dps",
+      "custom_fxas21002c_temperature",
+      "custom_fxas21002c_data_ready",
+      "custom_fxas21002c_read_status",
+      "custom_fxas21002c_set_mode",
+      "custom_fxas21002c_reset",
+      "custom_fxas21002c_self_test",
+      "custom_fxas21002c_set_high_pass",
+      "custom_fxas21002c_set_fifo",
+      "custom_fxas21002c_fifo_count",
+      "custom_fxas21002c_read_fifo",
+      "custom_fxas21002c_set_wrap_to_one",
+      "custom_fxas21002c_set_rate_threshold",
+      "custom_fxas21002c_read_rate_threshold",
+      "custom_fxas21002c_set_interrupt_pin",
+      "custom_fxas21002c_enable_interrupt",
+      "custom_fxas21002c_disable_interrupt",
+      "custom_fxas21002c_poll_interrupt",
+      "custom_fxas21002c_who_am_i"
+    ]
+  },
+  "data": {
+    "name": "FXAS21002C",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "FXAS21002C",
+      "time": "2026-12-06",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gyroscope.fxas21002c import FXAS21002CFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init I2C bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "32",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "127"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = FXAS21002CFull(I2CConnection(address, bus=bus))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "gyro",
+        "note": {},
+        "label": {
+          "en": "%1 read angular rate (rad/s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.gyro()",
+        "ast_return": {
+          "code": "self._driver.gyro()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "configure",
+        "note": {},
+        "label": {
+          "en": "%1 configure ODR %2 full_scale %3 bandwidth %4 double_range %5"
+        },
+        "params": [
+          {
+            "name": "odr",
+            "type": "int",
+            "default": "3",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "6"
+          },
+          {
+            "name": "full_scale",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "3"
+          },
+          {
+            "name": "bandwidth",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "2"
+          },
+          {
+            "name": "double_range",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.configure(odr=[800, 400, 200, 100, 50, 25, 12.5][odr], full_scale=[250, 500, 1000, 2000][full_scale], bandwidth=bandwidth, double_range=bool(double_range))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "gyro_raw",
+        "note": {},
+        "label": {
+          "en": "%1 read raw angular rate"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.gyro_raw()",
+        "ast_return": {
+          "code": "self._driver.gyro_raw()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "gyro_dps",
+        "note": {},
+        "label": {
+          "en": "%1 read angular rate (deg/s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.gyro_dps()",
+        "ast_return": {
+          "code": "self._driver.gyro_dps()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "temperature",
+        "note": {},
+        "label": {
+          "en": "%1 read temperature (degC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.temperature()",
+        "ast_return": {
+          "code": "self._driver.temperature()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 data ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_status",
+        "note": {},
+        "label": {
+          "en": "%1 read DR_STATUS"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_status()",
+        "ast_return": {
+          "code": "self._driver.read_status()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_mode",
+        "note": {},
+        "label": {
+          "en": "%1 set mode %2"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "2"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_mode(['standby', 'ready', 'active'][mode])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset",
+        "note": {},
+        "label": {
+          "en": "%1 reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "self_test",
+        "note": {},
+        "label": {
+          "en": "%1 self-test"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.self_test()",
+        "ast_return": {
+          "code": "self._driver.self_test()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_high_pass",
+        "note": {},
+        "label": {
+          "en": "%1 set high-pass enable %2 cutoff %3"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "cutoff",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "3"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_high_pass(bool(enable), cutoff)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_fifo",
+        "note": {},
+        "label": {
+          "en": "%1 set FIFO mode %2 watermark %3"
+        },
+        "params": [
+          {
+            "name": "mode",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "2"
+          },
+          {
+            "name": "watermark",
+            "type": "int",
+            "default": "10",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "32"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_fifo(['off', 'circular', 'stop'][mode], watermark)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fifo_count",
+        "note": {},
+        "label": {
+          "en": "%1 FIFO sample count"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.fifo_count()",
+        "ast_return": {
+          "code": "self._driver.fifo_count()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_fifo",
+        "note": {},
+        "label": {
+          "en": "%1 read FIFO samples"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_fifo()",
+        "ast_return": {
+          "code": "self._driver.read_fifo()",
+          "id": "list"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_wrap_to_one",
+        "note": {},
+        "label": {
+          "en": "%1 set wrap-to-one %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_wrap_to_one(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_rate_threshold",
+        "note": {},
+        "label": {
+          "en": "%1 set rate threshold %2 dps count %3 latch %4"
+        },
+        "params": [
+          {
+            "name": "threshold_dps",
+            "type": "float",
+            "default": "100.0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "count",
+            "type": "int",
+            "default": "5",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          },
+          {
+            "name": "latch",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_rate_threshold(threshold_dps, 'xyz', count, bool(latch))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_rate_threshold",
+        "note": {},
+        "label": {
+          "en": "%1 read RT_SRC"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_rate_threshold()",
+        "ast_return": {
+          "code": "self._driver.read_rate_threshold()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_interrupt_pin",
+        "note": {},
+        "label": {
+          "en": "%1 set INT pins active_high %2 open_drain %3"
+        },
+        "params": [
+          {
+            "name": "active_high",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "open_drain",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_interrupt_pin(bool(active_high), bool(open_drain))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt source %2 pin %3"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "4"
+          },
+          {
+            "name": "pin",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "2"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source, pin)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "4"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "who_am_i",
+        "note": {},
+        "label": {
+          "en": "%1 read WHO_AM_I"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.who_am_i()",
+        "ast_return": {
+          "code": "self._driver.who_am_i()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "fxas21002c"
+  },
+  "pyCode": "\"\"\"\nfile     FXAS21002C\ntime     2026-12-06\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gyroscope.fxas21002c import FXAS21002CFull\n\n\nclass FXAS21002C:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 1, address: int = 32):\n        \"\"\"\n        label:\n            en: '%1 init I2C bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '7'\n            address:\n                name: address\n                type: int\n                default: '32'\n                field: number\n                min: '0'\n                max: '127'\n        \"\"\"\n        self._driver = FXAS21002CFull(I2CConnection(address, bus=bus))\n\n    def gyro(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read angular rate (rad/s)'\n        \"\"\"\n        return self._driver.gyro()\n\n    def configure(self, odr: int = 3, full_scale: int = 0, bandwidth: int = 0, double_range: int = 0):\n        \"\"\"\n        label:\n            en: '%1 configure ODR %2 full_scale %3 bandwidth %4 double_range %5'\n        params:\n            odr:\n                name: odr\n                type: int\n                default: '3'\n                field: number\n                min: '0'\n                max: '6'\n            full_scale:\n                name: full_scale\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '3'\n            bandwidth:\n                name: bandwidth\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '2'\n            double_range:\n                name: double_range\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.configure(odr=[800, 400, 200, 100, 50, 25, 12.5][odr], full_scale=[250, 500, 1000, 2000][full_scale], bandwidth=bandwidth, double_range=bool(double_range))\n\n    def gyro_raw(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read raw angular rate'\n        \"\"\"\n        return self._driver.gyro_raw()\n\n    def gyro_dps(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read angular rate (deg/s)'\n        \"\"\"\n        return self._driver.gyro_dps()\n\n    def temperature(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read temperature (degC)'\n        \"\"\"\n        return self._driver.temperature()\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 data ready'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def read_status(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read DR_STATUS'\n        \"\"\"\n        return self._driver.read_status()\n\n    def set_mode(self, mode: int = 2):\n        \"\"\"\n        label:\n            en: '%1 set mode %2'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '2'\n                field: number\n                min: '0'\n                max: '2'\n        \"\"\"\n        self._driver.set_mode(['standby', 'ready', 'active'][mode])\n\n    def reset(self):\n        \"\"\"\n        label:\n            en: '%1 reset'\n        \"\"\"\n        self._driver.reset()\n\n    def self_test(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 self-test'\n        \"\"\"\n        return self._driver.self_test()\n\n    def set_high_pass(self, enable: int = 1, cutoff: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set high-pass enable %2 cutoff %3'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n            cutoff:\n                name: cutoff\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '3'\n        \"\"\"\n        self._driver.set_high_pass(bool(enable), cutoff)\n\n    def set_fifo(self, mode: int = 1, watermark: int = 10):\n        \"\"\"\n        label:\n            en: '%1 set FIFO mode %2 watermark %3'\n        params:\n            mode:\n                name: mode\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '2'\n            watermark:\n                name: watermark\n                type: int\n                default: '10'\n                field: number\n                min: '0'\n                max: '32'\n        \"\"\"\n        self._driver.set_fifo(['off', 'circular', 'stop'][mode], watermark)\n\n    def fifo_count(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 FIFO sample count'\n        \"\"\"\n        return self._driver.fifo_count()\n\n    def read_fifo(self) -> list:\n        \"\"\"\n        label:\n            en: '%1 read FIFO samples'\n        \"\"\"\n        return self._driver.read_fifo()\n\n    def set_wrap_to_one(self, enable: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set wrap-to-one %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_wrap_to_one(bool(enable))\n\n    def set_rate_threshold(self, threshold_dps: float = 100.0, count: int = 5, latch: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set rate threshold %2 dps count %3 latch %4'\n        params:\n            threshold_dps:\n                name: threshold_dps\n                type: float\n                default: '100.0'\n                field: number\n            count:\n                name: count\n                type: int\n                default: '5'\n                field: number\n                min: '0'\n                max: '255'\n            latch:\n                name: latch\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_rate_threshold(threshold_dps, 'xyz', count, bool(latch))\n\n    def read_rate_threshold(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read RT_SRC'\n        \"\"\"\n        return self._driver.read_rate_threshold()\n\n    def set_interrupt_pin(self, active_high: int = 0, open_drain: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set INT pins active_high %2 open_drain %3'\n        params:\n            active_high:\n                name: active_high\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            open_drain:\n                name: open_drain\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_interrupt_pin(bool(active_high), bool(open_drain))\n\n    def enable_interrupt(self, source: int = 1, pin: int = 1):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt source %2 pin %3'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '4'\n            pin:\n                name: pin\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '2'\n        \"\"\"\n        self._driver.enable_interrupt(source, pin)\n\n    def disable_interrupt(self, source: int = 1):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '4'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt'\n        \"\"\"\n        return self._driver.poll_interrupt()\n\n    def who_am_i(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read WHO_AM_I'\n        \"\"\"\n        return self._driver.who_am_i()\n",
+  "version": "alpha2"
+}

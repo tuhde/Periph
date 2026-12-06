@@ -91,6 +91,7 @@ Each chip exposes two classes:
 | DS3502 | ADC/DAC | `periph/src/chips/adc_dac/ds3502` |
 | ENS160 | Gas sensor | `periph/src/chips/gas/ens160` |
 | ES8311 | ADC/DAC | `periph/src/chips/adc_dac/es8311` |
+| FXAS21002C | Gyroscope | `periph/src/chips/gyroscope/fxas21002c` |
 | FXOS8700 | Accelerometer | `periph/src/chips/accelerometer/fxos8700` |
 | HDC1008 | Humidity sensor | `periph/src/chips/humidity/hdc1008` |
 | HDC1080 | Humidity sensor | `periph/src/chips/humidity/hdc1080` |

@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_fifo(['off', 'circular', 'stop'][int(${_mode})], int(${_watermark}))
