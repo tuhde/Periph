@@ -1,0 +1,1 @@
+_periph_tmp007.set_conversion_rate(int(${_rate}))

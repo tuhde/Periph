@@ -16,6 +16,12 @@ pub mod lm75b;
 pub use lm75b::{Lm75bMinimal, Lm75bFull, Lm75bError, LM75B_I2C_ADDRESS};
 pub mod stds75;
 pub use stds75::{Stds75Minimal, Stds75Full, Stds75Error, STDS75_I2C_ADDRESS};
+pub mod tmp007;
+pub use tmp007::{
+    Tmp007Coefficient, Tmp007Coefficients, Tmp007Error, Tmp007Full, Tmp007Minimal, TMP007_I2C_ADDRESS,
+    TMP007_SOURCE_CONVERSION_READY, TMP007_SOURCE_DATA_INVALID, TMP007_SOURCE_DIE_HIGH, TMP007_SOURCE_DIE_LOW,
+    TMP007_SOURCE_MEMORY_CORRUPT, TMP007_SOURCE_OBJECT_HIGH, TMP007_SOURCE_OBJECT_LOW,
+};
 pub mod mlx90614;
 pub use mlx90614::{
     Mlx90614Minimal, Mlx90614Full, Mlx90614Error, MLX90614_I2C_ADDRESS, MLX90614_FLAG_EEBUSY,

@@ -221,6 +221,7 @@ Each chip exposes two classes:
 | TMC2208 | Motor driver | `chips/motor/TMC2208.h` |
 | TMC2209 | Motor driver | `chips/motor/TMC2209.h` |
 | TMC5160 | Motor driver | `chips/motor/TMC5160.h` |
+| TMP007 | Temperature sensor | `chips/temperature/TMP007.h` |
 | TMP102 | Temperature sensor | `chips/temperature/TMP102.h` |
 | TMP117 | Temperature sensor | `chips/temperature/TMP117.h` |
 | TSL2561 | Light sensor | `chips/light/TSL2561.h` |

@@ -402,7 +402,7 @@ CHIPS = (
     {"id": "stds75", "driver": "stds75", "write_sensitive": False, "aliased": False,
      "addresses": (0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,),
      "probe": None},
-    {"id": "tmp007", "driver": None, "write_sensitive": False, "aliased": False,
+    {"id": "tmp007", "driver": "tmp007", "write_sensitive": False, "aliased": False,
      "addresses": (0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47,),
      "probe": {"register": 0x1F, "reg_bytes": 1, "length": 2, "byte_order": "big", "mask": 0xFFFF, "expected": (0x0078,)}},
     {"id": "tmp102", "driver": "tmp102", "write_sensitive": False, "aliased": False,

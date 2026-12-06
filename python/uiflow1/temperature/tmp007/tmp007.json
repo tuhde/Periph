@@ -1,0 +1,300 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "tmp007_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init TMP007 (I2C bus, address 0x40-0x47, default 0x40 = 64)",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_object_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 object temperature (degC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_die_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 die temperature (degC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_object_temperature_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 raw object temperature (counts, 0.03125 degC/LSB)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_die_temperature_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 raw die temperature (counts, 0.03125 degC/LSB)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_sensor_voltage",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 thermopile voltage (V)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_set_conversion_rate",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 set conversion rate (0=0.26 s, 1=0.51 s, 2=1.01 s, 3=2.01 s, 4=4.01 s, 5=1 s, 6=4 s, 7=4 s)",
+          "type": "label"
+        },
+        {
+          "name": "_rate",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_conversion_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 conversion time (s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_set_transient_correction",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 set transient correction (1=on, 0=off)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_power_down",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 power down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_power_up",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 power up",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 reset (restores the power-on registers)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 conversion ready (clears the flag)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_data_valid",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 object temperature valid",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_read_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 STATUS register (clears latched flags)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_set_object_limits",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 set object temperature limits (low, high degC)",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_get_object_limits",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 object temperature limits (low, high degC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_set_die_limits",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 set die temperature limits (low, high degC)",
+          "type": "label"
+        },
+        {
+          "name": "_low",
+          "type": "number"
+        },
+        {
+          "name": "_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_get_die_limits",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 die temperature limits (low, high degC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_set_alert_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 set alert mode (1=comparator, 0=interrupt)",
+          "type": "label"
+        },
+        {
+          "name": "_comparator",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_device_id",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 device ID (0x0078)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_get_coefficients",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 calibration coefficients (dict S0, A1, A2, B0, B1, B2, C2, TC0, TC1)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 enable interrupt source (16384=conversion ready, 8192=object high, 4096=object low, 2048=die high, 1024=die low, 512=data invalid, 256=memory corrupt)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "TMP007 disable interrupt source (16384=conversion ready, 8192=object high, 4096=object low, 2048=die high, 1024=die low, 512=data invalid, 256=memory corrupt)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "tmp007_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "TMP007 STATUS flags (clears latched flags)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

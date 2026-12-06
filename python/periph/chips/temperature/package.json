@@ -29,6 +29,10 @@
       "github:tuhde/Periph/python/periph/chips/temperature/stds75.py"
     ],
     [
+      "periph/chips/temperature/tmp007.py",
+      "github:tuhde/Periph/python/periph/chips/temperature/tmp007.py"
+    ],
+    [
       "periph/chips/temperature/tmp102.py",
       "github:tuhde/Periph/python/periph/chips/temperature/tmp102.py"
     ],

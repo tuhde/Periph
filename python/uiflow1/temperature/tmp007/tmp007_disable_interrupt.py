@@ -1,0 +1,1 @@
+_periph_tmp007.disable_interrupt(int(${_source}))
