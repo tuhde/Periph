@@ -1,8 +1,8 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.6.1
-//DEPS it.uhde:periph-groovy:1.6.1
+//DEPS it.uhde:periph-connection:1.6.2
+//DEPS it.uhde:periph-groovy:1.6.2
 
 // Exercises every public method of the PCF8573 Full driver.
 

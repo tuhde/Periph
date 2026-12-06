@@ -1,7 +1,7 @@
-<!-- periph-version: 1.6.1 -->
+<!-- periph-version: 1.6.2 -->
 # Installing Periph
 
-Version **1.6.1** · [Release notes](../../releases/tag/v1.6.1)
+Version **1.6.2** · [Release notes](../../releases/tag/v1.6.2)
 
 ---
 
@@ -10,19 +10,19 @@ Version **1.6.1** · [Release notes](../../releases/tag/v1.6.1)
 Linux host (the `linux` extra pulls in smbus2, spidev, gpiod, pyserial):
 
 ```sh
-pip install "periph[linux]==1.6.1"
+pip install "periph[linux]==1.6.2"
 ```
 
 MicroPython, with `mpremote` from the host. Install the whole library, one
 category, or a single chip; each package brings the connection files it needs:
 
 ```sh
-mpremote mip install github:tuhde/Periph/python/periph@v1.6.1
-mpremote mip install github:tuhde/Periph/python/periph/chips/power@v1.6.1
-mpremote mip install github:tuhde/Periph/python/periph/chips/power/ina226.json@v1.6.1
+mpremote mip install github:tuhde/Periph/python/periph@v1.6.2
+mpremote mip install github:tuhde/Periph/python/periph/chips/power@v1.6.2
+mpremote mip install github:tuhde/Periph/python/periph/chips/power/ina226.json@v1.6.2
 ```
 
-On a networked board, `import mip; mip.install("github:...", version="v1.6.1")`
+On a networked board, `import mip; mip.install("github:...", version="v1.6.2")`
 takes the same URLs. CircuitPython: copy the `periph/` package onto the board.
 
 ---
@@ -59,7 +59,7 @@ sudo apt install python3-periph libperiph-dev sigrok-decoders-periph
 ## Node.js
 
 ```sh
-npm install periph@1.6.1
+npm install periph@1.6.2
 ```
 
 ---
@@ -69,8 +69,8 @@ npm install periph@1.6.1
 Install category packages via Node-RED's **Manage Palette**, or from the command line in your Node-RED user directory:
 
 ```sh
-npm install node-red-contrib-periph-temperature@1.6.1
-npm install node-red-contrib-periph-power@1.6.1
+npm install node-red-contrib-periph-temperature@1.6.2
+npm install node-red-contrib-periph-power@1.6.2
 ```
 
 Available categories: `accelerometer` · `adc-dac` · `color` · `comms` · `display` · `environmental` · `gas` · `gnss` · `gyroscope` · `humidity` · `io-expander` · `led` · `light` · `magnetometer` · `memory` · `motor` · `power` · `pressure` · `rfid` · `rtc` · `temperature` · `tof`
@@ -80,28 +80,28 @@ Available categories: `accelerometer` · `adc-dac` · `color` · `comms` · `dis
 ## Rust
 
 ```sh
-cargo add periph@1.6.1
+cargo add periph@1.6.2
 ```
 
 Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-periph = "1.6.1"
+periph = "1.6.2"
 ```
 
 ---
 
 ## C++ / Arduino
 
-Download [`Periph-cpp-1.6.1.zip`](../../releases/download/v1.6.1/Periph-cpp-1.6.1.zip) from the release assets and install in the Arduino IDE:
+Download [`Periph-cpp-1.6.2.zip`](../../releases/download/v1.6.2/Periph-cpp-1.6.2.zip) from the release assets and install in the Arduino IDE:
 
 **Sketch → Include Library → Add .ZIP Library…**
 
 Or via `arduino-cli`:
 
 ```sh
-arduino-cli lib install --zip-path Periph-cpp-1.6.1.zip
+arduino-cli lib install --zip-path Periph-cpp-1.6.2.zip
 ```
 
 For Linux GCC on Debian 13 / Raspberry Pi OS, install `libperiph-dev` from the [APT repository](#debian-13--raspberry-pi-os-apt). Elsewhere, build and install the library with `cmake -S cpp/linux -B build && cmake --build build && sudo cmake --install build` (needs libgpiod v2). For Zephyr, add `cpp/` as a module (`cpp/zephyr/module.yml`).
@@ -110,23 +110,23 @@ For Linux GCC on Debian 13 / Raspberry Pi OS, install `libperiph-dev` from the [
 
 ## Java / Kotlin / Groovy (JVM)
 
-Download the JARs from the [release assets](../../releases/tag/v1.6.1):
+Download the JARs from the [release assets](../../releases/tag/v1.6.2):
 
 | JAR | Required by |
 |-----|-------------|
-| `periph-connection-1.6.1.jar` | all JVM languages |
-| `periph-java-1.6.1.jar` | Java |
-| `periph-kotlin-1.6.1.jar` | Kotlin |
-| `periph-groovy-1.6.1.jar` | Groovy |
+| `periph-connection-1.6.2.jar` | all JVM languages |
+| `periph-java-1.6.2.jar` | Java |
+| `periph-kotlin-1.6.2.jar` | Kotlin |
+| `periph-groovy-1.6.2.jar` | Groovy |
 
 Install into your local Maven repository:
 
 ```sh
-mvn install:install-file -Dfile=periph-connection-1.6.1.jar \
-    -DgroupId=it.uhde -DartifactId=periph-connection -Dversion=1.6.1 -Dpackaging=jar
+mvn install:install-file -Dfile=periph-connection-1.6.2.jar \
+    -DgroupId=it.uhde -DartifactId=periph-connection -Dversion=1.6.2 -Dpackaging=jar
 
-mvn install:install-file -Dfile=periph-java-1.6.1.jar \
-    -DgroupId=it.uhde -DartifactId=periph-java -Dversion=1.6.1 -Dpackaging=jar
+mvn install:install-file -Dfile=periph-java-1.6.2.jar \
+    -DgroupId=it.uhde -DartifactId=periph-java -Dversion=1.6.2 -Dpackaging=jar
 ```
 
 Then declare in `pom.xml`:
@@ -135,18 +135,18 @@ Then declare in `pom.xml`:
 <dependency>
     <groupId>it.uhde</groupId>
     <artifactId>periph-connection</artifactId>
-    <version>1.6.1</version>
+    <version>1.6.2</version>
 </dependency>
 <dependency>
     <groupId>it.uhde</groupId>
     <artifactId>periph-java</artifactId>
-    <version>1.6.1</version>
+    <version>1.6.2</version>
 </dependency>
 ```
 
 For JBang, run the `install:install-file` commands above first, then reference in your script:
 
 ```java
-//DEPS it.uhde:periph-connection:1.6.1
-//DEPS it.uhde:periph-java:1.6.1
+//DEPS it.uhde:periph-connection:1.6.2
+//DEPS it.uhde:periph-java:1.6.2
 ```

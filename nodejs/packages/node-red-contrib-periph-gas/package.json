@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-periph-gas",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Node-RED nodes for gas sensor chips: CCS811, ENS160, RRH46410, RRH62000, SCD30, SCD40, SCD41, SGP30, SGP40, SPS30",
   "keywords": [
     "node-red",

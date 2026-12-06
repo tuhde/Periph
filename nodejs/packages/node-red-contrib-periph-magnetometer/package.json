@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-periph-magnetometer",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Node-RED nodes for magnetometer chips: AK8975, AS5600, HMC5883L, IST8310, MAG3110",
   "keywords": [
     "node-red",

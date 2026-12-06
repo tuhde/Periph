@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-periph-light",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Node-RED nodes for light sensor chips: APDS-9930, APDS9250, APDS9960, BH1750, MAX44009, SI1132, SI1133, SI1145, TSL2561, TSL2591, VCNL4040, VCNL4200, VEML6070, VEML6075, VEML7700",
   "keywords": [
     "node-red",
