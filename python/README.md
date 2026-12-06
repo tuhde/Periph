@@ -133,6 +133,7 @@ Each chip exposes two classes:
 | IS31FL3731 | LED driver | 144-LED matrix driver (CharliePlex) |
 | ISL29125 | Color sensor | Colour sensor |
 | IST8310 | Magnetometer | 3-axis magnetometer, the field in µT with one call. |
+| ITG3200 | Gyroscope | Three-axis gyroscope |
 | L3G4200D | Gyroscope | Three-axis MEMS gyroscope |
 | L3GD20H | Gyroscope | (and L3GD20) three-axis MEMS gyroscope |
 | LC709203F | Power monitor | 1-cell Li-ion fuel gauge |

@@ -105,6 +105,7 @@
 #include "chips/gas/Sps30.h"
 #include "chips/gnss/NEO6.h"
 #include "chips/gyroscope/FXAS21002C.h"
+#include "chips/gyroscope/ITG3200.h"
 #include "chips/gyroscope/L3G4200D.h"
 #include "chips/gyroscope/L3gd20h.h"
 #include "chips/humidity/DHT11.h"

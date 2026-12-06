@@ -1,0 +1,541 @@
+{
+  "category": "ITG3200",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_ITG3200_LANGUAGES = {\n  \"CUSTOM_ITG3200_INIT\": {\n    \"en\": \"%1 init I2C bus %2 address %3\"\n  },\n  \"CUSTOM_ITG3200_READ_GYRO\": {\n    \"en\": \"%1 read angular rate (deg/s)\"\n  },\n  \"CUSTOM_ITG3200_READ_RAW\": {\n    \"en\": \"%1 read raw angular rate\"\n  },\n  \"CUSTOM_ITG3200_READ_TEMPERATURE\": {\n    \"en\": \"%1 read temperature (degC)\"\n  },\n  \"CUSTOM_ITG3200_READ_ALL\": {\n    \"en\": \"%1 read all\"\n  },\n  \"CUSTOM_ITG3200_SET_SAMPLE_RATE\": {\n    \"en\": \"%1 set sample rate %2 Hz\"\n  },\n  \"CUSTOM_ITG3200_GET_SAMPLE_RATE\": {\n    \"en\": \"%1 sample rate (Hz)\"\n  },\n  \"CUSTOM_ITG3200_SET_DLPF\": {\n    \"en\": \"%1 set low-pass bandwidth code %2\"\n  },\n  \"CUSTOM_ITG3200_SET_CLOCK_SOURCE\": {\n    \"en\": \"%1 set clock source %2\"\n  },\n  \"CUSTOM_ITG3200_SET_STANDBY\": {\n    \"en\": \"%1 set standby x %2 y %3 z %4\"\n  },\n  \"CUSTOM_ITG3200_SLEEP\": {\n    \"en\": \"%1 sleep\"\n  },\n  \"CUSTOM_ITG3200_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_ITG3200_RESET\": {\n    \"en\": \"%1 reset\"\n  },\n  \"CUSTOM_ITG3200_CALIBRATE\": {\n    \"en\": \"%1 calibrate with %2 samples\"\n  },\n  \"CUSTOM_ITG3200_SET_OFFSET\": {\n    \"en\": \"%1 set offset x %2 y %3 z %4\"\n  },\n  \"CUSTOM_ITG3200_GET_OFFSET\": {\n    \"en\": \"%1 read offset\"\n  },\n  \"CUSTOM_ITG3200_WHO_AM_I\": {\n    \"en\": \"%1 read WHO_AM_I\"\n  },\n  \"CUSTOM_ITG3200_CONFIGURE_INTERRUPT\": {\n    \"en\": \"%1 configure INT active_low %2 open_drain %3 latch %4 any_read_clear %5\"\n  },\n  \"CUSTOM_ITG3200_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt source %2\"\n  },\n  \"CUSTOM_ITG3200_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt source %2\"\n  },\n  \"CUSTOM_ITG3200_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt\"\n  }\n};\n\nconst initType = 'custom_itg3200_init';\nBlockly.BlockRegExpList['custom_itg3200'] = {\n  regexp: new RegExp(/^custom_itg3200_/),\n  code: \"from ITG3200 import ITG3200\",\n  initBlockType: initType,\n  categoryId: 'custom_itg3200',\n}\nBlockly.utils.registerLanguages(CUSTOM_ITG3200_LANGUAGES)\n\nBlockly.Msg.CUSTOM_ITG3200_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_ITG3200 = 'ITG3200'\n\nBlockly.utils.getcustom_itg3200Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['itg3200_0', 'itg3200_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_itg3200_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_itg3200Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'itg3200_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = ITG3200(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_read_gyro\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_READ_GYRO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_read_gyro\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_gyro()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_read_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_READ_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_read_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_read_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_READ_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_read_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_read_all\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_READ_ALL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_read_all\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_all()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_set_sample_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SET_SAMPLE_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'hz'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_set_sample_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var hz = Blockly.Python.valueToCode(block, 'hz', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_sample_rate(${hz})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_get_sample_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_GET_SAMPLE_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_get_sample_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_sample_rate()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_set_dlpf\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SET_DLPF,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'bandwidth'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_set_dlpf\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bandwidth = Blockly.Python.valueToCode(block, 'bandwidth', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_dlpf(${bandwidth})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_set_clock_source\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SET_CLOCK_SOURCE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_set_clock_source\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_clock_source(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_set_standby\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SET_STANDBY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'z'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_set_standby\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var z = Blockly.Python.valueToCode(block, 'z', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_standby(${x}, ${y}, ${z})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_sleep\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SLEEP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_sleep\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.sleep()\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset()\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_calibrate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_CALIBRATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'samples'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_calibrate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var samples = Blockly.Python.valueToCode(block, 'samples', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.calibrate(${samples})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_set_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_SET_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'z'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_set_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var z = Blockly.Python.valueToCode(block, 'z', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_offset(${x}, ${y}, ${z})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_get_offset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_GET_OFFSET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_get_offset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_offset()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_who_am_i\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_WHO_AM_I,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_who_am_i\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.who_am_i()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_itg3200_configure_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_CONFIGURE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'active_low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'open_drain'\n        },\n        {\n          'type': 'input_value',\n          'name': 'latch'\n        },\n        {\n          'type': 'input_value',\n          'name': 'any_read_clear'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_configure_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var active_low = Blockly.Python.valueToCode(block, 'active_low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var open_drain = Blockly.Python.valueToCode(block, 'open_drain', Blockly.Python.ORDER_FUNCTION_CALL);\n  var latch = Blockly.Python.valueToCode(block, 'latch', Blockly.Python.ORDER_FUNCTION_CALL);\n  var any_read_clear = Blockly.Python.valueToCode(block, 'any_read_clear', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.configure_interrupt(${active_low}, ${open_drain}, ${latch}, ${any_read_clear})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_itg3200_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ITG3200_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_itg3200Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_itg3200_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"ITG3200\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_itg3200\">\n<title text=\"ITG3200\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_itg3200_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">104</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_read_gyro\"/><block type=\"custom_itg3200_read_raw\"/><block type=\"custom_itg3200_read_temperature\"/><block type=\"custom_itg3200_read_all\"/><block type=\"custom_itg3200_set_sample_rate\">\n  <value name=\"hz\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_get_sample_rate\"/><block type=\"custom_itg3200_set_dlpf\">\n  <value name=\"bandwidth\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_set_clock_source\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_set_standby\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"z\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_sleep\"/><block type=\"custom_itg3200_wake\"/><block type=\"custom_itg3200_reset\"/><block type=\"custom_itg3200_calibrate\">\n  <value name=\"samples\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">100</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_set_offset\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.0</field>\n    </shadow>\n  </value>\n  <value name=\"z\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_get_offset\"/><block type=\"custom_itg3200_who_am_i\"/><block type=\"custom_itg3200_configure_interrupt\">\n  <value name=\"active_low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"open_drain\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"latch\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"any_read_clear\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_itg3200_poll_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_itg3200",
+    "block_type": [
+      "custom_itg3200___init__",
+      "custom_itg3200_read_gyro",
+      "custom_itg3200_read_raw",
+      "custom_itg3200_read_temperature",
+      "custom_itg3200_read_all",
+      "custom_itg3200_set_sample_rate",
+      "custom_itg3200_get_sample_rate",
+      "custom_itg3200_set_dlpf",
+      "custom_itg3200_set_clock_source",
+      "custom_itg3200_set_standby",
+      "custom_itg3200_sleep",
+      "custom_itg3200_wake",
+      "custom_itg3200_reset",
+      "custom_itg3200_calibrate",
+      "custom_itg3200_set_offset",
+      "custom_itg3200_get_offset",
+      "custom_itg3200_who_am_i",
+      "custom_itg3200_configure_interrupt",
+      "custom_itg3200_enable_interrupt",
+      "custom_itg3200_disable_interrupt",
+      "custom_itg3200_poll_interrupt"
+    ]
+  },
+  "data": {
+    "name": "ITG3200",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "ITG3200",
+      "time": "2026-12-06",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gyroscope.itg3200 import ITG3200Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init I2C bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "104",
+            "note": {},
+            "field": "number",
+            "min": "104",
+            "max": "105"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = ITG3200Full(I2CConnection(address, bus=bus))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_gyro",
+        "note": {},
+        "label": {
+          "en": "%1 read angular rate (deg/s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_gyro()",
+        "ast_return": {
+          "code": "self._driver.read_gyro()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_raw",
+        "note": {},
+        "label": {
+          "en": "%1 read raw angular rate"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_raw()",
+        "ast_return": {
+          "code": "self._driver.read_raw()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 read temperature (degC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_temperature()",
+        "ast_return": {
+          "code": "self._driver.read_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_all",
+        "note": {},
+        "label": {
+          "en": "%1 read all"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_all()",
+        "ast_return": {
+          "code": "self._driver.read_all()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_sample_rate",
+        "note": {},
+        "label": {
+          "en": "%1 set sample rate %2 Hz"
+        },
+        "params": [
+          {
+            "name": "hz",
+            "type": "float",
+            "default": "100.0",
+            "note": {},
+            "field": "number",
+            "min": "1.0",
+            "max": "8000.0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_sample_rate(hz)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_sample_rate",
+        "note": {},
+        "label": {
+          "en": "%1 sample rate (Hz)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_sample_rate()",
+        "ast_return": {
+          "code": "self._driver.get_sample_rate()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_dlpf",
+        "note": {},
+        "label": {
+          "en": "%1 set low-pass bandwidth code %2"
+        },
+        "params": [
+          {
+            "name": "bandwidth",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "6"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_dlpf([256, 188, 98, 42, 20, 10, 5][bandwidth])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_clock_source",
+        "note": {},
+        "label": {
+          "en": "%1 set clock source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "5"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_clock_source(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_standby",
+        "note": {},
+        "label": {
+          "en": "%1 set standby x %2 y %3 z %4"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "z",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_standby(bool(x), bool(y), bool(z))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sleep",
+        "note": {},
+        "label": {
+          "en": "%1 sleep"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.sleep()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset",
+        "note": {},
+        "label": {
+          "en": "%1 reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "calibrate",
+        "note": {},
+        "label": {
+          "en": "%1 calibrate with %2 samples"
+        },
+        "params": [
+          {
+            "name": "samples",
+            "type": "int",
+            "default": "100",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "1000"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.calibrate(samples)",
+        "ast_return": {
+          "code": "self._driver.calibrate(samples)",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_offset",
+        "note": {},
+        "label": {
+          "en": "%1 set offset x %2 y %3 z %4"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "float",
+            "default": "0.0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "float",
+            "default": "0.0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "z",
+            "type": "float",
+            "default": "0.0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_offset(x, y, z)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_offset",
+        "note": {},
+        "label": {
+          "en": "%1 read offset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_offset()",
+        "ast_return": {
+          "code": "self._driver.get_offset()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "who_am_i",
+        "note": {},
+        "label": {
+          "en": "%1 read WHO_AM_I"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.who_am_i()",
+        "ast_return": {
+          "code": "self._driver.who_am_i()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "configure_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 configure INT active_low %2 open_drain %3 latch %4 any_read_clear %5"
+        },
+        "params": [
+          {
+            "name": "active_low",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "open_drain",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "latch",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "any_read_clear",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.configure_interrupt(bool(active_low), bool(open_drain), bool(latch), bool(any_read_clear))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "4"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "4"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "itg3200"
+  },
+  "pyCode": "\"\"\"\nfile     ITG3200\ntime     2026-12-06\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.gyroscope.itg3200 import ITG3200Full\n\n\nclass ITG3200:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 1, address: int = 104):\n        \"\"\"\n        label:\n            en: '%1 init I2C bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '7'\n            address:\n                name: address\n                type: int\n                default: '104'\n                field: number\n                min: '104'\n                max: '105'\n        \"\"\"\n        self._driver = ITG3200Full(I2CConnection(address, bus=bus))\n\n    def read_gyro(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read angular rate (deg/s)'\n        \"\"\"\n        return self._driver.read_gyro()\n\n    def read_raw(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read raw angular rate'\n        \"\"\"\n        return self._driver.read_raw()\n\n    def read_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 read temperature (degC)'\n        \"\"\"\n        return self._driver.read_temperature()\n\n    def read_all(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read all'\n        \"\"\"\n        return self._driver.read_all()\n\n    def set_sample_rate(self, hz: float = 100.0):\n        \"\"\"\n        label:\n            en: '%1 set sample rate %2 Hz'\n        params:\n            hz:\n                name: hz\n                type: float\n                default: '100.0'\n                field: number\n                min: '1.0'\n                max: '8000.0'\n        \"\"\"\n        self._driver.set_sample_rate(hz)\n\n    def get_sample_rate(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 sample rate (Hz)'\n        \"\"\"\n        return self._driver.get_sample_rate()\n\n    def set_dlpf(self, bandwidth: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set low-pass bandwidth code %2'\n        params:\n            bandwidth:\n                name: bandwidth\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '6'\n        \"\"\"\n        self._driver.set_dlpf([256, 188, 98, 42, 20, 10, 5][bandwidth])\n\n    def set_clock_source(self, source: int = 1):\n        \"\"\"\n        label:\n            en: '%1 set clock source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '5'\n        \"\"\"\n        self._driver.set_clock_source(source)\n\n    def set_standby(self, x: int = 0, y: int = 0, z: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set standby x %2 y %3 z %4'\n        params:\n            x:\n                name: x\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            y:\n                name: y\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            z:\n                name: z\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_standby(bool(x), bool(y), bool(z))\n\n    def sleep(self):\n        \"\"\"\n        label:\n            en: '%1 sleep'\n        \"\"\"\n        self._driver.sleep()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def reset(self):\n        \"\"\"\n        label:\n            en: '%1 reset'\n        \"\"\"\n        self._driver.reset()\n\n    def calibrate(self, samples: int = 100) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 calibrate with %2 samples'\n        params:\n            samples:\n                name: samples\n                type: int\n                default: '100'\n                field: number\n                min: '1'\n                max: '1000'\n        \"\"\"\n        return self._driver.calibrate(samples)\n\n    def set_offset(self, x: float = 0.0, y: float = 0.0, z: float = 0.0):\n        \"\"\"\n        label:\n            en: '%1 set offset x %2 y %3 z %4'\n        params:\n            x:\n                name: x\n                type: float\n                default: '0.0'\n                field: number\n            y:\n                name: y\n                type: float\n                default: '0.0'\n                field: number\n            z:\n                name: z\n                type: float\n                default: '0.0'\n                field: number\n        \"\"\"\n        self._driver.set_offset(x, y, z)\n\n    def get_offset(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read offset'\n        \"\"\"\n        return self._driver.get_offset()\n\n    def who_am_i(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read WHO_AM_I'\n        \"\"\"\n        return self._driver.who_am_i()\n\n    def configure_interrupt(self, active_low: int = 0, open_drain: int = 0, latch: int = 1, any_read_clear: int = 1):\n        \"\"\"\n        label:\n            en: '%1 configure INT active_low %2 open_drain %3 latch %4 any_read_clear %5'\n        params:\n            active_low:\n                name: active_low\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            open_drain:\n                name: open_drain\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n            latch:\n                name: latch\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n            any_read_clear:\n                name: any_read_clear\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.configure_interrupt(bool(active_low), bool(open_drain), bool(latch), bool(any_read_clear))\n\n    def enable_interrupt(self, source: int = 1):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '4'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int = 1):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '4'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt'\n        \"\"\"\n        return self._driver.poll_interrupt()\n",
+  "version": "alpha2"
+}

@@ -1,0 +1,1 @@
+_periph_itg3200.read_raw()

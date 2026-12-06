@@ -1,0 +1,1 @@
+_periph_itg3200.set_standby(bool(int(${_x})), bool(int(${_y})), bool(int(${_z})))

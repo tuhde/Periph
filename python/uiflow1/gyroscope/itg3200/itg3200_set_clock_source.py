@@ -1,0 +1,1 @@
+_periph_itg3200.set_clock_source(int(${_source}))

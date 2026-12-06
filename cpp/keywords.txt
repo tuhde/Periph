@@ -221,6 +221,8 @@ INA3221Minimal	KEYWORD1
 IOExpanderPin	KEYWORD1
 IST8310Full	KEYWORD1
 IST8310Minimal	KEYWORD1
+ITG3200Full	KEYWORD1
+ITG3200Minimal	KEYWORD1
 InputPin	KEYWORD1
 InputPinArduino	KEYWORD1
 IntMode	KEYWORD1
@@ -1071,6 +1073,7 @@ getRefreshRate	KEYWORD2
 getResistance	KEYWORD2
 getResistanceWa	KEYWORD2
 getResolution	KEYWORD2
+getSampleRate	KEYWORD2
 getSeconds	KEYWORD2
 getTHigh	KEYWORD2
 getTLow	KEYWORD2
@@ -1467,6 +1470,7 @@ readFlags	KEYWORD2
 readFrame	KEYWORD2
 readGlobalStatus	KEYWORD2
 readGreen	KEYWORD2
+readGyro	KEYWORD2
 readHybrid	KEYWORD2
 readId	KEYWORD2
 readIfcnt	KEYWORD2
@@ -1811,6 +1815,7 @@ setChopperMode	KEYWORD2
 setChopperSync	KEYWORD2
 setClick	KEYWORD2
 setClockOutput	KEYWORD2
+setClockSource	KEYWORD2
 setClocking	KEYWORD2
 setCoilCurrents	KEYWORD2
 setComparator	KEYWORD2
@@ -1836,6 +1841,7 @@ setDigitalInterruptPolarity	KEYWORD2
 setDirectMode	KEYWORD2
 setDirectionInverted	KEYWORD2
 setDistanceMode	KEYWORD2
+setDlpf	KEYWORD2
 setDoubleEdge	KEYWORD2
 setDriveTime	KEYWORD2
 setDriverProtection	KEYWORD2
@@ -1988,6 +1994,7 @@ setResolution	KEYWORD2
 setRoi	KEYWORD2
 setRoiCenter	KEYWORD2
 setRtpFormat	KEYWORD2
+setSampleRate	KEYWORD2
 setSeconds	KEYWORD2
 setSegment	KEYWORD2
 setSendDelay	KEYWORD2
@@ -2004,6 +2011,7 @@ setSpeed	KEYWORD2
 setSquareWave	KEYWORD2
 setStallThreshold	KEYWORD2
 setStallguardFilter	KEYWORD2
+setStandby	KEYWORD2
 setStealthchopThreshold	KEYWORD2
 setSubpageMode	KEYWORD2
 setSync	KEYWORD2

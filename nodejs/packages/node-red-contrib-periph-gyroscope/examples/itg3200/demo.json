@@ -1,0 +1,159 @@
+[
+  {
+    "id": "tab-itg3200-demo",
+    "type": "tab",
+    "label": "ITG3200 Gyroscope Demo",
+    "disabled": false,
+    "info": "An Inject node fires every 100 ms and triggers the itg3200 node, which outputs the angular rates x, y, z (°/s) and the die temperature. A Function node integrates the Z rate into a heading change (degrees) at 10 Hz for a Debug node, and a dashboard chart plots it. Select the I²C bus and the address (0x68 or 0x69, set by AD0) in the device configuration."
+  },
+  {
+    "id": "inj-read",
+    "type": "inject",
+    "name": "Read rates (100ms)",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "0.1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "tab-itg3200-demo",
+    "x": 160,
+    "y": 100,
+    "wires": [
+      [
+        "itg3200-node"
+      ]
+    ]
+  },
+  {
+    "id": "itg3200-device-1",
+    "type": "itg3200-device",
+    "name": "ITG3200",
+    "bus": "1",
+    "address": "0x68",
+    "sampleRate": "100",
+    "dlpf": "256"
+  },
+  {
+    "id": "itg3200-node",
+    "type": "itg3200",
+    "name": "ITG3200",
+    "z": "tab-itg3200-demo",
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "fn-format",
+        "fn-chart"
+      ]
+    ],
+    "device": "itg3200-device-1"
+  },
+  {
+    "id": "fn-format",
+    "type": "function",
+    "name": "integrate heading",
+    "func": "let h = context.get('h') || 0;\nh += msg.payload.z * 0.1;\ncontext.set('h', h);\nmsg.payload = h;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-itg3200-demo",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      [
+        "dbg-temp"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-temp",
+    "type": "debug",
+    "name": "Heading",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "z": "tab-itg3200-demo",
+    "x": 820,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-chart",
+    "type": "function",
+    "name": "Z rate",
+    "func": "msg.topic = 'ITG3200';\nmsg.payload = msg.payload.z;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-itg3200-demo",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      [
+        "itg3200-chart-1"
+      ]
+    ]
+  },
+  {
+    "id": "itg3200-chart-1",
+    "type": "ui_chart",
+    "z": "tab-itg3200-demo",
+    "name": "Heading chart",
+    "group": "itg3200-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "label": "Z rate (°/s)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 10,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#C084FC",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "x": 830,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "itg3200-group-1",
+    "type": "ui_group",
+    "name": "ITG3200 Heading",
+    "tab": "itg3200-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "itg3200-ui-tab-1",
+    "type": "ui_tab",
+    "name": "ITG3200 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
