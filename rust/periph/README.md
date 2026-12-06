@@ -127,6 +127,7 @@ Each chip exposes two structs:
 | IS31FL3731 | LED driver | 144-LED matrix driver, CharliePlex (Lumissil / ISSI). |
 | ISL29125 | Color sensor | Digital red, green and blue colour light sensor (Renesas / Intersil). |
 | IST8310 | Magnetometer | 3-axis AMR magnetometer (iSentek). |
+| ITG3200 | Gyroscope | Three-axis MEMS gyroscope (InvenSense). |
 | L3G4200D | Gyroscope | Three-axis MEMS gyroscope (STMicroelectronics). |
 | L3GD20H | Gyroscope | Three-axis MEMS gyroscope (STMicroelectronics). |
 | LC709203F | Power monitor | 1-cell lithium-ion / polymer battery fuel gauge ("Smart LiB Gauge", onsemi). |

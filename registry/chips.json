@@ -961,7 +961,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "itg3200",
       "datasheet": "datasheets/gyroscope/itg3200.pdf"
     },
     {

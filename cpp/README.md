@@ -124,6 +124,7 @@ Each chip exposes two classes:
 | Is31fl3731 | LED driver | `chips/led/Is31fl3731.h` |
 | Isl29125 | Color sensor | `chips/color/Isl29125.h` |
 | IST8310 | Magnetometer | `chips/magnetometer/IST8310.h` |
+| ITG3200 | Gyroscope | `chips/gyroscope/ITG3200.h` |
 | L3G4200D | Gyroscope | `chips/gyroscope/L3G4200D.h` |
 | L3gd20h | Gyroscope | `chips/gyroscope/L3gd20h.h` |
 | LC709203F | Power monitor | `chips/power/LC709203F.h` |

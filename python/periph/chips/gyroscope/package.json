@@ -9,6 +9,10 @@
       "github:tuhde/Periph/python/periph/chips/gyroscope/fxas21002c.py"
     ],
     [
+      "periph/chips/gyroscope/itg3200.py",
+      "github:tuhde/Periph/python/periph/chips/gyroscope/itg3200.py"
+    ],
+    [
       "periph/chips/gyroscope/l3g4200d.py",
       "github:tuhde/Periph/python/periph/chips/gyroscope/l3g4200d.py"
     ],

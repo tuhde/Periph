@@ -1,0 +1,1 @@
+_periph_itg3200.configure_interrupt(bool(int(${_active_low})), bool(int(${_open_drain})), bool(int(${_latch})), bool(int(${_any_read_clear})))

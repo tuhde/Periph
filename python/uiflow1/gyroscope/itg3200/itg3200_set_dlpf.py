@@ -1,0 +1,1 @@
+_periph_itg3200.set_dlpf([256, 188, 98, 42, 20, 10, 5][int(${_bandwidth})])

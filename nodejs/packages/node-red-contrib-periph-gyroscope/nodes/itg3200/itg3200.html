@@ -1,0 +1,99 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('itg3200-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '0x68' },
+            sampleRate: { value: '100' },
+            dlpf: { value: '256' }
+        },
+        label: function() {
+            return this.name || ('ITG3200 @ ' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="itg3200-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="ITG3200">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-map-marker"></i> I²C address</label>
+        <select id="node-config-input-address" style="width:240px">
+            <option value="0x68">0x68 (AD0 = GND)</option>
+            <option value="0x69">0x69 (AD0 = VCC)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-sampleRate"><i class="fa fa-clock-o"></i> Sample rate (Hz)</label>
+        <input type="number" id="node-config-input-sampleRate" min="4" max="8000" style="width:100px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dlpf"><i class="fa fa-sliders"></i> Low-pass</label>
+        <select id="node-config-input-dlpf" style="width:240px">
+            <option value="256">256 Hz (8 kHz internal)</option>
+            <option value="188">188 Hz</option>
+            <option value="98">98 Hz</option>
+            <option value="42">42 Hz</option>
+            <option value="20">20 Hz</option>
+            <option value="10">10 Hz</option>
+            <option value="5">5 Hz</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('itg3200', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'itg3200-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-rotate-right',
+        label:   function() { return this.name || 'ITG3200'; },
+        paletteLabel: 'ITG3200'
+    });
+</script>
+
+<script type="text/html" data-template-name="itg3200">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="ITG3200">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="itg3200">
+    <p>Reads the angular rates and die temperature from an ITG3200 three-axis gyroscope over I²C.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers one read.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.x, payload.y, payload.z <span class="property-type">number</span></dt>
+        <dd>Angular rate in °/s (±2000 °/s range).</dd>
+        <dt>payload.temperature <span class="property-type">number</span></dt>
+        <dd>Die temperature in °C (for compensation, not a calibrated thermometer).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number and the address (<code>0x68</code> with AD0 low, <code>0x69</code> with AD0 high). The sample rate and low-pass bandwidth are written when the device starts.</p>
+</script>
