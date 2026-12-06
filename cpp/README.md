@@ -42,6 +42,7 @@ Each chip exposes two classes:
 |------|----------|--------|
 | 23X1024 | Memory | `chips/memory/23X1024.h` |
 | 24AA02UID | Memory | `chips/memory/24AA02UID.h` |
+| 47XXX | Memory | `chips/memory/47XXX.h` |
 | AD5243 | ADC/DAC | `chips/adc_dac/AD5243.h` |
 | AD5248 | ADC/DAC | `chips/adc_dac/AD5248.h` |
 | AD5251 | ADC/DAC | `chips/adc_dac/AD5251.h` |
