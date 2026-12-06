@@ -14,6 +14,8 @@ pub mod tmp102;
 pub use tmp102::{Tmp102Minimal, Tmp102Full, Tmp102Error, TMP102_I2C_ADDRESS};
 pub mod lm75b;
 pub use lm75b::{Lm75bMinimal, Lm75bFull, Lm75bError, LM75B_I2C_ADDRESS};
+pub mod stds75;
+pub use stds75::{Stds75Minimal, Stds75Full, Stds75Error, STDS75_I2C_ADDRESS};
 pub mod mlx90614;
 pub use mlx90614::{
     Mlx90614Minimal, Mlx90614Full, Mlx90614Error, MLX90614_I2C_ADDRESS, MLX90614_FLAG_EEBUSY,

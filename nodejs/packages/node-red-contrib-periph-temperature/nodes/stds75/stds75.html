@@ -1,0 +1,95 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('stds75-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '0x48' },
+            resolution: { value: '9' }
+        },
+        label: function() {
+            return this.name || ('STDS75 @ ' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="stds75-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="STDS75">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address"><i class="fa fa-map-marker"></i> I²C address</label>
+        <select id="node-config-input-address" style="width:240px">
+            <option value="0x48">0x48 (A2 A1 A0 = GND GND GND)</option>
+            <option value="0x49">0x49 (A2 A1 A0 = GND GND VCC)</option>
+            <option value="0x4A">0x4A (A2 A1 A0 = GND VCC GND)</option>
+            <option value="0x4B">0x4B (A2 A1 A0 = GND VCC VCC)</option>
+            <option value="0x4C">0x4C (A2 A1 A0 = VCC GND GND)</option>
+            <option value="0x4D">0x4D (A2 A1 A0 = VCC GND VCC)</option>
+            <option value="0x4E">0x4E (A2 A1 A0 = VCC VCC GND)</option>
+            <option value="0x4F">0x4F (A2 A1 A0 = VCC VCC VCC)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resolution"><i class="fa fa-sliders"></i> Resolution</label>
+        <select id="node-config-input-resolution" style="width:240px">
+            <option value="9">9 bit (0.5 °C, 150 ms)</option>
+            <option value="10">10 bit (0.25 °C, 300 ms)</option>
+            <option value="11">11 bit (0.125 °C, 600 ms)</option>
+            <option value="12">12 bit (0.0625 °C, 1200 ms)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('stds75', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'stds75-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-thermometer-half',
+        label:   function() { return this.name || 'STDS75'; },
+        paletteLabel: 'STDS75'
+    });
+</script>
+
+<script type="text/html" data-template-name="stds75">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="STDS75">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="stds75">
+    <p>Reads the temperature from an STDS75 digital temperature sensor and thermal watchdog over I²C.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers one temperature read.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.temperature <span class="property-type">number</span></dt>
+        <dd>Temperature in °C at the configured resolution (9 bit = 0.5 °C by default).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number and the address selected by the A2/A1/A0 pins (<code>0x48</code>–<code>0x4F</code>). The resolution (9–12 bit, default 9) is written to the chip when the device starts; the conversion time grows with the resolution (150 ms at 9 bit up to 1200 ms at 12 bit), so do not trigger reads faster than that. The thermostat output keeps its power-on state.</p>
+</script>

@@ -220,6 +220,7 @@ Each chip exposes two classes:
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller |
 | ST25DV | RFID/NFC | Dynamic NFC tag — minimal interface: user memory as a byte store. |
 | ST7036 | Display driver | Character LCD controller |
+| STDS75 | Temperature sensor | Digital temperature sensor |
 | TCA9554 | IO expander | 8-bit I/O expander (I²C / SMBus) |
 | TEA5767 | Comms | Single-chip FM stereo radio |
 | TMC2130 | Motor driver | Trinamic TMC2130 stepper driver over SPI. |

@@ -1983,7 +1983,7 @@
       ],
       "id_probe": null,
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "stds75",
       "datasheet": "datasheets/temperature/stds75.pdf"
     },
     {

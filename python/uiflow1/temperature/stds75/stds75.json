@@ -1,0 +1,268 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "stds75_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init STDS75",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x48-0x4F)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_read_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_read_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 raw count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_read_config",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 CONF register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_write_config",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 write CONF",
+          "type": "label"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_resolution",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 set resolution (9-12 bit)",
+          "type": "label"
+        },
+        {
+          "name": "bits",
+          "type": "label"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_get_resolution",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 resolution (bit)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_conversion_time",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 conversion time (s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_tos",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 set TOS (°C)",
+          "type": "label"
+        },
+        {
+          "name": "celsius",
+          "type": "label"
+        },
+        {
+          "name": "_celsius",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_get_tos",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 TOS (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_thys",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 set THYS (°C)",
+          "type": "label"
+        },
+        {
+          "name": "celsius",
+          "type": "label"
+        },
+        {
+          "name": "_celsius",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_get_thys",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 THYS (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_fault_tolerance",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 set fault tolerance (1/2/4/6)",
+          "type": "label"
+        },
+        {
+          "name": "count",
+          "type": "label"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_polarity",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 OS active high (1=high, 0=low)",
+          "type": "label"
+        },
+        {
+          "name": "active high",
+          "type": "label"
+        },
+        {
+          "name": "_active_high",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_set_thermostat_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 OS interrupt mode (1=interrupt, 0=comparator)",
+          "type": "label"
+        },
+        {
+          "name": "interrupt",
+          "type": "label"
+        },
+        {
+          "name": "_interrupt",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "stds75_shutdown",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 shutdown",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "STDS75 wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_is_shutdown",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 is shut down",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "stds75_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "STDS75 poll interrupt (OS active)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}
