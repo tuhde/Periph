@@ -1,0 +1,1 @@
+_periph_tmp007.die_temperature()

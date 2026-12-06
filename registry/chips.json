@@ -2004,7 +2004,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "tmp007",
       "datasheet": "datasheets/temperature/tmp007.pdf"
     },
     {

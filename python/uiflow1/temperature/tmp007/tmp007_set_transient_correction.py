@@ -1,0 +1,1 @@
+_periph_tmp007.set_transient_correction(bool(int(${_enable})))

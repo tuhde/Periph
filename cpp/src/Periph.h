@@ -226,6 +226,7 @@
 #include "chips/temperature/Mlx90632.h"
 #include "chips/temperature/Mlx90640.h"
 #include "chips/temperature/STDS75.h"
+#include "chips/temperature/TMP007.h"
 #include "chips/temperature/TMP102.h"
 #include "chips/temperature/TMP117.h"
 #include "chips/tof/VL53Base.h"

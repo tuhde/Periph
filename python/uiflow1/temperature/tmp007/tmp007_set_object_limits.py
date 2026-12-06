@@ -1,0 +1,1 @@
+_periph_tmp007.set_object_limits(float(${_low}), float(${_high}))

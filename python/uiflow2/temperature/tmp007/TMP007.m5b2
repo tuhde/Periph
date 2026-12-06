@@ -1,0 +1,546 @@
+{
+  "category": "TMP007",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_TMP007_LANGUAGES = {\n  \"CUSTOM_TMP007_INIT\": {\n    \"en\": \"%1 init I2C bus %2 address %3\"\n  },\n  \"CUSTOM_TMP007_OBJECT_TEMPERATURE\": {\n    \"en\": \"%1 read object temperature (degC)\"\n  },\n  \"CUSTOM_TMP007_DIE_TEMPERATURE\": {\n    \"en\": \"%1 read die temperature (degC)\"\n  },\n  \"CUSTOM_TMP007_OBJECT_TEMPERATURE_RAW\": {\n    \"en\": \"%1 read raw object temperature\"\n  },\n  \"CUSTOM_TMP007_DIE_TEMPERATURE_RAW\": {\n    \"en\": \"%1 read raw die temperature\"\n  },\n  \"CUSTOM_TMP007_SENSOR_VOLTAGE\": {\n    \"en\": \"%1 read sensor voltage (V)\"\n  },\n  \"CUSTOM_TMP007_SET_CONVERSION_RATE\": {\n    \"en\": \"%1 set conversion rate %2\"\n  },\n  \"CUSTOM_TMP007_CONVERSION_TIME\": {\n    \"en\": \"%1 read conversion time (s)\"\n  },\n  \"CUSTOM_TMP007_SET_TRANSIENT_CORRECTION\": {\n    \"en\": \"%1 set transient correction %2\"\n  },\n  \"CUSTOM_TMP007_POWER_DOWN\": {\n    \"en\": \"%1 power down\"\n  },\n  \"CUSTOM_TMP007_POWER_UP\": {\n    \"en\": \"%1 power up\"\n  },\n  \"CUSTOM_TMP007_RESET\": {\n    \"en\": \"%1 reset\"\n  },\n  \"CUSTOM_TMP007_DATA_READY\": {\n    \"en\": \"%1 conversion ready\"\n  },\n  \"CUSTOM_TMP007_DATA_VALID\": {\n    \"en\": \"%1 object temperature valid\"\n  },\n  \"CUSTOM_TMP007_READ_STATUS\": {\n    \"en\": \"%1 read STATUS\"\n  },\n  \"CUSTOM_TMP007_SET_OBJECT_LIMITS\": {\n    \"en\": \"%1 set object limits low %2 high %3\"\n  },\n  \"CUSTOM_TMP007_GET_OBJECT_LIMITS\": {\n    \"en\": \"%1 read object limits\"\n  },\n  \"CUSTOM_TMP007_SET_DIE_LIMITS\": {\n    \"en\": \"%1 set die limits low %2 high %3\"\n  },\n  \"CUSTOM_TMP007_GET_DIE_LIMITS\": {\n    \"en\": \"%1 read die limits\"\n  },\n  \"CUSTOM_TMP007_SET_ALERT_MODE\": {\n    \"en\": \"%1 set alert mode %2\"\n  },\n  \"CUSTOM_TMP007_DEVICE_ID\": {\n    \"en\": \"%1 read device ID\"\n  },\n  \"CUSTOM_TMP007_GET_COEFFICIENTS\": {\n    \"en\": \"%1 read coefficients\"\n  },\n  \"CUSTOM_TMP007_ENABLE_INTERRUPT\": {\n    \"en\": \"%1 enable interrupt source %2\"\n  },\n  \"CUSTOM_TMP007_DISABLE_INTERRUPT\": {\n    \"en\": \"%1 disable interrupt source %2\"\n  },\n  \"CUSTOM_TMP007_POLL_INTERRUPT\": {\n    \"en\": \"%1 poll interrupt\"\n  }\n};\n\nconst initType = 'custom_tmp007_init';\nBlockly.BlockRegExpList['custom_tmp007'] = {\n  regexp: new RegExp(/^custom_tmp007_/),\n  code: \"from TMP007 import TMP007\",\n  initBlockType: initType,\n  categoryId: 'custom_tmp007',\n}\nBlockly.utils.registerLanguages(CUSTOM_TMP007_LANGUAGES)\n\nBlockly.Msg.CUSTOM_TMP007_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_TMP007 = 'TMP007'\n\nBlockly.utils.getcustom_tmp007Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['tmp007_0', 'tmp007_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_tmp007_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_tmp007Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'tmp007_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = TMP007(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_object_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_OBJECT_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_object_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.object_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_die_temperature\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DIE_TEMPERATURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_die_temperature\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.die_temperature()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_object_temperature_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_OBJECT_TEMPERATURE_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_object_temperature_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.object_temperature_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_die_temperature_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DIE_TEMPERATURE_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_die_temperature_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.die_temperature_raw()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_sensor_voltage\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SENSOR_VOLTAGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_sensor_voltage\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.sensor_voltage()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_set_conversion_rate\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SET_CONVERSION_RATE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'rate'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_set_conversion_rate\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var rate = Blockly.Python.valueToCode(block, 'rate', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_conversion_rate(${rate})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_conversion_time\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_CONVERSION_TIME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_conversion_time\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.conversion_time()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_set_transient_correction\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SET_TRANSIENT_CORRECTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_set_transient_correction\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_transient_correction(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_power_down\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_POWER_DOWN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_power_down\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.power_down()\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_power_up\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_POWER_UP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_power_up\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.power_up()\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_reset\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_RESET,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_reset\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset()\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_data_ready\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DATA_READY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_data_ready\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_ready()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_data_valid\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DATA_VALID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_data_valid\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.data_valid()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_read_status\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_READ_STATUS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_read_status\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_status()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_set_object_limits\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SET_OBJECT_LIMITS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_set_object_limits\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_object_limits(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_get_object_limits\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_GET_OBJECT_LIMITS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_get_object_limits\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_object_limits()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_set_die_limits\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SET_DIE_LIMITS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'low'\n        },\n        {\n          'type': 'input_value',\n          'name': 'high'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_set_die_limits\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var low = Blockly.Python.valueToCode(block, 'low', Blockly.Python.ORDER_FUNCTION_CALL);\n  var high = Blockly.Python.valueToCode(block, 'high', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_die_limits(${low}, ${high})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_get_die_limits\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_GET_DIE_LIMITS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_get_die_limits\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_die_limits()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_set_alert_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_SET_ALERT_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'comparator'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_set_alert_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var comparator = Blockly.Python.valueToCode(block, 'comparator', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_alert_mode(${comparator})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_device_id\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DEVICE_ID,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_device_id\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.device_id()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_get_coefficients\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_GET_COEFFICIENTS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_get_coefficients\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.get_coefficients()`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_tmp007_enable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_ENABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_enable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.enable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_disable_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_DISABLE_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'source'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_disable_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var source = Blockly.Python.valueToCode(block, 'source', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.disable_interrupt(${source})\\n`\n}\n\nBlockly.Blocks[\"custom_tmp007_poll_interrupt\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_TMP007_POLL_INTERRUPT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_tmp007Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_tmp007_poll_interrupt\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.poll_interrupt()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"TMP007\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_tmp007\">\n<title text=\"TMP007\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_tmp007_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">64</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_object_temperature\"/><block type=\"custom_tmp007_die_temperature\"/><block type=\"custom_tmp007_object_temperature_raw\"/><block type=\"custom_tmp007_die_temperature_raw\"/><block type=\"custom_tmp007_sensor_voltage\"/><block type=\"custom_tmp007_set_conversion_rate\">\n  <value name=\"rate\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_conversion_time\"/><block type=\"custom_tmp007_set_transient_correction\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_power_down\"/><block type=\"custom_tmp007_power_up\"/><block type=\"custom_tmp007_reset\"/><block type=\"custom_tmp007_data_ready\"/><block type=\"custom_tmp007_data_valid\"/><block type=\"custom_tmp007_read_status\"/><block type=\"custom_tmp007_set_object_limits\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20.0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">40.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_get_object_limits\"/><block type=\"custom_tmp007_set_die_limits\">\n  <value name=\"low\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0.0</field>\n    </shadow>\n  </value>\n  <value name=\"high\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">60.0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_get_die_limits\"/><block type=\"custom_tmp007_set_alert_mode\">\n  <value name=\"comparator\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_device_id\"/><block type=\"custom_tmp007_get_coefficients\"/><block type=\"custom_tmp007_enable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">8192</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_disable_interrupt\">\n  <value name=\"source\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">8192</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_tmp007_poll_interrupt\"/>\n</category>\n",
+    "toolboxitemid": "custom_tmp007",
+    "block_type": [
+      "custom_tmp007___init__",
+      "custom_tmp007_object_temperature",
+      "custom_tmp007_die_temperature",
+      "custom_tmp007_object_temperature_raw",
+      "custom_tmp007_die_temperature_raw",
+      "custom_tmp007_sensor_voltage",
+      "custom_tmp007_set_conversion_rate",
+      "custom_tmp007_conversion_time",
+      "custom_tmp007_set_transient_correction",
+      "custom_tmp007_power_down",
+      "custom_tmp007_power_up",
+      "custom_tmp007_reset",
+      "custom_tmp007_data_ready",
+      "custom_tmp007_data_valid",
+      "custom_tmp007_read_status",
+      "custom_tmp007_set_object_limits",
+      "custom_tmp007_get_object_limits",
+      "custom_tmp007_set_die_limits",
+      "custom_tmp007_get_die_limits",
+      "custom_tmp007_set_alert_mode",
+      "custom_tmp007_device_id",
+      "custom_tmp007_get_coefficients",
+      "custom_tmp007_enable_interrupt",
+      "custom_tmp007_disable_interrupt",
+      "custom_tmp007_poll_interrupt"
+    ]
+  },
+  "data": {
+    "name": "TMP007",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "TMP007",
+      "time": "2026-12-06",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.tmp007 import TMP007Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init I2C bus %2 address %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "64",
+            "note": {},
+            "field": "number",
+            "min": "64",
+            "max": "71"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = TMP007Full(I2CConnection(address, bus=bus))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "object_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 read object temperature (degC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.object_temperature()",
+        "ast_return": {
+          "code": "self._driver.object_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "die_temperature",
+        "note": {},
+        "label": {
+          "en": "%1 read die temperature (degC)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.die_temperature()",
+        "ast_return": {
+          "code": "self._driver.die_temperature()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "object_temperature_raw",
+        "note": {},
+        "label": {
+          "en": "%1 read raw object temperature"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.object_temperature_raw()",
+        "ast_return": {
+          "code": "self._driver.object_temperature_raw()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "die_temperature_raw",
+        "note": {},
+        "label": {
+          "en": "%1 read raw die temperature"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.die_temperature_raw()",
+        "ast_return": {
+          "code": "self._driver.die_temperature_raw()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sensor_voltage",
+        "note": {},
+        "label": {
+          "en": "%1 read sensor voltage (V)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.sensor_voltage()",
+        "ast_return": {
+          "code": "self._driver.sensor_voltage()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_conversion_rate",
+        "note": {},
+        "label": {
+          "en": "%1 set conversion rate %2"
+        },
+        "params": [
+          {
+            "name": "rate",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_conversion_rate(rate)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "conversion_time",
+        "note": {},
+        "label": {
+          "en": "%1 read conversion time (s)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.conversion_time()",
+        "ast_return": {
+          "code": "self._driver.conversion_time()",
+          "id": "float"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_transient_correction",
+        "note": {},
+        "label": {
+          "en": "%1 set transient correction %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_transient_correction(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "power_down",
+        "note": {},
+        "label": {
+          "en": "%1 power down"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.power_down()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "power_up",
+        "note": {},
+        "label": {
+          "en": "%1 power up"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.power_up()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset",
+        "note": {},
+        "label": {
+          "en": "%1 reset"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_ready",
+        "note": {},
+        "label": {
+          "en": "%1 conversion ready"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_ready()",
+        "ast_return": {
+          "code": "self._driver.data_ready()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "data_valid",
+        "note": {},
+        "label": {
+          "en": "%1 object temperature valid"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.data_valid()",
+        "ast_return": {
+          "code": "self._driver.data_valid()",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_status",
+        "note": {},
+        "label": {
+          "en": "%1 read STATUS"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.read_status()",
+        "ast_return": {
+          "code": "self._driver.read_status()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_object_limits",
+        "note": {},
+        "label": {
+          "en": "%1 set object limits low %2 high %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "float",
+            "default": "20.0",
+            "note": {},
+            "field": "number",
+            "min": "-256.0",
+            "max": "255.5"
+          },
+          {
+            "name": "high",
+            "type": "float",
+            "default": "40.0",
+            "note": {},
+            "field": "number",
+            "min": "-256.0",
+            "max": "255.5"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_object_limits(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_object_limits",
+        "note": {},
+        "label": {
+          "en": "%1 read object limits"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_object_limits()",
+        "ast_return": {
+          "code": "self._driver.get_object_limits()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_die_limits",
+        "note": {},
+        "label": {
+          "en": "%1 set die limits low %2 high %3"
+        },
+        "params": [
+          {
+            "name": "low",
+            "type": "float",
+            "default": "0.0",
+            "note": {},
+            "field": "number",
+            "min": "-256.0",
+            "max": "255.5"
+          },
+          {
+            "name": "high",
+            "type": "float",
+            "default": "60.0",
+            "note": {},
+            "field": "number",
+            "min": "-256.0",
+            "max": "255.5"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_die_limits(low, high)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_die_limits",
+        "note": {},
+        "label": {
+          "en": "%1 read die limits"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_die_limits()",
+        "ast_return": {
+          "code": "self._driver.get_die_limits()",
+          "id": "tuple"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_alert_mode",
+        "note": {},
+        "label": {
+          "en": "%1 set alert mode %2"
+        },
+        "params": [
+          {
+            "name": "comparator",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_alert_mode(bool(comparator))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "device_id",
+        "note": {},
+        "label": {
+          "en": "%1 read device ID"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.device_id()",
+        "ast_return": {
+          "code": "self._driver.device_id()",
+          "id": "int"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_coefficients",
+        "note": {},
+        "label": {
+          "en": "%1 read coefficients"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.get_coefficients()",
+        "ast_return": {
+          "code": "self._driver.get_coefficients()",
+          "id": "dict"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "enable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 enable interrupt source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "8192",
+            "note": {},
+            "field": "number",
+            "min": "256",
+            "max": "16384"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.enable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "disable_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 disable interrupt source %2"
+        },
+        "params": [
+          {
+            "name": "source",
+            "type": "int",
+            "default": "8192",
+            "note": {},
+            "field": "number",
+            "min": "256",
+            "max": "16384"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.disable_interrupt(source)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "poll_interrupt",
+        "note": {},
+        "label": {
+          "en": "%1 poll interrupt"
+        },
+        "params": [],
+        "return": "",
+        "source": "        return self._driver.poll_interrupt()",
+        "ast_return": {
+          "code": "self._driver.poll_interrupt()",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "tmp007"
+  },
+  "pyCode": "\"\"\"\nfile     TMP007\ntime     2026-12-06\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.temperature.tmp007 import TMP007Full\n\n\nclass TMP007:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 1, address: int = 64):\n        \"\"\"\n        label:\n            en: '%1 init I2C bus %2 address %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '7'\n            address:\n                name: address\n                type: int\n                default: '64'\n                field: number\n                min: '64'\n                max: '71'\n        \"\"\"\n        self._driver = TMP007Full(I2CConnection(address, bus=bus))\n\n    def object_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 read object temperature (degC)'\n        \"\"\"\n        return self._driver.object_temperature()\n\n    def die_temperature(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 read die temperature (degC)'\n        \"\"\"\n        return self._driver.die_temperature()\n\n    def object_temperature_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read raw object temperature'\n        \"\"\"\n        return self._driver.object_temperature_raw()\n\n    def die_temperature_raw(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read raw die temperature'\n        \"\"\"\n        return self._driver.die_temperature_raw()\n\n    def sensor_voltage(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 read sensor voltage (V)'\n        \"\"\"\n        return self._driver.sensor_voltage()\n\n    def set_conversion_rate(self, rate: int = 2):\n        \"\"\"\n        label:\n            en: '%1 set conversion rate %2'\n        params:\n            rate:\n                name: rate\n                type: int\n                default: '2'\n                field: number\n                min: '0'\n                max: '7'\n        \"\"\"\n        self._driver.set_conversion_rate(rate)\n\n    def conversion_time(self) -> float:\n        \"\"\"\n        label:\n            en: '%1 read conversion time (s)'\n        \"\"\"\n        return self._driver.conversion_time()\n\n    def set_transient_correction(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 set transient correction %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_transient_correction(bool(enable))\n\n    def power_down(self):\n        \"\"\"\n        label:\n            en: '%1 power down'\n        \"\"\"\n        self._driver.power_down()\n\n    def power_up(self):\n        \"\"\"\n        label:\n            en: '%1 power up'\n        \"\"\"\n        self._driver.power_up()\n\n    def reset(self):\n        \"\"\"\n        label:\n            en: '%1 reset'\n        \"\"\"\n        self._driver.reset()\n\n    def data_ready(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 conversion ready'\n        \"\"\"\n        return self._driver.data_ready()\n\n    def data_valid(self) -> bool:\n        \"\"\"\n        label:\n            en: '%1 object temperature valid'\n        \"\"\"\n        return self._driver.data_valid()\n\n    def read_status(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read STATUS'\n        \"\"\"\n        return self._driver.read_status()\n\n    def set_object_limits(self, low: float = 20.0, high: float = 40.0):\n        \"\"\"\n        label:\n            en: '%1 set object limits low %2 high %3'\n        params:\n            low:\n                name: low\n                type: float\n                default: '20.0'\n                field: number\n                min: '-256.0'\n                max: '255.5'\n            high:\n                name: high\n                type: float\n                default: '40.0'\n                field: number\n                min: '-256.0'\n                max: '255.5'\n        \"\"\"\n        self._driver.set_object_limits(low, high)\n\n    def get_object_limits(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read object limits'\n        \"\"\"\n        return self._driver.get_object_limits()\n\n    def set_die_limits(self, low: float = 0.0, high: float = 60.0):\n        \"\"\"\n        label:\n            en: '%1 set die limits low %2 high %3'\n        params:\n            low:\n                name: low\n                type: float\n                default: '0.0'\n                field: number\n                min: '-256.0'\n                max: '255.5'\n            high:\n                name: high\n                type: float\n                default: '60.0'\n                field: number\n                min: '-256.0'\n                max: '255.5'\n        \"\"\"\n        self._driver.set_die_limits(low, high)\n\n    def get_die_limits(self) -> tuple:\n        \"\"\"\n        label:\n            en: '%1 read die limits'\n        \"\"\"\n        return self._driver.get_die_limits()\n\n    def set_alert_mode(self, comparator: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set alert mode %2'\n        params:\n            comparator:\n                name: comparator\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_alert_mode(bool(comparator))\n\n    def device_id(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 read device ID'\n        \"\"\"\n        return self._driver.device_id()\n\n    def get_coefficients(self) -> dict:\n        \"\"\"\n        label:\n            en: '%1 read coefficients'\n        \"\"\"\n        return self._driver.get_coefficients()\n\n    def enable_interrupt(self, source: int = 8192):\n        \"\"\"\n        label:\n            en: '%1 enable interrupt source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '8192'\n                field: number\n                min: '256'\n                max: '16384'\n        \"\"\"\n        self._driver.enable_interrupt(source)\n\n    def disable_interrupt(self, source: int = 8192):\n        \"\"\"\n        label:\n            en: '%1 disable interrupt source %2'\n        params:\n            source:\n                name: source\n                type: int\n                default: '8192'\n                field: number\n                min: '256'\n                max: '16384'\n        \"\"\"\n        self._driver.disable_interrupt(source)\n\n    def poll_interrupt(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 poll interrupt'\n        \"\"\"\n        return self._driver.poll_interrupt()\n",
+  "version": "alpha2"
+}

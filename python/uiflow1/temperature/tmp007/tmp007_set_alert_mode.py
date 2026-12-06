@@ -1,0 +1,1 @@
+_periph_tmp007.set_alert_mode(bool(int(${_comparator})))

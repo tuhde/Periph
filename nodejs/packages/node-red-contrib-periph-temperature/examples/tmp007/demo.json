@@ -1,0 +1,158 @@
+[
+  {
+    "id": "tab-tmp007-demo",
+    "type": "tab",
+    "label": "TMP007 Infrared Thermometer Demo",
+    "disabled": false,
+    "info": "An Inject node fires every 2 seconds, triggering the tmp007 node to read the object (infrared) and die temperature (4 averages, 1.01 s per result by default; the conversion rate is selectable in the device configuration). A Function node formats the reading as \"object 36.500 °C, die 24.250 °C\" for a Debug node in the sidebar, and a dashboard chart plots the object temperature over the last 10 minutes. Select the I²C bus and the address (0x40-0x47, set by the ADR1/ADR0 pins) in the device configuration."
+  },
+  {
+    "id": "inj-read",
+    "type": "inject",
+    "name": "Read temperatures (2s)",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "tab-tmp007-demo",
+    "x": 160,
+    "y": 100,
+    "wires": [
+      [
+        "tmp007-node"
+      ]
+    ]
+  },
+  {
+    "id": "tmp007-device-1",
+    "type": "tmp007-device",
+    "name": "TMP007",
+    "bus": "1",
+    "address": "0x40",
+    "rate": "2"
+  },
+  {
+    "id": "tmp007-node",
+    "type": "tmp007",
+    "name": "TMP007",
+    "z": "tab-tmp007-demo",
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "fn-format",
+        "fn-chart"
+      ]
+    ],
+    "device": "tmp007-device-1"
+  },
+  {
+    "id": "fn-format",
+    "type": "function",
+    "name": "format °C",
+    "func": "msg.payload = 'object ' + msg.payload.object.toFixed(3) + ' °C, die ' + msg.payload.die.toFixed(3) + ' °C';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-tmp007-demo",
+    "x": 600,
+    "y": 80,
+    "wires": [
+      [
+        "dbg-temp"
+      ]
+    ]
+  },
+  {
+    "id": "dbg-temp",
+    "type": "debug",
+    "name": "Temperatures",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "z": "tab-tmp007-demo",
+    "x": 820,
+    "y": 80,
+    "wires": []
+  },
+  {
+    "id": "fn-chart",
+    "type": "function",
+    "name": "object temperature",
+    "func": "msg.topic = 'TMP007 object';\nmsg.payload = msg.payload.object;\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "z": "tab-tmp007-demo",
+    "x": 600,
+    "y": 140,
+    "wires": [
+      [
+        "tmp007-chart-1"
+      ]
+    ]
+  },
+  {
+    "id": "tmp007-chart-1",
+    "type": "ui_chart",
+    "z": "tab-tmp007-demo",
+    "name": "Object temperature chart",
+    "group": "tmp007-group-1",
+    "order": 1,
+    "width": 6,
+    "height": 4,
+    "label": "Object temperature (°C)",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": 10,
+    "removeOlderPoints": "",
+    "removeOlderUnit": "60",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#C084FC",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "x": 830,
+    "y": 140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "tmp007-group-1",
+    "type": "ui_group",
+    "name": "TMP007 Infrared Temperature",
+    "tab": "tmp007-ui-tab-1",
+    "order": 1,
+    "disp": true,
+    "width": 6
+  },
+  {
+    "id": "tmp007-ui-tab-1",
+    "type": "ui_tab",
+    "name": "TMP007 Demo",
+    "icon": "dashboard",
+    "order": 1
+  }
+]
