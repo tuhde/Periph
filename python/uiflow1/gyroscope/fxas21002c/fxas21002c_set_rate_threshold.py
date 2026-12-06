@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_rate_threshold(float(${_threshold_dps}), 'xyz', int(${_count}), bool(int(${_latch})))

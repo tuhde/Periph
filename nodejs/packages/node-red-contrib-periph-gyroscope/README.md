@@ -1,8 +1,8 @@
 # node-red-contrib-periph-gyroscope
 
-Node-RED nodes for gyroscope chips: L3G4200D, L3GD20H — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for gyroscope chips: FXAS21002C, L3G4200D, L3GD20H — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (2):** L3G4200D, L3GD20H.
+**Supported chips (3):** FXAS21002C, L3G4200D, L3GD20H.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-gyroscope/examples).
 
@@ -20,6 +20,8 @@ npm install node-red-contrib-periph-gyroscope
 
 | Node | Kind | Description |
 |------|------|-------------|
+| `fxas21002c-device` | config | Bus configuration for a FXAS21002C |
+| `fxas21002c` | input | Reads angular rate on the X, Y, and Z axes and the die temperature from an FXAS21002C MEMS gyroscope. |
 | `l3g4200d-device` | config | Bus configuration for a L3G4200D |
 | `l3g4200d` | input | Reads angular rate on the X, Y, and Z axes from an L3G4200D MEMS gyroscope. |
 | `l3gd20h-device` | config | Bus configuration for a L3GD20H |

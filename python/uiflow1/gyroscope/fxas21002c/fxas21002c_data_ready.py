@@ -1,0 +1,1 @@
+_periph_fxas21002c.data_ready()

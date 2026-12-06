@@ -1,0 +1,316 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "fxas21002c_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init FXAS21002C (I2C bus, address 0x20-0x21, default 0x20 = 32)",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_gyro",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C angular rate (x, y, z rad/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_configure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C configure ODR code (0=800..6=12.5 Hz), full scale code (0=250..3=2000 dps), LPF (0-2), double range (1=yes)",
+          "type": "label"
+        },
+        {
+          "name": "_odr",
+          "type": "number"
+        },
+        {
+          "name": "_full_scale",
+          "type": "number"
+        },
+        {
+          "name": "_bandwidth",
+          "type": "number"
+        },
+        {
+          "name": "_double_range",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_gyro_raw",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C raw angular rate (x, y, z counts)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_gyro_dps",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C angular rate (x, y, z deg/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C temperature (degC)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C data ready",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_read_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C DR_STATUS register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set mode (0=standby, 1=ready, 2=active) (mode)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C software reset (leaves Standby with defaults)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_self_test",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C self-test (x, y, z count deltas)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_high_pass",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set high-pass filter (enable 1=yes, cutoff 0-3)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        },
+        {
+          "name": "_cutoff",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_fifo",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set FIFO mode (0=off, 1=circular, 2=stop) watermark (0-32) (mode, watermark)",
+          "type": "label"
+        },
+        {
+          "name": "_mode",
+          "type": "number"
+        },
+        {
+          "name": "_watermark",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_fifo_count",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C FIFO sample count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_read_fifo",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C read FIFO samples (rad/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_wrap_to_one",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set auto-increment wrap to OUT_X_MSB (1=yes)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_rate_threshold",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set rate threshold (deg/s, debounce count, latch 1=yes) on all axes (threshold, count, latch)",
+          "type": "label"
+        },
+        {
+          "name": "_threshold_dps",
+          "type": "number"
+        },
+        {
+          "name": "_count",
+          "type": "number"
+        },
+        {
+          "name": "_latch",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_read_rate_threshold",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C rate threshold source (RT_SRC, clears latch)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_set_interrupt_pin",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C set INT pins active-high open-drain (1=yes) (active_high, open_drain)",
+          "type": "label"
+        },
+        {
+          "name": "_active_high",
+          "type": "number"
+        },
+        {
+          "name": "_open_drain",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_enable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C enable interrupt source (1=data ready, 2=rate threshold, 4=FIFO) on INT pin (source, pin)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        },
+        {
+          "name": "_pin",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_disable_interrupt",
+      "type": "execute",
+      "params": [
+        {
+          "name": "FXAS21002C disable interrupt source (1=data ready, 2=rate threshold, 4=FIFO) (source)",
+          "type": "label"
+        },
+        {
+          "name": "_source",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C interrupt source flags (1=data ready, 2=rate threshold, 4=FIFO)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "fxas21002c_who_am_i",
+      "type": "value",
+      "params": [
+        {
+          "name": "FXAS21002C WHO_AM_I (0xD7)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

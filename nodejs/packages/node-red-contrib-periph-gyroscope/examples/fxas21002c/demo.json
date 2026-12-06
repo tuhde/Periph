@@ -1,0 +1,103 @@
+[
+    {
+        "id": "tab-fxas21002c-1",
+        "type": "ui_tab",
+        "name": "FXAS21002C Demo",
+        "icon": "compass",
+        "order": 1,
+        "info": "This flow demonstrates the FXAS21002C three-axis MEMS gyroscope.\n\n**Continuous monitoring**: an inject node fires every 100 ms, reading the X, Y, and Z angular rate in rad/s from the chip. Three UI charts visualise rotation on each axis in real time over a 60-second rolling window.\n\nThe chip is configured for 200 Hz ODR and ±500 dps full scale in the device config node. Use this flow to confirm the chip is responding to physical rotation and that the axes are oriented correctly for your mount."
+    },
+    {
+        "id": "fxas21002c-group-1",
+        "type": "ui_group",
+        "name": "FXAS21002C Angular Rate",
+        "tab": "tab-fxas21002c-1",
+        "order": 1,
+        "disp": true,
+        "width": 12
+    },
+    {
+        "id": "fxas21002c-device-1",
+        "type": "fxas21002c-device",
+        "name": "FXAS21002C @ i2c-1",
+        "bus": "1",
+        "addr": "0x20",
+        "odr": "2",
+        "fullScale": "1"
+    },
+    {
+        "id": "fxas21002c-read-1",
+        "type": "fxas21002c",
+        "name": "FXAS21002C Angular Rate",
+        "device": "fxas21002c-device-1",
+        "wires": [["debug-fxas21002c-1", "chart-x-1", "chart-y-1", "chart-z-1"]]
+    },
+    {
+        "id": "inject-fxas21002c-1",
+        "type": "inject",
+        "name": "Every 100 ms",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "repeat": "0.1",
+        "crontab": "",
+        "onceDelay": "0.1",
+        "wires": [["fxas21002c-read-1"]]
+    },
+    {
+        "id": "debug-fxas21002c-1",
+        "type": "debug",
+        "name": "Raw payload",
+        "active": true,
+        "tosideuit": false,
+        "console": "false",
+        "tostatus": "false",
+        "complete": "payload",
+        "targetType": "msg",
+        "x": 480,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "chart-x-1",
+        "type": "ui_chart",
+        "name": "X axis",
+        "group": "fxas21002c-group-1",
+        "order": 1,
+        "width": 6,
+        "height": 4,
+        "label": "X (rad/s)",
+        "chartType": "line",
+        "x": 480,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "chart-y-1",
+        "type": "ui_chart",
+        "name": "Y axis",
+        "group": "fxas21002c-group-1",
+        "order": 2,
+        "width": 6,
+        "height": 4,
+        "label": "Y (rad/s)",
+        "chartType": "line",
+        "x": 480,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "chart-z-1",
+        "type": "ui_chart",
+        "name": "Z axis",
+        "group": "fxas21002c-group-1",
+        "order": 3,
+        "width": 12,
+        "height": 4,
+        "label": "Z (rad/s)",
+        "chartType": "line",
+        "x": 480,
+        "y": 380,
+        "wires": []
+    }
+]

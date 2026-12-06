@@ -109,6 +109,7 @@ Each chip exposes two classes:
 | DS3502 | ADC/DAC | Digital potentiometer |
 | ENS160 | Gas sensor | Digital multi-gas sensor |
 | ES8311 | ADC/DAC | Bring-up for voice playback and recording. |
+| FXAS21002C | Gyroscope | Three-axis MEMS gyroscope |
 | FXOS8700 | Accelerometer | Acceleration and magnetic field. |
 | HDC1008 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |
 | HDC1080 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |

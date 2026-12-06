@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-gyroscope",
   "version": "1.6.1",
-  "description": "Node-RED nodes for gyroscope chips: L3G4200D, L3GD20H",
+  "description": "Node-RED nodes for gyroscope chips: FXAS21002C, L3G4200D, L3GD20H",
   "keywords": [
     "node-red",
     "gyroscope",
@@ -10,12 +10,14 @@
     "sensor",
     "peripheral",
     "node-red-contrib",
+    "fxas21002c",
     "l3g4200d",
     "l3gd20h"
   ],
   "node-red": {
     "version": ">=3.0.0",
     "nodes": {
+      "fxas21002c": "nodes/fxas21002c/fxas21002c.js",
       "l3g4200d": "nodes/l3g4200d/l3g4200d.js",
       "l3gd20h": "nodes/l3gd20h/l3gd20h.js"
     }

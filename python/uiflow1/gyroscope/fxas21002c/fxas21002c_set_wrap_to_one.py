@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_wrap_to_one(bool(int(${_enable})))

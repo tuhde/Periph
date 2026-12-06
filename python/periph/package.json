@@ -309,6 +309,10 @@
       "github:tuhde/Periph/python/periph/chips/gnss/neo6.py"
     ],
     [
+      "periph/chips/gyroscope/fxas21002c.py",
+      "github:tuhde/Periph/python/periph/chips/gyroscope/fxas21002c.py"
+    ],
+    [
       "periph/chips/gyroscope/l3g4200d.py",
       "github:tuhde/Periph/python/periph/chips/gyroscope/l3g4200d.py"
     ],

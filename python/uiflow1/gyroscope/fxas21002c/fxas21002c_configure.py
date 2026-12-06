@@ -1,0 +1,1 @@
+_periph_fxas21002c.configure(odr=[800, 400, 200, 100, 50, 25, 12.5][int(${_odr})], full_scale=[250, 500, 1000, 2000][int(${_full_scale})], bandwidth=int(${_bandwidth}), double_range=bool(int(${_double_range})))

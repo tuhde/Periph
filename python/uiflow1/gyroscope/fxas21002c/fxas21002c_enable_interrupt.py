@@ -1,0 +1,1 @@
+_periph_fxas21002c.enable_interrupt(int(${_source}), int(${_pin}))

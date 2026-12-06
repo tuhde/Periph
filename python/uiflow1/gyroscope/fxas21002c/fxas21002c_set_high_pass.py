@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_high_pass(bool(int(${_enable})), int(${_cutoff}))

@@ -1,0 +1,111 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('fxas21002c-device', {
+        category: 'config',
+        defaults: {
+            name:       { value: '' },
+            bus:        { value: '1', required: true, validate: RED.validators.number() },
+            addr:       { value: '0x20', required: true },
+            odr:        { value: '3', required: true, validate: RED.validators.number() },
+            fullScale:  { value: '0' }
+        },
+        label: function() {
+            return this.name || ('FXAS21002C @ ' + this.addr + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="fxas21002c-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="FXAS21002C">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-addr"><i class="fa fa-microchip"></i> I²C address</label>
+        <select id="node-config-input-addr" style="width:100px">
+            <option value="0x20" selected>0x20 (SA0=GND)</option>
+            <option value="0x21">0x21 (SA0=VDDIO)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-odr">Output Data Rate</label>
+        <select id="node-config-input-odr" style="width:180px">
+            <option value="0">800 Hz</option>
+            <option value="1">400 Hz</option>
+            <option value="2">200 Hz</option>
+            <option value="3" selected>100 Hz</option>
+            <option value="4">50 Hz</option>
+            <option value="5">25 Hz</option>
+            <option value="6">12.5 Hz</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-fullScale">Full scale</label>
+        <select id="node-config-input-fullScale" style="width:180px">
+            <option value="0" selected>±250 dps</option>
+            <option value="1">±500 dps</option>
+            <option value="2">±1000 dps</option>
+            <option value="3">±2000 dps</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node: trigger -> measurements -->
+<script type="text/javascript">
+    RED.nodes.registerType('fxas21002c', {
+        category:  'Peripheral',
+        color:     '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'fxas21002c-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-compass',
+        label:   function() { return this.name || 'FXAS21002C'; },
+        paletteLabel: 'FXAS21002C'
+    });
+</script>
+
+<script type="text/html" data-template-name="fxas21002c">
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="FXAS21002C">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="fxas21002c">
+    <p>Reads angular rate on the X, Y, and Z axes and the die temperature from an FXAS21002C MEMS gyroscope.</p>
+    <p>Any input message triggers a measurement. The device is configured via an <b>fxas21002c-device</b> config node.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers a measurement.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.x <span class="property-type">number</span></dt>
+        <dd>X-axis angular rate in rad/s.</dd>
+        <dt>payload.y <span class="property-type">number</span></dt>
+        <dd>Y-axis angular rate in rad/s.</dd>
+        <dt>payload.z <span class="property-type">number</span></dt>
+        <dd>Z-axis angular rate in rad/s.</dd>
+        <dt>payload.temperature <span class="property-type">number</span></dt>
+        <dd>Die temperature in °C (1 °C/LSB).</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the I²C bus number, I²C address (<code>0x20</code> or <code>0x21</code>),
+    output data rate (12.5-800 Hz) and full scale (±250 / ±500 / ±1000 / ±2000 dps)
+    in the device config node.</p>
+</script>

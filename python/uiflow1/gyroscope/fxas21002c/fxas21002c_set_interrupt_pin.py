@@ -1,0 +1,1 @@
+_periph_fxas21002c.set_interrupt_pin(bool(int(${_active_high})), bool(int(${_open_drain})))

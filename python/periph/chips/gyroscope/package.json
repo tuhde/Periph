@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/gyroscope/fxas21002c.py",
+      "github:tuhde/Periph/python/periph/chips/gyroscope/fxas21002c.py"
+    ],
+    [
       "periph/chips/gyroscope/l3g4200d.py",
       "github:tuhde/Periph/python/periph/chips/gyroscope/l3g4200d.py"
     ],
