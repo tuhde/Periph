@@ -1,0 +1,296 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "47xxx_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init 47XXX",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "SRAM address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "size (512 or 2048)",
+          "type": "label"
+        },
+        {
+          "name": "_size",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_read_byte",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX read byte",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_write_byte",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX write byte",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_read",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX read (hex string)",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "length",
+          "type": "label"
+        },
+        {
+          "name": "_length",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_write",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX write (data hex)",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "data",
+          "type": "label"
+        },
+        {
+          "name": "_data",
+          "type": "variable"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_fill",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX fill",
+          "type": "label"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "length",
+          "type": "label"
+        },
+        {
+          "name": "_length",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_size",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX size (bytes)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_read_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX STATUS register",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_array_modified",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX array modified (AM)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_auto_store_enabled",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX Auto-Store enabled (ASE)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_set_auto_store",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX set Auto-Store (1 = on)",
+          "type": "label"
+        },
+        {
+          "name": "enable",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_event",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX event flag (EVENT)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_clear_event",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX clear event flag",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_block_protect",
+      "type": "value",
+      "params": [
+        {
+          "name": "47XXX block protect (BP 0-7)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_set_block_protect",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX set block protect",
+          "type": "label"
+        },
+        {
+          "name": "bp",
+          "type": "label"
+        },
+        {
+          "name": "_bp",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_store",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX software Store",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "47xxx_recall",
+      "type": "execute",
+      "params": [
+        {
+          "name": "47XXX software Recall",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}
