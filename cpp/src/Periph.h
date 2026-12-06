@@ -74,6 +74,7 @@
 #include "chips/display/PCF2116.h"
 #include "chips/display/PCF8566.h"
 #include "chips/display/PCF8576.h"
+#include "chips/display/PCF8577C.h"
 #include "chips/display/PCF8578.h"
 #include "chips/display/PCF8579.h"
 #include "chips/display/SH1106.h"

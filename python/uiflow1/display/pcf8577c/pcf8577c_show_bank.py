@@ -1,0 +1,1 @@
+_periph_pcf8577c.show_bank(int(${_bank}))

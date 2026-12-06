@@ -1,0 +1,155 @@
+[
+  {
+    "id": "tab-pcf8577c-demo",
+    "type": "tab",
+    "label": "PCF8577C Segment Walk",
+    "disabled": false,
+    "info": "Segment walk with bank flip on a 32-segment LCD driven by a PCF8577C. The first inject node fires every 200 ms; a function node rotates a one-segment mask (S1 → S32) and the pcf8577c node loads it into bank A. The second inject node flips between the two display memories (bank A / bank B): the function node first loads bank B with the inverted pattern and then shows the banks alternately, which costs only the control byte on the bus. 'clear' switches all segments off. The chip generates the LCD drive waveforms itself, so the host only sends segment data. Adjust the I²C bus in the config node; the address is fixed at 0x3A."
+  },
+  {
+    "id": "cfg-pcf8577c",
+    "type": "pcf8577c-device",
+    "name": "PCF8577C",
+    "bus": "1",
+    "mode": "direct"
+  },
+  {
+    "id": "inj-tick",
+    "type": "inject",
+    "z": "tab-pcf8577c-demo",
+    "name": "every 200 ms",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.2",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 120,
+    "y": 100,
+    "wires": [
+      [
+        "fn-time"
+      ]
+    ]
+  },
+  {
+    "id": "fn-time",
+    "type": "function",
+    "z": "tab-pcf8577c-demo",
+    "name": "rotate one segment",
+    "func": "const n = (context.get('n') || 0) % 32;\ncontext.set('n', n + 1);\nmsg.payload = { bank: 0, bits: (1 << n) >>> 0 };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 310,
+    "y": 100,
+    "wires": [
+      [
+        "write-lcd",
+        "dbg-time"
+      ]
+    ]
+  },
+  {
+    "id": "inj-set",
+    "type": "inject",
+    "z": "tab-pcf8577c-demo",
+    "name": "flip bank",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 110,
+    "y": 160,
+    "wires": [
+      [
+        "fn-blink"
+      ]
+    ]
+  },
+  {
+    "id": "fn-blink",
+    "type": "function",
+    "z": "tab-pcf8577c-demo",
+    "name": "load B once, toggle bank",
+    "func": "const bank = context.get('bank') === 1 ? 0 : 1;\ncontext.set('bank', bank);\nif (!context.get('loaded')) {\n    context.set('loaded', true);\n    return [[{ payload: { bank: 1, bits: 0x2AAAAAAA } }, { payload: { bank: bank } }]];\n}\nmsg.payload = { bank: bank };\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 310,
+    "y": 160,
+    "wires": [
+      [
+        "write-lcd"
+      ]
+    ]
+  },
+  {
+    "id": "inj-clear",
+    "type": "inject",
+    "z": "tab-pcf8577c-demo",
+    "name": "clear",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "{\"clear\":true}",
+    "payloadType": "json",
+    "x": 110,
+    "y": 220,
+    "wires": [
+      [
+        "write-lcd"
+      ]
+    ]
+  },
+  {
+    "id": "write-lcd",
+    "type": "pcf8577c",
+    "z": "tab-pcf8577c-demo",
+    "name": "Display",
+    "device": "cfg-pcf8577c",
+    "x": 540,
+    "y": 160,
+    "wires": []
+  },
+  {
+    "id": "dbg-time",
+    "type": "debug",
+    "z": "tab-pcf8577c-demo",
+    "name": "segment mask",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 530,
+    "y": 60,
+    "wires": []
+  }
+]

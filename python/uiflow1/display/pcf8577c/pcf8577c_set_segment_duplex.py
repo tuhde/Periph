@@ -1,0 +1,1 @@
+_periph_pcf8577c.set_segment_duplex(int(${_segment}), int(${_backplane}), bool(int(${_on})))

@@ -189,6 +189,7 @@ Each chip exposes two classes:
 | PCF8574 | IO expander | 8-bit quasi-bidirectional I/O port expander |
 | PCF8575 | IO expander | 16-bit quasi-bidirectional I/O port expander |
 | PCF8576 | Display driver | 40x4 universal LCD segment driver |
+| PCF8577C | Display driver | LCD driver — minimal interface (32 segments, direct drive). |
 | PCF8578 | Display driver | Row/column LCD dot-matrix driver |
 | PCF8579 | Display driver | LCD column driver |
 | PCF8591 | ADC/DAC | 8-bit quad ADC + DAC |

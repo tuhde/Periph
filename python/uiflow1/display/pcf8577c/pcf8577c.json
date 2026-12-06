@@ -1,0 +1,220 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "pcf8577c_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init PCF8577C (I2C bus, address 0x3A)",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C clear display (all segments off)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_set_segment",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C set segment (1-32), on (1=on, 0=off) (segment, on)",
+          "type": "label"
+        },
+        {
+          "name": "_segment",
+          "type": "number"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_write_segments",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C write all 32 segments (bit 0 = S1) (bits)",
+          "type": "label"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_write_raw",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C write raw bank A bytes S1-S8, S9-S16, S17-S24, S25-S32 (byte 0-3)",
+          "type": "label"
+        },
+        {
+          "name": "_byte0",
+          "type": "number"
+        },
+        {
+          "name": "_byte1",
+          "type": "number"
+        },
+        {
+          "name": "_byte2",
+          "type": "number"
+        },
+        {
+          "name": "_byte3",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_set_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C set drive mode (0=direct 32 segments, 1=duplex 64 segments) (duplex)",
+          "type": "label"
+        },
+        {
+          "name": "_duplex",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_write_duplex",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C write duplex masks (BP1 mask, BP2 mask)",
+          "type": "label"
+        },
+        {
+          "name": "_bp1",
+          "type": "number"
+        },
+        {
+          "name": "_bp2",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_set_segment_duplex",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C set duplex segment (1-32), backplane (1-2), on (1=on, 0=off) (segment, backplane, on)",
+          "type": "label"
+        },
+        {
+          "name": "_segment",
+          "type": "number"
+        },
+        {
+          "name": "_backplane",
+          "type": "number"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_write_bank",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C write display memory (bank 0=A 1=B, bits) without showing it (bank, bits)",
+          "type": "label"
+        },
+        {
+          "name": "_bank",
+          "type": "number"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_show_bank",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C show bank (0=A, 1=B) (bank)",
+          "type": "label"
+        },
+        {
+          "name": "_bank",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_set_subaddress",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C set cascade subaddress (0-7) (subaddress)",
+          "type": "label"
+        },
+        {
+          "name": "_subaddress",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_write_raw_at",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C write raw byte at segment byte vector (0-63) (sbv, data)",
+          "type": "label"
+        },
+        {
+          "name": "_sbv",
+          "type": "number"
+        },
+        {
+          "name": "_data",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf8577c_output_expander",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF8577C output expander (bit 0 = S1) (bits)",
+          "type": "label"
+        },
+        {
+          "name": "_bits",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

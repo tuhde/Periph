@@ -1,0 +1,448 @@
+{
+  "category": "PCF8577C",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_PCF8577C_LANGUAGES = {\n  \"CUSTOM_PCF8577C_INIT\": {\n    \"en\": \"%1 init I2C bus %2 (address 0x3A)\"\n  },\n  \"CUSTOM_PCF8577C_CLEAR\": {\n    \"en\": \"%1 clear display\"\n  },\n  \"CUSTOM_PCF8577C_SET_SEGMENT\": {\n    \"en\": \"%1 set segment %2 on %3\"\n  },\n  \"CUSTOM_PCF8577C_WRITE_SEGMENTS\": {\n    \"en\": \"%1 write segments mask %2\"\n  },\n  \"CUSTOM_PCF8577C_WRITE_RAW\": {\n    \"en\": \"%1 write raw bytes %2 %3 %4 %5\"\n  },\n  \"CUSTOM_PCF8577C_SET_MODE\": {\n    \"en\": \"%1 set mode duplex %2\"\n  },\n  \"CUSTOM_PCF8577C_WRITE_DUPLEX\": {\n    \"en\": \"%1 write duplex BP1 %2 BP2 %3\"\n  },\n  \"CUSTOM_PCF8577C_SET_SEGMENT_DUPLEX\": {\n    \"en\": \"%1 set duplex segment %2 backplane %3 on %4\"\n  },\n  \"CUSTOM_PCF8577C_WRITE_BANK\": {\n    \"en\": \"%1 write bank %2 mask %3\"\n  },\n  \"CUSTOM_PCF8577C_SHOW_BANK\": {\n    \"en\": \"%1 show bank %2\"\n  },\n  \"CUSTOM_PCF8577C_SET_SUBADDRESS\": {\n    \"en\": \"%1 set subaddress %2\"\n  },\n  \"CUSTOM_PCF8577C_WRITE_RAW_AT\": {\n    \"en\": \"%1 write raw at sbv %2 data %3\"\n  },\n  \"CUSTOM_PCF8577C_OUTPUT_EXPANDER\": {\n    \"en\": \"%1 output expander mask %2\"\n  }\n};\n\nconst initType = 'custom_pcf8577c_init';\nBlockly.BlockRegExpList['custom_pcf8577c'] = {\n  regexp: new RegExp(/^custom_pcf8577c_/),\n  code: \"from PCF8577C import PCF8577C\",\n  initBlockType: initType,\n  categoryId: 'custom_pcf8577c',\n}\nBlockly.utils.registerLanguages(CUSTOM_PCF8577C_LANGUAGES)\n\nBlockly.Msg.CUSTOM_PCF8577C_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_PCF8577C = 'PCF8577C'\n\nBlockly.utils.getcustom_pcf8577cOptions = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['pcf8577c_0', 'pcf8577c_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_pcf8577c_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_pcf8577cOptions },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'pcf8577c_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = PCF8577C(${bus})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_set_segment\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_SET_SEGMENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'segment'\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_set_segment\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var segment = Blockly.Python.valueToCode(block, 'segment', Blockly.Python.ORDER_FUNCTION_CALL);\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_segment(${segment}, ${on})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_write_segments\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_WRITE_SEGMENTS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bits'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_write_segments\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bits = Blockly.Python.valueToCode(block, 'bits', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_segments(${bits})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_write_raw\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_WRITE_RAW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte2'\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte3'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_write_raw\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var byte0 = Blockly.Python.valueToCode(block, 'byte0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var byte1 = Blockly.Python.valueToCode(block, 'byte1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var byte2 = Blockly.Python.valueToCode(block, 'byte2', Blockly.Python.ORDER_FUNCTION_CALL);\n  var byte3 = Blockly.Python.valueToCode(block, 'byte3', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_raw(${byte0}, ${byte1}, ${byte2}, ${byte3})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_set_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_SET_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'duplex'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_set_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var duplex = Blockly.Python.valueToCode(block, 'duplex', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_mode(${duplex})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_write_duplex\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_WRITE_DUPLEX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bp1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bp2'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_write_duplex\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bp1 = Blockly.Python.valueToCode(block, 'bp1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bp2 = Blockly.Python.valueToCode(block, 'bp2', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_duplex(${bp1}, ${bp2})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_set_segment_duplex\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_SET_SEGMENT_DUPLEX,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'segment'\n        },\n        {\n          'type': 'input_value',\n          'name': 'backplane'\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_set_segment_duplex\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var segment = Blockly.Python.valueToCode(block, 'segment', Blockly.Python.ORDER_FUNCTION_CALL);\n  var backplane = Blockly.Python.valueToCode(block, 'backplane', Blockly.Python.ORDER_FUNCTION_CALL);\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_segment_duplex(${segment}, ${backplane}, ${on})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_write_bank\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_WRITE_BANK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bank'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bits'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_write_bank\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bank = Blockly.Python.valueToCode(block, 'bank', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bits = Blockly.Python.valueToCode(block, 'bits', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_bank(${bank}, ${bits})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_show_bank\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_SHOW_BANK,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bank'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_show_bank\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bank = Blockly.Python.valueToCode(block, 'bank', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.show_bank(${bank})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_set_subaddress\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_SET_SUBADDRESS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'subaddress'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_set_subaddress\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var subaddress = Blockly.Python.valueToCode(block, 'subaddress', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_subaddress(${subaddress})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_write_raw_at\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_WRITE_RAW_AT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'sbv'\n        },\n        {\n          'type': 'input_value',\n          'name': 'data'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_write_raw_at\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var sbv = Blockly.Python.valueToCode(block, 'sbv', Blockly.Python.ORDER_FUNCTION_CALL);\n  var data = Blockly.Python.valueToCode(block, 'data', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_raw_at(${sbv}, ${data})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf8577c_output_expander\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF8577C_OUTPUT_EXPANDER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf8577cOptions\n        },\n        {\n          'type': 'input_value',\n          'name': 'bits'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf8577c_output_expander\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bits = Blockly.Python.valueToCode(block, 'bits', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.output_expander(${bits})\\n`\n}\n",
+    "toolbox": "\n<category name=\"PCF8577C\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_pcf8577c\">\n<title text=\"PCF8577C\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_pcf8577c_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_clear\"/><block type=\"custom_pcf8577c_set_segment\">\n  <value name=\"segment\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_write_segments\">\n  <value name=\"bits\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_write_raw\">\n  <value name=\"byte0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"byte1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"byte2\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"byte3\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_set_mode\">\n  <value name=\"duplex\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_write_duplex\">\n  <value name=\"bp1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"bp2\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_set_segment_duplex\">\n  <value name=\"segment\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"backplane\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_write_bank\">\n  <value name=\"bank\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"bits\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_show_bank\">\n  <value name=\"bank\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_set_subaddress\">\n  <value name=\"subaddress\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_write_raw_at\">\n  <value name=\"sbv\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"data\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf8577c_output_expander\">\n  <value name=\"bits\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_pcf8577c",
+    "block_type": [
+      "custom_pcf8577c___init__",
+      "custom_pcf8577c_clear",
+      "custom_pcf8577c_set_segment",
+      "custom_pcf8577c_write_segments",
+      "custom_pcf8577c_write_raw",
+      "custom_pcf8577c_set_mode",
+      "custom_pcf8577c_write_duplex",
+      "custom_pcf8577c_set_segment_duplex",
+      "custom_pcf8577c_write_bank",
+      "custom_pcf8577c_show_bank",
+      "custom_pcf8577c_set_subaddress",
+      "custom_pcf8577c_write_raw_at",
+      "custom_pcf8577c_output_expander"
+    ]
+  },
+  "data": {
+    "name": "PCF8577C",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "PCF8577C",
+      "time": "2026-12-06",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf8577c import PCF8577CFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init I2C bus %2 (address 0x3A)"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver = PCF8577CFull(I2CConnection(0x3A, bus=bus))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_segment",
+        "note": {},
+        "label": {
+          "en": "%1 set segment %2 on %3"
+        },
+        "params": [
+          {
+            "name": "segment",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "32"
+          },
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_segment(segment, bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_segments",
+        "note": {},
+        "label": {
+          "en": "%1 write segments mask %2"
+        },
+        "params": [
+          {
+            "name": "bits",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "4294967295"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_segments(bits)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_raw",
+        "note": {},
+        "label": {
+          "en": "%1 write raw bytes %2 %3 %4 %5"
+        },
+        "params": [
+          {
+            "name": "byte0",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          },
+          {
+            "name": "byte1",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          },
+          {
+            "name": "byte2",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          },
+          {
+            "name": "byte3",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_raw(bytes([byte0, byte1, byte2, byte3]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_mode",
+        "note": {},
+        "label": {
+          "en": "%1 set mode duplex %2"
+        },
+        "params": [
+          {
+            "name": "duplex",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_mode(bool(duplex))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_duplex",
+        "note": {},
+        "label": {
+          "en": "%1 write duplex BP1 %2 BP2 %3"
+        },
+        "params": [
+          {
+            "name": "bp1",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "4294967295"
+          },
+          {
+            "name": "bp2",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "4294967295"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_duplex(bp1, bp2)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_segment_duplex",
+        "note": {},
+        "label": {
+          "en": "%1 set duplex segment %2 backplane %3 on %4"
+        },
+        "params": [
+          {
+            "name": "segment",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "32"
+          },
+          {
+            "name": "backplane",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "1",
+            "max": "2"
+          },
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_segment_duplex(segment, backplane, bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_bank",
+        "note": {},
+        "label": {
+          "en": "%1 write bank %2 mask %3"
+        },
+        "params": [
+          {
+            "name": "bank",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          },
+          {
+            "name": "bits",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "4294967295"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_bank(bank, bits)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "show_bank",
+        "note": {},
+        "label": {
+          "en": "%1 show bank %2"
+        },
+        "params": [
+          {
+            "name": "bank",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "1"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.show_bank(bank)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_subaddress",
+        "note": {},
+        "label": {
+          "en": "%1 set subaddress %2"
+        },
+        "params": [
+          {
+            "name": "subaddress",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "7"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_subaddress(subaddress)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_raw_at",
+        "note": {},
+        "label": {
+          "en": "%1 write raw at sbv %2 data %3"
+        },
+        "params": [
+          {
+            "name": "sbv",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "63"
+          },
+          {
+            "name": "data",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "255"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_raw_at(sbv, bytes([data]))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "output_expander",
+        "note": {},
+        "label": {
+          "en": "%1 output expander mask %2"
+        },
+        "params": [
+          {
+            "name": "bits",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "min": "0",
+            "max": "4294967295"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.output_expander(bits)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "pcf8577c"
+  },
+  "pyCode": "\"\"\"\nfile     PCF8577C\ntime     2026-12-06\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf8577c import PCF8577CFull\n\n\nclass PCF8577C:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 1):\n        \"\"\"\n        label:\n            en: '%1 init I2C bus %2 (address 0x3A)'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '7'\n        \"\"\"\n        self._driver = PCF8577CFull(I2CConnection(0x3A, bus=bus))\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear display'\n        \"\"\"\n        self._driver.clear()\n\n    def set_segment(self, segment: int = 1, on: int = 1):\n        \"\"\"\n        label:\n            en: '%1 set segment %2 on %3'\n        params:\n            segment:\n                name: segment\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '32'\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_segment(segment, bool(on))\n\n    def write_segments(self, bits: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write segments mask %2'\n        params:\n            bits:\n                name: bits\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '4294967295'\n        \"\"\"\n        self._driver.write_segments(bits)\n\n    def write_raw(self, byte0: int = 0, byte1: int = 0, byte2: int = 0, byte3: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write raw bytes %2 %3 %4 %5'\n        params:\n            byte0:\n                name: byte0\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n            byte1:\n                name: byte1\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n            byte2:\n                name: byte2\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n            byte3:\n                name: byte3\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n        \"\"\"\n        self._driver.write_raw(bytes([byte0, byte1, byte2, byte3]))\n\n    def set_mode(self, duplex: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set mode duplex %2'\n        params:\n            duplex:\n                name: duplex\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_mode(bool(duplex))\n\n    def write_duplex(self, bp1: int = 0, bp2: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write duplex BP1 %2 BP2 %3'\n        params:\n            bp1:\n                name: bp1\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '4294967295'\n            bp2:\n                name: bp2\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '4294967295'\n        \"\"\"\n        self._driver.write_duplex(bp1, bp2)\n\n    def set_segment_duplex(self, segment: int = 1, backplane: int = 1, on: int = 1):\n        \"\"\"\n        label:\n            en: '%1 set duplex segment %2 backplane %3 on %4'\n        params:\n            segment:\n                name: segment\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '32'\n            backplane:\n                name: backplane\n                type: int\n                default: '1'\n                field: number\n                min: '1'\n                max: '2'\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.set_segment_duplex(segment, backplane, bool(on))\n\n    def write_bank(self, bank: int = 1, bits: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write bank %2 mask %3'\n        params:\n            bank:\n                name: bank\n                type: int\n                default: '1'\n                field: number\n                min: '0'\n                max: '1'\n            bits:\n                name: bits\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '4294967295'\n        \"\"\"\n        self._driver.write_bank(bank, bits)\n\n    def show_bank(self, bank: int = 0):\n        \"\"\"\n        label:\n            en: '%1 show bank %2'\n        params:\n            bank:\n                name: bank\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '1'\n        \"\"\"\n        self._driver.show_bank(bank)\n\n    def set_subaddress(self, subaddress: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set subaddress %2'\n        params:\n            subaddress:\n                name: subaddress\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '7'\n        \"\"\"\n        self._driver.set_subaddress(subaddress)\n\n    def write_raw_at(self, sbv: int = 0, data: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write raw at sbv %2 data %3'\n        params:\n            sbv:\n                name: sbv\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '63'\n            data:\n                name: data\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '255'\n        \"\"\"\n        self._driver.write_raw_at(sbv, bytes([data]))\n\n    def output_expander(self, bits: int = 0):\n        \"\"\"\n        label:\n            en: '%1 output expander mask %2'\n        params:\n            bits:\n                name: bits\n                type: int\n                default: '0'\n                field: number\n                min: '0'\n                max: '4294967295'\n        \"\"\"\n        self._driver.output_expander(bits)\n",
+  "version": "alpha2"
+}

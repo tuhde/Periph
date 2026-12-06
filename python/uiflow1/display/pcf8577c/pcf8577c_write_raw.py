@@ -1,0 +1,1 @@
+_periph_pcf8577c.write_raw(bytes([int(${_byte0}), int(${_byte1}), int(${_byte2}), int(${_byte3})]))

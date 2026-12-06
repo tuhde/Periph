@@ -1,0 +1,1 @@
+_periph_pcf8577c.write_segments(int(${_bits}))
