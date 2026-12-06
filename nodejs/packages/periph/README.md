@@ -32,6 +32,7 @@ Each chip exposes two classes:
 |------|----------|-------------|
 | 23X1024 | Memory | `periph/src/chips/memory/_23x1024` |
 | 24AA02UID | Memory | `periph/src/chips/memory/_24aa02uid` |
+| 47XXX | Memory | `periph/src/chips/memory/_47xxx` |
 | AD5243 | ADC/DAC | `periph/src/chips/adc_dac/ad5243` |
 | AD5248 | ADC/DAC | `periph/src/chips/adc_dac/ad5248` |
 | AD5251 | ADC/DAC | `periph/src/chips/adc_dac/ad5251` |
