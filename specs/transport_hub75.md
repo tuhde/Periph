@@ -372,9 +372,9 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [ ] Tests (ESP32-S3)
 
 ### Sigrok
-- [ ] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
-- [ ] Decoder `sigrok/hub75/pd.py` — annotates columns, row / OE windows and frames; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
-- [ ] Sample capture in `sigrok/tests/hub75/`
+- [x] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
+- [x] Decoder `sigrok/hub75/pd.py` — annotates columns, row / OE windows and frames; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
+- [x] Sample capture in `sigrok/tests/hub75/` (synthetic, from `generate_capture.py`; replace with a hardware capture once an engine runs on a board)
 
 ## Follow-up Work
 

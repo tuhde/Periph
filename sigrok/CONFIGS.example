@@ -165,3 +165,17 @@ Filled in on request, transport/chip by transport/chip.
   ```
   sigrok-cli -i hx711.sr -P hx711:dout=DOUT:sck=PD_SCK -A hx711
   ```
+
+### HUB75
+
+- Decoder: `hub75` (this repo, no stacking)
+- Decoder channels: `clk`, `lat`, `oe`; optional `r1 g1 b1 r2 g2 b2` and `a b c d e`
+- Samplerate: at least 4 x the shift clock; lower `clock_hz` (and
+  `min_refresh_hz`) on the controller to make captures practical
+- An 8-channel analyser fits `clk`, `lat`, `oe` and `a`..`e` (timing and
+  addressing only); a full pixel reconstruction needs 14 channels
+- Trigger: `lat=r`
+- Analyze command:
+  ```
+  sigrok-cli -i hub75.sr -P hub75:clk=CLK:lat=LAT:oe=OE:a=A:b=B:c=C:d=D:e=E -A hub75=frame:warning
+  ```
