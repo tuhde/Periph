@@ -351,8 +351,8 @@ impl<'c, 'b, E: Engine> Hub75PanelFull<'c, 'b, E> {
 
     /// Visible part of `start .. start + length` on an axis of `limit` pixels.
     fn clip(start: i32, length: i32, limit: u32) -> core::ops::Range<i32> {
-        let end = (start as i64 + length as i64).min(limit as i64) as i32;
-        start.max(0)..end.max(0)
+        let end = (start as i64 + length as i64).clamp(0, limit as i64) as i32;
+        start.max(0)..end
     }
 
     /// Set one pixel in the buffer; coordinates outside the canvas are ignored.
@@ -604,6 +604,7 @@ mod tests {
         p.fill_rect(-2, 30, 4, 10, 5, 5, 5);
         p.fill_rect(10, 10, -3, 3, 5, 5, 5);
         p.fill_rect(i32::MAX - 5, 0, 100, 100, 5, 5, 5);
+        p.fill_rect(i32::MIN, 0, i32::MIN + 5, 100, 5, 5, 5);
         assert_eq!(lit(&p), [(0, 30), (1, 30), (0, 31), (1, 31)]);
 
         p.off().unwrap();
