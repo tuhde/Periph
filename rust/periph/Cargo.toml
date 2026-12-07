@@ -13,11 +13,14 @@ embedded-io  = "0.6"
 libm = "0.2"
 heapless = "0.8"
 serialport = { version = "4", optional = true }
+esp-hal = { version = "1.1", features = ["unstable"], optional = true }
 
 [features]
 default = []
 std = []
 uart-linux = ["std", "dep:serialport"]
+# ESP32-S3 hardware connections (HUB75); needs the Xtensa toolchain.
+esp32s3 = ["dep:esp-hal", "esp-hal/esp32s3"]
 
 [dev-dependencies]
 embedded-hal-mock = { version = "0.11.1", features = ["eh1"] }

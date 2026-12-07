@@ -853,6 +853,14 @@
       "github:tuhde/Periph/python/periph/connection/display_micropython.py"
     ],
     [
+      "periph/connection/hub75_base.py",
+      "github:tuhde/Periph/python/periph/connection/hub75_base.py"
+    ],
+    [
+      "periph/connection/hub75_micropython.py",
+      "github:tuhde/Periph/python/periph/connection/hub75_micropython.py"
+    ],
+    [
       "periph/connection/hx711_auto.py",
       "github:tuhde/Periph/python/periph/connection/hx711_auto.py"
     ],

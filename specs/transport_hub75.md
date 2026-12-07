@@ -105,7 +105,7 @@ T_frame = S × Σ(p = 0 … D−1) max(L, base × 2^p + B)
 T_frame = S × L × (k + 1 + Σ(p = k+1 … D−1) 2^(p−k))
 ```
 
-A transmission displays the data latched at the end of the previous one, so its OE window and address bits belong to that earlier data. Whatever the engine, every plane's on-time must keep the exact binary weight and appear with the correct row address.
+A transmission needs one blank word for the address change and one for LAT, so the stream engine uses `B = max(B, 2)`. A transmission displays the data latched at the end of the previous one, so its OE window and address bits belong to that earlier data. Sending the planes of one row address in ascending order lets the repeats of a plane above `k` reuse its buffer, because its predecessor has the same window and row. Whatever the engine, every plane's on-time must keep the exact binary weight and appear with the correct row address.
 
 Reference values with `D = 8`, `min_refresh_hz = 100`, `blanking_ns = 400`:
 
@@ -298,7 +298,7 @@ Stream engines or CircuitPython wrappers that need the last frame to reapply bri
 
 The hardware routes below have not been prototyped. Confirm them on hardware and correct this spec if they do not hold.
 
-**Pico SDK.** Two PIO state machines, each fed by chained DMA so the CPU does no work in steady state. The data machine uses `R1…B2` as its `out` pins and `CLK`, `LAT` as side-set. The row machine outputs the address lines and OE and takes an on-time per slot. They synchronise through PIO IRQs so that LAT, address and OE follow [Row Cycle](#row-cycle). Two PIO cycles per pixel give a clock divider of `sys_clk / (2 × clock_hz)`. RP2040 and RP2350 are both supported.
+**Pico SDK.** Two PIO state machines, each fed by chained DMA so the CPU does no work in steady state. The data machine uses `R1…B2` as its `out` pins and `CLK`, `LAT` as side-set. The row machine outputs the address lines and OE and takes an on-time per slot. They synchronise through PIO IRQs so that LAT, address and OE follow [Row Cycle](#row-cycle). Two PIO cycles per pixel give a clock divider of `sys_clk / (2 × clock_hz)`. RP2040 and RP2350 are both supported. The handshake adds a few clock periods to each slot whose length is set by the shift, so the real refresh rate is slightly below the formula; the difference is well under 1 % for a 64×32 panel but larger for very short rows.
 
 **ESP-IDF, ESP32-S3.** LCD_CAM in 16-bit parallel mode; PCLK is CLK. Each word carries every other signal:
 
@@ -308,11 +308,13 @@ The hardware routes below have not been prototyped. Confirm them on hardware and
 
 A circular GDMA descriptor chain streams the frame with no CPU work; repeated transmissions of a high plane are repeated descriptors, not copies. A buffer swap relinks the chain at the frame boundary. The `esp_lcd` i80 API is transaction based, so expect to use the lower-level LCD_CAM and GDMA interfaces. Buffers live in internal DMA-capable SRAM; PSRAM is possible for large chains at a lower `clock_hz`.
 
-**ESP-IDF, ESP32.** I²S parallel (LCD) mode, 16-bit, same word layout and descriptor scheme. The word order written to memory must compensate for the I²S FIFO's ordering of 16-bit samples. It has its own tests; passing on ESP32-S3 says nothing about it.
+**ESP-IDF, ESP32.** I²S parallel (LCD) mode, 16-bit, same word layout and descriptor scheme. The word order written to memory must compensate for the I²S FIFO's ordering of 16-bit samples. It has its own tests; passing on ESP32-S3 says nothing about it. The shift clock is at most 20 MHz and `L` must be even.
 
-**Rust ESP32-S3.** Same hardware route and word layout via `esp-hal` `LcdCam` and DMA buffers. Not generic over `embedded-hal`: the struct is parameterised over `esp-hal` peripheral and pin types. Linux targets do not get this connection.
+**ESP32 and ESP32-S3.** Only one connection can run at a time. The shift clock is an integer division (`160 MHz / n` on ESP32-S3, `40 MHz / n` on ESP32) and never exceeds `clock_hz`. A swap is detected through the DMA end-of-frame marker of the first or last descriptor of a chain. CLK is routed inverted for panels that sample on the rising edge, as `ESP32-HUB75-MatrixPanel-DMA` does by default; confirm the edge with a logic analyser.
 
-**MicroPython (RP2).** The same two PIO programs in `@rp2.asm_pio`, DMA through `rp2.DMA` with chaining, and conversion in a `@micropython.viper` function. Raises `NotImplementedError` on other ports.
+**Rust ESP32-S3.** Same hardware route and word layout via the `esp-hal` `I8080` driver and a custom circular DMA buffer, behind the `esp32s3` feature of the `periph` crate. The hardware engine is not generic over `embedded-hal`. Nothing is allocated: the caller provides tables, plane buffers and DMA descriptors, `panel_correction` is limited to chains of 32, and a swap is detected when the DMA hands back the first descriptor of the new ring. `disable` blanks by setting all on-times to zero. Linux targets do not get the hardware engine.
+
+**MicroPython (RP2).** The same two PIO programs in `@rp2.asm_pio`, DMA through `rp2.DMA` with chaining, and conversion in a `@micropython.viper` function. Raises `NotImplementedError` on other ports. The constructor takes an extra `sm_id` (default 0, first of two state machines in one PIO block), because MicroPython cannot tell whether another program uses them. `disable` blanks by swapping in zero on-times.
 
 **CircuitPython.** Wraps `rgbmatrix.RGBMatrix`:
 
@@ -345,36 +347,36 @@ It annotates shifted columns, LAT pulses, row addresses (`row N`) and OE LOW win
 Tick each box as the item is committed. The PR may not be opened until every box is ticked.
 
 ### C++
-- [ ] `cpp/src/connection/Connection.h` — make `enable()` / `disable()` virtual
-- [ ] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
-- [ ] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
-- [ ] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
-- [ ] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
-- [ ] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
-- [ ] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
-- [ ] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (Pico SDK)
-- [ ] Tests (ESP-IDF, ESP32-S3)
-- [ ] Tests (ESP-IDF, ESP32)
-- [ ] Tests (Arduino ESP32)
+- [x] `cpp/src/connection/Connection.h` — make `enable()` / `disable()` virtual
+- [x] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
+- [x] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
+- [x] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
+- [x] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
+- [x] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
+- [x] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
+- [x] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Tests (Pico SDK)
+- [x] Tests (ESP-IDF, ESP32-S3)
+- [x] Tests (ESP-IDF, ESP32)
+- [x] Tests (Arduino ESP32)
 
 ### Python
-- [ ] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
-- [ ] `python/periph/connection/hub75_circuitpython.py` — Google-style docstring on class and every public method
-- [ ] `python/periph/connection/hub75_mock.py`
-- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (MicroPython)
-- [ ] Tests (CircuitPython)
+- [x] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
+- [x] `python/periph/connection/hub75_circuitpython.py` — Google-style docstring on class and every public method
+- [x] `python/periph/connection/hub75_mock.py`
+- [x] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Tests (MicroPython)
+- [x] Tests (CircuitPython)
 
 ### Rust
-- [ ] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
-- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (ESP32-S3)
+- [x] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
+- [x] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Tests (ESP32-S3)
 
 ### Sigrok
-- [ ] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
-- [ ] Decoder `sigrok/hub75/pd.py` — annotates columns, row / OE windows and frames; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
-- [ ] Sample capture in `sigrok/tests/hub75/`
+- [x] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
+- [x] Decoder `sigrok/hub75/pd.py` — annotates columns, row / OE windows and frames; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
+- [x] Sample capture in `sigrok/tests/hub75/` (`HUB75-Test.sr` synthetic, from `generate_capture.py`; `HUB75-Pico2-64x64.sr` recorded from the Pico SDK engine on a Pico 2, checked with `compare_capture.py`)
 
 ## Follow-up Work
 
