@@ -28,7 +28,7 @@ public:
         : _intPin(intPin), _enPin(enPin), _enActiveHigh(enActiveHigh), _enabled(true) {}
 
     /** @brief Resume bus access; asserts the hardware EN pin if wired. */
-    void enable() {
+    virtual void enable() {
         _enabled = true;
         if (_enPin) _enPin->set(_enActiveHigh);
     }
@@ -37,7 +37,7 @@ public:
      *
      *  Reads silently return zero bytes; writes silently become no-ops.
      */
-    void disable() {
+    virtual void disable() {
         _enabled = false;
         if (_enPin) _enPin->set(!_enActiveHigh);
     }

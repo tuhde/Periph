@@ -198,6 +198,15 @@ HTU21DFFull	KEYWORD1
 HTU21DFMinimal	KEYWORD1
 HTU31DFull	KEYWORD1
 HTU31DMinimal	KEYWORD1
+HUB75Connection	KEYWORD1
+HUB75Correction	KEYWORD1
+HUB75Dither	KEYWORD1
+HUB75DriverInit	KEYWORD1
+HUB75OeMode	KEYWORD1
+HUB75PanelConfig	KEYWORD1
+HUB75Pins	KEYWORD1
+HUB75Rgb	KEYWORD1
+HUB75Timing	KEYWORD1
 HX710AFull	KEYWORD1
 HX710AMinimal	KEYWORD1
 HX710BFull	KEYWORD1
@@ -664,6 +673,7 @@ batteryVoltage	KEYWORD2
 battery_low	KEYWORD2
 before_rsoc	KEYWORD2
 begin	KEYWORD2
+bitDepth	KEYWORD2
 black_box	KEYWORD2
 blank	KEYWORD2
 blit	KEYWORD2
@@ -672,6 +682,7 @@ block_protect	KEYWORD2
 block_size	KEYWORD2
 both	KEYWORD2
 brake	KEYWORD2
+brightness	KEYWORD2
 buffer_size	KEYWORD2
 burn_angle	KEYWORD2
 burn_count	KEYWORD2
@@ -746,6 +757,7 @@ clear_overflow	KEYWORD2
 clear_power_peak	KEYWORD2
 clear_proximity_interrupt	KEYWORD2
 clear_status	KEYWORD2
+clockHz	KEYWORD2
 clockValid	KEYWORD2
 clockingFor	KEYWORD2
 close	KEYWORD2
@@ -1025,6 +1037,7 @@ force_hibernate	KEYWORD2
 force_recalibration	KEYWORD2
 forced	KEYWORD2
 found	KEYWORD2
+frameBytes	KEYWORD2
 frame_state	KEYWORD2
 freeze	KEYWORD2
 frequency	KEYWORD2
@@ -1185,6 +1198,11 @@ height	KEYWORD2
 high	KEYWORD2
 hold	KEYWORD2
 home	KEYWORD2
+hub75OnTime	KEYWORD2
+hub75Quantise	KEYWORD2
+hub75StreamControl	KEYWORD2
+hub75TableValue	KEYWORD2
+hub75Timing	KEYWORD2
 humidity	KEYWORD2
 hw_clear	KEYWORD2
 hw_copy	KEYWORD2
@@ -1233,6 +1251,7 @@ isRunning	KEYWORD2
 isShutdown	KEYWORD2
 isStalled	KEYWORD2
 isStandstill	KEYWORD2
+isStarted	KEYWORD2
 isWindowLimitsLocked	KEYWORD2
 is_active	KEYWORD2
 is_als_saturated	KEYWORD2
@@ -1698,6 +1717,7 @@ receive_continuous	KEYWORD2
 recoverBus	KEYWORD2
 recv	KEYWORD2
 reference_pressure	KEYWORD2
+refreshHz	KEYWORD2
 refreshTime	KEYWORD2
 refresh_auto	KEYWORD2
 reinit	KEYWORD2
@@ -1745,6 +1765,7 @@ sample_period	KEYWORD2
 satellites	KEYWORD2
 saturationCount	KEYWORD2
 saveConfig	KEYWORD2
+scan	KEYWORD2
 scroll	KEYWORD2
 scroll_start	KEYWORD2
 scroll_stop	KEYWORD2
@@ -1812,6 +1833,7 @@ setBatteryDetection	KEYWORD2
 setBeep	KEYWORD2
 setBidirectional	KEYWORD2
 setBoth	KEYWORD2
+setBrightness	KEYWORD2
 setCalibration	KEYWORD2
 setCalibrationOutput	KEYWORD2
 setCentury	KEYWORD2
@@ -2518,6 +2540,7 @@ temperature_from_adin	KEYWORD2
 testInterrupt	KEYWORD2
 timerFlag	KEYWORD2
 timestamp	KEYWORD2
+timing	KEYWORD2
 timingBudget	KEYWORD2
 toSigned	KEYWORD2
 toggle	KEYWORD2
@@ -2562,6 +2585,7 @@ voltage_out_avg	KEYWORD2
 wait	KEYWORD2
 waitBusy	KEYWORD2
 waitDone	KEYWORD2
+waitFrame	KEYWORD2
 waitReady	KEYWORD2
 waitUntilReached	KEYWORD2
 wait_busy	KEYWORD2
@@ -2585,6 +2609,7 @@ writeDataBuffer	KEYWORD2
 writeEemem	KEYWORD2
 writeEeprom	KEYWORD2
 writeEepromScratch	KEYWORD2
+writeFrame	KEYWORD2
 writeMicrostepTable	KEYWORD2
 writeRam	KEYWORD2
 writeRaw	KEYWORD2

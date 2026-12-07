@@ -105,7 +105,7 @@ T_frame = S × Σ(p = 0 … D−1) max(L, base × 2^p + B)
 T_frame = S × L × (k + 1 + Σ(p = k+1 … D−1) 2^(p−k))
 ```
 
-A transmission displays the data latched at the end of the previous one, so its OE window and address bits belong to that earlier data. Whatever the engine, every plane's on-time must keep the exact binary weight and appear with the correct row address.
+A transmission needs one blank word for the address change and one for LAT, so the stream engine uses `B = max(B, 2)`. A transmission displays the data latched at the end of the previous one, so its OE window and address bits belong to that earlier data. Sending the planes of one row address in ascending order lets the repeats of a plane above `k` reuse its buffer, because its predecessor has the same window and row. Whatever the engine, every plane's on-time must keep the exact binary weight and appear with the correct row address.
 
 Reference values with `D = 8`, `min_refresh_hz = 100`, `blanking_ns = 400`:
 
@@ -345,14 +345,14 @@ It annotates shifted columns, LAT pulses, row addresses (`row N`) and OE LOW win
 Tick each box as the item is committed. The PR may not be opened until every box is ticked.
 
 ### C++
-- [ ] `cpp/src/connection/Connection.h` — make `enable()` / `disable()` virtual
-- [ ] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
-- [ ] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
-- [ ] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
+- [x] `cpp/src/connection/Connection.h` — make `enable()` / `disable()` virtual
+- [x] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
+- [x] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
+- [x] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
 - [ ] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
 - [ ] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
 - [ ] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
-- [ ] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
 - [ ] Tests (Pico SDK)
 - [ ] Tests (ESP-IDF, ESP32-S3)
 - [ ] Tests (ESP-IDF, ESP32)

@@ -9,6 +9,7 @@
 #include "connection/DHTxxConnection.h"
 #include "connection/DisplayConnection.h"
 #include "connection/DisplayConnectionBase.h"
+#include "connection/HUB75Connection.h"
 #include "connection/HX711Connection.h"
 #include "connection/I2CConnection.h"
 #include "connection/InputPin.h"
