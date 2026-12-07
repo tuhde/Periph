@@ -123,13 +123,13 @@ These are computed from the formulas, not measured. Very short on-times (a few c
 
 ### Colour Conversion and Dithering
 
-`write_frame` converts each 8-bit input channel value `v` to a level `q` in `0 … M`, `M = 2^D − 1`. The reference is defined in integer steps of 1/32 level so that all implementations produce identical planes:
+`write_frame` converts each 8-bit input value `v` of colour `c` (R, G, B) to a level `q` in `0 … M`, `M = 2^D − 1`, using the `gamma` and `gain` of that colour and of the panel the pixel is on (see [Colour Correction](#colour-correction)). The reference is defined in integer steps of 1/32 level so that all implementations produce identical planes:
 
 ```
-X[v] = floor(32 × M × (v / 255)^gamma + 0.5)        # 256-entry table built at init
+X_c[v] = floor(32 × M × gain_c × (v / 255)^gamma_c + 0.5)   # one 256-entry table per colour, built at init
 
-dither = "none":     q = (X[v] + 16) >> 5
-dither = "ordered":  q = (X[v] + 2 × T[y mod 4][x mod 4] + 1) >> 5
+dither = "none":     q = (X_c[v] + 16) >> 5
+dither = "ordered":  q = (X_c[v] + 2 × T[y mod 4][x mod 4] + 1) >> 5
 ```
 
 `T` is the 4×4 Bayer matrix:
@@ -152,15 +152,34 @@ Ordered dithering is spatial and static: the same input always gives the same pl
 
 It can show as a fine regular pattern. On panels whose chip driver remaps pixels, the pattern follows the electrical coordinates and may look irregular on screen.
 
-Test vectors (`gamma = 2.2`; "ordered" gives the number of pixels per level in one uniform 4×4 cell):
+Test vectors (`gamma = 2.2`, `gain = 1`; "ordered" gives the number of pixels per level in one uniform 4×4 cell):
 
-| `D` | `v` | `X[v]` | `none` | `ordered` |
+| `D` | `v` | `X_c[v]` | `none` | `ordered` |
 |-----|-----|--------|--------|-----------|
 | 8 | 10 | 7 | 0 | 12 × 0, 4 × 1 |
 | 8 | 15 | 16 | 1 | 8 × 0, 8 × 1 |
 | 8 | 64 | 390 | 12 | 13 × 12, 3 × 13 |
 | 8 | 255 | 8160 | 255 | 16 × 255 |
 | 6 | 128 | 443 | 14 | 2 × 13, 14 × 14 |
+
+With `gain = 0.5` (`D = 8`, `gamma = 2.2`):
+
+| `v` | `X_c[v]` | `none` | `ordered` |
+|-----|----------|--------|-----------|
+| 128 | 896 | 28 | 16 × 28 |
+| 255 | 4080 | 128 | 8 × 127, 8 × 128 |
+
+Table entries fit in 16 bits. They are computed in floating point, so a platform with single precision may differ by one step where the exact value lies next to a rounding boundary; the test vectors avoid such cases.
+
+### Colour Correction
+
+- **Per colour:** `gamma` and `gain` each take one value for all colours or an (R, G, B) triple. `gain` (0–1) scales the linear output and sets the white point. A gain below 1 reduces the number of distinct levels of that colour.
+- **Per panel:** `panel_correction` is an optional list of exactly `chain` entries, one per chain position. Position 0 is the panel wired to the controller. Each entry is empty (use the connection-wide values) or gives `gamma`, `gain` or both, each as a value or triple. A given field **replaces** the connection-wide one; gains are not multiplied.
+- **Column to panel:** with `m` from [Scan Geometry](#scan-geometry), frame column `x` is on position `chain − 1 − (x div (width × m))`, because the first column shifted travels to the far end of the chain.
+
+Each distinct correction needs three tables (1 536 bytes). Without `panel_correction` there is only one set. Correction values are fixed at `init`. Finding suitable values (by eye or with a meter) is up to the user.
+
+Correction happens only during conversion, so it does not affect refresh timing, plane buffers or the dithering thresholds. `driver_init` current-gain registers are independent of it.
 
 ### Driver-IC Initialisation
 
@@ -180,7 +199,7 @@ Sequence per entry, with OE HIGH throughout:
 
 | Operation | Parameters | Returns | Notes |
 |-----------|------------|---------|-------|
-| `init` | config (see below) | — | Claim pins and peripherals, allocate the plane buffers, build the conversion table, run `driver_init` if given, start the refresh engine (black until the first frame) |
+| `init` | config (see below) | — | Claim pins and peripherals, allocate the plane buffers, build the conversion tables, run `driver_init` if given, start the refresh engine (black until the first frame) |
 | `write_frame` | `data: bytes` | — | `data` is in [Frame Layout](#frame-layout), row-major, 3 bytes per pixel in R, G, B order, `width × chain × height × 3` bytes. If an earlier swap is still pending, block until it is done. Then convert into the **back** buffer and request a swap at the next frame boundary (no tearing), and return without waiting for that swap |
 | `write` | `data: bytes` | — | Same as `write_frame` |
 | `read`, `write_read` | — | — | Not supported; report an error |
@@ -207,7 +226,9 @@ In C++, `Connection::enable()` and `disable()` are not virtual today. The implem
 | `invert_clk` | bool | false | Invert CLK for panels that sample on the other edge |
 | `blanking_ns` | int | 400 | Minimum OE HIGH time between slots. Raise it if ghosting is visible |
 | `bit_depth` | int | 8 | BCM planes per channel, 1–10 |
-| `gamma` | float | 2.2 | Gamma for the conversion table, > 0 (1.0 = linear) |
+| `gamma` | float or (R, G, B) | 2.2 | Gamma per colour, > 0 (1.0 = linear), see [Colour Correction](#colour-correction) |
+| `gain` | float or (R, G, B) | 1.0 | Linear scale per colour, 0–1 |
+| `panel_correction` | list | none | Per chain position overrides of `gamma` / `gain` |
 | `dither` | enum | `none` | `none` or `ordered`, see [Colour Conversion and Dithering](#colour-conversion-and-dithering) |
 | `brightness` | int | 255 | Initial global brightness, 0–255 |
 | `min_refresh_hz` | int | 100 | Required refresh rate, ≥ 1; determines `base` |
@@ -218,10 +239,10 @@ In C++, `Connection::enable()` and `disable()` are not virtual today. The implem
 
 | Condition | When |
 |-----------|------|
-| Invalid geometry or setting | `init`: a parameter outside the range above, an unsupported `scan`, or `L` not a multiple of 16 with `driver_init` |
+| Invalid geometry or setting | `init`: a parameter outside the range above, an unsupported `scan`, a `panel_correction` whose length is not `chain`, or `L` not a multiple of 16 with `driver_init` |
 | Invalid pins | `init`: a platform layout constraint is violated, an address line is missing, or a pin or peripheral is already claimed |
 | Refresh too slow | `init`: `min_refresh_hz` cannot be met even with `base = 1` |
-| Out of memory | `init`: plane buffers cannot be allocated |
+| Out of memory | `init`: plane buffers or conversion tables cannot be allocated |
 | Bad frame size | `write_frame`: wrong length; the displayed frame stays unchanged |
 | Unsupported operation | `read`, `write_read` |
 | Closed | any operation after `close` |
@@ -232,7 +253,7 @@ How errors are reported:
 - **C++** (no exceptions): `init` failures make `valid()` return false, as in `DisplayConnection`, and later calls do nothing. Run-time failures make `ok()` return false.
 - **Rust:** every fallible operation returns `Result` with an error enum covering the table.
 
-**Memory budget** for the double-buffered planes: `2 × S × bit_depth × L × word_bytes`, plus DMA descriptors. `word_bytes` is 1 on RP2040 / RP2350 and 2 on ESP32 / ESP32-S3. `S × L` equals `width × chain × height / 2`.
+**Memory budget** for the double-buffered planes: `2 × S × bit_depth × L × word_bytes`, plus DMA descriptors and 1 536 bytes of conversion tables per distinct correction. `word_bytes` is 1 on RP2040 / RP2350 and 2 on ESP32 / ESP32-S3. `S × L` equals `width × chain × height / 2`.
 
 | Frame, `bit_depth = 8` | `word_bytes = 1` | `word_bytes = 2` |
 |------------------------|------------------|------------------|
@@ -280,7 +301,7 @@ A circular GDMA descriptor chain streams the frame with no CPU work; repeated tr
 **CircuitPython.** Wraps `rgbmatrix.RGBMatrix`:
 
 - Pass `width = L`, `log2(S)` address pins, `tile = 1` and `serpentine = False` (set both explicitly), so the module's framebuffer matches [Frame Layout](#frame-layout).
-- The framebuffer is RGB565. The wrapper applies gamma, brightness and dithering itself, quantising red and blue to `min(bit_depth, 5)` bits and green to `min(bit_depth, 6)` bits, placed in the most significant bits of each field. Output is therefore not bit-identical to the other platforms.
+- The framebuffer is RGB565. The wrapper applies colour correction (including `panel_correction`), brightness and dithering itself, quantising red and blue to `min(bit_depth, 5)` bits and green to `min(bit_depth, 6)` bits, placed in the most significant bits of each field. Output is therefore not bit-identical to the other platforms.
 - `bit_depth` is also passed to `RGBMatrix` and is limited to what the core module accepts.
 - `write_frame` writes the framebuffer and calls `refresh()`; `wait_frame` returns immediately afterwards.
 - `clock_hz`, `blanking_ns`, `invert_clk` and `min_refresh_hz` cannot be honoured; they are accepted, ignored and documented as such.
@@ -313,7 +334,7 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [ ] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
 - [ ] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
 - [ ] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
-- [ ] Host unit tests: conversion test vectors and `base` / refresh reference values
+- [ ] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
 - [ ] Tests (Pico SDK)
 - [ ] Tests (ESP-IDF, ESP32-S3)
 - [ ] Tests (ESP-IDF, ESP32)
@@ -323,13 +344,13 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [ ] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
 - [ ] `python/periph/connection/hub75_circuitpython.py` — Google-style docstring on class and every public method
 - [ ] `python/periph/connection/hub75_mock.py`
-- [ ] Unit tests: conversion test vectors and `base` / refresh reference values
+- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
 - [ ] Tests (MicroPython)
 - [ ] Tests (CircuitPython)
 
 ### Rust
 - [ ] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
-- [ ] Unit tests: conversion test vectors and `base` / refresh reference values
+- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
 - [ ] Tests (ESP32-S3)
 
 ### Sigrok
