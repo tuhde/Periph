@@ -308,7 +308,9 @@ The hardware routes below have not been prototyped. Confirm them on hardware and
 
 A circular GDMA descriptor chain streams the frame with no CPU work; repeated transmissions of a high plane are repeated descriptors, not copies. A buffer swap relinks the chain at the frame boundary. The `esp_lcd` i80 API is transaction based, so expect to use the lower-level LCD_CAM and GDMA interfaces. Buffers live in internal DMA-capable SRAM; PSRAM is possible for large chains at a lower `clock_hz`.
 
-**ESP-IDF, ESP32.** I²S parallel (LCD) mode, 16-bit, same word layout and descriptor scheme. The word order written to memory must compensate for the I²S FIFO's ordering of 16-bit samples. It has its own tests; passing on ESP32-S3 says nothing about it.
+**ESP-IDF, ESP32.** I²S parallel (LCD) mode, 16-bit, same word layout and descriptor scheme. The word order written to memory must compensate for the I²S FIFO's ordering of 16-bit samples. It has its own tests; passing on ESP32-S3 says nothing about it. The shift clock is at most 20 MHz and `L` must be even.
+
+**ESP32 and ESP32-S3.** Only one connection can run at a time. The shift clock is an integer division (`160 MHz / n` on ESP32-S3, `40 MHz / n` on ESP32) and never exceeds `clock_hz`. A swap is detected through the DMA end-of-frame marker of the first or last descriptor of a chain. CLK is routed inverted for panels that sample on the rising edge, as `ESP32-HUB75-MatrixPanel-DMA` does by default; confirm the edge with a logic analyser.
 
 **Rust ESP32-S3.** Same hardware route and word layout via `esp-hal` `LcdCam` and DMA buffers. Not generic over `embedded-hal`: the struct is parameterised over `esp-hal` peripheral and pin types. Linux targets do not get this connection.
 
@@ -350,13 +352,13 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
 - [x] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
 - [x] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
-- [ ] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
-- [ ] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
+- [x] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
+- [x] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
 - [x] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
 - [x] Tests (Pico SDK)
-- [ ] Tests (ESP-IDF, ESP32-S3)
-- [ ] Tests (ESP-IDF, ESP32)
-- [ ] Tests (Arduino ESP32)
+- [x] Tests (ESP-IDF, ESP32-S3)
+- [x] Tests (ESP-IDF, ESP32)
+- [x] Tests (Arduino ESP32)
 
 ### Python
 - [ ] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
