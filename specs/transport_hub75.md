@@ -376,7 +376,7 @@ Tick each box as the item is committed. The PR may not be opened until every box
 ### Sigrok
 - [x] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
 - [x] Decoder `sigrok/hub75/pd.py` — annotates columns, row / OE windows and frames; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
-- [x] Sample capture in `sigrok/tests/hub75/` (synthetic, from `generate_capture.py`; replace with a hardware capture once an engine runs on a board)
+- [x] Sample capture in `sigrok/tests/hub75/` (`HUB75-Test.sr` synthetic, from `generate_capture.py`; `HUB75-Pico2-64x64.sr` recorded from the Pico SDK engine on a Pico 2, checked with `compare_capture.py`)
 
 ## Follow-up Work
 
