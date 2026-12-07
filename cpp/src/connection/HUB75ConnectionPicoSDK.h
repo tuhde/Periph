@@ -11,7 +11,8 @@
  *
  * The data state machine shifts the columns (out pins R1..B2, side-set CLK and
  * LAT); the row state machine drives the address lines and OE with the on-time
- * of each slot. They hand over through PIO IRQ flags 4-6. Each state machine is
+ * of each slot, followed by a dark remainder that keeps the slot length
+ * independent of the brightness. They hand over through PIO IRQ flags 4-6. Each state machine is
  * fed by a DMA channel that a second channel restarts, so the refresh needs no
  * CPU; a buffer swap changes the address the second channel loads.
  *
@@ -71,7 +72,7 @@ protected:
         _dataBytes = slots * columns();
         for (int i = 0; i < 2; i++) {
             _data[i] = (uint8_t*)calloc(_dataBytes, 1);
-            _rowWords[i] = (uint32_t*)calloc(slots, sizeof(uint32_t));
+            _rowWords[i] = (uint32_t*)calloc(2 * slots, sizeof(uint32_t));
         }
         if (!_data[0] || !_data[1] || !_rowWords[0] || !_rowWords[1] || !_claim()) {
             _release();
@@ -87,7 +88,7 @@ protected:
         _setupDataMachine();
         _setupRowMachine();
         _setupDma(_dataChannel, _dataControl, _smData, &_dataNext, _dataBytes, DMA_SIZE_8);
-        _setupDma(_rowChannel, _rowControl, _smRow, &_rowNext, slots, DMA_SIZE_32);
+        _setupDma(_rowChannel, _rowControl, _smRow, &_rowNext, 2 * slots, DMA_SIZE_32);
         dma_start_channel_mask((1u << _dataControl) | (1u << _rowControl));
         pio_enable_sm_mask_in_sync(_pio, (1u << _smData) | (1u << _smRow));
         _running = true;
@@ -121,7 +122,7 @@ protected:
     }
 
     void _engineBrightness() override {
-        const size_t bytes = (size_t)scan() * bitDepth() * sizeof(uint32_t);
+        const size_t bytes = (size_t)scan() * bitDepth() * 2 * sizeof(uint32_t);
         _waitFor(_rowChannel, _rowWords[_rowFront], bytes);
         const int back = _rowFront ^ 1;
         _fillRowWords(_rowWords[back]);
@@ -139,9 +140,9 @@ private:
     static const uint kIrqReady = 5;
     static const uint kIrqLatched = 6;
     static const uint kDataLength = 7;
-    static const uint kRowLength = 11;
+    static const uint kRowLength = 14;
     // Row-machine cycles with OE high between two windows, without the delay loop.
-    static const uint kRowOverhead = 10;
+    static const uint kRowOverhead = 13;
 
     bool _layoutOk() const {
         const HUB75Pins& p = pins();
@@ -181,8 +182,12 @@ private:
             (uint16_t)(pio_encode_mov(pio_x, pio_y) | off),
             (uint16_t)(pio_encode_jmp_x_dec(7) | off),
             (uint16_t)(pio_encode_out(pio_x, 27) | off),
-            (uint16_t)(pio_encode_jmp_not_x(0) | off),
+            (uint16_t)(pio_encode_jmp_not_x(11) | off),
             (uint16_t)(pio_encode_jmp_x_dec(10) | on),
+            // Rest of the window with OE high, so brightness does not change the slot length.
+            (uint16_t)(pio_encode_pull(false, true) | off),
+            (uint16_t)(pio_encode_out(pio_x, 32) | off),
+            (uint16_t)(pio_encode_jmp_x_dec(13) | off),
         };
         for (uint i = 0; i < kDataLength; i++) _dataCode[i] = data[i];
         for (uint i = 0; i < kRowLength; i++) _rowCode[i] = row[i];
@@ -315,9 +320,12 @@ private:
     void _fillRowWords(uint32_t* words) const {
         for (uint32_t row = 0; row < scan(); row++) {
             for (uint8_t p = 0; p < bitDepth(); p++) {
-                const uint32_t on = hub75OnTime(timing().base << p, brightness());
+                const uint32_t window = timing().base << p;
+                const uint32_t on = hub75OnTime(window, brightness());
                 // Address in bits 0-4, on-time in PIO cycles minus one above (0: stay dark).
                 *words++ = row | ((on ? 2 * on - 1 : 0) << 5);
+                // PIO cycles minus one that fill the window up with OE high.
+                *words++ = 2 * (window - on);
             }
         }
     }

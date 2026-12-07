@@ -20,7 +20,7 @@ except ImportError:  # not the RP2 port; the constructor reports it
     rp2 = None
 
 # Row-machine cycles with OE high between two windows, without the delay loop.
-_ROW_OVERHEAD = 10
+_ROW_OVERHEAD = 13
 
 if rp2:
     # The assembler provides the instruction names inside these functions.
@@ -51,7 +51,9 @@ if rp2:
         wrap()                         # noqa: F821
 
     def _row_program():
-        # Side-set is OE (active low). Word: address bits 0-4, on-time above.
+        # Side-set is OE (active low). Two words per slot: address bits 0-4 with
+        # the on-time above, then the dark rest of the window, so brightness does
+        # not change the slot length.
         wrap_target()                  # noqa: F821
         label('top')                   # noqa: F821
         pull(block)         .side(1)   # noqa: F821
@@ -64,9 +66,14 @@ if rp2:
         label('blank')                 # noqa: F821
         jmp(x_dec, 'blank') .side(1)   # noqa: F821
         out(x, 27)          .side(1)   # noqa: F821
-        jmp(not_x, 'top')   .side(1)   # noqa: F821
+        jmp(not_x, 'rest')  .side(1)   # noqa: F821
         label('on')                    # noqa: F821
         jmp(x_dec, 'on')    .side(0)   # noqa: F821
+        label('rest')                  # noqa: F821
+        pull(block)         .side(1)   # noqa: F821
+        out(x, 32)          .side(1)   # noqa: F821
+        label('dark')                  # noqa: F821
+        jmp(x_dec, 'dark')  .side(1)   # noqa: F821
         wrap()                         # noqa: F821
 
 
@@ -175,7 +182,7 @@ class HUB75Connection(HUB75ConnectionBase):
     def _engine_start(self):
         slots = self.scan * self.bit_depth
         self._data = [bytearray(slots * self.columns) for _ in range(2)]
-        self._rows = [array('I', bytearray(slots * 4)) for _ in range(2)]
+        self._rows = [array('I', bytearray(slots * 8)) for _ in range(2)]
         self._front = 0
         self._row_front = 0
         self._fill_rows(self._rows[0])
@@ -223,9 +230,11 @@ class HUB75Connection(HUB75ConnectionBase):
         index = 0
         for row in range(self.scan):
             for p in range(self.bit_depth):
-                on = hub75_on_time(self.timing.base << p, brightness)
+                window = self.timing.base << p
+                on = hub75_on_time(window, brightness)
                 words[index] = row | ((2 * on - 1 if on else 0) << 5)
-                index += 1
+                words[index + 1] = 2 * (window - on)
+                index += 2
 
     def _swap_rows(self):
         self._wait_for(self._dma[2], self._rows[self._row_front], len(self._rows[0]) * 4)
@@ -280,7 +289,8 @@ class HUB75Connection(HUB75ConnectionBase):
         data, data_control, row, row_control = self._dma
         self._chain(data, data_control, self._sm_id, self._data_sm, self._data_next,
                     slots * self.columns, 0)
-        self._chain(row, row_control, self._sm_id + 1, self._row_sm, self._row_next, slots, 2)
+        self._chain(row, row_control, self._sm_id + 1, self._row_sm, self._row_next, 2 * slots,
+                    2)
         data_control.active(1)
         row_control.active(1)
         self._data_sm.active(1)
