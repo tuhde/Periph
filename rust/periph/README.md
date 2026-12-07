@@ -114,6 +114,7 @@ Each chip exposes two structs:
 | HTS221 | Humidity sensor | Capacitive digital relative-humidity and temperature sensor (STMicroelectronics). |
 | HTU21DF | Humidity sensor | Relative humidity and temperature sensor (Measurement Specialties). |
 | HTU31D | Humidity sensor | Relative humidity and temperature sensor (TE Connectivity). |
+| HUB75_PANEL | LED driver | Generic driver for HUB75 / HUB75E RGB LED matrix panels, single or chained. |
 | HX710A | ADC/DAC | 24-bit ADC (Avia Semiconductor). |
 | HX710B | ADC/DAC | 24-bit ADC (Avia Semiconductor). |
 | HX711 | ADC/DAC | 24-bit ADC (Avia Semiconductor). |
