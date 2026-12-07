@@ -12,9 +12,9 @@ Consequences that shape the whole spec:
 - **Refresh engine, not a byte pipe.** The caller hands over a complete frame with `write_frame()`; the connection converts it into BCM bit-planes and a refresh engine streams them to the panel with no further CPU work.
 - **Hardware-assisted parallel output is mandatory.** A usable refresh needs a pixel clock of roughly 10–20 MHz on 6+ lines in lockstep, which only PIO + DMA, I²S/LCD_CAM + DMA, or an equivalent peripheral delivers. Bit-banged GPIO (userspace Linux, interpreted languages) cannot — see [Platform Support](#platform-support).
 - **Write-only.** Panels have no return channel. There is no `read`.
-- **Chip drivers sit on top.** The connection handles the electrical protocol (shift, latch, row addressing, BCM, blanking); a panel chip driver (category `led`) provides geometry defaults, driver-IC initialisation, pixel mapping/scan quirks and drawing helpers.
+- **Connection and panel are separate.** The connection holds the wiring and the engine (shift, latch, row addressing, BCM, blanking, colour conversion). Everything known about the panels, and how the user has arranged them, belongs to the panel driver (`specs/led/hub75_panel.md`), which passes it to the connection in `start()`.
 
-**Compatible hardware:** standard HUB75 / HUB75E panels (64×32, 64×64, 32×16, 128×64 and chained combinations) with 74HC595-style or FM6126A / ICN2038S column drivers and binary row decode (74HC138 or equivalent on A–E). DP3246 and other ICs that need a non-standard latch during normal refresh are not covered until a panel spec has confirmed their timing. Out of scope: HUB08 (different pinout, single-colour or 2-colour), HUB12, serpentine/zig-zag chains wired outside the standard daisy chain, panels with shift-register (AB) or direct one-line-per-row addressing, and ESP32-HUB75 *adapter-board-specific* options (buttons, SD slot, etc.).
+**Compatible hardware:** standard HUB75 / HUB75E panels (64×32, 64×64, 32×16, 128×64 and chained combinations) with 74HC595-style or FM6126A / ICN2038S column drivers and binary row decode (74HC138 or equivalent on A–E). DP3246 and other ICs that need a non-standard latch during normal refresh are not covered until a panel spec has confirmed their timing. Out of scope: HUB08 (different pinout, single-colour or 2-colour), HUB12, panels with shift-register (AB) or direct one-line-per-row addressing, and ESP32-HUB75 *adapter-board-specific* options (buttons, SD slot, etc.).
 
 ## Protocol
 
@@ -74,7 +74,7 @@ A frame is `L` columns × `2S` rows in **electrical coordinates**, which is alwa
 - Row `y ≥ S` is shifted out on R2/G2/B2 at row address `y − S`.
 - Column `x = 0` is shifted first.
 
-For standard panels (`m = 1`) this is the logical row-major image. For other panels (for example 1/4 scan outdoor modules) the panel chip driver permutes logical pixels into this layout before calling `write_frame()`.
+For standard panels (`m = 1`) this is the logical row-major image. For other panels (for example 1/4 scan outdoor modules) the panel driver permutes logical pixels into this layout before calling `write_frame()`.
 
 ### Row Cycle
 
@@ -89,9 +89,9 @@ The address lines change only while OE is HIGH. OE stays HIGH for at least `blan
 
 ### Binary Code Modulation
 
-Plane `p` (0 = least significant, `D = bit_depth` planes) is lit for `base × 2^p` clock periods, so the total on-time is proportional to the pixel's level. `base` is not configured: `init` chooses the **largest integer `base ≥ 1` for which the refresh rate is still at least `min_refresh_hz`**, which gives the most brightness for the requested refresh rate. If even `base = 1` is too slow, `init` fails.
+Plane `p` (0 = least significant, `D = bit_depth` planes) is lit for `base × 2^p` clock periods, so the total on-time is proportional to the pixel's level. `base` is not configured: `start` chooses the **largest integer `base ≥ 1` for which the refresh rate is still at least `min_refresh_hz`**, which gives the most brightness for the requested refresh rate. If even `base = 1` is too slow, `start` fails.
 
-All times below are in clock periods (`1 / clock_hz`). `B = ceil(blanking_ns × 1e-9 × clock_hz)`. The refresh rate is `clock_hz / T_frame`. `T_frame` depends on how the engine generates OE.
+All times below are in clock periods (`1 / clock_hz`, where `clock_hz` here and below is the effective clock, `min(clock_hz, max_clock_hz)`). `B = ceil(blanking_ns × 1e-9 × clock_hz)`. The refresh rate is `clock_hz / T_frame`. `T_frame` depends on how the engine generates OE.
 
 **Separate OE generator** (RP2040 / RP2350 PIO): OE timing is independent of the shift.
 
@@ -126,7 +126,7 @@ These are computed from the formulas, not measured. Very short on-times (a few c
 `write_frame` converts each 8-bit input value `v` of colour `c` (R, G, B) to a level `q` in `0 … M`, `M = 2^D − 1`, using the `gamma` and `gain` of that colour and of the panel the pixel is on (see [Colour Correction](#colour-correction)). The reference is defined in integer steps of 1/32 level so that all implementations produce identical planes:
 
 ```
-X_c[v] = floor(32 × M × gain_c × (v / 255)^gamma_c + 0.5)   # one 256-entry table per colour, built at init
+X_c[v] = floor(32 × M × gain_c × (v / 255)^gamma_c + 0.5)   # one 256-entry table per colour, built at start
 
 dither = "none":     q = (X_c[v] + 16) >> 5
 dither = "ordered":  q = (X_c[v] + 2 × T[y mod 4][x mod 4] + 1) >> 5
@@ -150,7 +150,7 @@ Ordered dithering is spatial and static: the same input always gives the same pl
 | 8 | 0–14 | 0–3 |
 | 6 | 0–27 | 0–5 |
 
-It can show as a fine regular pattern. On panels whose chip driver remaps pixels, the pattern follows the electrical coordinates and may look irregular on screen.
+It can show as a fine regular pattern. On panels whose panel driver remaps pixels, the pattern follows the electrical coordinates and may look irregular on screen.
 
 Test vectors (`gamma = 2.2`, `gain = 1`; "ordered" gives the number of pixels per level in one uniform 4×4 cell):
 
@@ -177,7 +177,7 @@ Table entries fit in 16 bits. They are computed in floating point, so a platform
 - **Per panel:** `panel_correction` is an optional list of exactly `chain` entries, one per chain position. Position 0 is the panel wired to the controller. Each entry is empty (use the connection-wide values) or gives `gamma`, `gain` or both, each as a value or triple. A given field **replaces** the connection-wide one; gains are not multiplied.
 - **Column to panel:** with `m` from [Scan Geometry](#scan-geometry), frame column `x` is on position `chain − 1 − (x div (width × m))`, because the first column shifted travels to the far end of the chain.
 
-Each distinct correction needs three tables (1 536 bytes). Without `panel_correction` there is only one set. Correction values are fixed at `init`. Finding suitable values (by eye or with a meter) is up to the user.
+Each distinct correction needs three tables (1 536 bytes). Without `panel_correction` there is only one set. Correction values are fixed at `start`. Finding suitable values (by eye or with a meter) is up to the user.
 
 Correction happens only during conversion, so it does not affect refresh timing, plane buffers or the dithering thresholds. `driver_init` current-gain registers are independent of it.
 
@@ -197,9 +197,15 @@ Sequence per entry, with OE HIGH throughout:
 
 `HUB75Connection` derives from the language's `Connection` base, so it has the enable pin and the software enable gate. It is write-only and has no INT pin. A frame is replaced atomically.
 
+It is set up in two steps:
+
+1. The **user constructs** the connection with the wiring and controller facts ([Connection Parameters](#connection-parameters)). No peripheral is started and the panel stays dark.
+2. The **panel driver calls `start`** with a panel configuration ([Panel Configuration](#panel-configuration)). The connection holds no knowledge of any panel model.
+
 | Operation | Parameters | Returns | Notes |
 |-----------|------------|---------|-------|
-| `init` | config (see below) | — | Claim pins and peripherals, allocate the plane buffers, build the conversion tables, run `driver_init` if given, start the refresh engine (black until the first frame) |
+| constructor | connection parameters | — | Store the wiring; drive OE HIGH |
+| `start` | panel configuration | — | Validate, claim pins and peripherals, allocate the plane buffers, build the conversion tables, run `driver_init` if given, start the refresh engine (black until the first frame). Allowed once; a failed `start` releases what it claimed |
 | `write_frame` | `data: bytes` | — | `data` is in [Frame Layout](#frame-layout), row-major, 3 bytes per pixel in R, G, B order, `width × chain × height × 3` bytes. If an earlier swap is still pending, block until it is done. Then convert into the **back** buffer and request a swap at the next frame boundary (no tearing), and return without waiting for that swap |
 | `write` | `data: bytes` | — | Same as `write_frame` |
 | `read`, `write_read` | — | — | Not supported; report an error |
@@ -213,18 +219,30 @@ Sequence per entry, with OE HIGH throughout:
 
 In C++, `Connection::enable()` and `disable()` are not virtual today. The implementation makes them virtual so this connection can blank the panel.
 
-## Configuration Parameters
+## Connection Parameters
+
+Given by the user to the constructor.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
+| `pins` | struct | — | `r1 g1 b1 r2 g2 b2 a [b] [c] [d] [e] clk lat oe` |
+| `clock_hz` | int | 10 000 000 | Shift clock the wiring supports, up to 25 MHz. Lower it for long cables or chains |
+| `en_pin`, `en_active_high` | OutputPin, bool | none, true | Optional enable of the level shifter or panel supply |
+
+## Panel Configuration
+
+Passed to `start` by the panel driver. The defaults apply when a field is omitted.
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
 | `width` | int | 64 | Pixels per panel, horizontal |
 | `height` | int | 32 | Pixels per panel, vertical: 16, 32 or 64 |
-| `chain` | int | 1 | Panels daisy-chained horizontally |
+| `chain` | int | 1 | Number of panels in the electrical daisy chain. Their physical arrangement is not known to the connection |
 | `scan` | int | `height / 2` | Number of row addresses, see [Scan Geometry](#scan-geometry) |
-| `pins` | struct | — | `r1 g1 b1 r2 g2 b2 a [b] [c] [d] [e] clk lat oe` |
-| `clock_hz` | int | 10 000 000 | Shift clock, up to 25 MHz. Lower it for long chains or panels that smear |
+| `driver_init` | list | none | See [Driver-IC Initialisation](#driver-ic-initialisation) |
 | `invert_clk` | bool | false | Invert CLK for panels that sample on the other edge |
 | `blanking_ns` | int | 400 | Minimum OE HIGH time between slots. Raise it if ghosting is visible |
+| `max_clock_hz` | int | 25 000 000 | Fastest shift clock the panel accepts |
 | `bit_depth` | int | 8 | BCM planes per channel, 1–10 |
 | `gamma` | float or (R, G, B) | 2.2 | Gamma per colour, > 0 (1.0 = linear), see [Colour Correction](#colour-correction) |
 | `gain` | float or (R, G, B) | 1.0 | Linear scale per colour, 0–1 |
@@ -232,25 +250,23 @@ In C++, `Connection::enable()` and `disable()` are not virtual today. The implem
 | `dither` | enum | `none` | `none` or `ordered`, see [Colour Conversion and Dithering](#colour-conversion-and-dithering) |
 | `brightness` | int | 255 | Initial global brightness, 0–255 |
 | `min_refresh_hz` | int | 100 | Required refresh rate, ≥ 1; determines `base` |
-| `driver_init` | list | none | See [Driver-IC Initialisation](#driver-ic-initialisation) |
-| `en_pin`, `en_active_high` | OutputPin, bool | none, true | Optional enable of the level shifter or panel supply |
 
 ## Error Handling
 
 | Condition | When |
 |-----------|------|
-| Invalid geometry or setting | `init`: a parameter outside the range above, an unsupported `scan`, a `panel_correction` whose length is not `chain`, or `L` not a multiple of 16 with `driver_init` |
-| Invalid pins | `init`: a platform layout constraint is violated, an address line is missing, or a pin or peripheral is already claimed |
-| Refresh too slow | `init`: `min_refresh_hz` cannot be met even with `base = 1` |
-| Out of memory | `init`: plane buffers or conversion tables cannot be allocated |
+| Invalid geometry or setting | `start`: a parameter outside the range above, an unsupported `scan`, a `panel_correction` whose length is not `chain`, or `L` not a multiple of 16 with `driver_init` |
+| Invalid pins | `start`: a platform layout constraint is violated, an address line is missing, or a pin or peripheral is already claimed |
+| Refresh too slow | `start`: `min_refresh_hz` cannot be met even with `base = 1` |
+| Out of memory | `start`: plane buffers or conversion tables cannot be allocated |
 | Bad frame size | `write_frame`: wrong length; the displayed frame stays unchanged |
 | Unsupported operation | `read`, `write_read` |
-| Closed | any operation after `close` |
+| Wrong state | a second `start`; `write_frame`, `set_brightness`, `clear` or `wait_frame` before `start`; any operation after `close` |
 
 How errors are reported:
 
-- **Python:** `ValueError` for configuration, pin and frame-size errors, `MemoryError` for allocation, `OSError` after `close` and for unsupported operations.
-- **C++** (no exceptions): `init` failures make `valid()` return false, as in `DisplayConnection`, and later calls do nothing. Run-time failures make `ok()` return false.
+- **Python:** `ValueError` for configuration, pin and frame-size errors, `MemoryError` for allocation, `OSError` for wrong state and unsupported operations.
+- **C++** (no exceptions): a failed `start` returns false and makes `valid()` return false, as in `DisplayConnection`, and later calls do nothing. Run-time failures make `ok()` return false.
 - **Rust:** every fallible operation returns `Result` with an error enum covering the table.
 
 **Memory budget** for the double-buffered planes: `2 × S × bit_depth × L × word_bytes`, plus DMA descriptors and 1 536 bytes of conversion tables per distinct correction. `word_bytes` is 1 on RP2040 / RP2350 and 2 on ESP32 / ESP32-S3. `S × L` equals `width × chain × height / 2`.
@@ -303,8 +319,9 @@ A circular GDMA descriptor chain streams the frame with no CPU work; repeated tr
 - Pass `width = L`, `log2(S)` address pins, `tile = 1` and `serpentine = False` (set both explicitly), so the module's framebuffer matches [Frame Layout](#frame-layout).
 - The framebuffer is RGB565. The wrapper applies colour correction (including `panel_correction`), brightness and dithering itself, quantising red and blue to `min(bit_depth, 5)` bits and green to `min(bit_depth, 6)` bits, placed in the most significant bits of each field. Output is therefore not bit-identical to the other platforms.
 - `bit_depth` is also passed to `RGBMatrix` and is limited to what the core module accepts.
+- `RGBMatrix` is created in `start`.
 - `write_frame` writes the framebuffer and calls `refresh()`; `wait_frame` returns immediately afterwards.
-- `clock_hz`, `blanking_ns`, `invert_clk` and `min_refresh_hz` cannot be honoured; they are accepted, ignored and documented as such.
+- `clock_hz`, `max_clock_hz`, `blanking_ns`, `invert_clk` and `min_refresh_hz` cannot be honoured; they are accepted, ignored and documented as such.
 - The module has no init hook, so `driver_init` is bit-banged with `digitalio` before `RGBMatrix` is created.
 - The module's behaviour must be checked against the CircuitPython version targeted.
 
@@ -312,7 +329,8 @@ A circular GDMA descriptor chain streams the frame with no CPU work; repeated tr
 
 - **Linux hosts driving HUB75 directly.** If a Linux-hosted target (Python, Node-RED, JVM, Go) needs panel output, the right design is a separate **matrix-bridge** transport: a Pico / ESP32 running the engine above as firmware, fed frames over UART or SPI (using the existing `UARTConnection` / `SPIConnection`). That is a follow-up transport, not part of HUB75.
 - Temporal dithering (alternating levels across refreshes), which needs several plane sets or continuous re-conversion.
-- Parallel chains (a second set of RGB lines), vertical or serpentine chaining.
+- Parallel chains (a second set of RGB lines).
+- The physical arrangement of chained panels (grids, serpentine, rotation): the panel driver's job.
 - Extra features of adapter boards (buttons, SD slots).
 - HUB08, HUB12 and non-HUB75 LED-bar controllers.
 
@@ -328,7 +346,7 @@ Tick each box as the item is committed. The PR may not be opened until every box
 
 ### C++
 - [ ] `cpp/src/connection/Connection.h` — make `enable()` / `disable()` virtual
-- [ ] `cpp/src/connection/HUB75Connection.h` — Doxygen `/** @brief */` on class and every public method
+- [ ] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
 - [ ] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
 - [ ] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
 - [ ] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
