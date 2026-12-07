@@ -67,6 +67,8 @@ protected:
         esp_rom_gpio_pad_select_gpio(pin);
         gpio_set_level(gpio, high);
         gpio_set_direction(gpio, GPIO_MODE_OUTPUT);
+        // Detach any peripheral signal, or the level would have no effect.
+        esp_rom_gpio_connect_out_signal(pin, SIG_GPIO_OUT_IDX, false, false);
     }
 
     void _gpioDelay() override { esp_rom_delay_us(1); }
