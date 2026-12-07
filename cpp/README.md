@@ -112,6 +112,7 @@ Each chip exposes two classes:
 | Hts221 | Humidity sensor | `chips/humidity/Hts221.h` |
 | HTU21DF | Humidity sensor | `chips/humidity/HTU21DF.h` |
 | Htu31d | Humidity sensor | `chips/humidity/Htu31d.h` |
+| HUB75Panel | LED driver | `chips/led/HUB75Panel.h` |
 | HX710A | ADC/DAC | `chips/adc_dac/HX710A.h` |
 | HX710B | ADC/DAC | `chips/adc_dac/HX710B.h` |
 | HX711 | ADC/DAC | `chips/adc_dac/HX711.h` |
