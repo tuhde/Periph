@@ -312,7 +312,7 @@ A circular GDMA descriptor chain streams the frame with no CPU work; repeated tr
 
 **ESP32 and ESP32-S3.** Only one connection can run at a time. The shift clock is an integer division (`160 MHz / n` on ESP32-S3, `40 MHz / n` on ESP32) and never exceeds `clock_hz`. A swap is detected through the DMA end-of-frame marker of the first or last descriptor of a chain. CLK is routed inverted for panels that sample on the rising edge, as `ESP32-HUB75-MatrixPanel-DMA` does by default; confirm the edge with a logic analyser.
 
-**Rust ESP32-S3.** Same hardware route and word layout via `esp-hal` `LcdCam` and DMA buffers. Not generic over `embedded-hal`: the struct is parameterised over `esp-hal` peripheral and pin types. Linux targets do not get this connection.
+**Rust ESP32-S3.** Same hardware route and word layout via the `esp-hal` `I8080` driver and a custom circular DMA buffer, behind the `esp32s3` feature of the `periph` crate. The hardware engine is not generic over `embedded-hal`. Nothing is allocated: the caller provides tables, plane buffers and DMA descriptors, `panel_correction` is limited to chains of 32, and a swap is detected when the DMA hands back the first descriptor of the new ring. `disable` blanks by setting all on-times to zero. Linux targets do not get the hardware engine.
 
 **MicroPython (RP2).** The same two PIO programs in `@rp2.asm_pio`, DMA through `rp2.DMA` with chaining, and conversion in a `@micropython.viper` function. Raises `NotImplementedError` on other ports. The constructor takes an extra `sm_id` (default 0, first of two state machines in one PIO block), because MicroPython cannot tell whether another program uses them. `disable` blanks by swapping in zero on-times.
 
@@ -369,9 +369,9 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Tests (CircuitPython)
 
 ### Rust
-- [ ] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
-- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (ESP32-S3)
+- [x] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
+- [x] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Tests (ESP32-S3)
 
 ### Sigrok
 - [x] Decoder `sigrok/hub75/__init__.py` — module docstring describing signal channels and annotations
