@@ -457,6 +457,10 @@
       "github:tuhde/Periph/python/periph/chips/led/ht16k33.py"
     ],
     [
+      "periph/chips/led/hub75_panel.py",
+      "github:tuhde/Periph/python/periph/chips/led/hub75_panel.py"
+    ],
+    [
       "periph/chips/led/is31fl3731.py",
       "github:tuhde/Periph/python/periph/chips/led/is31fl3731.py"
     ],
