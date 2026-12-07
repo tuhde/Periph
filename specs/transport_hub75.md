@@ -314,7 +314,7 @@ A circular GDMA descriptor chain streams the frame with no CPU work; repeated tr
 
 **Rust ESP32-S3.** Same hardware route and word layout via `esp-hal` `LcdCam` and DMA buffers. Not generic over `embedded-hal`: the struct is parameterised over `esp-hal` peripheral and pin types. Linux targets do not get this connection.
 
-**MicroPython (RP2).** The same two PIO programs in `@rp2.asm_pio`, DMA through `rp2.DMA` with chaining, and conversion in a `@micropython.viper` function. Raises `NotImplementedError` on other ports.
+**MicroPython (RP2).** The same two PIO programs in `@rp2.asm_pio`, DMA through `rp2.DMA` with chaining, and conversion in a `@micropython.viper` function. Raises `NotImplementedError` on other ports. The constructor takes an extra `sm_id` (default 0, first of two state machines in one PIO block), because MicroPython cannot tell whether another program uses them. `disable` blanks by swapping in zero on-times.
 
 **CircuitPython.** Wraps `rgbmatrix.RGBMatrix`:
 
@@ -361,12 +361,12 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Tests (Arduino ESP32)
 
 ### Python
-- [ ] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
-- [ ] `python/periph/connection/hub75_circuitpython.py` — Google-style docstring on class and every public method
-- [ ] `python/periph/connection/hub75_mock.py`
-- [ ] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (MicroPython)
-- [ ] Tests (CircuitPython)
+- [x] `python/periph/connection/hub75_micropython.py` — Google-style docstring on class and every public method (RP2 only)
+- [x] `python/periph/connection/hub75_circuitpython.py` — Google-style docstring on class and every public method
+- [x] `python/periph/connection/hub75_mock.py`
+- [x] Unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
+- [x] Tests (MicroPython)
+- [x] Tests (CircuitPython)
 
 ### Rust
 - [ ] `rust/periph/src/connection/hub75.rs` — `//!` module doc + `///` on every `pub` item (ESP32-S3 engine; mock, conversion and timing available on all targets)
