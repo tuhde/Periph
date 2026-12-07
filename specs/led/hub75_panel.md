@@ -213,29 +213,29 @@ No chip-level decoder. The transport decoder `hub75` covers the signals; it repo
 Tick each box as the item is committed. The PR may not be opened until every box is ticked. The transport must be implemented first.
 
 ### Python
-- [ ] Driver `python/periph/chips/led/hub75_panel.py` — Google-style docstring on every class and public method
-- [ ] Examples `python/examples/led/hub75_panel/minimal.py`, `complete.py`, `demo.py` — tiers per `AGENTS.md`
-- [ ] Tests `python/tests/led/hub75_panel_test.py` (MicroPython)
-- [ ] Tests `python/tests/led/hub75_panel_test_cp.py` (CircuitPython)
-- [ ] Unit test `python/tests/led/hub75_panel_test_unit.py` — `hub75_mock`, includes the mapping test vectors and the one-to-one property
+- [x] Driver `python/periph/chips/led/hub75_panel.py` — Google-style docstring on every class and public method
+- [x] Examples `python/examples/led/hub75_panel/minimal.py`, `complete.py`, `demo.py` — tiers per `AGENTS.md`
+- [x] Tests `python/tests/led/hub75_panel_test.py` (MicroPython)
+- [x] Tests `python/tests/led/hub75_panel_test_cp.py` (CircuitPython)
+- [x] Unit test `python/tests/led/hub75_panel_test_unit.py` — `hub75_mock`, includes the mapping test vectors and the one-to-one property
 
 ### C++
-- [ ] Driver `cpp/src/chips/led/HUB75Panel.h` / `.cpp` — Doxygen on every class and public method
-- [ ] Examples `cpp/examples/arduino/led/HUB75Panel/{minimal,complete,demo}/`
-- [ ] Examples `cpp/examples/espidf/led/HUB75Panel/{minimal,complete,demo}/`
-- [ ] Examples `cpp/examples/picosdk/led/HUB75Panel/{minimal,complete,demo}/`
-- [ ] `cpp/src/Periph.h` regenerated
-- [ ] Tests `cpp/tests/led/hub75_panel_test/` (Arduino), `_test_espidf/`, `_test_picosdk/`
-- [ ] Unit test `cpp/tests/led/hub75_panel_test_unit/` — `HUB75ConnectionMock`, includes the mapping test vectors
+- [x] Driver `cpp/src/chips/led/HUB75Panel.h` / `.cpp` — Doxygen on every class and public method
+- [x] Examples `cpp/examples/arduino/led/HUB75Panel/{minimal,complete,demo}/`
+- [x] Examples `cpp/examples/espidf/led/HUB75Panel/{minimal,complete,demo}/`
+- [x] Examples `cpp/examples/picosdk/led/HUB75Panel/{minimal,complete,demo}/`
+- [x] `cpp/src/Periph.h` regenerated
+- [x] Tests `cpp/tests/led/hub75_panel_test/` (Arduino), `_test_espidf/`, `_test_picosdk/`
+- [x] Unit test `cpp/tests/led/hub75_panel_test_unit/` — `HUB75ConnectionMock`, includes the mapping test vectors
 
 ### Rust
-- [ ] Driver `rust/periph/src/chips/led/hub75_panel.rs` — module and item documentation, unit tests with the mapping test vectors
-- [ ] Examples `rust/examples/embedded/esp32s3/led/hub75_panel/{minimal,complete,demo}/`
-- [ ] Tests `rust/tests/led/hub75_panel_test_esp32s3/`
+- [x] Driver `rust/periph/src/chips/led/hub75_panel.rs` — module and item documentation, unit tests with the mapping test vectors
+- [x] Examples `rust/examples/embedded/esp32s3/led/hub75_panel/{minimal,complete,demo}/`
+- [x] Tests `rust/tests/led/hub75_panel_test_esp32s3/`
 
 ### Conformance
-- [ ] Checker `conformance/led/hub75_panel_conformance.py`
-- [ ] Timing config `specs/led/hub75_panel_timing.conf`
+- [x] Checker `conformance/led/hub75_panel_conformance.py`
+- [x] Timing config `specs/led/hub75_panel_timing.conf`
 
 ### Documentation
-- [ ] README "Supported chips" row and wiki page
+- [x] README "Supported chips" row and wiki page
