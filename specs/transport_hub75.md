@@ -298,7 +298,7 @@ Stream engines or CircuitPython wrappers that need the last frame to reapply bri
 
 The hardware routes below have not been prototyped. Confirm them on hardware and correct this spec if they do not hold.
 
-**Pico SDK.** Two PIO state machines, each fed by chained DMA so the CPU does no work in steady state. The data machine uses `R1…B2` as its `out` pins and `CLK`, `LAT` as side-set. The row machine outputs the address lines and OE and takes an on-time per slot. They synchronise through PIO IRQs so that LAT, address and OE follow [Row Cycle](#row-cycle). Two PIO cycles per pixel give a clock divider of `sys_clk / (2 × clock_hz)`. RP2040 and RP2350 are both supported.
+**Pico SDK.** Two PIO state machines, each fed by chained DMA so the CPU does no work in steady state. The data machine uses `R1…B2` as its `out` pins and `CLK`, `LAT` as side-set. The row machine outputs the address lines and OE and takes an on-time per slot. They synchronise through PIO IRQs so that LAT, address and OE follow [Row Cycle](#row-cycle). Two PIO cycles per pixel give a clock divider of `sys_clk / (2 × clock_hz)`. RP2040 and RP2350 are both supported. The handshake adds a few clock periods to each slot whose length is set by the shift, so the real refresh rate is slightly below the formula; the difference is well under 1 % for a 64×32 panel but larger for very short rows.
 
 **ESP-IDF, ESP32-S3.** LCD_CAM in 16-bit parallel mode; PCLK is CLK. Each word carries every other signal:
 
@@ -349,11 +349,11 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] `cpp/src/connection/HUB75Connection.h` — `HUB75Connection` interface and `HUB75PanelConfig`; Doxygen `/** @brief */` on every public item
 - [x] `cpp/src/connection/HUB75Connection.cpp` — conversion, dithering and timing shared by all platforms
 - [x] `cpp/src/connection/HUB75ConnectionMock.h` — records submitted frames, for chip-driver unit tests
-- [ ] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
+- [x] `cpp/src/connection/HUB75ConnectionPicoSDK.h` — Doxygen (header-only, PIO + DMA)
 - [ ] `cpp/src/connection/HUB75ConnectionESPIDF.h` — Doxygen (header-only, LCD_CAM / I²S)
 - [ ] Arduino (ESP32, ESP32-S3) include shim for the ESP-IDF implementation
 - [x] Host unit tests: conversion test vectors (including gain and the column-to-panel mapping) and `base` / refresh reference values
-- [ ] Tests (Pico SDK)
+- [x] Tests (Pico SDK)
 - [ ] Tests (ESP-IDF, ESP32-S3)
 - [ ] Tests (ESP-IDF, ESP32)
 - [ ] Tests (Arduino ESP32)
