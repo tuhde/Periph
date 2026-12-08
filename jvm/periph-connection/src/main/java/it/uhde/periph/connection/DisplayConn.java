@@ -74,6 +74,20 @@ public interface DisplayConn extends AutoCloseable {
     void sendCommand(int cmd, byte[] data) throws IOException;
 
     /**
+     * {@link #sendCommand(int, byte[])} with the option to keep CS# asserted
+     * across the command byte and its parameters. Where the SPI driver frames
+     * CS# itself the request degrades to separate CS# windows.
+     *
+     * @param cmd    command byte (0&ndash;255)
+     * @param data   parameter bytes; may be empty
+     * @param holdCs {@code true} to ask for one CS# window
+     * @throws IOException on a bus error
+     */
+    default void sendCommand(int cmd, byte[] data, boolean holdCs) throws IOException {
+        sendCommand(cmd, data);
+    }
+
+    /**
      * Send data bytes (D/C# high) as one SPI transfer. No-op when disabled.
      *
      * @param data bytes to send, e.g. a pixel plane
