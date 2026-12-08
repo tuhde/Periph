@@ -22,6 +22,10 @@
 //! Every `send_*`/`read_data` call is its own CS# transfer (hardware CS only):
 //! a command and its parameters are separate CS# windows and `read_data` uses
 //! one window per byte, as the controllers' read timing diagrams show.
+//! [`DisplayBus::send_command_hold_cs`] asks for one window over a command and
+//! its parameters; an `SpiDevice` owns CS#, so [`DisplayConnection`] cannot hold
+//! it across the D/C# change and releases CS# between the two. Writes longer than
+//! 4096 bytes are split, the largest message Linux spidev accepts by default.
 //!
 //! ## Usage
 //!
@@ -52,6 +56,9 @@ use core::convert::Infallible;
 use embedded_hal::delay::DelayNs;
 use embedded_hal::digital::{ErrorType, InputPin, OutputPin};
 use embedded_hal::spi::SpiDevice;
+
+/// Largest single SPI write (the default Linux spidev message limit).
+const MAX_TRANSFER: usize = 4096;
 
 /// How the controller's data pin is wired to the host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -289,19 +296,25 @@ where
         self.spi.write(&[cmd]).map_err(DisplayError::Spi)?;
         if !data.is_empty() {
             self.dc.set_high().map_err(DisplayError::Dc)?;
-            self.spi.write(data).map_err(DisplayError::Spi)?;
+            self.write_chunked(data)?;
         }
         Ok(())
     }
 
-    /// Send data bytes (D/C# high) as one SPI transfer. No-op if disabled.
+    fn write_chunked(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+        for chunk in data.chunks(MAX_TRANSFER) {
+            self.spi.write(chunk).map_err(DisplayError::Spi)?;
+        }
+        Ok(())
+    }
+
+    /// Send data bytes (D/C# high), one SPI transfer per 4096 bytes. No-op if disabled.
     pub fn send_data(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY>> {
         if !self.enabled || data.is_empty() {
             return Ok(());
         }
         self.dc.set_high().map_err(DisplayError::Dc)?;
-        self.spi.write(data).map_err(DisplayError::Spi)?;
-        Ok(())
+        self.write_chunked(data)
     }
 
     /// Read `buf.len()` bytes the controller drives after a read command (D/C# high).
@@ -367,6 +380,15 @@ pub trait DisplayBus {
 
     /// Send a command byte, then optional parameter bytes.
     fn send_command(&mut self, cmd: u8, data: &[u8]) -> Result<(), Self::Error>;
+
+    /// Send a command byte and its parameters, keeping CS# asserted across both.
+    ///
+    /// The default sends them like [`DisplayBus::send_command`]: implementations
+    /// whose CS# is framed by the SPI driver (as in [`DisplayConnection`]) cannot
+    /// hold it.
+    fn send_command_hold_cs(&mut self, cmd: u8, data: &[u8]) -> Result<(), Self::Error> {
+        self.send_command(cmd, data)
+    }
 
     /// Send data bytes (D/C# high) as one transfer.
     fn send_data(&mut self, data: &[u8]) -> Result<(), Self::Error>;
@@ -496,6 +518,27 @@ mod tests {
         .unwrap();
         c.send_command(0x04, &[]).unwrap();
         c.send_data(&[0xFF, 0xFF, 0xFF]).unwrap();
+        let (mut spi, mut dc, _r, _b, _d) = c.release();
+        spi.done();
+        dc.done();
+    }
+
+    #[test]
+    fn long_writes_are_split_at_4096_bytes() {
+        let mut t = w(&[0x24]);
+        t.extend(w(&[0xAA; 4096]));
+        t.extend(w(&[0xAA; 4]));
+        let spi = SpiMock::new(&t);
+        let dc = PinMock::new(&[
+            PinTransaction::set(State::Low),  // new()
+            PinTransaction::set(State::Low),  // command
+            PinTransaction::set(State::High), // data
+        ]);
+        let mut c = DisplayConnection::new(
+            spi, dc, None::<PinMock>, None::<PinMock>, NoopDelay::new(), WireMode::Simplex,
+        )
+        .unwrap();
+        DisplayBus::send_command_hold_cs(&mut c, 0x24, &[0xAA; 4100]).unwrap();
         let (mut spi, mut dc, _r, _b, _d) = c.release();
         spi.done();
         dc.done();
