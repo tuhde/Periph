@@ -97,6 +97,7 @@ exclude = [
     "tests/display/uc1611s_spi_test_esp32s3",
     "tests/display/uc8159_test_esp32s3",
     "tests/display/uc8276c_test_esp32s3",
+    "tests/display/ssd1680_test_esp32s3",
     "tests/adc_dac/pcf8591_test_esp32s3",
     "tests/adc_dac/hx710b_test_esp32s3",
     "tests/environmental/aht10_test_esp32s3",
