@@ -1,0 +1,62 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//JAVA 22+
+//JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
+//DEPS it.uhde:periph-connection:1.6.2
+//DEPS it.uhde:periph-groovy:1.6.2
+
+import it.uhde.periph.connection.DisplayConnection
+import it.uhde.periph.connection.PollingInputPin
+import it.uhde.periph.connection.SysfsOutputPin
+import it.uhde.periph.connection.WireMode
+import it.uhde.periph.chips.display.SSD1681Minimal
+import it.uhde.periph.chips.display.SSD1681Full
+
+// SSD1681 demo example: Waveshare 1.54inch e-Paper (B/C) V2 (200 x 200) on a Raspberry Pi.
+// Wiring: DIN=GPIO10 (SPI0 MOSI), CLK=GPIO11, CS=GPIO8 (CE0), DC=GPIO25, RST=GPIO17, BUSY=GPIO24.
+// CS# is framed by the kernel spidev driver, so it is released between a command and its data.
+// Each refresh blocks for several seconds.
+
+def dc = new SysfsOutputPin(25)                                                                  // create D/C# pin, (gpio=25) → OutputPin
+def res = new SysfsOutputPin(17)                                                                 // create RES# pin, (gpio=17) → OutputPin
+def busy = new PollingInputPin("/dev/gpiochip0", 24)                                             // create BUSY pin, (chip, line=24) → InputPin
+def connection = DisplayConnection.hardware(0, 0, 4000000, dc, res, busy, WireMode.SIMPLEX)
+    .withResetTiming(10000, 10)                                                                  // open display connection, (bus, device, speedHz, dc, res, busy, wireMode), reset (pulseUs µs, settleMs ms)
+def epd = new SSD1681Full(connection, 200, 200, 30000L)                                          // construct driver, (connection, width=200, height=200, busyTimeoutMs=30000 ms) → SSD1681Full
+
+// --- Compose the status card in the framebuffer ---
+// White page with a one-pixel black border and a red header bar across the top 30 rows.
+epd.clear(SSD1681Minimal.WHITE)                                                                  // fill framebuffer, (color=WHITE) → void
+epd.drawRect(0, 0, 200, 200, SSD1681Minimal.BLACK, false)                                        // draw rectangle, (x, y, w, h, color, fill) → void
+epd.drawRect(0, 0, 200, 30, SSD1681Minimal.RED, true)                                            // draw rectangle, (x, y, w, h, color, fill) → void
+
+// --- Bar chart of six values ---
+// Axes first, then one filled bar per value.
+epd.drawLine(14, 185, 190, 185, SSD1681Minimal.BLACK)                                            // draw line, (x0, y0, x1, y1, color) → void
+epd.drawLine(14, 40, 14, 185, SSD1681Minimal.BLACK)                                              // draw line, (x0, y0, x1, y1, color) → void
+def values = [45, 80, 60, 135, 105, 70]
+for (int i = 0; i < values.size(); i++) {
+    epd.drawRect(20 + i * 24, 240 - values[i], 16, values[i], SSD1681Minimal.BLACK, true)        // draw rectangle, (x, y, w, h, color, fill) → void
+}
+
+// --- First full update ---
+// show() writes both RAM planes and blocks until BUSY goes low again.
+long start = System.currentTimeMillis()
+epd.show()                                                                                       // refresh panel, () → void
+println("show took " + (System.currentTimeMillis() - start) + " ms")
+
+// --- Change one bar and rewrite only its columns ---
+// showRegion() sends only that window to RAM; the waveform is still a full one,
+// so the whole panel flashes.
+epd.drawRect(80, 40, 20, 145, SSD1681Minimal.WHITE, true)                                        // draw rectangle, (x, y, w, h, color, fill) → void
+epd.drawRect(80, 155, 20, 30, SSD1681Minimal.BLACK, true)                                        // draw rectangle, (x, y, w, h, color, fill) → void
+start = System.currentTimeMillis()
+epd.showRegion(80, 40, 20, 145)                                                                  // write a RAM window and refresh, (x, y, w, h) → void
+println("showRegion took " + (System.currentTimeMillis() - start) + " ms")
+start = System.currentTimeMillis()
+epd.waitBusy()                                                                                   // wait for BUSY low, (timeoutMs=30000 ms) → void
+println("BUSY wait took " + (System.currentTimeMillis() - start) + " ms")
+
+// --- Keep the image, power down ---
+// The picture stays without power; deep sleep stops the controller drawing current.
+epd.sleep(true)                                                                                  // enter deep sleep, (retainRam) → void
+connection.close()

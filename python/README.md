@@ -222,6 +222,7 @@ Each chip exposes two classes:
 | SSD1306 | Display driver | 128 x 64 OLED controller-driver — minimal interface (I²C). |
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller |
 | SSD1680 | Display driver | Black/white/red e-paper controller |
+| SSD1681 | Display driver | Black/white/red e-paper controller |
 | ST25DV | RFID/NFC | Dynamic NFC tag — minimal interface: user memory as a byte store. |
 | ST7036 | Display driver | Character LCD controller |
 | STDS75 | Temperature sensor | Digital temperature sensor |

@@ -61,6 +61,10 @@
       "github:tuhde/Periph/python/periph/chips/display/ssd1680.py"
     ],
     [
+      "periph/chips/display/ssd1681.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1681.py"
+    ],
+    [
       "periph/chips/display/st7036.py",
       "github:tuhde/Periph/python/periph/chips/display/st7036.py"
     ],

@@ -1,0 +1,81 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//JAVA 22+
+//JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
+//DEPS it.uhde:periph-connection:1.6.2
+//DEPS it.uhde:periph-groovy:1.6.2
+
+import it.uhde.periph.connection.DisplayConnection
+import it.uhde.periph.connection.PollingInputPin
+import it.uhde.periph.connection.SysfsOutputPin
+import it.uhde.periph.connection.WireMode
+import it.uhde.periph.chips.display.SSD1681Minimal
+import it.uhde.periph.chips.display.SSD1681Full
+
+// SSD1681 complete example: Waveshare 1.54inch e-Paper (B/C) V2 (200 x 200) on a Raspberry Pi.
+// Wiring: DIN=GPIO10 (SPI0 MOSI), CLK=GPIO11, CS=GPIO8 (CE0), DC=GPIO25, RST=GPIO17, BUSY=GPIO24.
+// CS# is framed by the kernel spidev driver, so it is released between a command and its data.
+// Each refresh blocks for several seconds.
+
+def dc = new SysfsOutputPin(25)                                                                  // create D/C# pin, (gpio=25) → OutputPin
+def res = new SysfsOutputPin(17)                                                                 // create RES# pin, (gpio=17) → OutputPin
+def busy = new PollingInputPin("/dev/gpiochip0", 24)                                             // create BUSY pin, (chip, line=24) → InputPin
+def connection = DisplayConnection.hardware(0, 0, 4000000, dc, res, busy, WireMode.SIMPLEX)
+    .withResetTiming(10000, 10)                                                                  // open display connection, (bus, device, speedHz, dc, res, busy, wireMode), reset (pulseUs µs, settleMs ms)
+def epd = new SSD1681Full(connection, 200, 200, 30000L)                                          // construct driver, (connection, width=200, height=200, busyTimeoutMs=30000 ms) → SSD1681Full
+epd.clear(SSD1681Minimal.WHITE)                                                                  // fill framebuffer, (color=WHITE) → void
+// B/W plane white, red plane empty
+epd.setPixel(5, 5, SSD1681Minimal.BLACK)                                                         // set one pixel, (x, y, color=BLACK) → void
+// clears the B/W bit for that pixel
+epd.drawRect(20, 20, 100, 60, SSD1681Minimal.RED, true)                                          // draw rectangle, (x, y, w, h, color, fill) → void
+// filled red block, allocates the red plane
+epd.drawLine(0, 0, 199, 199, SSD1681Minimal.BLACK)                                               // draw line, (x0, y0, x1, y1, color) → void
+// Bresenham diagonal
+epd.blit(130, 20, [0xFF, 0x81, 0x81, 0xFF] as byte[], 8, 4, SSD1681Minimal.BLACK)                // copy 1-bpp bitmap, (x, y, data, w, h, color) → void
+// 8 x 4 box, MSB first
+def colour = epd.getPixel(30, 30)                                                                // read framebuffer pixel, (x, y) → int
+// red here
+epd.setFlip(false, false)                                                                        // mirror output, (horizontal, vertical) → void
+// data entry X+/Y+, the default orientation
+epd.setUpdateMode(SSD1681Minimal.MODE_COLOR)                                                     // select update mode, (updateMode) → void
+// three-colour waveform, sequence 0xF7
+epd.show()                                                                                       // refresh panel, () → void
+// writes both planes, updates, waits for BUSY
+epd.drawRect(40, 40, 80, 40, SSD1681Minimal.BLACK, true)                                         // draw rectangle, (x, y, w, h, color, fill) → void
+// changes the framebuffer only
+epd.showRegion(40, 40, 80, 40)                                                                   // write a RAM window and refresh, (x, y, w, h) → void
+// less SPI traffic, same refresh time
+epd.refresh()                                                                                    // update from RAM, () → void
+// re-runs the update without writing RAM
+epd.waitBusy(1000L)                                                                              // wait for BUSY low, (timeoutMs ms) → void
+// throws when BUSY stays high
+
+// The settings below are not followed by a refresh: voltages and waveforms are
+// panel specific, and wake() restores the initialisation values.
+epd.setGateScan(false, false, false)                                                             // set gate scan order, (gd, sm, tb) → void
+// driver output control B[2:0] = 0
+epd.setGateVoltage(20.0)                                                                         // set VGH, (volts 10–20 V) → void
+// 0.5 V steps
+epd.setSourceVoltage(15.0, 5.0, -15.0)                                                           // set source voltages, (vsh1 V, vsh2 V, vsl V) → void
+// the power-on values
+epd.setVcom(-2.0)                                                                                // set VCOM, (volts -0.2 – -3.0 V) → void
+// 0.1 V steps
+epd.setBorder(0x05)                                                                              // set border waveform, (value) → void
+// border follows the white LUT
+epd.setSoftStart(0x8B, 0x9C, 0x96, 0x0F)                                                         // set booster soft start, (a, b, c, d) → void
+// the power-on values
+epd.setTemperatureSensor(true)                                                                   // select temperature sensor, (internal) → void
+// on-chip sensor
+epd.writeTemperature(25.0)                                                                       // write temperature register, (celsius °C) → void
+// 12-bit value, 1/16 °C per LSB
+epd.writeLut(new byte[153])                                                                      // load a user waveform, (lut 153 or 159 bytes) → void
+// placeholder: use the panel maker's table
+epd.sendCommand(0x7F, new byte[0])                                                               // send raw command, (cmd, data) → void
+// NOP
+epd.sleep(false)                                                                                 // enter deep sleep, (retainRam) → void
+// mode 2: RAM content is lost
+epd.wake()                                                                                       // reset and re-initialise, () → void
+// framebuffer kept, OTP waveform restored
+epd.sleep(true)                                                                                  // enter deep sleep, (retainRam) → void
+// leave the controller powered down
+println("colour " + colour)
+connection.close()
