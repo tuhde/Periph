@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, ST7036, UC1611S, UC8159, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (17):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, ST7036, UC1611S, UC8159, UC8276C.
+**Supported chips (18):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -46,6 +46,8 @@ npm install node-red-contrib-periph-display
 | `ssd1331` | input | Draws on an SSD1331 96 x 64 RGB OLED (e.g. Waveshare 0.95inch RGB OLED) over SPI. The chip has no BUSY line. Drawing messages change the framebuffer only; show sends it to the display. The hw* messages use the controller's own drawing engine on the display RAM. |
 | `ssd1680-device` | config | SPI bus and device index for a SSD1680 |
 | `ssd1680` | input | Draws on an SSD1680 black/white/red e-paper panel (up to 176 x 296, e.g. Waveshare 2.7inch e-Paper (B) V2: height 264) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which takes several seconds. Messages for the same panel are processed in order. |
+| `ssd1681-device` | config | SPI bus and device index for a SSD1681 |
+| `ssd1681` | input | Draws on an SSD1681 black/white/red e-paper panel (up to 200 x 200, e.g. Waveshare 1.54inch e-Paper (B/C) V2) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which takes several seconds. Messages for the same panel are processed in order. |
 | `st7036-device` | config | SPI bus and device index for a ST7036 |
 | `st7036` | output | Writes text on an ST7036 character LCD (EA DOGM081 / DOGM162 / DOGM163) in 4-wire serial mode over SPI. The serial mode is write-only; the chip has no BUSY line. Strapping: PSB = GND, E = 3V3, booster capacitors for 3.3 V. |
 | `uc1611s-device` | config | I²C bus and address for an UC1611S |
