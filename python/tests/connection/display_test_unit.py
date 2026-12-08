@@ -403,6 +403,24 @@ check_raises('CircuitPython rejects HALF_DUPLEX_HW', ValueError,
                                   FakeOut('res', Log()), FakeIn([False]),
                                   wire_mode=WireMode.HALF_DUPLEX_HW))
 
+# ---- hold_cs ---------------------------------------------------------------------------
+log = Log()
+mp = MPConnection(FakeSPI(log), FakeOut('cs', log), FakeOut('dc', log), FakeOut('res', log), FakeIn([False]))
+log.events.clear()
+mp.send_command(0x24, b'\x01\x02', hold_cs=True)
+check_true('hold_cs keeps one CS window over command and data',
+           log.events == [('cs', False), ('dc', False), ('spi.write', b'\x24'), ('dc', True),
+                          ('spi.write', b'\x01\x02'), ('cs', True)])
+log.events.clear()
+mp.send_command(0x24, b'\x01')
+check_true('hold_cs is not sticky',
+           log.events == [('dc', False), ('cs', False), ('spi.write', b'\x24'), ('cs', True),
+                          ('dc', True), ('cs', False), ('spi.write', b'\x01'), ('cs', True)])
+hm = DisplayConnectionMock()
+hm.send_command(0x20, hold_cs=True)
+hm.send_command(0x20)
+check_true('mock records hold_cs', hm.holds == [True, False])
+
 # ---- mock ------------------------------------------------------------------------------
 m = DisplayConnectionMock(wire_mode=WireMode.HALF_DUPLEX_PIN)
 m.reset()

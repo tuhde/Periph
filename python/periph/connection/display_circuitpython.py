@@ -40,6 +40,9 @@ class DisplayConnection(DisplayConnectionBase):
         self._baudrate = baudrate
         self._cs.set(True)
 
+    def _hold_pin(self):
+        return self._cs
+
     def _lock(self):
         while not self._spi.try_lock():
             pass
@@ -48,9 +51,9 @@ class DisplayConnection(DisplayConnectionBase):
     def _spi_write(self, data):
         self._lock()
         try:
-            self._cs.set(False)
+            self._cs_assert()
             self._spi.write(data)
-            self._cs.set(True)
+            self._cs_release()
         finally:
             self._spi.unlock()
 
@@ -58,9 +61,9 @@ class DisplayConnection(DisplayConnectionBase):
         buf = bytearray(length)
         self._lock()
         try:
-            self._cs.set(False)
+            self._cs_assert()
             self._spi.readinto(buf)
-            self._cs.set(True)
+            self._cs_release()
         finally:
             self._spi.unlock()
         return bytes(buf)

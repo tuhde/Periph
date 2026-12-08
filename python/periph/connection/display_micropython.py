@@ -39,13 +39,16 @@ class DisplayConnection(DisplayConnectionBase):
         self._cs = cs
         self._cs.set(True)
 
+    def _hold_pin(self):
+        return self._cs
+
     def _spi_write(self, data):
-        self._cs.set(False)
+        self._cs_assert()
         self._spi.write(data)
-        self._cs.set(True)
+        self._cs_release()
 
     def _spi_read(self, length):
-        self._cs.set(False)
+        self._cs_assert()
         result = self._spi.read(length)
-        self._cs.set(True)
+        self._cs_release()
         return bytes(result)

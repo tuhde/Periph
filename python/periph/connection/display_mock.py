@@ -7,7 +7,8 @@ class DisplayConnectionMock:
     Has the public interface of the real connections (send_command, send_data,
     read_data, reset, wait_busy, busy_level, enable/disable, close) and records
     every call in order in `events`, so a chip-driver test can assert the exact
-    command stream and the reset/BUSY handling.
+    command stream and the reset/BUSY handling. `holds` lists the hold_cs
+    argument of every recorded send_command(), in the same order as `commands`.
 
     `events` holds tuples: ('reset',), ('command', cmd, bytes), ('data', bytes),
     ('read', length), ('wait_busy', busy_active_high, timeout_ms), ('delay', ms),
@@ -21,6 +22,7 @@ class DisplayConnectionMock:
     def __init__(self, wire_mode=WireMode.SIMPLEX):
         self.wire_mode = wire_mode
         self.events = []
+        self.holds = []
         self.ready = True          # wait_busy() result; set False to simulate a timeout
         self.busy_high = False     # raw level returned by busy_level()
         self._read_queue = bytearray()
@@ -78,10 +80,11 @@ class DisplayConnectionMock:
         self.events.append(('wait_busy', busy_active_high, timeout_ms))
         return self.ready
 
-    def send_command(self, cmd, data=b''):
-        """Record a command with its parameter bytes."""
+    def send_command(self, cmd, data=b'', hold_cs=False):
+        """Record a command with its parameter bytes (and the hold_cs flag in `holds`)."""
         if self._enabled:
             self.events.append(('command', cmd, bytes(data)))
+            self.holds.append(bool(hold_cs))
 
     def send_data(self, data):
         """Record a data write."""

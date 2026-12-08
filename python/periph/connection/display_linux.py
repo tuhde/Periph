@@ -12,9 +12,11 @@ class DisplayConnection(DisplayConnectionBase):
     Two ways to reach the controller; give exactly one:
 
     - Hardware SPI: bus_num and device_num open /dev/spidevBUS.DEVICE (spidev).
-      The kernel drives CS# and releases it after every transfer.
+      The kernel drives CS# and releases it after every transfer, so
+      send_command(..., hold_cs=True) cannot hold it here.
     - Software SPI: `spi` is a write/read object such as SoftSPI (bit-banged
-      GPIO) and `cs` is the OutputPin for CS#, driven here for each transfer.
+      GPIO) and `cs` is the OutputPin for CS#, driven here for each transfer
+      (and held across a command and its parameters on request).
 
     Wire modes: SIMPLEX writes only. HALF_DUPLEX_HW reads through spidev's
     hardware 3-wire mode (SPI_3WIRE; the SPI controller must support it) and is
@@ -70,22 +72,25 @@ class DisplayConnection(DisplayConnectionBase):
             self._soft = spi
             self._cs.set(True)
 
+    def _hold_pin(self):
+        return self._cs if self._hw is None else None
+
     def _spi_write(self, data):
         if self._hw is not None:
             self._hw.writebytes2(data)
         else:
-            self._cs.set(False)
+            self._cs_assert()
             self._soft.write(data)
-            self._cs.set(True)
+            self._cs_release()
 
     def _spi_read(self, length):
         if self._hw is not None:
             if self.wire_mode == WireMode.HALF_DUPLEX_HW:
                 return bytes(self._hw.readbytes(length))
             return bytes(self._hw.xfer2([0] * length))
-        self._cs.set(False)
+        self._cs_assert()
         result = self._soft.read(length)
-        self._cs.set(True)
+        self._cs_release()
         return bytes(result)
 
     def close(self):

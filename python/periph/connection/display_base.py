@@ -40,13 +40,18 @@ class DisplayConnectionBase:
     knowledge: wait_busy() takes it as an argument and busy_level() returns the
     raw level.
 
-    Chip select is hardware CS only: every send_command() / send_data() /
-    read_data() byte group is its own SPI transfer, and a platform subclass
-    frames each one with CS. A command and its parameters are therefore
-    separate CS windows; read_data() uses one CS window per byte, as the
-    controllers' read timing diagrams show.
+    Chip select: by default every send_command() / send_data() / read_data()
+    byte group is its own SPI transfer, framed with CS by the platform
+    subclass. A command and its parameters are therefore separate CS windows;
+    read_data() uses one CS window per byte, as the controllers' read timing
+    diagrams show. send_command(..., hold_cs=True) keeps one CS window over the
+    command byte and its parameters where CS# is driven by the connection
+    (a GPIO or software SPI); where the SPI driver frames CS# itself it
+    degrades to the default framing.
 
-    Platform subclasses implement _spi_write() and _spi_read().
+    Platform subclasses implement _spi_write() and _spi_read(), frame them with
+    _cs_assert() / _cs_release() when they drive CS# themselves, and return that
+    pin from _hold_pin().
 
     Args:
         dc: OutputPin for D/C# (low = command, high = data).
@@ -76,6 +81,7 @@ class DisplayConnectionBase:
         self.en_pin = en_pin
         self.en_active_high = en_active_high
         self._enabled = True
+        self._cs_held = False
         self._dc.set(False)
         if self._res is not None:
             self._res.set(True)
@@ -89,6 +95,18 @@ class DisplayConnectionBase:
     def _spi_read(self, length):
         """Clock in `length` bytes as one CS-framed SPI transfer and return them."""
         raise NotImplementedError
+
+    def _hold_pin(self):
+        """The CS# OutputPin this connection drives itself, or None if the SPI driver owns CS#."""
+        return None
+
+    def _cs_assert(self):
+        if not self._cs_held:
+            self._cs.set(False)
+
+    def _cs_release(self):
+        if not self._cs_held:
+            self._cs.set(True)
 
     # -- power / gating ---------------------------------------------------------------
 
@@ -185,23 +203,37 @@ class DisplayConnectionBase:
 
     # -- bus operations ---------------------------------------------------------------
 
-    def send_command(self, cmd, data=b''):
+    def send_command(self, cmd, data=b'', hold_cs=False):
         """Send a command byte (D/C# low), then optional parameter bytes (D/C# high).
 
-        The command byte and the parameters are separate SPI transfers (separate
-        CS windows). No-op if this connection is disabled.
+        By default the command byte and the parameters are separate SPI
+        transfers (separate CS windows). With hold_cs=True, CS# stays asserted
+        from the command byte to the last parameter byte, provided the
+        connection drives CS# itself; with driver-owned CS# (Linux spidev
+        hardware CS) the framing stays per transfer. No-op if this connection
+        is disabled.
 
         Args:
             cmd: Command byte.
             data: Parameter bytes (default none).
+            hold_cs: Keep one CS# window over command and parameters (default False).
         """
         if not self._enabled:
             return
-        self._dc.set(False)
-        self._spi_write(bytes([cmd]))
-        if data:
-            self._dc.set(True)
-            self._spi_write(bytes(data))
+        cs = self._hold_pin() if hold_cs else None
+        if cs is not None:
+            cs.set(False)
+            self._cs_held = True
+        try:
+            self._dc.set(False)
+            self._spi_write(bytes([cmd]))
+            if data:
+                self._dc.set(True)
+                self._spi_write(bytes(data))
+        finally:
+            if cs is not None:
+                self._cs_held = False
+                cs.set(True)
 
     def send_data(self, data):
         """Send data bytes (D/C# high) as one SPI transfer. No-op if disabled.
