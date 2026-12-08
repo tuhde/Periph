@@ -54,6 +54,7 @@ SPEC_TRANSPORTS = [
     (re.compile(r"NeoPixel"), "neopixel"),
     (re.compile(r"SiPo"), "sipo"),
     (re.compile(r"DHTxx"), "dhtxx"),
+    (re.compile(r"HUB75"), "hub75"),
 ]
 
 

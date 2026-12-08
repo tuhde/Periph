@@ -6,6 +6,7 @@ ANN_WINDOW  = 2
 ANN_PIXELS  = 3
 ANN_FRAME   = 4
 ANN_WARNING = 5
+ANN_TIMING  = 6
 
 CH_CLK, CH_LAT, CH_OE = 0, 1, 2
 # Optional channels, numbered after the three required ones.
@@ -71,6 +72,7 @@ class Decoder(srd.Decoder):
         ('pixels',  'Pixel levels'),
         ('frame',   'Frame'),
         ('warning', 'Warning'),
+        ('timing',  'Timing marker'),
     )
     annotation_rows = (
         ('columns',  'Columns',    (ANN_COLUMN,)),
@@ -78,6 +80,7 @@ class Decoder(srd.Decoder):
         ('windows',  'OE windows', (ANN_WINDOW,)),
         ('pixels',   'Pixels',     (ANN_PIXELS,)),
         ('frames',   'Frames',     (ANN_FRAME,)),
+        ('timing',   'Timing',     (ANN_TIMING,)),
         ('warnings', 'Warnings',   (ANN_WARNING,)),
     )
 
@@ -109,6 +112,12 @@ class Decoder(srd.Decoder):
 
     def _warn(self, ss, es, message, tag):
         self.put(ss, es, self.out_ann, [ANN_WARNING, [message, tag]])
+
+    def _mark(self, name, description, short):
+        """Zero-width timing marker for the conformance checks."""
+        self.put(self.samplenum, self.samplenum, self.out_ann, [ANN_TIMING, [
+            '%s: %s' % (name, description), name, short,
+        ]])
 
     def _row(self, pins):
         row = 0
@@ -186,6 +195,7 @@ class Decoder(srd.Decoder):
     def _open_window(self, row):
         start = self.samplenum
         if self.window_end is not None:
+            self._mark('blanking_end', 'outputs enabled again', 'B>')
             blanking = start - self.window_end
             if self.frame is not None:
                 shortest = self.frame['blanking']
@@ -197,6 +207,9 @@ class Decoder(srd.Decoder):
                            (_fmt_time(self._seconds(blanking)), minimum), 'BLANK?')
         if self.last_row is not None and row != self.last_row:
             if row < self.last_row:
+                if self.frame is not None:
+                    self._mark('refresh_end', 'all row addresses scanned', 'R>')
+                self._mark('refresh_start', 'first row address', '<R')
                 self._end_frame(start)
                 self.frame = {'start': start, 'rows': {}, 'blanking': None}
             elif row != self.last_row + 1:
@@ -212,6 +225,7 @@ class Decoder(srd.Decoder):
         self.window = None
         self.segment = None
         self.window_end = self.samplenum
+        self._mark('blanking_start', 'outputs disabled', '<B')
         duration = self.samplenum - start
         seconds = self._seconds(duration)
         self.put(start, self.samplenum, self.out_ann, [ANN_WINDOW, [

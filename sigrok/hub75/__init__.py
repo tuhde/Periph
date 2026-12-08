@@ -16,6 +16,9 @@ Annotation rows:
   OE windows  'row N' with the duration of each OE-low window
   Pixels      reconstructed linear level of each pixel, as RRGGBB (0-255)
   Frames      one per full scan: geometry, refresh rate, lit time, blanking
+  Timing      zero-width markers for conformance checks: blanking_start /
+              blanking_end (OE high between windows), refresh_start /
+              refresh_end (row address wrap)
   Warnings    LAT or address change while lit, changed column count,
               skipped row address, short blanking
 
