@@ -32,10 +32,14 @@ enum class DisplayWireMode : uint8_t {
  * knowledge: waitBusy() takes it as an argument and busyLevel() returns the
  * raw level.
  *
- * Chip select is hardware CS only: every sendCommand() / sendData() /
- * readData() byte group is its own SPI transfer framed by CS; a command and
- * its parameters are separate CS windows and readData() uses one CS window per
- * byte, as the controllers' read timing diagrams show.
+ * Chip select: by default every sendCommand() / sendData() / readData() byte
+ * group is its own SPI transfer framed by CS; a command and its parameters are
+ * separate CS windows and readData() uses one CS window per byte, as the
+ * controllers' read timing diagrams show. sendCommand(..., holdCs = true), or a
+ * beginHold() / endHold() pair around several calls, keeps CS# asserted across
+ * them where the connection drives CS# itself (an OutputPin). Where the SPI
+ * driver owns CS# (cs == nullptr) the hold has no effect and the framing stays
+ * per transfer.
  *
  * No exceptions: an unsupported configuration (for example kHalfDuplexHW on a
  * platform without a 3-wire mode) makes valid() return false and turns every
@@ -141,21 +145,47 @@ public:
 
     /** @brief Send a command byte (D/C# low), then optional parameter bytes (D/C# high).
      *
-     *  The command byte and the parameters are separate SPI transfers (separate
-     *  CS windows). No-op if disabled or invalid.
+     *  By default the command byte and the parameters are separate SPI transfers
+     *  (separate CS windows). No-op if disabled or invalid.
      *
-     *  @param cmd  Command byte.
-     *  @param data Parameter bytes, or nullptr for none.
-     *  @param len  Number of parameter bytes.
+     *  @param cmd    Command byte.
+     *  @param data   Parameter bytes, or nullptr for none.
+     *  @param len    Number of parameter bytes.
+     *  @param holdCs Keep one CS# window over command and parameters (only where
+     *                the connection drives CS#). Ignored between beginHold() and
+     *                endHold(), where CS# is already held.
      */
-    void sendCommand(uint8_t cmd, const uint8_t* data = nullptr, size_t len = 0) {
+    void sendCommand(uint8_t cmd, const uint8_t* data = nullptr, size_t len = 0,
+                     bool holdCs = false) {
         if (!_enabled || !_valid) return;
+        bool hold = holdCs && !_held;
+        if (hold) beginHold();
         _dc->set(false);
         spiWrite(&cmd, 1);
         if (data != nullptr && len > 0) {
             _dc->set(true);
             spiWrite(data, len);
         }
+        if (hold) endHold();
+    }
+
+    /** @brief Assert CS# and keep it asserted until endHold().
+     *
+     *  For a command whose data is streamed in several pieces:
+     *  beginHold(); sendCommand(cmd); sendData(...); sendData(...); endHold().
+     *  No effect when disabled, invalid or when the SPI driver owns CS#.
+     */
+    void beginHold() {
+        if (!_enabled || !_valid || _cs == nullptr) return;
+        _cs->set(false);
+        _held = true;
+    }
+
+    /** @brief Release a CS# hold started with beginHold(). */
+    void endHold() {
+        if (!_held) return;
+        _held = false;
+        _cs->set(true);
     }
 
     /** @brief Send data bytes (D/C# high) as one SPI transfer. No-op if disabled or invalid.
@@ -197,10 +227,10 @@ protected:
     /** @brief Monotonic millisecond counter (wraps; used with unsigned subtraction). */
     virtual uint32_t nowMs() = 0;
 
-    /** @brief Assert CS# (no-op when the SPI driver owns CS). */
-    void csLow()  { if (_cs != nullptr) _cs->set(false); }
-    /** @brief Release CS# (no-op when the SPI driver owns CS). */
-    void csHigh() { if (_cs != nullptr) _cs->set(true); }
+    /** @brief Assert CS# (no-op when the SPI driver owns CS or CS# is held). */
+    void csLow()  { if (_cs != nullptr && !_held) _cs->set(false); }
+    /** @brief Release CS# (no-op when the SPI driver owns CS or CS# is held). */
+    void csHigh() { if (_cs != nullptr && !_held) _cs->set(true); }
 
     /** @brief Mark the configuration unsupported; bus operations become no-ops. */
     void invalidate() { _valid = false; }
@@ -217,4 +247,5 @@ private:
     bool            _enActiveHigh;
     bool            _enabled = true;
     bool            _valid = true;
+    bool            _held = false;
 };

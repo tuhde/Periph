@@ -22,7 +22,8 @@
  *
  * - **Hardware SPI:** `bus_num` / `device_num` open `/dev/spidevBUS.DEVICE`
  *   (spidev, mode 0). The kernel drives CS# and releases it after every
- *   transfer. kHalfDuplexHW sets the spidev `SPI_3WIRE` mode flag (the SPI
+ *   transfer (so a CS# hold has no effect here), and writes above 4096 bytes
+ *   are split into several transfers. kHalfDuplexHW sets the spidev `SPI_3WIRE` mode flag (the SPI
  *   controller must support it); kHalfDuplexPin reads full-duplex.
  * - **Software SPI:** a SoftSPI plus an OutputPin for CS# (driven here).
  *   kHalfDuplexHW is not available (valid() false); kHalfDuplexPin needs a
@@ -103,13 +104,18 @@ protected:
             csHigh();
             return;
         }
-        struct spi_ioc_transfer tr = {};
-        tr.tx_buf        = reinterpret_cast<uintptr_t>(data);
-        tr.len           = static_cast<uint32_t>(len);
-        tr.speed_hz      = _speed_hz;
-        tr.bits_per_word = 8;
-        if (ioctl(_fd, SPI_IOC_MESSAGE(1), &tr) < 0)
-            throw std::runtime_error(std::string("SPI write: ") + strerror(errno));
+        // spidev rejects messages above its bufsiz (4096 bytes by default), so a
+        // pixel plane goes out in several transfers, each its own CS# window.
+        for (size_t off = 0; off < len; off += kMaxTransfer) {
+            size_t n = (len - off < kMaxTransfer) ? (len - off) : kMaxTransfer;
+            struct spi_ioc_transfer tr = {};
+            tr.tx_buf        = reinterpret_cast<uintptr_t>(data + off);
+            tr.len           = static_cast<uint32_t>(n);
+            tr.speed_hz      = _speed_hz;
+            tr.bits_per_word = 8;
+            if (ioctl(_fd, SPI_IOC_MESSAGE(1), &tr) < 0)
+                throw std::runtime_error(std::string("SPI write: ") + strerror(errno));
+        }
     }
 
     void spiRead(uint8_t* buf, size_t len) override {
@@ -143,6 +149,8 @@ protected:
     }
 
 private:
+    static constexpr size_t kMaxTransfer = 4096;
+
     SoftSPI* _soft;
     int      _fd;
     uint32_t _speed_hz;
