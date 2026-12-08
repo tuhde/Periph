@@ -10,6 +10,7 @@ const { WireMode } = require('./display');
  * in order in `events`: {type:'reset'}, {type:'command', cmd, data},
  * {type:'data', data}, {type:'read', length}, {type:'waitBusy',
  * busyActiveHigh, timeoutMs}, {type:'delay', ms}, {type:'delayUs', us}.
+ * A command sent with holdCs also carries holdCs: true.
  */
 class DisplayConnectionMock {
     /**
@@ -50,9 +51,11 @@ class DisplayConnectionMock {
         return this.ready;
     }
 
-    async sendCommand(cmd, data = []) {
+    async sendCommand(cmd, data = [], holdCs = false) {
         if (!this._enabled) return;
-        this.events.push({ type: 'command', cmd, data: Buffer.from(data) });
+        const event = { type: 'command', cmd, data: Buffer.from(data) };
+        if (holdCs) event.holdCs = true;
+        this.events.push(event);
     }
 
     async sendData(data) {
