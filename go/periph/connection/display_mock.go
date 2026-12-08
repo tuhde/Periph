@@ -11,6 +11,7 @@ type DisplayEvent struct {
 	Length         int
 	BusyActiveHigh bool
 	Timeout        time.Duration
+	HoldCS         bool // command sent with SendCommandHoldCS
 }
 
 // DisplayConnectionMock is an in-memory DisplayConn for chip unit tests — no
@@ -72,6 +73,14 @@ func (m *DisplayConnectionMock) WaitBusy(busyActiveHigh bool, timeout time.Durat
 func (m *DisplayConnectionMock) SendCommand(cmd byte, data []byte) error {
 	if m.IsEnabled() {
 		m.Events = append(m.Events, DisplayEvent{Kind: "command", Cmd: cmd, Data: append([]byte(nil), data...)})
+	}
+	return nil
+}
+
+// SendCommandHoldCS records the command with HoldCS set.
+func (m *DisplayConnectionMock) SendCommandHoldCS(cmd byte, data []byte) error {
+	if m.IsEnabled() {
+		m.Events = append(m.Events, DisplayEvent{Kind: "command", Cmd: cmd, Data: append([]byte(nil), data...), HoldCS: true})
 	}
 	return nil
 }

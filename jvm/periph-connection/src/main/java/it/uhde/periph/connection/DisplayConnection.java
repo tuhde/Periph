@@ -12,8 +12,11 @@ import java.io.InterruptedIOException;
  * RES# and BUSY are optional ({@code null}); an OLED has no BUSY line and may
  * tie RES# high. See {@code specs/transport_display.md}.
  *
- * <p>CS is hardware CS only: every {@link #sendCommand} / {@link #sendData}
- * transfer and every byte of {@link #readData} is its own CS window.
+ * <p>By default every {@link #sendCommand} / {@link #sendData} transfer and every
+ * byte of {@link #readData} is its own CS window. {@link #sendCommand(int, byte[],
+ * boolean)} keeps one window over a command and its parameters with software
+ * SPI; with kernel-owned CS (hardware SPI) it cannot. Hardware writes are split
+ * into messages of at most 4096 bytes, the default spidev limit.
  *
  * <p>Two ways to reach the controller: {@link #hardware} opens {@code
  * /dev/spidevB.D} (kernel-owned CS), {@link #software} bit-bangs the bus over
@@ -26,12 +29,22 @@ public final class DisplayConnection implements DisplayConn {
         /** Send {@code data} in one CS window. */
         void write(byte[] data) throws IOException;
 
+        /**
+         * Keep CS asserted across the following writes until released. The
+         * default does nothing: a transport whose CS is framed by the driver
+         * cannot hold it.
+         */
+        default void holdCs(boolean hold) throws IOException {}
+
         /** Clock in {@code n} bytes in one CS window. */
         byte[] read(int n) throws IOException;
 
         @Override
         void close() throws IOException;
     }
+
+    /** Largest single hardware SPI write: the default Linux spidev message limit. */
+    private static final int MAX_TRANSFER = 4096;
 
     private final Transport spi;
     private final OutputPin dc;
@@ -94,7 +107,12 @@ public final class DisplayConnection implements DisplayConn {
         }
         SPIConnection spi = new SPIConnection(busNumber, deviceNumber, 0, maxSpeedHz);
         Transport t = new Transport() {
-            @Override public void write(byte[] data) throws IOException { spi.write(data); }
+            @Override public void write(byte[] data) throws IOException {
+                for (int i = 0; i < data.length; i += MAX_TRANSFER) {
+                    spi.write(i == 0 && data.length <= MAX_TRANSFER ? data
+                        : java.util.Arrays.copyOfRange(data, i, Math.min(i + MAX_TRANSFER, data.length)));
+                }
+            }
             @Override public byte[] read(int n) throws IOException { return spi.read(n); }
             @Override public void close() throws IOException { spi.close(); }
         };
@@ -131,9 +149,14 @@ public final class DisplayConnection implements DisplayConn {
         SoftSpi bus = new SoftSpi(sck, mosi, miso);
         cs.set(true);
         Transport t = new Transport() {
+            private boolean held;
+            @Override public void holdCs(boolean hold) {
+                held = hold;
+                cs.set(!hold);
+            }
             @Override public void write(byte[] data) {
-                cs.set(false);
-                try { bus.write(data); } finally { cs.set(true); }
+                if (!held) cs.set(false);
+                try { bus.write(data); } finally { if (!held) cs.set(true); }
             }
             @Override public byte[] read(int n) throws IOException {
                 cs.set(false);
@@ -221,6 +244,20 @@ public final class DisplayConnection implements DisplayConn {
         if (data != null && data.length > 0) {
             dc.set(true);
             spi.write(data);
+        }
+    }
+
+    @Override
+    public void sendCommand(int cmd, byte[] data, boolean holdCs) throws IOException {
+        if (!holdCs || !enabled) {
+            sendCommand(cmd, data);
+            return;
+        }
+        spi.holdCs(true);
+        try {
+            sendCommand(cmd, data);
+        } finally {
+            spi.holdCs(false);
         }
     }
 

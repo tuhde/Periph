@@ -124,6 +124,33 @@ class FakeDevice {
             log.events.filter(e => e[0] === 'cs').map(e => e[1]).join() === 'false,true');
     }
 
+    // --- holdCs ---
+    {
+        const log = new Log();
+        const soft = { write(buf) { log.events.push(['w', buf.toString('hex')]); } };
+        const c = new DisplayConnection({ spi: soft, cs: log.pin('cs'), dc: log.pin('dc') });
+        await c.ready();
+        log.events.length = 0;
+        await c.sendCommand(0x24, [1, 2], true);
+        checkTrue('holdCs: one CS window over command and data',
+            log.events.map(e => e.join(':')).join() === 'cs:false,dc:false,w:24,dc:true,w:0102,cs:true');
+        log.events.length = 0;
+        await c.sendCommand(0x20);
+        checkTrue('hold is not sticky', log.events.map(e => e.join(':')).join() === 'dc:false,cs:false,w:20,cs:true');
+
+        const dev = new FakeDevice();
+        const hw = new DisplayConnection({ device: dev, dc: new Log().pin('dc') });
+        await hw.ready();
+        await hw.sendCommand(0x24, Buffer.alloc(6512), true);
+        checkTrue('hardware: writes split at 4096 bytes',
+            dev.writes.map(w => w.length).join() === '1,4096,2416');
+
+        const m = new DisplayConnectionMock();
+        await m.sendCommand(0x20, [], true);
+        await m.sendCommand(0x20);
+        checkTrue('mock records holdCs', m.events[0].holdCs === true && m.events[1].holdCs === undefined);
+    }
+
     // --- mock ---
     {
         const m = new DisplayConnectionMock({ wireMode: WireMode.HALF_DUPLEX_PIN });

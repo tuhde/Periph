@@ -235,6 +235,33 @@ int main() {
                    "SoftSPI read: MSB-first from MISO");
         check_true(sim2.rising == 16, "SoftSPI read clocks 8 edges per byte");
     }
+    // ---- CS# hold ----------------------------------------------------------------------------
+    {
+        LogOut cs("cs"), dc("dc"), res("res");
+        ScriptIn busy({false});
+        TestConnection c(&cs, &dc, &res, &busy);
+        const uint8_t d[] = {0x01, 0x02};
+        g_log.clear();
+        c.sendCommand(0x24, d, 2, true);
+        check_true(g_log == std::vector<std::string>({"cs=0", "dc=0", "W:24", "dc=1", "W:0102", "cs=1"}),
+                   "holdCs keeps one CS# window over command and data");
+        g_log.clear();
+        c.beginHold();
+        c.sendCommand(0x26);
+        c.sendData(d, 1);
+        c.sendData(d + 1, 1);
+        c.endHold();
+        check_true(g_log == std::vector<std::string>({"cs=0", "dc=0", "W:26", "dc=1", "W:01", "dc=1", "W:02", "cs=1"}),
+                   "beginHold/endHold spans several transfers");
+        g_log.clear();
+        c.sendCommand(0x20);
+        check_true(g_log == std::vector<std::string>({"dc=0", "cs=0", "W:20", "cs=1"}), "hold is not sticky");
+        DisplayConnectionMock hm;
+        hm.sendCommand(0x20, nullptr, 0, true);
+        hm.sendCommand(0x20);
+        check_true(hm.events()[0].holdCs && !hm.events()[1].holdCs, "mock records holdCs");
+    }
+
     // ---- mock ---------------------------------------------------------------------------------
     {
         DisplayConnectionMock m(DisplayWireMode::kHalfDuplexPin);

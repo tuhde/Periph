@@ -215,6 +215,7 @@ Each chip exposes two structs:
 | SSD1305 | Display driver | 132 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), the chip behind the |
 | SSD1306 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), the chip behind the |
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller (Waveshare 0.95inch RGB OLED). |
+| SSD1680 | Display driver | Black/white/red e-paper controller, up to 176 x 296 pixels. |
 | ST25DV | RFID/NFC | Dynamic NFC/RFID tag (STMicroelectronics). |
 | ST7036 | Display driver | Character LCD controller (EA DOGM081 / DOGM162 / DOGM163). |
 | STDS75 | Temperature sensor | Digital temperature sensor and thermal watchdog (STMicroelectronics). |

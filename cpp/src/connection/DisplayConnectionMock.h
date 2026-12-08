@@ -25,6 +25,7 @@ public:
         bool                  busyActiveHigh = false; // kWaitBusy
         uint32_t              timeoutMs = 0;         // kWaitBusy, kDelay (milliseconds, or microseconds when delayMicro)
         bool                  delayMicro = false;    // kDelay recorded by delayMicros()
+        bool                  holdCs = false;        // kCommand / kData sent with CS# held
     };
 
     explicit DisplayConnectionMock(DisplayWireMode wireMode = DisplayWireMode::kSimplex)
@@ -63,9 +64,11 @@ public:
         return _ready;
     }
 
-    void sendCommand(uint8_t cmd, const uint8_t* data = nullptr, size_t len = 0) {
+    void sendCommand(uint8_t cmd, const uint8_t* data = nullptr, size_t len = 0,
+                     bool holdCs = false) {
         if (!_enabled) return;
         Event e; e.kind = Event::kCommand; e.cmd = cmd;
+        e.holdCs = holdCs || _held;
         if (data != nullptr) e.bytes.assign(data, data + len);
         _events.push_back(e);
     }
@@ -73,9 +76,13 @@ public:
     void sendData(const uint8_t* data, size_t len) {
         if (!_enabled) return;
         Event e; e.kind = Event::kData;
+        e.holdCs = _held;
         e.bytes.assign(data, data + len);
         _events.push_back(e);
     }
+
+    void beginHold() { if (_enabled) _held = true; }
+    void endHold()   { _held = false; }
 
     /** @brief Return queued bytes (zero-padded when the queue runs dry); false in kSimplex. */
     bool readData(uint8_t* buf, size_t len) {
@@ -123,6 +130,7 @@ private:
     bool                 _enabled = true;
     bool                 _ready = true;
     bool                 _busyHigh = false;
+    bool                 _held = false;
     std::vector<Event>   _events;
     std::vector<uint8_t> _readQueue;
     size_t               _readPos = 0;

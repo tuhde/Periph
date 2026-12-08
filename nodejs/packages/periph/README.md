@@ -204,6 +204,7 @@ Each chip exposes two classes:
 | SSD1305 | Display driver | `periph/src/chips/display/ssd1305` |
 | SSD1306 | Display driver | `periph/src/chips/display/ssd1306` |
 | SSD1331 | Display driver | `periph/src/chips/display/ssd1331` |
+| SSD1680 | Display driver | `periph/src/chips/display/ssd1680` |
 | ST25DV | RFID/NFC | `periph/src/chips/rfid/st25dv` |
 | ST7036 | Display driver | `periph/src/chips/display/st7036` |
 | STDS75 | Temperature sensor | `periph/src/chips/temperature/stds75` |

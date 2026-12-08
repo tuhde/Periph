@@ -64,6 +64,25 @@ class DisplayConnectionTest {
     }
 
     @Test
+    void holdCsKeepsOneWindowOverCommandAndData() throws IOException {
+        List<String> log = new ArrayList<>();
+        DisplayConnection c = DisplayConnection.software(new LogPin("sck", new ArrayList<>()),
+            new LogPin("mosi", new ArrayList<>()), null, new LogPin("cs", log), new LogPin("dc", log),
+            null, null, WireMode.SIMPLEX);
+        log.clear();
+        c.sendCommand(0x24, new byte[] {1, 2}, true);
+        assertEquals(List.of("cs=0", "dc=0", "dc=1", "cs=1"), log);
+        log.clear();
+        c.sendCommand(0x20, new byte[0]);
+        assertEquals(List.of("dc=0", "cs=0", "cs=1"), log);
+        MockDisplayConnection mock = new MockDisplayConnection();
+        mock.sendCommand(0x20, new byte[0], true);
+        mock.sendCommand(0x20, new byte[0]);
+        assertTrue(mock.commandHeld(0));
+        assertFalse(mock.commandHeld(1));
+    }
+
+    @Test
     void resetPulsesResLowThenHigh() throws IOException {
         List<String> log = new ArrayList<>();
         DisplayConnection c = new DisplayConnection(new FakeTransport(), new LogPin("dc", log),

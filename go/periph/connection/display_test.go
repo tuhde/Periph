@@ -3,6 +3,7 @@ package connection
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -218,5 +219,44 @@ func TestPollingInputPinLevel(t *testing.T) {
 	high = false
 	if v, _ := q.IsHigh(); v {
 		t.Fatal("level low")
+	}
+}
+
+func TestDisplayHoldCSSoftSPI(t *testing.T) {
+	log := &dispLog{}
+	c, err := NewDisplayConnectionSoftSPI(&dispPin{"sck", &dispLog{}}, &dispPin{"mosi", &dispLog{}}, nil,
+		&dispPin{"cs", log}, &dispPin{"dc", log}, nil, nil, WireModeSimplex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	log.events = nil
+	if err := c.SendCommandHoldCS(0x24, []byte{1, 2}); err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(log.events); got != "[cs=0 dc=0 dc=1 cs=1]" {
+		t.Fatalf("held sequence = %v", got)
+	}
+	log.events = nil
+	if err := c.SendCommand(0x20, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprint(log.events); got != "[dc=0 cs=0 cs=1]" {
+		t.Fatalf("hold must not be sticky: %v", got)
+	}
+}
+
+func TestDisplayLongWritesAreSplit(t *testing.T) {
+	c, spi, _ := newTestConn(t, WireModeSimplex, nil)
+	if err := c.SendCommandHoldCS(0x24, make([]byte, 6512)); err != nil {
+		t.Fatal(err)
+	}
+	if len(spi.writes) != 3 || len(spi.writes[1]) != 4096 || len(spi.writes[2]) != 2416 {
+		t.Fatalf("writes = %d", len(spi.writes))
+	}
+	m := NewDisplayConnectionMock(WireModeSimplex)
+	_ = m.SendCommandHoldCS(0x20, nil)
+	_ = m.SendCommand(0x20, nil)
+	if !m.Events[0].HoldCS || m.Events[1].HoldCS {
+		t.Fatal("mock HoldCS flag")
 	}
 }

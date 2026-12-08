@@ -16,6 +16,7 @@ public class MockDisplayConnection implements DisplayConn {
     private final List<String> events = new ArrayList<>();
     private final List<int[]> commands = new ArrayList<>();
     private final List<byte[]> commandData = new ArrayList<>();
+    private final List<Boolean> commandHeld = new ArrayList<>();
     private final List<Byte> readQueue = new ArrayList<>();
     private final WireMode wireMode;
     private boolean enabled = true;
@@ -48,6 +49,9 @@ public class MockDisplayConnection implements DisplayConn {
     /** @return the parameter bytes of the {@code index}-th command */
     public byte[] commandData(int index) { return commandData.get(index); }
 
+    /** @return whether the {@code index}-th command was sent with CS# hold requested */
+    public boolean commandHeld(int index) { return commandHeld.get(index); }
+
     @Override public void enable()  { enabled = true; }
     @Override public void disable() { enabled = false; }
     @Override public boolean isEnabled() { return enabled; }
@@ -69,7 +73,15 @@ public class MockDisplayConnection implements DisplayConn {
         byte[] copy = data == null ? new byte[0] : data.clone();
         commands.add(new int[] {cmd & 0xFF});
         commandData.add(copy);
+        commandHeld.add(false);
         events.add(String.format("command:%02x:%s", cmd & 0xFF, hex(copy)));
+    }
+
+    @Override
+    public void sendCommand(int cmd, byte[] data, boolean holdCs) {
+        if (!enabled) return;
+        sendCommand(cmd, data);
+        commandHeld.set(commandHeld.size() - 1, holdCs);
     }
 
     @Override

@@ -55,6 +55,10 @@ type DisplayConn interface {
 	// SendCommand sends cmd with D/C# low, then data (if any) with D/C# high,
 	// as separate SPI transfers.
 	SendCommand(cmd byte, data []byte) error
+	// SendCommandHoldCS is SendCommand with CS# kept asserted across the
+	// command byte and its data. Where the SPI driver frames CS# itself the
+	// request degrades to SendCommand.
+	SendCommandHoldCS(cmd byte, data []byte) error
 	// SendData sends data with D/C# high as one SPI transfer.
 	SendData(data []byte) error
 	// ReadData reads n bytes (D/C# high), one CS window per byte; an error in
@@ -74,13 +78,43 @@ type displaySPI interface {
 	Read(n int) ([]byte, error)
 }
 
+// csHolder is implemented by transfer primitives that can keep CS asserted
+// across several writes (software SPI, and SPIConnection with a CS pin).
+type csHolder interface {
+	Select() error
+	Deselect() error
+}
+
+// maxDisplayTransfer is the largest write handed to a hardware SPI device in one
+// call: the default Linux spidev message limit.
+const maxDisplayTransfer = 4096
+
 // softDisplaySPI frames SoftSPI transfers with an active-low CS pin.
 type softDisplaySPI struct {
-	spi *SoftSPI
-	cs  OutputPin
+	spi  *SoftSPI
+	cs   OutputPin
+	held bool // Select() active: CS stays low across writes
+}
+
+// Select asserts CS until Deselect.
+func (s *softDisplaySPI) Select() error {
+	if err := s.cs.Set(false); err != nil {
+		return err
+	}
+	s.held = true
+	return nil
+}
+
+// Deselect releases CS asserted by Select.
+func (s *softDisplaySPI) Deselect() error {
+	s.held = false
+	return s.cs.Set(true)
 }
 
 func (s *softDisplaySPI) Write(data []byte) error {
+	if s.held {
+		return s.spi.Write(data)
+	}
 	if err := s.cs.Set(false); err != nil {
 		return err
 	}
@@ -104,8 +138,10 @@ func (s *softDisplaySPI) Read(n int) ([]byte, error) {
 
 // DisplayConnection implements DisplayConn.
 //
-// CS is hardware CS only: every SendCommand/SendData transfer and every byte
-// of ReadData is its own CS window. RES# and BUSY are optional (nil). The
+// By default every SendCommand/SendData transfer and every byte of ReadData is
+// its own CS window; SendCommandHoldCS keeps one window over a command and its
+// data where CS is a pin this package drives. Hardware SPI writes are split
+// into messages of at most 4096 bytes. RES# and BUSY are optional (nil). The
 // BUSY polarity is chip-level: WaitBusy takes it as an argument.
 type DisplayConnection struct {
 	connectionBase
@@ -249,10 +285,44 @@ func (c *DisplayConnection) SendCommand(cmd byte, data []byte) error {
 	if err := c.dc.Set(true); err != nil {
 		return err
 	}
+	return c.write(data)
+}
+
+// SendCommandHoldCS is SendCommand with CS held across command and data. With
+// kernel-managed CS (Linux hardware SPI) it behaves like SendCommand.
+func (c *DisplayConnection) SendCommandHoldCS(cmd byte, data []byte) error {
+	holder, ok := c.spi.(csHolder)
+	if !ok || !c.IsEnabled() {
+		return c.SendCommand(cmd, data)
+	}
+	if err := holder.Select(); err != nil {
+		if errors.Is(err, ErrSPIExtensionUnsupported) {
+			return c.SendCommand(cmd, data)
+		}
+		return err
+	}
+	serr := c.SendCommand(cmd, data)
+	if err := holder.Deselect(); err != nil && serr == nil {
+		return err
+	}
+	return serr
+}
+
+// write sends data, split into maxDisplayTransfer chunks on hardware SPI.
+func (c *DisplayConnection) write(data []byte) error {
+	if _, soft := c.spi.(*softDisplaySPI); !soft {
+		for len(data) > maxDisplayTransfer {
+			if err := c.spi.Write(data[:maxDisplayTransfer]); err != nil {
+				return err
+			}
+			data = data[maxDisplayTransfer:]
+		}
+	}
 	return c.spi.Write(data)
 }
 
-// SendData sends data with D/C# high as one transfer. No-op when disabled.
+// SendData sends data with D/C# high (one transfer per 4096 bytes on hardware
+// SPI). No-op when disabled.
 func (c *DisplayConnection) SendData(data []byte) error {
 	if !c.IsEnabled() || len(data) == 0 {
 		return nil
@@ -260,7 +330,7 @@ func (c *DisplayConnection) SendData(data []byte) error {
 	if err := c.dc.Set(true); err != nil {
 		return err
 	}
-	return c.spi.Write(data)
+	return c.write(data)
 }
 
 // ReadData reads n bytes with D/C# high, one CS window per byte. It returns

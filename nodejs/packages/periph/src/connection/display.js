@@ -1,5 +1,8 @@
 'use strict';
 
+/** Largest single spidev message the kernel accepts by default. */
+const MAX_TRANSFER = 4096;
+
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Busy-wait for sub-millisecond pulses (setTimeout cannot do microseconds). */
@@ -33,9 +36,12 @@ const WireMode = Object.freeze({ SIMPLEX: 0, HALF_DUPLEX_HW: 1, HALF_DUPLEX_PIN:
  * knowledge: waitBusy() takes it as an argument and busyLevel() returns the raw
  * level.
  *
- * CS is hardware CS only: every sendCommand()/sendData()/readData() byte group
- * is its own SPI transfer; a command and its parameters are separate CS windows
- * and readData() uses one window per byte.
+ * By default every sendCommand()/sendData()/readData() byte group is its own SPI
+ * transfer; a command and its parameters are separate CS windows and readData()
+ * uses one window per byte. sendCommand(cmd, data, true) keeps CS# low over the
+ * command and its parameters where this class drives CS# itself (software SPI);
+ * with kernel-owned CS (hardware SPI) the request is ignored. Hardware writes are
+ * split into messages of at most 4096 bytes, the spidev limit.
  *
  * Two ways to reach the controller; give exactly one of:
  * - Hardware SPI: `busNumber` + `deviceNumber` open spi-device (kernel-owned CS),
@@ -93,6 +99,7 @@ class DisplayConnection {
         this.enPin = options.enPin ?? null;
         this.enActiveHigh = options.enActiveHigh ?? true;
         this._enabled = true;
+        this._held = false;
 
         if (hardware) {
             if (options.device !== undefined) {
@@ -195,11 +202,14 @@ class DisplayConnection {
 
     async _spiWrite(buf) {
         if (this._soft) {
-            await this._cs.set(false);
+            if (!this._held) await this._cs.set(false);
             this._soft.write(buf);
-            await this._cs.set(true);
+            if (!this._held) await this._cs.set(true);
         } else {
-            this._device.transferSync([{ sendBuffer: buf, byteLength: buf.length }]);
+            for (let i = 0; i < buf.length; i += MAX_TRANSFER) {
+                const chunk = buf.subarray(i, i + MAX_TRANSFER);
+                this._device.transferSync([{ sendBuffer: chunk, byteLength: chunk.length }]);
+            }
         }
     }
 
@@ -219,24 +229,39 @@ class DisplayConnection {
      * Send a command byte (D/C# low), then optional parameter bytes (D/C# high).
      *
      * The command byte and the parameters are separate SPI transfers (separate
-     * CS windows). No-op if disabled.
+     * CS windows) unless holdCs is set. No-op if disabled.
      * @param {number} cmd - Command byte.
      * @param {Buffer|Uint8Array|number[]} [data=[]] - Parameter bytes.
+     * @param {boolean} [holdCs=false] - Keep CS# low over command and parameters
+     *   (software SPI only; ignored when the kernel drives CS#).
      * @returns {Promise<void>}
      */
-    async sendCommand(cmd, data = []) {
+    async sendCommand(cmd, data = [], holdCs = false) {
         if (!this._enabled) return;
-        await this._dc.set(false);
-        await this._spiWrite(Buffer.from([cmd]));
         const payload = Buffer.isBuffer(data) ? data : Buffer.from(data);
-        if (payload.length > 0) {
-            await this._dc.set(true);
-            await this._spiWrite(payload);
+        const hold = holdCs && this._cs !== null;
+        if (hold) {
+            await this._cs.set(false);
+            this._held = true;
+        }
+        try {
+            await this._dc.set(false);
+            await this._spiWrite(Buffer.from([cmd]));
+            if (payload.length > 0) {
+                await this._dc.set(true);
+                await this._spiWrite(payload);
+            }
+        } finally {
+            if (hold) {
+                this._held = false;
+                await this._cs.set(true);
+            }
         }
     }
 
     /**
-     * Send data bytes (D/C# high) as one SPI transfer. No-op if disabled.
+     * Send data bytes (D/C# high) in one CS window (hardware SPI: one per 4096 bytes).
+     * No-op if disabled.
      * @param {Buffer|Uint8Array|number[]} data - Bytes to send, e.g. a pixel plane.
      * @returns {Promise<void>}
      */
