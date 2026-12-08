@@ -47,7 +47,7 @@ Panels form a grid of `panels_x` columns × `panels_y` rows, **as seen from the 
 | `chain_order` | `progressive`, `serpentine` | `progressive` | `progressive`: every row of panels is chained in the same direction, with a long cable back between rows. `serpentine`: the direction alternates from row to row |
 | `rotation` | 0, 90, 180, 270 | 0 | Rotates the whole picture clockwise, in degrees |
 
-**Mounting rule.** An *upright* panel, seen from the front, has its input on the right, so column 0 is on the left. A row chained from right to left uses upright panels; a row chained from left to right uses panels turned by 180°. Consequently, in a `serpentine` grid every second row of panels hangs upside down. This convention must be confirmed on hardware; the demo's orientation pattern shows whether it holds.
+**Mounting rule.** An *upright* panel, seen from the front, has its input on the right, so column 0 is on the left. A row chained from right to left uses upright panels; a row chained from left to right uses panels turned by 180°. Consequently, in a `serpentine` grid every second row of panels hangs upside down. The upright case is confirmed on hardware with a single 64×64 panel; chains and panels turned by 180° are not yet confirmed. The demo's orientation pattern shows whether the rule holds.
 
 Chains that run column by column are covered by mounting the grid as rows and setting `rotation`. Arbitrary per-panel placement, mixed panel sizes and parallel chains are out of scope.
 
