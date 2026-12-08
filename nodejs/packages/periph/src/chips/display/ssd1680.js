@@ -279,4 +279,332 @@ class SSD1680Minimal {
     }
 }
 
-module.exports = { SSD1680Minimal, BLACK, WHITE, RED, MODE_COLOR, MODE_BW };
+/**
+ * SSD1680 black/white/red e-paper controller — full interface.
+ *
+ * Extends SSD1680Minimal with drawing helpers, RAM-window updates, update mode,
+ * mirroring and gate scan order, gate/source/VCOM voltages, border, soft start,
+ * temperature sensor, a user waveform and a raw command.
+ */
+class SSD1680Full extends SSD1680Minimal {
+    // -- framebuffer ------------------------------------------------------
+
+    /**
+     * Colour of one framebuffer pixel.
+     * @param {number} x - Column.
+     * @param {number} y - Row.
+     * @returns {number} BLACK, WHITE or RED (BLACK when out of range).
+     */
+    getPixel(x, y) {
+        if (x < 0 || y < 0 || x >= this._width || y >= this._height) return BLACK;
+        const index = y * this._rowBytes + (x >> 3);
+        const mask = 0x80 >> (x & 7);
+        if (this._red !== null && (this._red[index] & mask)) return RED;
+        return (this._bw[index] & mask) ? WHITE : BLACK;
+    }
+
+    /**
+     * Bresenham line into the framebuffer.
+     * @param {number} x0 - Start column.
+     * @param {number} y0 - Start row.
+     * @param {number} x1 - End column.
+     * @param {number} y1 - End row.
+     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
+     */
+    drawLine(x0, y0, x1, y1, color = BLACK) {
+        const dx = Math.abs(x1 - x0);
+        const dy = -Math.abs(y1 - y0);
+        const sx = x0 < x1 ? 1 : -1;
+        const sy = y0 < y1 ? 1 : -1;
+        let err = dx + dy;
+        for (;;) {
+            this.setPixel(x0, y0, color);
+            if (x0 === x1 && y0 === y1) break;
+            const e2 = 2 * err;
+            if (e2 >= dy) { err += dy; x0 += sx; }
+            if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+    }
+
+    /**
+     * Rectangle outline or filled rectangle into the framebuffer.
+     * @param {number} x - Left column.
+     * @param {number} y - Top row.
+     * @param {number} w - Width in pixels.
+     * @param {number} h - Height in pixels.
+     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
+     * @param {boolean} [fill=false] - true fills the rectangle.
+     */
+    drawRect(x, y, w, h, color = BLACK, fill = false) {
+        if (w <= 0 || h <= 0) return;
+        if (fill) {
+            for (let j = 0; j < h; j++) {
+                for (let i = 0; i < w; i++) this.setPixel(x + i, y + j, color);
+            }
+            return;
+        }
+        this.drawLine(x, y, x + w - 1, y, color);
+        this.drawLine(x, y + h - 1, x + w - 1, y + h - 1, color);
+        this.drawLine(x, y, x, y + h - 1, color);
+        this.drawLine(x + w - 1, y, x + w - 1, y + h - 1, color);
+    }
+
+    /**
+     * Copy a 1-bit-per-pixel bitmap into the framebuffer. Row-major, MSB-first,
+     * rows padded to whole bytes. Set bits are drawn in color, clear bits leave
+     * the framebuffer unchanged.
+     * @param {number} x - Left column.
+     * @param {number} y - Top row.
+     * @param {Buffer|Uint8Array|number[]} data - Bitmap bytes.
+     * @param {number} w - Bitmap width in pixels.
+     * @param {number} h - Bitmap height in pixels.
+     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
+     */
+    blit(x, y, data, w, h, color = BLACK) {
+        if (w <= 0 || h <= 0) return;
+        const rowBytes = Math.ceil(w / 8);
+        for (let j = 0; j < h; j++) {
+            for (let i = 0; i < w; i++) {
+                if (data[j * rowBytes + (i >> 3)] & (0x80 >> (i & 7))) this.setPixel(x + i, y + j, color);
+            }
+        }
+    }
+
+    // -- updates ----------------------------------------------------------
+
+    /**
+     * Write only the RAM window covering a region, then run a full update. x and w
+     * are widened to whole 8-pixel columns and the region is clipped to the panel.
+     * Saves SPI time, not refresh time; call show() once first.
+     * @param {number} x - Left column.
+     * @param {number} y - Top row.
+     * @param {number} w - Width in pixels.
+     * @param {number} h - Height in pixels.
+     * @returns {Promise<void>}
+     * @throws {RangeError} If the region is empty or outside the panel.
+     */
+    async showRegion(x, y, w, h) {
+        if (w <= 0 || h <= 0) throw new RangeError('empty window');
+        if (x < 0) { w += x; x = 0; }
+        if (y < 0) { h += y; y = 0; }
+        if (x >= this._width || y >= this._height || w <= 0 || h <= 0) {
+            throw new RangeError('window outside the panel');
+        }
+        const bx0 = x >> 3;
+        const bx1 = Math.min(x + w - 1, this._width - 1) >> 3;
+        const y1 = Math.min(y + h - 1, this._height - 1);
+        await this._ready;
+        if (this._asleep) await this._wake();
+        await this._setWindow(bx0, bx1, y, y1);
+        await this._writeWindow(bx0, bx1, y, y1);
+        await this._setWindow(0, this._rowBytes - 1, 0, this._height - 1);
+        await this._update();
+    }
+
+    /**
+     * Run the display update again from the current RAM, without writing it.
+     * After sleep(false) the RAM content is undefined: use show().
+     * @returns {Promise<void>}
+     */
+    async refresh() {
+        await this._ready;
+        if (this._asleep) await this._wake();
+        await this._update();
+    }
+
+    /**
+     * Select the waveform kind used by subsequent updates.
+     * @param {number} mode - MODE_COLOR (default, three-colour) or MODE_BW (black/white).
+     */
+    setUpdateMode(mode) {
+        this._mode = mode === MODE_BW ? MODE_BW : MODE_COLOR;
+    }
+
+    /**
+     * Hardware reset and initialisation (exit from deep sleep). The framebuffers,
+     * update mode, flip and gate scan order are kept; other settings return to
+     * the initialisation values.
+     * @returns {Promise<void>}
+     */
+    async wake() {
+        await this._ready;
+        await this._wake();
+    }
+
+    /**
+     * Enter deep sleep.
+     * @param {boolean} [retainRam=true] - true selects mode 1 (RAM retained), false mode 2.
+     * @returns {Promise<void>}
+     */
+    async sleep(retainRam = true) {
+        await this._ready;
+        await this._deepSleep(retainRam ? 0x01 : 0x03);
+    }
+
+    /**
+     * Wait for BUSY to go low.
+     * @param {number|null} [timeoutMs] - Limit in milliseconds, null for no limit;
+     *   the constructor's busyTimeoutMs when omitted.
+     * @returns {Promise<void>}
+     * @throws {Error} If BUSY stays high longer than the limit.
+     */
+    async waitBusy(timeoutMs = this._timeout) {
+        await this._ready;
+        await this._waitReady(timeoutMs);
+    }
+
+    // -- settings ---------------------------------------------------------
+
+    /**
+     * Mirror the picture; takes effect with the next show(). The data-entry
+     * direction and RAM window change, the framebuffer does not.
+     * @param {boolean} horizontal - Mirror left/right.
+     * @param {boolean} vertical - Mirror top/bottom.
+     * @returns {Promise<void>}
+     */
+    async setFlip(horizontal, vertical) {
+        await this._ready;
+        this._flipH = !!horizontal;
+        this._flipV = !!vertical;
+        await this._writeDataEntry();
+        await this._setWindow(0, this._rowBytes - 1, 0, this._height - 1);
+        await this._setCounters(0, 0);
+    }
+
+    /**
+     * Gate scan order and direction (driver output control B[2:0]).
+     * @param {boolean} gd - First output gate line (G1 instead of G0).
+     * @param {boolean} sm - Interlaced scan order.
+     * @param {boolean} tb - Scan from the last gate line to the first.
+     * @returns {Promise<void>}
+     */
+    async setGateScan(gd, sm, tb) {
+        await this._ready;
+        this._gateScan = (gd ? 0x04 : 0) | (sm ? 0x02 : 0) | (tb ? 0x01 : 0);
+        await this._writeDriverOutput();
+    }
+
+    /**
+     * Gate driving voltage VGH.
+     * @param {number} volts - 10.0..20.0 V in 0.5 V steps (clamped).
+     * @returns {Promise<void>}
+     */
+    async setGateVoltage(volts) {
+        await this._ready;
+        await this._command(_CMD_GATE_VOLTAGE, [3 + _round((_clamp(volts, 10.0, 20.0) - 10.0) / 0.5)]);
+    }
+
+    /**
+     * Source driving voltages.
+     * @param {number} vsh1 - 2.4..17.0 V (0.1 V steps up to 8.8 V, 0.2 V from 9.0 V), >= vsh2.
+     * @param {number} vsh2 - 2.4..17.0 V, same steps.
+     * @param {number} vsl - -5.0..-17.0 V in 0.5 V steps.
+     * @returns {Promise<void>}
+     * @throws {RangeError} If vsh1 is lower than vsh2.
+     */
+    async setSourceVoltage(vsh1, vsh2, vsl) {
+        if (vsh1 < vsh2) throw new RangeError('vsh1 must not be lower than vsh2');
+        await this._ready;
+        const code = 0x0A + 2 * _round((-5.0 - _clamp(vsl, -17.0, -5.0)) / 0.5);
+        await this._command(_CMD_SOURCE_VOLTAGE, [_vshCode(vsh1), _vshCode(vsh2), code]);
+    }
+
+    /**
+     * VCOM voltage.
+     * @param {number} volts - -0.2..-3.0 V in 0.1 V steps (clamped).
+     * @returns {Promise<void>}
+     */
+    async setVcom(volts) {
+        await this._ready;
+        await this._command(_CMD_VCOM, [0x08 + 4 * _round((-0.2 - _clamp(volts, -3.0, -0.2)) / 0.1)]);
+    }
+
+    /**
+     * Border waveform control (command 0x3C).
+     * @param {number} value - Raw register byte (0x05 after initialisation).
+     * @returns {Promise<void>}
+     */
+    async setBorder(value) {
+        await this._ready;
+        await this._command(_CMD_BORDER, [value & 0xFF]);
+    }
+
+    /**
+     * Booster soft start (command 0x0C).
+     * @param {number} a - Phase 1 strength and minimum off time.
+     * @param {number} b - Phase 2 strength and minimum off time.
+     * @param {number} c - Phase 3 strength and minimum off time.
+     * @param {number} d - Phase durations.
+     * @returns {Promise<void>}
+     */
+    async setSoftStart(a, b, c, d) {
+        await this._ready;
+        await this._command(_CMD_SOFT_START, [a, b, c, d]);
+    }
+
+    /**
+     * Select the temperature sensor used for the waveform lookup.
+     * @param {boolean} internal - true for the on-chip sensor, false for an external I2C sensor.
+     * @returns {Promise<void>}
+     */
+    async setTemperatureSensor(internal) {
+        await this._ready;
+        await this._command(_CMD_TEMP_SENSOR, [internal ? 0x80 : 0x48]);
+    }
+
+    /**
+     * Write the temperature register (12 bit, 1/16 °C).
+     * @param {number} celsius - -128.0..127.9375 °C (clamped).
+     * @returns {Promise<void>}
+     */
+    async writeTemperature(celsius) {
+        await this._ready;
+        const value = (Math.floor(_clamp(celsius, -128.0, 127.9375) * 16 + 2048.5) - 2048) & 0xFFF;
+        await this._command(_CMD_WRITE_TEMP, [(value >> 4) & 0xFF, (value & 0x0F) << 4]);
+    }
+
+    /**
+     * Select the source output range (display update control 1).
+     * @param {boolean} narrow - false for S0..S175, true for S8..S167.
+     * @returns {Promise<void>}
+     */
+    async setSourceOutputMode(narrow) {
+        await this._ready;
+        await this._command(_CMD_UPDATE_CTRL1, [0x00, narrow ? 0x80 : 0x00]);
+    }
+
+    /**
+     * Load a user waveform. Subsequent updates use the display-only sequence
+     * (0xC7 / 0xCF), which keeps it; wake() returns to the OTP waveform.
+     * @param {Buffer|Uint8Array|number[]} lut - 153 bytes (waveform setting), or 159
+     *   bytes, where the last six set the end option, VGH, VSH1, VSH2, VSL and VCOM.
+     * @returns {Promise<void>}
+     * @throws {RangeError} If lut has another length.
+     */
+    async writeLut(lut) {
+        if (lut.length !== 153 && lut.length !== 159) throw new RangeError('lut must be 153 or 159 bytes');
+        const bytes = Buffer.from(lut);
+        await this._ready;
+        await this._command(_CMD_LUT, bytes.subarray(0, 153));
+        if (bytes.length === 159) {
+            await this._command(_CMD_END_OPTION, bytes.subarray(153, 154));
+            await this._command(_CMD_GATE_VOLTAGE, bytes.subarray(154, 155));
+            await this._command(_CMD_SOURCE_VOLTAGE, bytes.subarray(155, 158));
+            await this._command(_CMD_VCOM, bytes.subarray(158, 159));
+        }
+        this._userLut = true;
+    }
+
+    /**
+     * Send a raw command and parameters (escape hatch); no BUSY wait.
+     * @param {number} command - Command byte.
+     * @param {Buffer|Uint8Array|number[]} [data=[]] - Parameter bytes.
+     * @returns {Promise<void>}
+     */
+    async sendCommand(command, data = []) {
+        await this._ready;
+        await this._command(command, data);
+    }
+}
+
+module.exports = { SSD1680Minimal, SSD1680Full, BLACK, WHITE, RED, MODE_COLOR, MODE_BW };
