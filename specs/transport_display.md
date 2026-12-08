@@ -37,7 +37,22 @@ Chip-level protocol (command set, frame buffer layout, refresh sequence) belongs
 
 ### Chip select
 
-Hardware CS only. Each `send_command` / `send_data` / `read_data` is a separate SPI transfer; CS is not held across a command and its parameters. This matches the UC8276C datasheet (CS# may be released between a command and its parameters). A chip spec that requires CS to stay low across a command and its parameters must say so explicitly, and the interface will then need a combined-transfer operation.
+By default each `send_command` / `send_data` / `read_data` is a separate SPI transfer; CS is not held across a command and its parameters. This matches the UC8276C datasheet (CS# may be released between a command and its parameters).
+
+`send_command(cmd, data, hold_cs = True)` keeps one CS# window over the command byte, the D/C# change to high and every byte of `data` (needed by the SSD1680, whose write procedure keeps CS# low). Holding CS# while D/C# toggles needs CS# under the connection's control: a CS# output pin, or software SPI. Where the kernel or the SPI driver frames CS# itself, the option **degrades silently** to the default behaviour:
+
+| Language | `hold_cs` form | Holds CS# | Degrades (driver-owned CS#) |
+|----------|----------------|-----------|-----------------------------|
+| Python | `send_command(cmd, data, hold_cs=False)` | MicroPython, CircuitPython, Linux software SPI | Linux spidev hardware SPI |
+| C++ | `sendCommand(cmd, data, len, holdCs = false)`; `beginHold()` / `endHold()` span several calls | any class given a CS# `OutputPin*`, software SPI | `cs == nullptr` (Linux spidev, Zephyr `config.cs`, ESP-IDF `spics_io_num`) |
+| Node.js | `sendCommand(cmd, data, holdCs = false)` | software SPI | hardware SPI (`spi-device`) |
+| Rust | `DisplayBus::send_command_hold_cs(cmd, data)` | custom `DisplayBus` implementations that override it | `DisplayConnection` (the `SpiDevice` owns CS#) |
+| JVM | `sendCommand(cmd, data, holdCs)` | software SPI | hardware SPI (spidev) |
+| Go | `SendCommandHoldCS(cmd, data)` | software SPI, TinyGo hardware SPI with a CS pin | Linux spidev hardware CS |
+
+For a CS# window with D/C# framing on a host with driver-owned CS#, wire CS# to a GPIO and pass it as the CS# pin (C++) or use software SPI.
+
+Writes longer than 4096 bytes are split into several SPI messages on hardware SPI (the default Linux spidev limit; ESP-IDF splits at `maxTransferBytes`). A held CS# spans the pieces; with driver-owned CS# each piece is its own CS# window.
 
 ### Write sequence
 
@@ -117,7 +132,7 @@ On a platform where `HALF_DUPLEX_HW` is not supported, selecting it must fail at
 | `delay_us` | `us` | - | Block for at least `us` microseconds; for controllers that need a gap between bytes (ST7036 30 µs). Python `delay_us(us)`, C++ `delayMicros(us)`, Node.js `delayUs(us)`, Rust `delay_us(us)`, Go `DelayMicros(us)`, JVM `delayUs(us)`; where the host cannot sleep that precisely the wait is longer |
 | `wait_busy` | `busy_active_high: bool`, `timeout_ms` | `bool` | True when BUSY went inactive within the timeout; the polarity comes from the chip driver |
 | `busy_level` | — | `bool` | Raw BUSY pin level |
-| `send_command` | `cmd: byte`, `data: bytes = []` | — | D/C low for `cmd`, D/C high for `data` |
+| `send_command` | `cmd: byte`, `data: bytes = []`, `hold_cs: bool = False` | — | D/C low for `cmd`, D/C high for `data`; `hold_cs` keeps one CS# window over both (see Chip select) |
 | `send_data` | `data: bytes` | — | D/C high |
 | `read_data` | `length` | `bytes` | `HALF_DUPLEX_*` only; error in `SIMPLEX` |
 | `close` | — | — | Release SPI and GPIO lines |
@@ -149,7 +164,7 @@ Follow `transport_sipo.md` for platform structure (MicroPython / CircuitPython a
 
 ### C++
 
-The shared logic is `DisplayConnectionBase` (header-only, no heap, no exceptions, no STL); platform classes derive from it and implement `spiWrite()`, `spiRead()`, `delayUs()`, `delayMs()` and `nowMs()`. D/C#, RES# and CS# are `OutputPin*`, BUSY is an `InputPin*` (`isHigh()`); pass `nullptr` for RES#/BUSY when not wired. Chip drivers are templates over the connection class, as for `SiPoConnection`. Methods: `reset()`, `waitBusy(busyActiveHigh, timeoutMs = kWaitForever)`, `busyLevel()`, `sendCommand(cmd, data = nullptr, len = 0)`, `sendData(data, len)`, `readData(buf, len) -> bool` (false in `kSimplex`), `enable()` / `disable()` / `isEnabled()`, `valid()`.
+The shared logic is `DisplayConnectionBase` (header-only, no heap, no exceptions, no STL); platform classes derive from it and implement `spiWrite()`, `spiRead()`, `delayUs()`, `delayMs()` and `nowMs()`. D/C#, RES# and CS# are `OutputPin*`, BUSY is an `InputPin*` (`isHigh()`); pass `nullptr` for RES#/BUSY when not wired. Chip drivers are templates over the connection class, as for `SiPoConnection`. Methods: `reset()`, `waitBusy(busyActiveHigh, timeoutMs = kWaitForever)`, `busyLevel()`, `sendCommand(cmd, data = nullptr, len = 0)`, `sendData(data, len)`, `readData(buf, len) -> bool` (false in `kSimplex`), `enable()` / `disable()` / `isEnabled()`, `valid()`, `beginHold()` / `endHold()`.
 
 Errors without exceptions: an unsupported configuration makes `valid()` return `false` and every bus operation a no-op (the Python classes raise `ValueError`). The Linux class throws `std::runtime_error` when spidev cannot be opened, like `SPIConnectionLinux`.
 
@@ -174,23 +189,23 @@ D/C#, RES# and CS# are `OutputPin`s and BUSY is an `InputPin` (read with `is_hig
 | CircuitPython | `DisplayConnection(spi, cs, dc, res, busy, baudrate=4000000, wire_mode=SIMPLEX, ...)` | `spi`: `busio.SPI` / `bitbangio.SPI`, locked and configured (mode 0) around every transfer. `HALF_DUPLEX_HW` raises `ValueError` |
 | Linux | `DisplayConnection(dc, res, busy, wire_mode=SIMPLEX, bus_num=None, device_num=None, max_speed_hz=4000000, spi=None, cs=None, ...)` | exactly one of hardware (`bus_num`, `device_num`: spidev; `HALF_DUPLEX_HW` sets `threewire`, reads with `readbytes`; `HALF_DUPLEX_PIN` reads with `xfer2`) or software (`spi`: `SoftSPI`, plus `cs`) |
 
-Errors: `ValueError` for an unknown or unsupported wire mode, an SPI object that cannot read when `HALF_DUPLEX_PIN` is requested, or a Linux constructor with both/neither of hardware and software SPI; `RuntimeError` from `read_data()` in `SIMPLEX`. `DisplayConnectionMock` (`display_mock.py`) implements the public interface and records every call as an ordered `events` list for chip-driver unit tests.
+Errors: `ValueError` for an unknown or unsupported wire mode, an SPI object that cannot read when `HALF_DUPLEX_PIN` is requested, or a Linux constructor with both/neither of hardware and software SPI; `RuntimeError` from `read_data()` in `SIMPLEX`. `DisplayConnectionMock` (`display_mock.py`) implements the public interface and records every call as an ordered `events` list for chip-driver unit tests; `holds` lists the `hold_cs` flag of each command.
 
 ### Node.js
 
-`DisplayConnection` (`display.js`) takes an options object. D/C#, RES# and CS# are `OutputPin`s (`async set(high)`), BUSY is an `InputPin` read synchronously with `isHigh()`. Exactly one SPI source: hardware (`busNumber` + `deviceNumber` open `spi-device`, mode 0, `maxSpeedHz` default 4 MHz; `device` accepts an already-opened spi-device object) or software (`spi`: a `SoftSPI` from `softspi.js`, plus `cs`). Methods: async `reset()`, `waitBusy(busyActiveHigh, timeoutMs = null)`, `sendCommand(cmd, data = [])`, `sendData(data)`, `readData(length)`, `enable()` / `disable()`; sync `busyLevel()`, `isEnabled()`, `close()`. `ready()` resolves once the constructor has driven the idle levels. `WireMode` = `{SIMPLEX, HALF_DUPLEX_HW, HALF_DUPLEX_PIN}`; `HALF_DUPLEX_HW` throws (spi-device has no 3-wire option), `HALF_DUPLEX_PIN` needs the software SPI with a MISO `InputPin`, or a hardware device that reports MISO. `display_mock.js` records calls in `events`.
+`DisplayConnection` (`display.js`) takes an options object. D/C#, RES# and CS# are `OutputPin`s (`async set(high)`), BUSY is an `InputPin` read synchronously with `isHigh()`. Exactly one SPI source: hardware (`busNumber` + `deviceNumber` open `spi-device`, mode 0, `maxSpeedHz` default 4 MHz; `device` accepts an already-opened spi-device object) or software (`spi`: a `SoftSPI` from `softspi.js`, plus `cs`). Methods: async `reset()`, `waitBusy(busyActiveHigh, timeoutMs = null)`, `sendCommand(cmd, data = [])`, `sendData(data)`, `readData(length)`, `enable()` / `disable()`; sync `busyLevel()`, `isEnabled()`, `close()`. `ready()` resolves once the constructor has driven the idle levels. `WireMode` = `{SIMPLEX, HALF_DUPLEX_HW, HALF_DUPLEX_PIN}`; `HALF_DUPLEX_HW` throws (spi-device has no 3-wire option), `HALF_DUPLEX_PIN` needs the software SPI with a MISO `InputPin`, or a hardware device that reports MISO. `display_mock.js` records calls in `events` (a command sent with `holdCs` carries `holdCs: true`).
 
 ### Rust
 
-`DisplayConnection<SPI, DC, RES, BUSY, DELAY>` (`rust/periph/src/connection/display.rs`) is generic over `embedded_hal::spi::SpiDevice` (CS-framed transfers, one window per call), `OutputPin` (D/C#, RES#), `InputPin` (BUSY) and `DelayNs`. Use `NoPin` for an unwired RES#/BUSY. `WireMode::HalfDuplexHw` is whatever the caller's `SpiDevice` provides (a 3-wire-capable HAL); `HalfDuplexPin` reads with one `SpiDevice::read` per byte. Errors are `DisplayError<SE, DE, RE, BE>` (`Spi`, `Dc`, `Res`, `Busy`, `ReadUnavailable`).
+`DisplayConnection<SPI, DC, RES, BUSY, DELAY>` (`rust/periph/src/connection/display.rs`) is generic over `embedded_hal::spi::SpiDevice` (CS-framed transfers, one window per call), `OutputPin` (D/C#, RES#), `InputPin` (BUSY) and `DelayNs`. Use `NoPin` for an unwired RES#/BUSY. `WireMode::HalfDuplexHw` is whatever the caller's `SpiDevice` provides (a 3-wire-capable HAL); `HalfDuplexPin` reads with one `SpiDevice::read` per byte. `DisplayBus::send_command_hold_cs` defaults to `send_command`. Errors are `DisplayError<SE, DE, RE, BE>` (`Spi`, `Dc`, `Res`, `Busy`, `ReadUnavailable`).
 
 ### JVM
 
-`DisplayConn` (interface; chip drivers depend on it) is implemented by `DisplayConnection` and `MockDisplayConnection` in `periph-connection`. Factories: `DisplayConnection.hardware(busNumber, deviceNumber, maxSpeedHz, dc, res, busy, wireMode)` (spidev via `SPIConnection`, mode 0) and `DisplayConnection.software(sck, mosi, miso, cs, dc, res, busy, wireMode)` over `SoftSpi`. D/C#, RES#, CS# are `OutputPin`, BUSY is an `InputPin` read with `isHigh() throws IOException`. `waitBusy(busyActiveHigh, timeoutMs)` treats `timeoutMs <= 0` as no timeout. `WireMode.HALF_DUPLEX_HW` throws `UnsupportedOperationException`; `readData` throws it in `SIMPLEX`. Kotlin and Groovy drivers use the same Java classes.
+`DisplayConn` (interface; chip drivers depend on it) is implemented by `DisplayConnection` and `MockDisplayConnection` in `periph-connection`. Factories: `DisplayConnection.hardware(busNumber, deviceNumber, maxSpeedHz, dc, res, busy, wireMode)` (spidev via `SPIConnection`, mode 0) and `DisplayConnection.software(sck, mosi, miso, cs, dc, res, busy, wireMode)` over `SoftSpi`. D/C#, RES#, CS# are `OutputPin`, BUSY is an `InputPin` read with `isHigh() throws IOException`. `waitBusy(busyActiveHigh, timeoutMs)` treats `timeoutMs <= 0` as no timeout. `WireMode.HALF_DUPLEX_HW` throws `UnsupportedOperationException`; `readData` throws it in `SIMPLEX`. The mock reports the hold flag with `commandHeld(index)`. Kotlin and Groovy drivers use the same Java classes.
 
 ### Go
 
-`DisplayConn` (interface) is implemented by `*DisplayConnection` and `*DisplayConnectionMock`. `NewDisplayConnectionHardwareSPI` is in `display_linux.go` (`busNum, deviceNum, maxSpeedHz, dc, res, busy, mode`; spidev through `SPIConnection`) and `display_tinygo.go` (`*machine.SPI, cs machine.Pin, dc, res, busy, mode`); `NewDisplayConnectionSoftSPI(sck, mosi, miso, cs, dc, res, busy, mode)` in `display.go` works on both targets over `OutputPin`/`InputPin`. Pass `nil` for an unwired RES#/BUSY. `WaitBusy(busyActiveHigh, timeout time.Duration) (bool, error)` treats `timeout <= 0` as no timeout. `WireModeHalfDuplexHW` returns `ErrHalfDuplexHWUnsupported`; `ReadData` returns `ErrReadUnavailable` in simplex.
+`DisplayConn` (interface) is implemented by `*DisplayConnection` and `*DisplayConnectionMock`. `NewDisplayConnectionHardwareSPI` is in `display_linux.go` (`busNum, deviceNum, maxSpeedHz, dc, res, busy, mode`; spidev through `SPIConnection`) and `display_tinygo.go` (`*machine.SPI, cs machine.Pin, dc, res, busy, mode`); `NewDisplayConnectionSoftSPI(sck, mosi, miso, cs, dc, res, busy, mode)` in `display.go` works on both targets over `OutputPin`/`InputPin`. Pass `nil` for an unwired RES#/BUSY. `WaitBusy(busyActiveHigh, timeout time.Duration) (bool, error)` treats `timeout <= 0` as no timeout. `WireModeHalfDuplexHW` returns `ErrHalfDuplexHWUnsupported`; `ReadData` returns `ErrReadUnavailable` in simplex. The mock sets `DisplayEvent.HoldCS` for `SendCommandHoldCS`.
 
 ## Sigrok Decoder
 
