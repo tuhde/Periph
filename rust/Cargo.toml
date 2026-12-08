@@ -327,6 +327,7 @@ members = [
     "examples/linux/display/uc8276c/minimal",
     "examples/linux/display/uc8276c/complete",
     "examples/linux/display/uc8276c/demo",
+    "examples/linux/display/ssd1680/minimal",
     "examples/linux/display/pcf2116/minimal",
     "examples/linux/display/pcf2116/complete",
     "examples/linux/display/pcf2116/demo",
