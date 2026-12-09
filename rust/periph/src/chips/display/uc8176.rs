@@ -108,7 +108,7 @@ fn code(value: f32, base: f32, step: f32, max_code: u8) -> u8 {
 /// See the [module documentation](self) for the update sequence and buffer
 /// ownership. `B` is the display connection ([`DisplayBus`]).
 pub struct Uc8176Minimal<'a, B: DisplayBus> {
-    bus: B,
+    pub(crate) bus: B,
     bw: &'a mut [u8],
     red: Option<&'a mut [u8]>,
     width: u16,
@@ -355,7 +355,7 @@ impl<'a, B: DisplayBus> Uc8176Minimal<'a, B> {
 /// partial-window updates, pixel mode / scan direction, power
 /// and VCOM settings, frame rate, user LUTs and the read commands.
 pub struct Uc8176Full<'a, B: DisplayBus> {
-    inner: Uc8176Minimal<'a, B>,
+    pub(crate) inner: Uc8176Minimal<'a, B>,
 }
 
 impl<'a, B: DisplayBus> core::ops::Deref for Uc8176Full<'a, B> {
