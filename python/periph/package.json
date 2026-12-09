@@ -177,6 +177,10 @@
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],
     [
+      "periph/chips/display/il0376f.py",
+      "github:tuhde/Periph/python/periph/chips/display/il0376f.py"
+    ],
+    [
       "periph/chips/display/il0398.py",
       "github:tuhde/Periph/python/periph/chips/display/il0398.py"
     ],
