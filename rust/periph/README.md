@@ -236,6 +236,7 @@ Each chip exposes two structs:
 | TSL2591 | Light sensor | Very-high-sensitivity light-to-digital converter (ams OSRAM). |
 | UC1611S | Display driver | 160 COM x 256 SEG graphic LCD controller-driver (UltraChip), as used on the EA DOGXL240-7. |
 | UC8159 | Display driver | Seven-colour e-paper controller (600 x 448 panels such as the |
+| UC8176 | Display driver | Black/white e-paper controller (up to 400 x 300; no |
 | UC8179 | Display driver | Black/white/red e-paper controller (up to 800 x 600; candidate |
 | UC8276C | Display driver | Black/white/red e-paper controller (400 x 300 panels such as the |
 | VCNL4040 | Light sensor | Proximity sensor with ambient light sensor (Vishay Semiconductors). |
