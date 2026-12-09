@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0398, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (20):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C.
+**Supported chips (21):** BU9796, IL0373, IL0398, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -24,6 +24,8 @@ npm install node-red-contrib-periph-display
 | `bu9796` | output | Drives a segment LCD through a ROHM BU9796 (BU97960MUV) low duty segment driver: up to 15 segment columns × 8 commons (120 segments) in 1/8 duty. On deploy the start sequence runs (software reset, 80 Hz, all RAM cleared, display on), then the configured duty and contrast are applied. |
 | `il0373-device` | config | SPI bus and device index for an IL0373 |
 | `il0373` | input | Draws on an IL0373 black/white e-paper panel (104 x 212, e.g. Waveshare 2.13inch e-Paper (D)) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node until the controller is ready again. |
+| `il0398-device` | config | SPI bus and device index for an IL0398 |
+| `il0398` | input | Draws on an IL0398 black/white e-paper panel (up to 400 x 300, black/white/red in KWR mode) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node for tens of seconds. |
 | `pcf2116-device` | config | I²C bus and address for a PCF2116 |
 | `pcf2116` | output | Writes text on a PCF2116 / PCF2114 character LCD controller/driver (1 x 24, 2 x 12, 2 x 24 or 4 x 12 characters) over I²C. The driver is write-only: it waits the instruction times instead of reading the busy flag. |
 | `pcf8566-device` | config | I²C bus and address for a PCF8566 |
