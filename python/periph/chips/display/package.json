@@ -17,6 +17,10 @@
       "github:tuhde/Periph/python/periph/chips/display/il0398.py"
     ],
     [
+      "periph/chips/display/il3820.py",
+      "github:tuhde/Periph/python/periph/chips/display/il3820.py"
+    ],
+    [
       "periph/chips/display/mono_oled.py",
       "github:tuhde/Periph/python/periph/chips/display/mono_oled.py"
     ],
