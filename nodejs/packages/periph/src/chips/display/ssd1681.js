@@ -77,12 +77,21 @@ function _vshCode(volts) {
  * @throws {RangeError} If width or height is out of range.
  */
 class SSD1681Minimal {
-    constructor(connection, { width = MAX_WIDTH, height = MAX_HEIGHT, busyTimeoutMs = 30000 } = {}) {
-        if (!Number.isInteger(width) || width < 8 || width > MAX_WIDTH || width % 8 !== 0) {
-            throw new RangeError(`width must be a multiple of 8 in 8..${MAX_WIDTH}`);
+    static get NAME() { return 'SSD1681'; }
+
+    static get MAX_WIDTH() { return MAX_WIDTH; }
+
+    static get MAX_HEIGHT() { return MAX_HEIGHT; }
+
+    constructor(connection, options = {}) {
+        const maxWidth = this.constructor.MAX_WIDTH;
+        const maxHeight = this.constructor.MAX_HEIGHT;
+        const { width = maxWidth, height = maxHeight, busyTimeoutMs = 30000 } = options;
+        if (!Number.isInteger(width) || width < 8 || width > maxWidth || width % 8 !== 0) {
+            throw new RangeError(`width must be a multiple of 8 in 8..${maxWidth}`);
         }
-        if (!Number.isInteger(height) || height < 1 || height > MAX_HEIGHT) {
-            throw new RangeError(`height must be in 1..${MAX_HEIGHT}`);
+        if (!Number.isInteger(height) || height < 1 || height > maxHeight) {
+            throw new RangeError(`height must be in 1..${maxHeight}`);
         }
         this._conn = connection;
         this._width = width;
@@ -145,7 +154,7 @@ class SSD1681Minimal {
 
     async _waitReady(timeoutMs = this._timeout) {
         if (!(await this._conn.waitBusy(true, timeoutMs))) {
-            throw new Error(`SSD1681: BUSY did not go low within ${timeoutMs} ms`);
+            throw new Error(`${this.constructor.NAME}: BUSY did not go low within ${timeoutMs} ms`);
         }
     }
 
