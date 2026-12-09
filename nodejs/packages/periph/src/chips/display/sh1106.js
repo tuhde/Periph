@@ -1,5 +1,7 @@
 'use strict';
 
+const { MonoFramebuffer, I2cOledBus, SpiOledBus } = require('./mono_oled');
+
 const WIDTH = 132;
 const HEIGHT = 64;
 const I2C_CHUNK = 32;       // largest write in bytes including the control byte
@@ -26,55 +28,6 @@ const _CMD_VCOM = 0xDB;
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** I²C transport: every transaction starts with a control byte (0x00 = commands, 0x40 = RAM data). */
-class I2CBus {
-    constructor(connection) {
-        this._conn = connection;
-        this.canRead = true;
-    }
-
-    writeCommands(bytes) { return this._conn.write(Buffer.concat([Buffer.from([0x00]), Buffer.from(bytes)])); }
-
-    async writeData(data) {
-        const step = I2C_CHUNK - 1;
-        for (let i = 0; i < data.length; i += step) {
-            await this._conn.write(Buffer.concat([Buffer.from([0x40]), data.subarray(i, i + step)]));
-        }
-    }
-
-    async readStatus() {
-        await this._conn.write(Buffer.from([0x00]));
-        return Buffer.from(await this._conn.read(1))[0];
-    }
-
-    async readRam(n) {
-        await this._conn.write(Buffer.from([0x40]));
-        return Buffer.from(await this._conn.read(n + 1)).subarray(1);
-    }
-
-    async hardwareReset() {}
-}
-
-/** 4-wire SPI transport on a display connection: D/C low for every command byte, high for RAM data. */
-class SpiBus {
-    constructor(connection) {
-        this._conn = connection;
-        this.canRead = false;
-    }
-
-    async writeCommands(bytes) {
-        for (const b of bytes) await this._conn.sendCommand(b);
-    }
-
-    async writeData(data) {
-        for (let i = 0; i < data.length; i += SPI_CHUNK) {
-            await this._conn.sendData(data.subarray(i, i + SPI_CHUNK));
-        }
-    }
-
-    hardwareReset() { return this._conn.reset(); }
-}
-
 /**
  * SH1106 132 x 64 OLED controller-driver — minimal interface (I²C).
  *
@@ -100,13 +53,13 @@ class SH1106Minimal {
         if (!(width >= 1 && width <= WIDTH)) throw new RangeError('width must be 1..132');
         if (!(height >= 8 && height <= HEIGHT && height % 8 === 0)) throw new RangeError('height must be a multiple of 8, 8..64');
         if (!(columnOffset >= 0 && columnOffset + width <= WIDTH)) throw new RangeError('columnOffset + width must be at most 132');
-        this._bus = bus || new I2CBus(connection);
+        this._bus = bus || new I2cOledBus(connection);
         this.width = width;
         this.height = height;
         this._offset = columnOffset;
         this._dcdc = internalDcdc;
         this._pages = height / 8;
-        this._fb = Buffer.alloc(width * this._pages);
+        this._canvas = new MonoFramebuffer(width, height);
         this._adc = 0;
         this._scan = 0;
         this._ready = this._initSequence();
@@ -168,15 +121,14 @@ class SH1106Minimal {
     }
 
     _showPage(page) {
-        const start = page * this.width;
-        return this._writePage(page, this._fb.subarray(start, start + this.width));
+        return this._writePage(page, this._canvas.page(page));
     }
 
     // ---- public API ------------------------------------------------------------------------
 
     /** Zero the framebuffer. Call `show()` to update the panel. */
     clear() {
-        this._fb.fill(0);
+        this._canvas.clear();
     }
 
     /**
@@ -186,10 +138,7 @@ class SH1106Minimal {
      * @param {boolean} [on=true] - True to set the pixel, false to clear it.
      */
     setPixel(x, y, on = true) {
-        if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
-        const i = (y >> 3) * this.width + x;
-        if (on) this._fb[i] |= 1 << (y & 7);
-        else this._fb[i] &= ~(1 << (y & 7)) & 0xFF;
+        this._canvas.setPixel(x, y, on);
     }
 
     /**
@@ -227,13 +176,12 @@ class SH1106Full extends SH1106Minimal {
      * @returns {boolean} True if the pixel is set.
      */
     getPixel(x, y) {
-        if (x < 0 || y < 0 || x >= this.width || y >= this.height) return false;
-        return (this._fb[(y >> 3) * this.width + x] & (1 << (y & 7))) !== 0;
+        return this._canvas.getPixel(x, y);
     }
 
     /** Set (or clear) the whole framebuffer. @param {boolean} [on=true] */
     fill(on = true) {
-        this._fb.fill(on ? 0xFF : 0);
+        this._canvas.fill(on);
     }
 
     /**
@@ -245,18 +193,7 @@ class SH1106Full extends SH1106Minimal {
      * @param {boolean} [on=true] - True to set pixels, false to clear them.
      */
     drawLine(x0, y0, x1, y1, on = true) {
-        const dx = Math.abs(x1 - x0);
-        const dy = -Math.abs(y1 - y0);
-        const sx = x0 < x1 ? 1 : -1;
-        const sy = y0 < y1 ? 1 : -1;
-        let err = dx + dy;
-        for (;;) {
-            this.setPixel(x0, y0, on);
-            if (x0 === x1 && y0 === y1) break;
-            const e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        this._canvas.drawLine(x0, y0, x1, y1, on);
     }
 
     /**
@@ -269,15 +206,7 @@ class SH1106Full extends SH1106Minimal {
      * @param {boolean} [fill=false] - True for a filled rectangle.
      */
     drawRect(x, y, w, h, on = true, fill = false) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) this.setPixel(xx, yy, on);
-            return;
-        }
-        this.drawLine(x, y, x + w - 1, y, on);
-        this.drawLine(x, y + h - 1, x + w - 1, y + h - 1, on);
-        this.drawLine(x, y, x, y + h - 1, on);
-        this.drawLine(x + w - 1, y, x + w - 1, y + h - 1, on);
+        this._canvas.drawRect(x, y, w, h, on, fill);
     }
 
     /**
@@ -290,16 +219,7 @@ class SH1106Full extends SH1106Minimal {
      * @param {number} [heightPages=1] - Number of 8-pixel-high rows of the bitmap.
      */
     blit(x, y, columns, heightPages = 1) {
-        if (y % 8 !== 0) throw new RangeError('y must be a multiple of 8');
-        const n = Math.floor(columns.length / heightPages);
-        for (let p = 0; p < heightPages; p++) {
-            const page = y / 8 + p;
-            if (page < 0 || page >= this._pages) continue;
-            for (let c = 0; c < n; c++) {
-                const xx = x + c;
-                if (xx >= 0 && xx < this.width) this._fb[page * this.width + xx] = columns[p * n + c];
-            }
-        }
+        this._canvas.blit(x, y, columns, heightPages);
     }
 
     /**
@@ -474,7 +394,7 @@ class SH1106Full extends SH1106Minimal {
  */
 class SH1106SpiMinimal extends SH1106Minimal {
     constructor(connection, width = 128, height = 64, columnOffset = 2, internalDcdc = true) {
-        super(null, width, height, columnOffset, internalDcdc, new SpiBus(connection));
+        super(null, width, height, columnOffset, internalDcdc, new SpiOledBus(connection, SPI_CHUNK));
     }
 }
 
@@ -489,7 +409,7 @@ class SH1106SpiMinimal extends SH1106Minimal {
  */
 class SH1106SpiFull extends SH1106Full {
     constructor(connection, width = 128, height = 64, columnOffset = 2, internalDcdc = true) {
-        super(null, width, height, columnOffset, internalDcdc, new SpiBus(connection));
+        super(null, width, height, columnOffset, internalDcdc, new SpiOledBus(connection, SPI_CHUNK));
     }
 }
 

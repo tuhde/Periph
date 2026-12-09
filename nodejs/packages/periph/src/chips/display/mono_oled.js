@@ -160,9 +160,13 @@ class I2cOledBus {
 
 /** 4-wire SPI transport on a display connection: D/C low for every command byte, high for RAM data. */
 class SpiOledBus {
-    /** @param {object} connection - DisplayConnection. */
-    constructor(connection) {
+    /**
+     * @param {object} connection - DisplayConnection.
+     * @param {number} [chunk=SPI_CHUNK] - Largest data write in bytes.
+     */
+    constructor(connection, chunk = SPI_CHUNK) {
         this._conn = connection;
+        this._chunk = chunk;
         this.canRead = false;
     }
 
@@ -171,8 +175,8 @@ class SpiOledBus {
     }
 
     async writeData(data) {
-        for (let i = 0; i < data.length; i += SPI_CHUNK) {
-            await this._conn.sendData(data.subarray(i, i + SPI_CHUNK));
+        for (let i = 0; i < data.length; i += this._chunk) {
+            await this._conn.sendData(data.subarray(i, i + this._chunk));
         }
     }
 
