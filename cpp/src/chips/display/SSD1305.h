@@ -2,44 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "../../connection/Connection.h"
-
-/** @brief Transport hooks of the SSD1305 drivers.
- *
- *  Implemented by SSD1305I2CBus (control-byte framing on one I²C connection) and SSD1305SpiBus
- *  (a display connection; D/C low for commands, high for RAM data).
- */
-class SSD1305Bus {
-public:
-    virtual ~SSD1305Bus() = default;
-    /** @brief Send bytes as one command stream. */
-    virtual void write_commands(const uint8_t* bytes, size_t len) = 0;
-    /** @brief Send RAM data bytes (nullptr = zeros) in chunks. */
-    virtual void write_data(const uint8_t* bytes, size_t len) = 0;
-    /** @brief True if the transport can read back (I²C); SPI is write-only. */
-    virtual bool can_read() const = 0;
-    /** @brief Read the status byte. @return False when the transport cannot read. */
-    virtual bool read_status(uint8_t& status) { (void)status; return false; }
-    /** @brief Read @p n RAM bytes after the dummy byte. @return False when the transport cannot read. */
-    virtual bool read_ram(uint8_t* buf, size_t n) { (void)buf; (void)n; return false; }
-    /** @brief Pulse the hardware reset line, if any (no-op for I²C). */
-    virtual void hardware_reset() {}
-};
-
-/** @brief I²C transport: every transaction starts with a control byte (0x00 = commands, 0x40 = RAM data). */
-class SSD1305I2CBus : public SSD1305Bus {
-public:
-    /** @brief Largest write in bytes including the control byte (the 32-byte limit of some I²C layers). */
-    static constexpr size_t CHUNK = 32;
-    explicit SSD1305I2CBus(Connection* connection = nullptr) : _conn(connection) {}
-    void write_commands(const uint8_t* bytes, size_t len) override;
-    void write_data(const uint8_t* bytes, size_t len) override;
-    bool can_read() const override { return true; }
-    bool read_status(uint8_t& status) override;
-    bool read_ram(uint8_t* buf, size_t n) override;
-private:
-    Connection* _conn;
-    uint8_t     _buf[CHUNK];
-};
+#include "MonoOledBase.h"
 
 /** @brief SSD1305 132 x 64 OLED controller-driver — minimal interface (I²C).
  *
@@ -66,7 +29,7 @@ public:
     static constexpr uint16_t WIDTH  = 132;
     static constexpr uint16_t HEIGHT = 64;
     /** @brief Largest write in bytes including the control byte. */
-    static constexpr size_t I2C_CHUNK = SSD1305I2CBus::CHUNK;
+    static constexpr size_t I2C_CHUNK = MonoOledI2CBus::CHUNK;
 
     static constexpr uint8_t CMD_COL_LO     = 0x00;   // | A[3:0]
     static constexpr uint8_t CMD_COL_HI     = 0x10;   // | A[7:4]
@@ -126,10 +89,10 @@ public:
     void show();
 
 protected:
-    SSD1305Minimal(SSD1305Bus* bus, Connection* connection, uint16_t width, uint16_t height,
+    SSD1305Minimal(MonoOledBus* bus, Connection* connection, uint16_t width, uint16_t height,
                   uint8_t column_offset);
     /** @brief Constructor for the SPI classes: the transport is already built. */
-    SSD1305Minimal(SSD1305Bus& bus, uint16_t width, uint16_t height, uint8_t column_offset)
+    SSD1305Minimal(MonoOledBus& bus, uint16_t width, uint16_t height, uint8_t column_offset)
         : SSD1305Minimal(&bus, nullptr, width, height, column_offset) {}
 
     void _sleep_ms(uint32_t ms);
@@ -141,8 +104,8 @@ protected:
     void _show_all();
     void _set_ranges(uint8_t page_first, uint8_t page_last);
 
-    SSD1305I2CBus _i2c;
-    SSD1305Bus&   _bus;
+    MonoOledI2CBus _i2c;
+    MonoOledBus&   _bus;
     bool         _valid;
     uint16_t     _width;
     uint16_t     _height;
@@ -152,6 +115,7 @@ protected:
     uint8_t      _adc;
     uint8_t      _scan;
     uint8_t      _fb[WIDTH * (HEIGHT / 8)];
+    MonoFramebuffer _canvas;
 
 private:
     void _init_sequence();
@@ -261,38 +225,8 @@ public:
     void send_command(const uint8_t* bytes, size_t len);
 
 protected:
-    SSD1305Full(SSD1305Bus& bus, uint16_t width, uint16_t height, uint8_t column_offset)
+    SSD1305Full(MonoOledBus& bus, uint16_t width, uint16_t height, uint8_t column_offset)
         : SSD1305Minimal(bus, width, height, column_offset) {}
-};
-
-/** @brief SPI transport on a display connection (4-wire): D/C low for commands, high for RAM data.
- *
- *  Every command byte (including arguments) is sent with D/C low; RAM data goes out in chunks of
- *  SPI_CHUNK bytes with D/C high. SPI is write-only: nothing is read back or detected.
- *
- *  @tparam CONN Display connection class (CS, D/C, RES optional; no BUSY).
- */
-template <typename CONN>
-class SSD1305SpiBus : public SSD1305Bus {
-public:
-    static constexpr size_t SPI_CHUNK = 132;
-    explicit SSD1305SpiBus(CONN& connection) : _conn(connection) {}
-    void write_commands(const uint8_t* bytes, size_t len) override {
-        for (size_t i = 0; i < len; i++) _conn.sendCommand(bytes[i]);
-    }
-    void write_data(const uint8_t* bytes, size_t len) override {
-        static const uint8_t ZEROS[SPI_CHUNK] = {0};
-        while (len > 0) {
-            size_t n = len > SPI_CHUNK ? SPI_CHUNK : len;
-            _conn.sendData(bytes ? bytes : ZEROS, n);
-            if (bytes) bytes += n;
-            len -= n;
-        }
-    }
-    bool can_read() const override { return false; }
-    void hardware_reset() override { _conn.reset(); }
-private:
-    CONN& _conn;
 };
 
 namespace ssd1305_detail {
@@ -300,7 +234,7 @@ namespace ssd1305_detail {
 template <typename CONN>
 struct SpiBusHolder {
     explicit SpiBusHolder(CONN& connection) : spi_bus(connection) {}
-    SSD1305SpiBus<CONN> spi_bus;
+    MonoOledSpiBus<CONN, SSD1305Minimal::WIDTH> spi_bus;
 };
 }  // namespace ssd1305_detail
 

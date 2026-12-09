@@ -24,55 +24,13 @@ constexpr uint16_t SH1106Minimal::WIDTH;
 constexpr uint16_t SH1106Minimal::HEIGHT;
 constexpr size_t   SH1106Minimal::I2C_CHUNK;
 
-constexpr size_t   SH1106I2CBus::CHUNK;
-
-void SH1106I2CBus::write_commands(const uint8_t* bytes, size_t len) {
-    while (len > 0) {
-        size_t n = len > CHUNK - 1 ? CHUNK - 1 : len;
-        _buf[0] = 0x00;
-        for (size_t i = 0; i < n; i++) _buf[1 + i] = bytes[i];
-        _conn->write(_buf, n + 1);
-        bytes += n;
-        len -= n;
-    }
-}
-
-/** `bytes == nullptr` writes zeros. Every chunk repeats the 0x40 control byte; the column pointer keeps advancing. */
-void SH1106I2CBus::write_data(const uint8_t* bytes, size_t len) {
-    while (len > 0) {
-        size_t n = len > CHUNK - 1 ? CHUNK - 1 : len;
-        _buf[0] = 0x40;
-        for (size_t i = 0; i < n; i++) _buf[1 + i] = bytes ? bytes[i] : 0;
-        _conn->write(_buf, n + 1);
-        if (bytes) bytes += n;
-        len -= n;
-    }
-}
-
-bool SH1106I2CBus::read_status(uint8_t& status) {
-    const uint8_t control = 0x00;
-    _conn->write(&control, 1);
-    if (!_conn->ok()) return false;
-    _conn->read(&status, 1);
-    return _conn->ok();
-}
-
-bool SH1106I2CBus::read_ram(uint8_t* buf, size_t n) {
-    if (n > CHUNK - 1) n = CHUNK - 1;
-    const uint8_t control = 0x40;
-    _conn->write(&control, 1);
-    if (!_conn->ok()) return false;
-    _conn->read(_buf, n + 1);
-    if (!_conn->ok()) return false;
-    for (size_t i = 0; i < n; i++) buf[i] = _buf[i + 1];
-    return true;
-}
-
-SH1106Minimal::SH1106Minimal(SH1106Bus* bus, Connection* connection, uint16_t width, uint16_t height,
+SH1106Minimal::SH1106Minimal(MonoOledBus* bus, Connection* connection, uint16_t width, uint16_t height,
                              uint8_t column_offset, bool internal_dcdc)
-    : _i2c(connection), _bus(bus ? *bus : static_cast<SH1106Bus&>(_i2c)), _valid(true), _width(width),
+    : _i2c(connection), _bus(bus ? *bus : static_cast<MonoOledBus&>(_i2c)), _valid(true), _width(width),
       _height(height), _pages(static_cast<uint8_t>(height / 8)), _offset(column_offset), _dcdc(internal_dcdc),
-      _adc(0), _scan(0), _fb{} {
+      _adc(0), _scan(0), _fb{},
+      _canvas(_fb, width < 1 || width > WIDTH ? WIDTH : width,
+              height < 8 || height > HEIGHT ? HEIGHT : static_cast<uint16_t>(height - height % 8)) {
     if (width < 1 || width > WIDTH || height < 8 || height > HEIGHT || (height % 8) != 0 ||
         static_cast<uint16_t>(column_offset) + width > WIDTH) {
         _valid = false;
@@ -140,18 +98,15 @@ void SH1106Minimal::_init_sequence() {
 
 void SH1106Minimal::_show_page(uint8_t page) {
     _address(page, _offset);
-    _bus.write_data(&_fb[static_cast<size_t>(page) * _width], _width);
+    _bus.write_data(_canvas.page(page), _width);
 }
 
 void SH1106Minimal::clear() {
-    for (size_t i = 0; i < sizeof(_fb); i++) _fb[i] = 0;
+    _canvas.clear();
 }
 
 void SH1106Minimal::set_pixel(int16_t x, int16_t y, bool on) {
-    if (!_valid || x < 0 || y < 0 || x >= _width || y >= _height) return;
-    size_t i = static_cast<size_t>(y >> 3) * _width + x;
-    if (on) _fb[i] |= static_cast<uint8_t>(1 << (y & 7));
-    else    _fb[i] &= static_cast<uint8_t>(~(1 << (y & 7)));
+    if (_valid) _canvas.set_pixel(x, y, on);
 }
 
 void SH1106Minimal::show() {
@@ -162,54 +117,23 @@ void SH1106Minimal::show() {
 // ---- SH1106Full -----------------------------------------------------------------------
 
 bool SH1106Full::get_pixel(int16_t x, int16_t y) const {
-    if (x < 0 || y < 0 || x >= _width || y >= _height) return false;
-    return (_fb[static_cast<size_t>(y >> 3) * _width + x] >> (y & 7)) & 1;
+    return _canvas.get_pixel(x, y);
 }
 
 void SH1106Full::fill(bool on) {
-    for (size_t i = 0; i < sizeof(_fb); i++) _fb[i] = on ? 0xFF : 0x00;
+    _canvas.fill(on);
 }
 
 void SH1106Full::draw_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, bool on) {
-    int16_t dx = x1 > x0 ? x1 - x0 : x0 - x1;
-    int16_t dy = y1 > y0 ? y0 - y1 : y1 - y0;     // -abs(y1 - y0)
-    int16_t sx = x0 < x1 ? 1 : -1;
-    int16_t sy = y0 < y1 ? 1 : -1;
-    int16_t err = dx + dy;
-    for (;;) {
-        set_pixel(x0, y0, on);
-        if (x0 == x1 && y0 == y1) break;
-        int16_t e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
-    }
+    _canvas.draw_line(x0, y0, x1, y1, on);
 }
 
 void SH1106Full::draw_rect(int16_t x, int16_t y, int16_t w, int16_t h, bool on, bool fill) {
-    if (w <= 0 || h <= 0) return;
-    if (fill) {
-        for (int16_t yy = y; yy < y + h; yy++)
-            for (int16_t xx = x; xx < x + w; xx++) set_pixel(xx, yy, on);
-        return;
-    }
-    draw_line(x, y, x + w - 1, y, on);
-    draw_line(x, y + h - 1, x + w - 1, y + h - 1, on);
-    draw_line(x, y, x, y + h - 1, on);
-    draw_line(x + w - 1, y, x + w - 1, y + h - 1, on);
+    _canvas.draw_rect(x, y, w, h, on, fill);
 }
 
 bool SH1106Full::blit(int16_t x, int16_t y, const uint8_t* columns, size_t len, uint8_t height_pages) {
-    if ((y % 8) != 0 || height_pages == 0) return false;
-    size_t n = len / height_pages;
-    for (uint8_t p = 0; p < height_pages; p++) {
-        int16_t page = y / 8 + p;
-        if (page < 0 || page >= _pages) continue;
-        for (size_t c = 0; c < n; c++) {
-            int16_t xx = x + static_cast<int16_t>(c);
-            if (xx >= 0 && xx < _width) _fb[static_cast<size_t>(page) * _width + xx] = columns[p * n + c];
-        }
-    }
-    return true;
+    return _canvas.blit(x, y, columns, len, height_pages);
 }
 
 void SH1106Full::show_page(uint8_t page) {

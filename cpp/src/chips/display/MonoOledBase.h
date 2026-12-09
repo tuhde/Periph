@@ -15,6 +15,12 @@ public:
     virtual void write_commands(const uint8_t* bytes, size_t len) = 0;
     /** @brief Send RAM data bytes (nullptr = zeros) in chunks. */
     virtual void write_data(const uint8_t* bytes, size_t len) = 0;
+    /** @brief True if the transport can read back (I²C); SPI is write-only. */
+    virtual bool can_read() const { return false; }
+    /** @brief Read the status byte. @return False when the transport cannot read. */
+    virtual bool read_status(uint8_t& status) { (void)status; return false; }
+    /** @brief Read @p n RAM bytes after the dummy byte. @return False when the transport cannot read. */
+    virtual bool read_ram(uint8_t* buf, size_t n) { (void)buf; (void)n; return false; }
     /** @brief Pulse the hardware reset line, if any (no-op for I²C). */
     virtual void hardware_reset() {}
 };
@@ -27,6 +33,9 @@ public:
     explicit MonoOledI2CBus(Connection* connection = nullptr) : _conn(connection) {}
     void write_commands(const uint8_t* bytes, size_t len) override;
     void write_data(const uint8_t* bytes, size_t len) override;
+    bool can_read() const override { return true; }
+    bool read_status(uint8_t& status) override;
+    bool read_ram(uint8_t* buf, size_t n) override;
 private:
     Connection* _conn;
     uint8_t     _buf[CHUNK];
@@ -38,11 +47,12 @@ private:
  *  SPI_CHUNK bytes with D/C high.
  *
  *  @tparam CONN Display connection class (CS, D/C, RES optional; no BUSY).
+ *  @tparam CHUNK_BYTES Largest data write in bytes (one page of the chip, default 128).
  */
-template <typename CONN>
+template <typename CONN, size_t CHUNK_BYTES = 128>
 class MonoOledSpiBus : public MonoOledBus {
 public:
-    static constexpr size_t SPI_CHUNK = 128;
+    static constexpr size_t SPI_CHUNK = CHUNK_BYTES;
     explicit MonoOledSpiBus(CONN& connection) : _conn(connection) {}
     void write_commands(const uint8_t* bytes, size_t len) override {
         for (size_t i = 0; i < len; i++) _conn.sendCommand(bytes[i]);
@@ -56,6 +66,7 @@ public:
             len -= n;
         }
     }
+    bool can_read() const override { return false; }
     void hardware_reset() override { _conn.reset(); }
 private:
     CONN& _conn;
