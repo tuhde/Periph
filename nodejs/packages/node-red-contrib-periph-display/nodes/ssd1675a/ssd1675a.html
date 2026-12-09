@@ -1,0 +1,129 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('ssd1675a-device', {
+        category: 'config',
+        defaults: {
+            name:        { value: '' },
+            spiBus:      { value: '0', required: true, validate: RED.validators.number() },
+            spiDevice:   { value: '0', required: true, validate: RED.validators.number() },
+            gpioChip:    { value: '0', required: true, validate: RED.validators.number() },
+            dcPin:       { value: '25', required: true, validate: RED.validators.number() },
+            resPin:      { value: '17', required: true, validate: RED.validators.number() },
+            busyPin:     { value: '24', required: true, validate: RED.validators.number() },
+            width:       { value: '160', required: true, validate: RED.validators.number() },
+            height:      { value: '296', required: true, validate: RED.validators.number() },
+            busyTimeout: { value: '30000', required: true, validate: RED.validators.number() },
+            temperature: { value: '25', required: true, validate: RED.validators.number() },
+            autoShow:    { value: false }
+        },
+        label: function() {
+            return this.name || 'SSD1675A';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="ssd1675a-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="SSD1675A">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-spiBus"><i class="fa fa-microchip"></i> SPI bus</label>
+        <input type="number" id="node-config-input-spiBus" min="0" style="width:70px">
+        &nbsp;chip select <input type="number" id="node-config-input-spiDevice" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dcPin">D/C# line</label>
+        <input type="number" id="node-config-input-dcPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resPin">RES# line</label>
+        <input type="number" id="node-config-input-resPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-busyPin">BUSY line</label>
+        <input type="number" id="node-config-input-busyPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-width">Size</label>
+        <input type="number" id="node-config-input-width" min="1" max="160" style="width:70px"> x
+        <input type="number" id="node-config-input-height" min="16" max="296" style="width:70px"> px
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-temperature">Temperature (&deg;C)</label>
+        <input type="number" id="node-config-input-temperature" min="-128" max="127" step="0.5" style="width:100px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-busyTimeout">BUSY timeout (ms)</label>
+        <input type="number" id="node-config-input-busyTimeout" min="0" style="width:100px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-autoShow">Auto-show</label>
+        <input type="checkbox" id="node-config-input-autoShow" style="width:auto"> refresh after every drawing message
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('ssd1675a', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:        { value: '' },
+            device: { value: '', type: 'ssd1675a-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'SSD1675A'; },
+        paletteLabel: 'SSD1675A'
+    });
+</script>
+
+<script type="text/html" data-template-name="ssd1675a">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="SSD1675A">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ssd1675a">
+    <p>Draws on an SSD1675A black/white/red e-paper panel (up to 160 x 296; IL3897 compatible) over SPI. Drawing messages change the framebuffer only; <code>show</code> sends it and refreshes the panel, which takes several seconds. Messages for the same panel are processed in order.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.clear <span class="property-type">string</span></dt>
+        <dd><code>"white"</code>, <code>"black"</code> or <code>"red"</code>: fill the framebuffer.</dd>
+        <dt>payload.pixel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, color }</code>: set one pixel.</dd>
+        <dt>payload.line / payload.rect <span class="property-type">object</span></dt>
+        <dd><code>{ x0, y0, x1, y1, color }</code> / <code>{ x, y, w, h, color, fill }</code>: draw primitives.</dd>
+        <dt>payload.bitmap <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, w, h, data: [..], color }</code>: copy a 1-bit row-major MSB-first bitmap; set bits are drawn in <code>color</code>.</dd>
+        <dt>payload.show <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> writes both RAM planes, refreshes and waits for BUSY.</dd>
+        <dt>payload.temperature <span class="property-type">number</span></dt>
+        <dd>Temperature in &deg;C that selects the OTP waveform for later refreshes (the chip has no sensor of its own).</dd>
+        <dt>payload.flip <span class="property-type">object</span></dt>
+        <dd><code>{ horizontal, vertical }</code>: mirror the picture from the next refresh on.</dd>
+        <dt>payload.sleep / payload.wake <span class="property-type">boolean</span></dt>
+        <dd>Deep sleep, or hardware-reset wake (the framebuffer is kept).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.updated <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> when a refresh has finished.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>SPI bus and chip select; D/C#, RES# and BUSY GPIO lines; panel width (up to 160) and height (16 to 296); temperature; BUSY timeout; auto-show.</p>
+</script>
