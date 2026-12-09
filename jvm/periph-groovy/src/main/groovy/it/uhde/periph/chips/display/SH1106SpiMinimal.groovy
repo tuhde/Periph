@@ -27,7 +27,7 @@ class SH1106SpiMinimal extends SH1106Minimal {
      */
     SH1106SpiMinimal(DisplayConn connection, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
-        super(new SH1106SpiBus(connection), width, height, columnOffset, internalDcdc)
+        super(new MonoOledSpiBus(connection, 132), width, height, columnOffset, internalDcdc)
     }
 
     /** Construct with the defaults 128 x 64, column offset 2 and the internal DC-DC. */

@@ -25,7 +25,7 @@ class SH1106Minimal {
     static final int WIDTH = 132
     static final int HEIGHT = 64
     /** Largest write in bytes including the control byte (the 32-byte limit of some I2C layers). */
-    static final int I2C_CHUNK = SH1106I2cBus.CHUNK
+    static final int I2C_CHUNK = MonoOledI2cBus.CHUNK
 
     protected static final int CMD_COL_LO = 0x00;       // | A[3:0]
     protected static final int CMD_COL_HI = 0x10;       // | A[7:4]
@@ -46,12 +46,12 @@ class SH1106Minimal {
     protected static final int CMD_COM = 0xDA
     protected static final int CMD_VCOM = 0xDB
 
-    protected final SH1106Bus bus
+    protected final MonoOledBus bus
     protected final int width
     protected final int height
     protected final int pages
     protected final int offset
-    protected final byte[] fb
+    protected final MonoFramebuffer canvas
     protected boolean useDcdc
     protected int adc
     protected int scan
@@ -69,7 +69,7 @@ class SH1106Minimal {
      */
     SH1106Minimal(Connection connection, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
-        this(new SH1106I2cBus(connection), width, height, columnOffset, internalDcdc)
+        this(new MonoOledI2cBus(connection), width, height, columnOffset, internalDcdc)
     }
 
     /** Construct with the defaults 128 x 64, column offset 2 and the internal DC-DC. */
@@ -78,7 +78,7 @@ class SH1106Minimal {
     }
 
     /** Construct on an explicit transport (used by the SPI classes). */
-    protected SH1106Minimal(SH1106Bus bus, int width, int height, int columnOffset, boolean internalDcdc)
+    protected SH1106Minimal(MonoOledBus bus, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
         if (width < 1 || width > WIDTH) throw new IllegalArgumentException("width must be 1..132")
         if (height < 8 || height > HEIGHT || height % 8 != 0) {
@@ -93,7 +93,7 @@ class SH1106Minimal {
         this.pages = height.intdiv(8)
         this.offset = columnOffset
         this.useDcdc = internalDcdc
-        this.fb = new byte[width * pages]
+        this.canvas = new MonoFramebuffer(width, height)
         initSequence()
     }
 
@@ -109,7 +109,7 @@ class SH1106Minimal {
 
     /** Zero the framebuffer. Call {@link #show()} to update the panel. */
     void clear() {
-        Arrays.fill(fb, (byte) 0)
+        canvas.clear()
     }
 
     /**
@@ -120,10 +120,7 @@ class SH1106Minimal {
      * @param on true to set the pixel, false to clear it
      */
     void setPixel(int x, int y, boolean on) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return
-        int i = (y >> 3) * width + x
-        int mask = 1 << (y & 7)
-        fb[i] = (byte) (on ? (fb[i] | mask) : (fb[i] & ~mask))
+        canvas.setPixel(x, y, on)
     }
 
     /** Set one pixel in the framebuffer. */
@@ -163,7 +160,7 @@ class SH1106Minimal {
 
     protected void showPage0(int page) throws IOException {
         bus.writeCommands(addressBytes(page, offset))
-        bus.writeData(fb, page * width, width)
+        bus.writeData(canvas.data(), page * width, width)
     }
 
     /** Datasheet power-on flow: setup stream, DC-DC, RAM clear, display on. */

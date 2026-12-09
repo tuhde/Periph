@@ -35,7 +35,7 @@ public class SH1106Full extends SH1106Minimal {
     }
 
     /** Construct on an explicit transport (used by {@link SH1106SpiFull}). */
-    protected SH1106Full(SH1106Bus bus, int width, int height, int columnOffset, boolean internalDcdc)
+    protected SH1106Full(MonoOledBus bus, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
         super(bus, width, height, columnOffset, internalDcdc);
     }
@@ -50,8 +50,7 @@ public class SH1106Full extends SH1106Minimal {
      * @return true if the pixel is set
      */
     public boolean getPixel(int x, int y) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return false;
-        return (fb[(y >> 3) * width + x] & (1 << (y & 7))) != 0;
+        return canvas.getPixel(x, y);
     }
 
     /**
@@ -60,7 +59,7 @@ public class SH1106Full extends SH1106Minimal {
      * @param on true to set every pixel
      */
     public void fill(boolean on) {
-        java.util.Arrays.fill(fb, on ? (byte) 0xFF : (byte) 0);
+        canvas.fill(on);
     }
 
     /**
@@ -73,18 +72,7 @@ public class SH1106Full extends SH1106Minimal {
      * @param on true to set pixels, false to clear them
      */
     public void drawLine(int x0, int y0, int x1, int y1, boolean on) {
-        int dx = Math.abs(x1 - x0);
-        int dy = -Math.abs(y1 - y0);
-        int sx = x0 < x1 ? 1 : -1;
-        int sy = y0 < y1 ? 1 : -1;
-        int err = dx + dy;
-        for (;;) {
-            setPixel(x0, y0, on);
-            if (x0 == x1 && y0 == y1) break;
-            int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        canvas.drawLine(x0, y0, x1, y1, on);
     }
 
     /**
@@ -98,17 +86,7 @@ public class SH1106Full extends SH1106Minimal {
      * @param fill true for a filled rectangle
      */
     public void drawRect(int x, int y, int w, int h, boolean on, boolean fill) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (int yy = y; yy < y + h; yy++) {
-                for (int xx = x; xx < x + w; xx++) setPixel(xx, yy, on);
-            }
-            return;
-        }
-        drawLine(x, y, x + w - 1, y, on);
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, on);
-        drawLine(x, y, x, y + h - 1, on);
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, on);
+        canvas.drawRect(x, y, w, h, on, fill);
     }
 
     /**
@@ -123,16 +101,7 @@ public class SH1106Full extends SH1106Minimal {
      * @throws IllegalArgumentException if y is not a multiple of 8
      */
     public void blit(int x, int y, byte[] columns, int heightPages) {
-        if (y % 8 != 0) throw new IllegalArgumentException("y must be a multiple of 8");
-        int n = columns.length / heightPages;
-        for (int p = 0; p < heightPages; p++) {
-            int page = y / 8 + p;
-            if (page < 0 || page >= pages) continue;
-            for (int c = 0; c < n; c++) {
-                int xx = x + c;
-                if (xx >= 0 && xx < width) fb[page * width + xx] = columns[p * n + c];
-            }
-        }
+        canvas.blit(x, y, columns, heightPages);
     }
 
     /**

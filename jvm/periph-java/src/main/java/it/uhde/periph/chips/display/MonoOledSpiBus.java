@@ -11,6 +11,7 @@ public final class MonoOledSpiBus implements MonoOledBus {
     public static final int CHUNK = 128;
 
     private final DisplayConn conn;
+    private final int chunk;
 
     /**
      * Create the transport.
@@ -18,7 +19,18 @@ public final class MonoOledSpiBus implements MonoOledBus {
      * @param connection display connection (D/C required, RES optional, no BUSY)
      */
     public MonoOledSpiBus(DisplayConn connection) {
+        this(connection, CHUNK);
+    }
+
+    /**
+     * Create the transport with a different data chunk size.
+     *
+     * @param connection display connection (D/C required, RES optional, no BUSY)
+     * @param chunk      largest data write in bytes (one page of the chip)
+     */
+    public MonoOledSpiBus(DisplayConn connection, int chunk) {
         this.conn = connection;
+        this.chunk = chunk;
     }
 
     @Override public void writeCommands(byte[] bytes) throws IOException {
@@ -26,8 +38,8 @@ public final class MonoOledSpiBus implements MonoOledBus {
     }
 
     @Override public void writeData(byte[] buf, int off, int len) throws IOException {
-        for (int i = 0; i < len; i += CHUNK) {
-            int n = Math.min(CHUNK, len - i);
+        for (int i = 0; i < len; i += chunk) {
+            int n = Math.min(chunk, len - i);
             byte[] chunk = new byte[n];
             System.arraycopy(buf, off + i, chunk, 0, n);
             conn.sendData(chunk);

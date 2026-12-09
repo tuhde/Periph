@@ -23,7 +23,7 @@ class SH1106SpiFull extends SH1106Full {
      */
     SH1106SpiFull(DisplayConn connection, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
-        super(new SH1106SpiBus(connection), width, height, columnOffset, internalDcdc)
+        super(new MonoOledSpiBus(connection, 132), width, height, columnOffset, internalDcdc)
     }
 
     /** Construct with the defaults 128 x 64, column offset 2 and the internal DC-DC. */

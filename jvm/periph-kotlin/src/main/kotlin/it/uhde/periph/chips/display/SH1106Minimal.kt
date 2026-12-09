@@ -26,7 +26,7 @@ import java.io.IOException
  * @throws IOException if a transfer fails
  */
 open class SH1106Minimal protected constructor(
-    protected val bus: SH1106Bus,
+    protected val bus: MonoOledBus,
     protected val width: Int,
     protected val height: Int,
     protected val columnOffset: Int,
@@ -40,13 +40,13 @@ open class SH1106Minimal protected constructor(
         height: Int = HEIGHT,
         columnOffset: Int = 2,
         internalDcdc: Boolean = true,
-    ) : this(SH1106I2cBus(connection), width, height, columnOffset, internalDcdc)
+    ) : this(MonoOledI2cBus(connection), width, height, columnOffset, internalDcdc)
 
     companion object {
         const val WIDTH = 132
         const val HEIGHT = 64
         /** Largest write in bytes including the control byte (the 32-byte limit of some I2C layers). */
-        const val I2C_CHUNK = SH1106I2cBus.CHUNK
+        const val I2C_CHUNK = MonoOledI2cBus.CHUNK
 
         const val CMD_COL_LO = 0x00       // | A[3:0]
         const val CMD_COL_HI = 0x10       // | A[7:4]
@@ -79,7 +79,7 @@ open class SH1106Minimal protected constructor(
     }
 
     protected val pages: Int
-    protected val fb: ByteArray
+    protected val canvas: MonoFramebuffer
     protected var useDcdc: Boolean = internalDcdc
     protected var adc: Int = 0
     protected var scan: Int = 0
@@ -89,7 +89,7 @@ open class SH1106Minimal protected constructor(
         require(height in 8..HEIGHT && height % 8 == 0) { "height must be a multiple of 8, 8..64" }
         require(columnOffset >= 0 && columnOffset + width <= WIDTH) { "columnOffset + width must be at most 132" }
         pages = height / 8
-        fb = ByteArray(width * pages)
+        canvas = MonoFramebuffer(width, height)
         initSequence()
     }
 
@@ -101,7 +101,7 @@ open class SH1106Minimal protected constructor(
 
     /** Zero the framebuffer. Call [show] to update the panel. */
     fun clear() {
-        fb.fill(0)
+        canvas.clear()
     }
 
     /**
@@ -112,10 +112,7 @@ open class SH1106Minimal protected constructor(
      * @param on true to set the pixel, false to clear it
      */
     fun setPixel(x: Int, y: Int, on: Boolean = true) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return
-        val i = (y shr 3) * width + x
-        val mask = 1 shl (y and 7)
-        fb[i] = if (on) (fb[i].toInt() or mask).toByte() else (fb[i].toInt() and mask.inv()).toByte()
+        canvas.setPixel(x, y, on)
     }
 
     /**
@@ -140,7 +137,7 @@ open class SH1106Minimal protected constructor(
 
     protected fun showPage0(page: Int) {
         bus.writeCommands(addressBytes(page, columnOffset))
-        bus.writeData(fb, page * width, width)
+        bus.writeData(canvas.data, page * width, width)
     }
 
     /** Datasheet power-on flow: setup stream, DC-DC, RAM clear, display on. */
