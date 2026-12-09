@@ -110,6 +110,7 @@ Each chip exposes two classes:
 | IL0373 | Display driver | `periph/src/chips/display/il0373` |
 | IL0398 | Display driver | `periph/src/chips/display/il0398` |
 | IL3820 | Display driver | `periph/src/chips/display/il3820` |
+| IL91874 | Display driver | `periph/src/chips/display/il91874` |
 | INA219 | Power monitor | `periph/src/chips/power/ina219` |
 | INA226 | Power monitor | `periph/src/chips/power/ina226` |
 | INA260 | Power monitor | `periph/src/chips/power/ina260` |
