@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-display",
   "version": "1.6.2",
-  "description": "Node-RED nodes for display driver chips: BU9796, IL0373, IL0398, IL3820, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C",
+  "description": "Node-RED nodes for display driver chips: BU9796, IL0373, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C",
   "keywords": [
     "node-red",
     "display",
@@ -33,7 +33,8 @@
     "pcf8577c",
     "uc8179",
     "ssd1675a",
-    "il3820"
+    "il3820",
+    "il91874"
   ],
   "node-red": {
     "version": ">=3.0.0",
@@ -42,6 +43,7 @@
       "il0373": "nodes/il0373/il0373.js",
       "il0398": "nodes/il0398/il0398.js",
       "uc8176": "nodes/uc8176/uc8176.js",
+      "il91874": "nodes/il91874/il91874.js",
       "pcf8566": "nodes/pcf8566/pcf8566.js",
       "pcf8576": "nodes/pcf8576/pcf8576.js",
       "pcf2116": "nodes/pcf2116/pcf2116.js",
