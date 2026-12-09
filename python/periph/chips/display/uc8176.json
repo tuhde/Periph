@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/display/epd_draw.py",
+      "github:tuhde/Periph/python/periph/chips/display/epd_draw.py"
+    ],
+    [
       "periph/chips/display/uc8176.py",
       "github:tuhde/Periph/python/periph/chips/display/uc8176.py"
     ],

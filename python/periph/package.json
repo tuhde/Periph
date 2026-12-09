@@ -173,6 +173,10 @@
       "github:tuhde/Periph/python/periph/chips/display/bu9796.py"
     ],
     [
+      "periph/chips/display/epd_draw.py",
+      "github:tuhde/Periph/python/periph/chips/display/epd_draw.py"
+    ],
+    [
       "periph/chips/display/il0373.py",
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],
