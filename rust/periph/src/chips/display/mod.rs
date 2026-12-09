@@ -4,6 +4,8 @@ pub mod il0373;
 pub use il0373::{Il0373Minimal, Il0373Full};
 pub mod il0398;
 pub use il0398::{Il0398Minimal, Il0398Full};
+pub mod il3820;
+pub use il3820::{Il3820Minimal, Il3820Full};
 pub mod pcf8566;
 pub use pcf8566::{Pcf8566Error, Pcf8566Full, Pcf8566Minimal, PCF8566_BIAS_1_2, PCF8566_BIAS_1_3, PCF8566_BLINK_0_5_HZ, PCF8566_BLINK_1_HZ, PCF8566_BLINK_2_HZ, PCF8566_BLINK_OFF, PCF8566_I2C_ADDRESS, PCF8566_MAX_DATA, PCF8566_SEG_BLANK, PCF8566_SEG_DP, PCF8566_SEVEN_SEG};
 pub mod pcf8576;
