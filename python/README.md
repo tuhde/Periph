@@ -127,6 +127,7 @@ Each chip exposes two classes:
 | HY3131 | ADC/DAC | — minimal interface: AD1 differential voltage. |
 | ICM20948 | IMU | Acceleration and angular rate. |
 | IL0373 | Display driver | Black/white e-paper controller |
+| IL0376F | Display driver | Black/white/red e-paper controller |
 | IL0398 | Display driver | Black/white e-paper controller |
 | IL3820 | Display driver | Black/white e-paper controller |
 | IL91874 | Display driver | Black/white e-paper controller |

@@ -121,6 +121,7 @@ Each chip exposes two structs:
 | HY3131 | ADC/DAC | HYCON HY3131 50,000-count DMM analog front end driver (SPI). |
 | ICM20948 | IMU | 9-axis MotionTracking device (TDK InvenSense): gyroscope, accelerometer and |
 | IL0373 | Display driver | Black/white e-paper controller (104 x 212 panels such as the |
+| IL0376F | Display driver | Black/white/red e-paper controller (up to 200 x 300; Waveshare |
 | IL0398 | Display driver | Black/white e-paper controller (up to 400 x 300; candidate |
 | IL3820 | Display driver | Black/white e-paper controller, up to 240 x 320 pixels. |
 | IL91874 | Display driver | Black/white e-paper controller (up to 320 x 300; Waveshare 2.7inch |
