@@ -1,56 +1,6 @@
 import time
 
-
-class _I2CBus:
-    """I²C transport: every transaction starts with a control byte (0x00 = commands, 0x40 = RAM data)."""
-
-    can_read = True
-
-    def __init__(self, connection, chunk):
-        self._conn = connection
-        self._chunk = chunk
-
-    def write_commands(self, data):
-        self._conn.write(b'\x00' + bytes(data))
-
-    def write_data(self, data):
-        view = memoryview(data)
-        step = self._chunk - 1
-        for i in range(0, len(view), step):
-            self._conn.write(b'\x40' + bytes(view[i:i + step]))
-
-    def read_status(self):
-        self._conn.write(b'\x00')
-        return bytes(self._conn.read(1))[0]
-
-    def read_ram(self, n):
-        self._conn.write(b'\x40')
-        return bytes(self._conn.read(n + 1))[1:]
-
-    def hardware_reset(self):
-        pass
-
-
-class _SpiBus:
-    """4-wire SPI transport on a DisplayConnection: D/C low for every command byte, high for RAM data."""
-
-    can_read = False
-    SPI_CHUNK = 240
-
-    def __init__(self, connection):
-        self._conn = connection
-
-    def write_commands(self, data):
-        for b in data:
-            self._conn.send_command(b)
-
-    def write_data(self, data):
-        view = memoryview(data)
-        for i in range(0, len(view), self.SPI_CHUNK):
-            self._conn.send_data(bytes(view[i:i + self.SPI_CHUNK]))
-
-    def hardware_reset(self):
-        self._conn.reset()
+from .mono_oled import I2cOledBus, SpiOledBus, MonoFramebuffer
 
 
 class SH1106Minimal:
@@ -107,7 +57,7 @@ class SH1106Minimal:
     _CMD_VCOM = 0xDB
 
     def __init__(self, connection, width=128, height=64, column_offset=2, internal_dcdc=True):
-        self._setup(_I2CBus(connection, self.I2C_CHUNK), width, height, column_offset, internal_dcdc)
+        self._setup(I2cOledBus(connection, self.I2C_CHUNK), width, height, column_offset, internal_dcdc)
 
     def _setup(self, bus, width, height, column_offset, internal_dcdc):
         if not 1 <= width <= self.WIDTH:
@@ -122,7 +72,7 @@ class SH1106Minimal:
         self._offset = column_offset
         self._dcdc = internal_dcdc
         self._pages = height // 8
-        self._fb = bytearray(width * self._pages)
+        self._canvas = MonoFramebuffer(width, height)
         self._adc = 0
         self._scan = 0
         self._init_sequence()
@@ -176,15 +126,13 @@ class SH1106Minimal:
         self._sleep_ms(150 if self._dcdc else 50)
 
     def _show_page(self, page):
-        start = page * self.width
-        self._write_page(page, self._fb[start:start + self.width])
+        self._write_page(page, self._canvas.page(page))
 
     # ---- public API ----------------------------------------------------------------------
 
     def clear(self):
         """Zero the framebuffer. Call ``show`` to update the panel."""
-        for i in range(len(self._fb)):
-            self._fb[i] = 0
+        self._canvas.clear()
 
     def set_pixel(self, x, y, on=True):
         """Set or clear one pixel in the framebuffer. Out-of-range coordinates are ignored.
@@ -194,13 +142,7 @@ class SH1106Minimal:
             y: Row, 0 .. height - 1.
             on: True to set the pixel, False to clear it.
         """
-        if x < 0 or y < 0 or x >= self.width or y >= self.height:
-            return
-        i = (y >> 3) * self.width + x
-        if on:
-            self._fb[i] |= 1 << (y & 7)
-        else:
-            self._fb[i] &= ~(1 << (y & 7)) & 0xFF
+        self._canvas.set_pixel(x, y, on)
 
     def show(self):
         """Write the whole framebuffer to the display RAM (page + column command, then width data bytes per page)."""
@@ -236,9 +178,7 @@ class SH1106Full(SH1106Minimal):
         Returns:
             bool: True if the pixel is set.
         """
-        if x < 0 or y < 0 or x >= self.width or y >= self.height:
-            return False
-        return bool(self._fb[(y >> 3) * self.width + x] & (1 << (y & 7)))
+        return self._canvas.get_pixel(x, y)
 
     def fill(self, on=True):
         """Set (or clear) the whole framebuffer.
@@ -246,9 +186,7 @@ class SH1106Full(SH1106Minimal):
         Args:
             on: True to set every pixel.
         """
-        value = 0xFF if on else 0
-        for i in range(len(self._fb)):
-            self._fb[i] = value
+        self._canvas.fill(on)
 
     def draw_line(self, x0, y0, x1, y1, on=True):
         """Draw a Bresenham line into the framebuffer.
@@ -260,22 +198,7 @@ class SH1106Full(SH1106Minimal):
             y1: End row.
             on: True to set pixels, False to clear them.
         """
-        dx = abs(x1 - x0)
-        dy = -abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx + dy
-        while True:
-            self.set_pixel(x0, y0, on)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
+        self._canvas.draw_line(x0, y0, x1, y1, on)
 
     def draw_rect(self, x, y, w, h, on=True, fill=False):
         """Draw a rectangle outline or a filled rectangle into the framebuffer.
@@ -288,17 +211,7 @@ class SH1106Full(SH1106Minimal):
             on: True to set pixels, False to clear them.
             fill: True for a filled rectangle.
         """
-        if w <= 0 or h <= 0:
-            return
-        if fill:
-            for yy in range(y, y + h):
-                for xx in range(x, x + w):
-                    self.set_pixel(xx, yy, on)
-            return
-        self.draw_line(x, y, x + w - 1, y, on)
-        self.draw_line(x, y + h - 1, x + w - 1, y + h - 1, on)
-        self.draw_line(x, y, x, y + h - 1, on)
-        self.draw_line(x + w - 1, y, x + w - 1, y + h - 1, on)
+        self._canvas.draw_rect(x, y, w, h, on, fill)
 
     def blit(self, x, y, columns, height_pages=1):
         """Copy a column-major bitmap (8 pixels per byte, bit 0 = top) into the framebuffer.
@@ -316,17 +229,7 @@ class SH1106Full(SH1106Minimal):
         Raises:
             ValueError: If y is not a multiple of 8.
         """
-        if y % 8:
-            raise ValueError('y must be a multiple of 8')
-        n = len(columns) // height_pages
-        for p in range(height_pages):
-            page = y // 8 + p
-            if page < 0 or page >= self._pages:
-                continue
-            for c in range(n):
-                xx = x + c
-                if 0 <= xx < self.width:
-                    self._fb[page * self.width + xx] = columns[p * n + c]
+        self._canvas.blit(x, y, columns, height_pages)
 
     def show_page(self, page):
         """Write one framebuffer page to the display RAM (cheaper partial update).
@@ -532,7 +435,7 @@ class SH1106SpiMinimal(SH1106Minimal):
     """
 
     def __init__(self, connection, width=128, height=64, column_offset=2, internal_dcdc=True):
-        self._setup(_SpiBus(connection), width, height, column_offset, internal_dcdc)
+        self._setup(SpiOledBus(connection), width, height, column_offset, internal_dcdc)
 
 
 class SH1106SpiFull(SH1106Full):
@@ -547,4 +450,4 @@ class SH1106SpiFull(SH1106Full):
     """
 
     def __init__(self, connection, width=128, height=64, column_offset=2, internal_dcdc=True):
-        self._setup(_SpiBus(connection), width, height, column_offset, internal_dcdc)
+        self._setup(SpiOledBus(connection), width, height, column_offset, internal_dcdc)
