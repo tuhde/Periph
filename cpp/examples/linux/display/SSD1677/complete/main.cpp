@@ -1,0 +1,93 @@
+// SSD1677 complete example: SSD1677 800 x 480 e-paper panel, Raspberry Pi (Linux GCC).
+// Wiring: DIN=GPIO10 (SPI0 MOSI), CLK=GPIO11, CS=GPIO8 (CE0), DC=GPIO25, RST=GPIO17, BUSY=GPIO24.
+// CS# is framed by the kernel spidev driver, so it is released between a command and its data.
+// Each refresh blocks for several seconds (longer on three-colour panels).
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include "DisplayConnectionLinux.h"
+#include "OutputPinLinux.h"
+#include "InputPinLinux.h"
+#include "SSD1677.h"
+
+#define PRINT std::printf
+#define NOW_MS() ((uint32_t)std::chrono::duration_cast<std::chrono::milliseconds>( \
+    std::chrono::steady_clock::now().time_since_epoch()).count())
+
+int main() {
+    const char* chip_path = getenv("GPIO_CHIP");
+    if (!chip_path) chip_path = "/dev/gpiochip0";
+
+    OutputPinLinux dc(chip_path, 25);                                          // Create D/C# pin, (chip_path, offset=25)
+    OutputPinLinux res(chip_path, 17, true);                                   // Create RES# pin, (chip_path, offset=17, initial_high=false)
+    InputPinLinux  busy(chip_path, 24);                                        // Create BUSY pin, (chip_path, offset=24)
+    DisplayConnectionLinux connection(0, 0, &dc, &res, &busy,
+                                      DisplayWireMode::kSimplex, 4000000, 10000);  // Create display connection, (bus, device, dc, res, busy, wireMode, max_speed_hz, resetPulseUs=200 µs)
+    typedef SSD1677Full<DisplayConnectionLinux> Epd;
+    Epd epd(connection, 800, 480);                                             // Create SSD1677 driver, (connection, width=800, height=480, busy_timeout_ms=60000 ms)
+    if (!epd.valid()) {
+        std::printf("SSD1677 init failed: BUSY never went low\n");
+        return 1;
+    }
+
+    epd.clear(Epd::WHITE);                                                     // Fill framebuffer, (color=WHITE)
+                                                                               // B/W plane white, red plane empty
+    epd.set_pixel(5, 5, Epd::BLACK);                                           // Set pixel, (x, y, color=BLACK) → bool
+                                                                               // clears the B/W bit for that pixel
+    epd.draw_rect(20, 20, 100, 60, Epd::RED, true);                            // Draw rectangle, (x, y, w, h, color=BLACK, fill=false)
+                                                                               // filled red block, allocates the red plane
+    epd.draw_line(0, 0, 799, 479, Epd::BLACK);                                 // Draw line, (x0, y0, x1, y1, color=BLACK)
+                                                                               // Bresenham diagonal
+    static const uint8_t box[4] = {0xFF, 0x81, 0x81, 0xFF};
+    epd.blit(130, 20, box, 8, 4);                                              // Copy 1-bpp bitmap, (x, y, data, w, h, color=BLACK)
+                                                                               // 8 x 4 box, MSB first
+    uint8_t colour = epd.get_pixel(30, 30);                                    // Read framebuffer pixel, (x, y) → colour
+                                                                               // RED here
+    epd.set_flip(false, false);                                                // Mirror output, (horizontal, vertical)
+                                                                               // data entry X+/Y+, the default orientation
+    epd.set_update_mode(Epd::MODE_COLOR);                                      // Select update mode, (mode)
+                                                                               // three-colour waveform, sequence 0xF7
+    epd.show();                                                                // Update display, () → bool
+                                                                               // writes both planes, updates, waits for BUSY
+    epd.draw_rect(40, 40, 80, 40, Epd::BLACK, true);                           // Draw rectangle, (x, y, w, h, color=BLACK, fill=false)
+                                                                               // changes the framebuffer only
+    epd.show_region(40, 40, 80, 40);                                           // Write a RAM window and update, (x, y, w, h) → bool
+                                                                               // less SPI traffic, same refresh time
+    epd.refresh();                                                             // Update from RAM, () → bool
+                                                                               // re-runs the update without writing RAM
+    bool ready = epd.wait_busy(1000);                                          // Wait for BUSY low, (timeout_ms) → bool
+                                                                               // false when BUSY stays high
+
+    // The settings below are not followed by a refresh: voltages and waveforms are
+    // panel specific, and wake() restores the initialisation values.
+    epd.set_gate_scan(false, false);                                    // Set gate scan order, (gd, sm)
+                                                                               // driver output control B[2:0] = 0
+    epd.set_gate_voltage(20.0f);                                               // Set VGH, (volts 12–20 V)
+                                                                               // 0.5 V steps
+    epd.set_source_voltage(15.0f, 5.0f, -15.0f);                               // Set source voltages, (vsh1 V, vsh2 V, vsl V) → bool
+                                                                               // the power-on values
+    epd.set_vcom(-2.0f);                                                       // Set VCOM, (volts -0.2 – -4.0 V)
+                                                                               // 0.1 V steps
+    epd.set_border(0x05);                                                      // Set border waveform, (value)
+                                                                               // border follows the white LUT
+    epd.set_soft_start(0xAE, 0xC7, 0xC3, 0xC0, 0x40);                                // Set booster soft start, (a, b, c, d, e)
+                                                                               // the power-on values
+    epd.set_temperature_sensor(true);                                          // Select temperature sensor, (internal)
+                                                                               // on-chip sensor
+    epd.write_temperature(25.0f);                                              // Write temperature register, (celsius °C)
+                                                                               // 12-bit value, 1/16 °C per LSB
+    static const uint8_t lut[105] = {0};
+    epd.write_lut(lut, sizeof(lut));                                           // Load a user waveform, (lut, len 105 or 110) → bool
+                                                                               // placeholder: use the panel maker's table
+    epd.send_command(0x7F);                                                    // Send raw command, (command, data=nullptr, len=0)
+                                                                               // NOP
+    epd.sleep();                                                          // Enter deep sleep, () → bool
+                                                                               // the controller RAM is lost
+    epd.wake();                                                                // Reset and re-initialise, () → bool
+                                                                               // framebuffer kept, OTP waveform restored
+    epd.sleep();                                                               // Enter deep sleep, () → bool
+                                                                               // leave the controller powered down
+    PRINT("colour %u, ready %d\n", colour, ready ? 1 : 0);
+    PRINT("===DONE: 0 passed, 0 failed===\n");
+    return 0;
+}
