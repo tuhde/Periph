@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (25):** BU9796, IL0373, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (26):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -24,6 +24,8 @@ npm install node-red-contrib-periph-display
 | `bu9796` | output | Drives a segment LCD through a ROHM BU9796 (BU97960MUV) low duty segment driver: up to 15 segment columns × 8 commons (120 segments) in 1/8 duty. On deploy the start sequence runs (software reset, 80 Hz, all RAM cleared, display on), then the configured duty and contrast are applied. |
 | `il0373-device` | config | SPI bus and device index for an IL0373 |
 | `il0373` | input | Draws on an IL0373 black/white e-paper panel (104 x 212, e.g. Waveshare 2.13inch e-Paper (D)) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node until the controller is ready again. |
+| `il0376f-device` | config | SPI bus and device index for an IL0376F |
+| `il0376f` | input | Draws on an IL0376F black/white/gray e-paper panel (up to 200 x 300, with red in KWR mode) over SPI. The chip has no OTP waveform: configure the module vendor's eight 15-byte LUTs (240 hex characters) or send payload.waveform ; an empty setting is an all-zero placeholder that drives nothing. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node until BUSY_N is high. |
 | `il0398-device` | config | SPI bus and device index for an IL0398 |
 | `il0398` | input | Draws on an IL0398 black/white e-paper panel (up to 400 x 300, black/white/red in KWR mode) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node for tens of seconds. |
 | `il3820-device` | config | SPI bus and device index for an IL3820 |
