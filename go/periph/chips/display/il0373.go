@@ -357,67 +357,19 @@ func (d *IL0373Full) GetPixel(x, y int) uint8 {
 
 // DrawLine draws a Bresenham line into the framebuffer.
 func (d *IL0373Full) DrawLine(x0, y0, x1, y1 int, color uint8) {
-	dx := iabs(x1 - x0)
-	dy := -iabs(y1 - y0)
-	sx, sy := 1, 1
-	if x0 >= x1 {
-		sx = -1
-	}
-	if y0 >= y1 {
-		sy = -1
-	}
-	err := dx + dy
-	for {
-		d.SetPixel(x0, y0, color)
-		if x0 == x1 && y0 == y1 {
-			break
-		}
-		e2 := 2 * err
-		if e2 >= dy {
-			err += dy
-			x0 += sx
-		}
-		if e2 <= dx {
-			err += dx
-			y0 += sy
-		}
-	}
+	epdDrawLine(d.SetPixel, x0, y0, x1, y1, color)
 }
 
 // DrawRect draws a rectangle outline, or a filled rectangle when fill is true.
 func (d *IL0373Full) DrawRect(x, y, w, h int, color uint8, fill bool) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	if fill {
-		for j := 0; j < h; j++ {
-			for i := 0; i < w; i++ {
-				d.SetPixel(x+i, y+j, color)
-			}
-		}
-		return
-	}
-	d.DrawLine(x, y, x+w-1, y, color)
-	d.DrawLine(x, y+h-1, x+w-1, y+h-1, color)
-	d.DrawLine(x, y, x, y+h-1, color)
-	d.DrawLine(x+w-1, y, x+w-1, y+h-1, color)
+	epdDrawRect(d.SetPixel, d.DrawLine, x, y, w, h, color, fill)
 }
 
 // Blit copies a 1-bit-per-pixel bitmap (row-major, MSB-first, rows padded to
 // whole bytes) into the framebuffer. Set bits are drawn in color, clear bits
 // leave the framebuffer unchanged.
 func (d *IL0373Full) Blit(x, y int, data []byte, w, h int, color uint8) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	rowBytes := (w + 7) / 8
-	for j := 0; j < h; j++ {
-		for i := 0; i < w; i++ {
-			if data[j*rowBytes+(i>>3)]&(0x80>>uint(i&7)) != 0 {
-				d.SetPixel(x+i, y+j, color)
-			}
-		}
-	}
+	epdBlit(d.SetPixel, x, y, data, w, h, color)
 }
 
 // ShowRegion updates only a window: PTIN, PTL (window widened to whole 8-pixel
