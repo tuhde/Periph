@@ -109,7 +109,10 @@ while IFS= read -r f; do
                 *)                mark "${CPP_JOBS[@]}" ;;
             esac
             add_chip "$cat" "${dir%%_test*}" ;;
-        cpp/tests/*/*)  # shared header inside a test category dir
+        cpp/tests/*/*_smoke.h)  # per-chip header shared by that chip's tests
+            rest="${f#cpp/tests/}"; name="${rest#*/}"; name="${name%_smoke.h}"
+            mark "${CPP_JOBS[@]}"; add_chip "${rest%%/*}" "${name%_spi}" ;;
+        cpp/tests/*/*)  # other shared file inside a test category dir
             rest="${f#cpp/tests/}"; mark "${CPP_JOBS[@]}"; add_chip "${rest%%/*}" "" ;;
         cpp/src/connection/*|cpp/src/storage/*|cpp/CMakeLists.txt|cpp/zephyr/*|cpp/boards/*|cpp/scripts/*|cpp/test_arduino_examples.sh)
             mark arduino-checks "${CPP_JOBS[@]}"; cpp_everything=1 ;;
