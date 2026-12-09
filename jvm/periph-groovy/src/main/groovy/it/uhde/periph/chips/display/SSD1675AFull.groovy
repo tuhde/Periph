@@ -65,18 +65,7 @@ class SSD1675AFull extends SSD1675AMinimal {
      * @param color {@link #BLACK}, {@link #WHITE} or {@link #RED}
      */
     void drawLine(int x0, int y0, int x1, int y1, int color) {
-        int dx = Math.abs(x1 - x0)
-        int dy = -Math.abs(y1 - y0)
-        int sx = x0 < x1 ? 1 : -1
-        int sy = y0 < y1 ? 1 : -1
-        int err = dx + dy
-        while (true) {
-            setPixel(x0, y0, color)
-            if (x0 == x1 && y0 == y1) break
-            int e2 = 2 * err
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        EpdDrawing.drawLine(sink(), x0, y0, x1, y1, color)
     }
 
     /**
@@ -90,17 +79,7 @@ class SSD1675AFull extends SSD1675AMinimal {
      * @param fill  {@code true} fills the rectangle
      */
     void drawRect(int x, int y, int w, int h, int color, boolean fill) {
-        if (w <= 0 || h <= 0) return
-        if (fill) {
-            for (int j = 0; j < h; j++) {
-                for (int i = 0; i < w; i++) setPixel(x + i, y + j, color)
-            }
-            return
-        }
-        drawLine(x, y, x + w - 1, y, color)
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, color)
-        drawLine(x, y, x, y + h - 1, color)
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, color)
+        EpdDrawing.drawRect(sink(), { int ax, int ay, int bx, int by, int c -> drawLine(ax, ay, bx, by, c) } as EpdDrawing.LineSink, x, y, w, h, color, fill)
     }
 
     /**
@@ -116,13 +95,7 @@ class SSD1675AFull extends SSD1675AMinimal {
      * @param color {@link #BLACK}, {@link #WHITE} or {@link #RED}
      */
     void blit(int x, int y, byte[] data, int w, int h, int color) {
-        if (w <= 0 || h <= 0) return
-        int rb = (w + 7) / 8
-        for (int j = 0; j < h; j++) {
-            for (int i = 0; i < w; i++) {
-                if ((data[j * rb + (i >> 3)] & (0x80 >> (i & 7))) != 0) setPixel(x + i, y + j, color)
-            }
-        }
+        EpdDrawing.blit(sink(), x, y, data, w, h, color)
     }
 
     // ---- updates ------------------------------------------------------------------------
@@ -396,5 +369,9 @@ class SSD1675AFull extends SSD1675AMinimal {
         double v = clamp(volts, 2.4, 18.0)
         if (v < 8.9) return 0x8E + steps((Math.min(v, 8.8) - 2.4) / 0.1)
         return 0x23 + steps((Math.max(v, 9.0) - 9.0) / 0.2)
+    }
+
+    private EpdDrawing.PixelSink sink() {
+        return { int x, int y, int c -> setPixel(x, y, c) } as EpdDrawing.PixelSink
     }
 }

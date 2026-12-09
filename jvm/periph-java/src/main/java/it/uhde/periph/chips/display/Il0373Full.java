@@ -77,18 +77,7 @@ public class Il0373Full extends Il0373Minimal {
      * @param color {@link #BLACK} or {@link #WHITE}
      */
     public void drawLine(int x0, int y0, int x1, int y1, int color) {
-        int dx = Math.abs(x1 - x0);
-        int dy = -Math.abs(y1 - y0);
-        int sx = x0 < x1 ? 1 : -1;
-        int sy = y0 < y1 ? 1 : -1;
-        int err = dx + dy;
-        while (true) {
-            setPixel(x0, y0, color);
-            if (x0 == x1 && y0 == y1) break;
-            int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        EpdDrawing.drawLine(this::setPixel, x0, y0, x1, y1, color);
     }
 
     /**
@@ -102,17 +91,7 @@ public class Il0373Full extends Il0373Minimal {
      * @param fill  {@code true} fills the rectangle
      */
     public void drawRect(int x, int y, int w, int h, int color, boolean fill) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (int j = 0; j < h; j++) {
-                for (int i = 0; i < w; i++) setPixel(x + i, y + j, color);
-            }
-            return;
-        }
-        drawLine(x, y, x + w - 1, y, color);
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, color);
-        drawLine(x, y, x, y + h - 1, color);
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, color);
+        EpdDrawing.drawRect(this::setPixel, this::drawLine, x, y, w, h, color, fill);
     }
 
     /**
@@ -128,13 +107,7 @@ public class Il0373Full extends Il0373Minimal {
      * @param color {@link #BLACK} or {@link #WHITE}
      */
     public void blit(int x, int y, byte[] data, int w, int h, int color) {
-        if (w <= 0 || h <= 0) return;
-        int rb = (w + 7) / 8;
-        for (int j = 0; j < h; j++) {
-            for (int i = 0; i < w; i++) {
-                if ((data[j * rb + (i >> 3)] & (0x80 >> (i & 7))) != 0) setPixel(x + i, y + j, color);
-            }
-        }
+        EpdDrawing.blit(this::setPixel, x, y, data, w, h, color);
     }
 
     // ---- updates -----------------------------------------------------------------------
