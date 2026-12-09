@@ -89,6 +89,10 @@
       "github:tuhde/Periph/python/periph/chips/display/uc1611s.py"
     ],
     [
+      "periph/chips/display/il91874.py",
+      "github:tuhde/Periph/python/periph/chips/display/il91874.py"
+    ],
+    [
       "periph/chips/display/uc8159.py",
       "github:tuhde/Periph/python/periph/chips/display/uc8159.py"
     ],
