@@ -10,6 +10,8 @@ pub mod pcf8577c;
 pub use pcf8577c::{Pcf8577cError, Pcf8577cFull, Pcf8577cMinimal, PCF8577C_I2C_ADDRESS, PCF8577C_MAX_DATA, PCF8577C_SEGMENTS};
 pub mod uc8159;
 pub use uc8159::{Uc8159Minimal, Uc8159Full};
+pub mod uc8179;
+pub use uc8179::{Uc8179Minimal, Uc8179Full};
 pub mod uc8276c;
 pub use uc8276c::{Uc8276cMinimal, Uc8276cFull};
 pub mod ssd1331;
