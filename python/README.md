@@ -127,6 +127,7 @@ Each chip exposes two classes:
 | HY3131 | ADC/DAC | — minimal interface: AD1 differential voltage. |
 | ICM20948 | IMU | Acceleration and angular rate. |
 | IL0373 | Display driver | Black/white e-paper controller |
+| IL0398 | Display driver | Black/white e-paper controller |
 | INA219 | Power monitor | 26V, 12-bit current/voltage/power monitor |
 | INA226 | Power monitor | 36V, 16-bit current/voltage/power monitor |
 | INA260 | Power monitor | 36V, 16-bit current/voltage/power monitor with integrated shunt |
