@@ -88,6 +88,7 @@
 #include "chips/display/ST7036.h"
 #include "chips/display/UC1611s.h"
 #include "chips/display/UC8159.h"
+#include "chips/display/UC8179.h"
 #include "chips/display/UC8276C.h"
 #include "chips/environmental/AHT10.h"
 #include "chips/environmental/AHT20.h"
