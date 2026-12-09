@@ -221,6 +221,10 @@
       "github:tuhde/Periph/python/periph/chips/display/ssd1331.py"
     ],
     [
+      "periph/chips/display/ssd1677.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1677.py"
+    ],
+    [
       "periph/chips/display/ssd1680.py",
       "github:tuhde/Periph/python/periph/chips/display/ssd1680.py"
     ],
