@@ -84,6 +84,7 @@
 #include "chips/display/SSD1305.h"
 #include "chips/display/SSD1306.h"
 #include "chips/display/SSD1331.h"
+#include "chips/display/SSD1675A.h"
 #include "chips/display/SSD1677.h"
 #include "chips/display/SSD1680.h"
 #include "chips/display/SSD1681.h"
