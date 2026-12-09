@@ -1,0 +1,121 @@
+[
+  {
+    "id": "uc8179_tab",
+    "type": "tab",
+    "label": "UC8179 status card",
+    "disabled": false,
+    "info": "Every 10 minutes: wake the panel, draw a status card (red header bar, black border, bar chart) and refresh it, then put the controller into deep sleep once the node reports { updated: true }. The refresh blocks the node for tens of seconds. Needs a 800 x 600 B/W/R e-paper panel on SPI0 with DC = GPIO25, RST = GPIO17, BUSY = GPIO24."
+  },
+  {
+    "id": "uc8179_inject",
+    "type": "inject",
+    "z": "uc8179_tab",
+    "name": "every 10 min",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "600",
+    "once": true,
+    "onceDelay": "1",
+    "payload": "{}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "uc8179_card"
+      ]
+    ]
+  },
+  {
+    "id": "uc8179_card",
+    "type": "function",
+    "z": "uc8179_tab",
+    "name": "wake and build status card",
+    "func": "const values = [60, 110, 160, 90, 240, 180, 120, 200];\nconst peak = Math.max(...values);\nconst out = [\n  { payload: { wake: true } },\n  { payload: { clear: 'white' } },\n  { payload: { rect: { x: 4, y: 4, w: 792, h: 592, color: 'black', fill: false } } },\n  { payload: { rect: { x: 5, y: 5, w: 790, h: 80, color: 'red', fill: true } } },\n  { payload: { line: { x0: 60, y0: 540, x1: 740, y1: 540, color: 'black' } } },\n  { payload: { line: { x0: 60, y0: 140, x1: 60, y1: 540, color: 'black' } } },\n];\nvalues.forEach((v, i) => out.push({ payload: { rect: { x: 90 + i * 80, y: 540 - v, w: 56, h: v, color: v === peak ? 'red' : 'black', fill: true } } }));\nout.push({ payload: { show: true } });\nreturn [out];",
+    "outputs": 1,
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "uc8179_node"
+      ]
+    ]
+  },
+  {
+    "id": "uc8179-device-1",
+    "type": "uc8179-device",
+    "name": "UC8179",
+    "busyTimeout": "60000",
+    "gpioChip": "0",
+    "spiBus": "0",
+    "height": "600",
+    "resPin": "17",
+    "width": "800",
+    "busyPin": "24",
+    "autoShow": false,
+    "dcPin": "25",
+    "wireMode": "simplex",
+    "spiDevice": "0"
+  },
+  {
+    "id": "uc8179_node",
+    "type": "uc8179",
+    "z": "uc8179_tab",
+    "name": "",
+    "x": 590,
+    "y": 100,
+    "wires": [
+      [
+        "uc8179_updated"
+      ]
+    ],
+    "device": "uc8179-device-1"
+  },
+  {
+    "id": "uc8179_updated",
+    "type": "switch",
+    "z": "uc8179_tab",
+    "name": "updated?",
+    "property": "payload.updated",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "true"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 1,
+    "x": 780,
+    "y": 100,
+    "wires": [
+      [
+        "uc8179_sleep"
+      ]
+    ]
+  },
+  {
+    "id": "uc8179_sleep",
+    "type": "change",
+    "z": "uc8179_tab",
+    "name": "sleep",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"sleep\":true}",
+        "tot": "json"
+      }
+    ],
+    "x": 930,
+    "y": 100,
+    "wires": [
+      [
+        "uc8179_node"
+      ]
+    ]
+  }
+]
