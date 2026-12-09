@@ -1,0 +1,97 @@
+//go:build tinygo
+
+// SSD1677 complete example — TinyGo / Raspberry Pi Pico W.
+//
+// SSD1677 800 x 480 e-paper panel. Each refresh blocks for several seconds.
+// Wiring: DIN=GP19 (SPI0 TX), CLK=GP18 (SPI0 SCK), CS=GP17, DC=GP20, RST=GP21, BUSY=GP22.
+package main
+
+import (
+	"fmt"
+	"machine"
+	"time"
+
+	"github.com/tuhde/Periph/go/periph/chips/display"
+	"github.com/tuhde/Periph/go/periph/connection"
+)
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+	must(machine.SPI0.Configure(machine.SPIConfig{
+		SCK:       machine.GP18,
+		SDO:       machine.GP19,
+		SDI:       machine.GP16,
+		Frequency: 4_000_000,
+		Mode:      0,
+	}))
+	dc := connection.NewGpioOutputPin(machine.GP20)                                                                                // Create D/C# pin, (pin=GP20) → *GpioOutputPin
+	res := connection.NewGpioOutputPin(machine.GP21)                                                                               // Create RES# pin, (pin=GP21) → *GpioOutputPin
+	busy := connection.NewGpioInputPin(machine.GP22)                                                                               // Create BUSY pin, (pin=GP22) → *GpioInputPin
+	conn, err := connection.NewDisplayConnectionHardwareSPI(machine.SPI0, machine.GP17, dc, res, busy, connection.WireModeSimplex) // Create display connection, (spi, cs, dc, res, busy, wireMode)
+	must(err)
+	conn.SetResetTiming(10*time.Millisecond, 10*time.Millisecond)      // Set reset timing, (pulse, settle)
+	epd, err := display.NewSSD1677Full(conn, 800, 480, 60*time.Second) // Create SSD1677 driver, (conn, width=800, height=480, busyTimeout) → (*SSD1677Full, error)
+	must(err)
+	epd.Clear(display.SSD1677White) // Fill framebuffer, (color)
+	// B/W plane white, red plane empty
+	epd.SetPixel(5, 5, display.SSD1677Black) // Set one pixel, (x, y, color)
+	// clears the B/W bit for that pixel
+	epd.DrawRect(20, 20, 100, 60, display.SSD1677Red, true) // Draw rectangle, (x, y, w, h, color, fill)
+	// filled red block, allocates the red plane
+	epd.DrawLine(0, 0, 799, 479, display.SSD1677Black) // Draw line, (x0, y0, x1, y1, color)
+	// Bresenham diagonal
+	epd.Blit(130, 20, []byte{0xFF, 0x81, 0x81, 0xFF}, 8, 4, display.SSD1677Black) // Copy 1-bpp bitmap, (x, y, data, w, h, color)
+	// 8 x 4 box, MSB first
+	colour := epd.GetPixel(30, 30) // Read framebuffer pixel, (x, y) → uint8
+	// red here
+	must(epd.SetFlip(false, false)) // Mirror output, (horizontal, vertical) → error
+	// data entry X+/Y+, the default orientation
+	epd.SetUpdateMode(display.SSD1677ModeColor) // Select update mode, (mode)
+	// three-colour waveform, sequence 0xF7
+	must(epd.Show()) // Refresh panel, () → error
+	// writes both planes, updates, waits for BUSY
+	epd.DrawRect(40, 40, 80, 40, display.SSD1677Black, true) // Draw rectangle, (x, y, w, h, color, fill)
+	// changes the framebuffer only
+	must(epd.ShowRegion(40, 40, 80, 40)) // Write a RAM window and refresh, (x, y, w, h) → error
+	// less SPI traffic, same refresh time
+	must(epd.Refresh()) // Update from RAM, () → error
+	// re-runs the update without writing RAM
+	must(epd.WaitBusy(time.Second)) // Wait for BUSY low, (timeout) → error
+	// error when BUSY stays high
+
+	// The settings below are not followed by a refresh: voltages and waveforms are
+	// panel specific, and Wake restores the initialisation values.
+	must(epd.SetGateScan(false, false)) // Set gate scan order, (gd, sm) → error
+	// driver output control B[2:0] = 0
+	must(epd.SetGateVoltage(20)) // Set VGH, (volts 12–20 V) → error
+	// 0.5 V steps
+	must(epd.SetSourceVoltage(15, 5, -15)) // Set source voltages, (vsh1 V, vsh2 V, vsl V) → error
+	// the power-on values
+	must(epd.SetVcom(-2)) // Set VCOM, (volts -0.2 – -4.0 V) → error
+	// 0.1 V steps
+	must(epd.SetBorder(0x05)) // Set border waveform, (value) → error
+	// border follows the white LUT
+	must(epd.SetSoftStart(0xAE, 0xC7, 0xC3, 0xC0, 0x40)) // Set booster soft start, (a, b, c, d, e) → error
+	// the power-on values
+	must(epd.SetTemperatureSensor(true)) // Select temperature sensor, (internal) → error
+	// on-chip sensor
+	must(epd.WriteTemperature(25)) // Write temperature register, (celsius °C) → error
+	// 12-bit value, 1/16 °C per LSB
+	must(epd.WriteLUT(make([]byte, 105))) // Load a user waveform, (lut 105 or 110 bytes) → error
+	// placeholder: use the panel maker's table
+	must(epd.SendCommand(0x7F, nil)) // Send raw command, (command, data) → error
+	// NOP
+	must(epd.Sleep()) // Enter deep sleep, () → error
+	// the controller RAM is lost
+	must(epd.Wake()) // Reset and re-initialise, () → error
+	// framebuffer kept, OTP waveform restored
+	must(epd.Sleep()) // Enter deep sleep, () → error
+	// leave the controller powered down
+	fmt.Println("colour", colour, "size", epd.Width(), "x", epd.Height())
+	must(conn.Close())
+}
