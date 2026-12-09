@@ -56,6 +56,8 @@ class SSD1681Minimal(EpdPixelMixin):
     MODE_COLOR = 0
     MODE_BW = 1
 
+    _NAME = 'SSD1681'
+
     MAX_WIDTH = 200
     MAX_HEIGHT = 200
 
@@ -143,7 +145,7 @@ class SSD1681Minimal(EpdPixelMixin):
         if timeout_ms is _DEFAULT:
             timeout_ms = self._timeout
         if not self._connection.wait_busy(True, timeout_ms):
-            raise TimeoutError('SSD1681: BUSY did not go low within %s ms' % timeout_ms)
+            raise TimeoutError('%s: BUSY did not go low within %s ms' % (self._NAME, timeout_ms))
 
     def _init_sequence(self):
         self._connection.delay_ms(10)

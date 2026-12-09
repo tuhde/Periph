@@ -13,6 +13,10 @@
       "github:tuhde/Periph/python/periph/chips/display/ssd1680.py"
     ],
     [
+      "periph/chips/display/ssd1681.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1681.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],
