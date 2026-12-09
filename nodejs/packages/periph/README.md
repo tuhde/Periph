@@ -108,6 +108,7 @@ Each chip exposes two classes:
 | HY3131 | ADC/DAC | `periph/src/chips/adc_dac/hy3131` |
 | ICM20948 | IMU | `periph/src/chips/imu/icm20948` |
 | IL0373 | Display driver | `periph/src/chips/display/il0373` |
+| IL0398 | Display driver | `periph/src/chips/display/il0398` |
 | INA219 | Power monitor | `periph/src/chips/power/ina219` |
 | INA226 | Power monitor | `periph/src/chips/power/ina226` |
 | INA260 | Power monitor | `periph/src/chips/power/ina260` |
