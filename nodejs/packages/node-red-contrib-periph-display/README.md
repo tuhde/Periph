@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (18):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8276C.
+**Supported chips (19):** BU9796, IL0373, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -54,6 +54,8 @@ npm install node-red-contrib-periph-display
 | `uc1611s` | input | Draws on a UC1611s graphic LCD (EA DOGXL240-7, 240 x 128, black/white) over I2C or 4-wire SPI. On I2C the chip has two addresses, command ( 0x38 + 2n ) and data (one higher); the node opens both. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for CD (D/C) and RST; the module must be strapped for 4-wire SPI (BM0 = D13 = VSS), and payload.status is not available. The module runs from 3.3 V only. |
 | `uc8159-device` | config | SPI bus and device index for an UC8159 |
 | `uc8159` | input | Draws on a UC8159 seven-colour e-paper panel (600 x 448, e.g. Waveshare 5.65inch e-Paper (F)) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node for about 30 seconds. |
+| `uc8179-device` | config | SPI bus and device index for an UC8179 |
+| `uc8179` | input | Draws on a UC8179 black/white/red e-paper panel (up to 800 x 600) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node for tens of secondseconds. |
 | `uc8276c-device` | config | SPI bus and device index for an UC8276C |
 | `uc8276c` | input | Draws on a UC8276C black/white/red e-paper panel (400 x 300, e.g. Waveshare 4.2inch e-Paper (B)) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which blocks the node for about 17 seconds. |
 

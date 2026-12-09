@@ -223,6 +223,7 @@ Each chip exposes two classes:
 | TSL2591 | Light sensor | `periph/src/chips/light/tsl2591` |
 | UC1611S | Display driver | `periph/src/chips/display/uc1611s` |
 | UC8159 | Display driver | `periph/src/chips/display/uc8159` |
+| UC8179 | Display driver | `periph/src/chips/display/uc8179` |
 | UC8276C | Display driver | `periph/src/chips/display/uc8276c` |
 | VCNL4040 | Light sensor | `periph/src/chips/light/vcnl4040` |
 | VCNL4200 | Light sensor | `periph/src/chips/light/vcnl4200` |
