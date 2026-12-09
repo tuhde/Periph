@@ -1,0 +1,144 @@
+[
+  {
+    "id": "ssd1677_tab",
+    "type": "tab",
+    "label": "SSD1677 status card",
+    "disabled": false,
+    "info": "Every 10 minutes a first inject wakes the panel; two seconds later a second path draws a status card (red header bar, black border, bar chart driven by a counter) and refreshes it. When the node reports { updated: true } the controller is put into deep sleep. A refresh takes several seconds. Needs a SSD1677 800 x 480 e-paper panel or another SSD1677 panel on SPI0 with DC = GPIO25, RST = GPIO17, BUSY = GPIO24."
+  },
+  {
+    "id": "ssd1677_wake",
+    "type": "inject",
+    "z": "ssd1677_tab",
+    "name": "wake every 10 min",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "600",
+    "once": true,
+    "onceDelay": "1",
+    "payload": "{\"wake\":true}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 40,
+    "wires": [
+      [
+        "ssd1677_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1677_inject",
+    "type": "inject",
+    "z": "ssd1677_tab",
+    "name": "redraw every 10 min",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "600",
+    "once": true,
+    "onceDelay": "3",
+    "payload": "{}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "ssd1677_card"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1677_card",
+    "type": "function",
+    "z": "ssd1677_tab",
+    "name": "build status card",
+    "func": "const n = (context.get('n') || 0) + 1;\ncontext.set('n', n);\nconst values = [45, 80, 60, 135, 105, 70].map((v, i) => 15 + ((v + n * 15 * (i + 1)) % 120));\nconst out = [\n  { payload: { clear: 'white' } },\n  { payload: { rect: { x: 0, y: 0, w: 800, h: 480, color: 'black', fill: false } } },\n  { payload: { rect: { x: 0, y: 0, w: 800, h: 60, color: 'red', fill: true } } },\n  { payload: { line: { x0: 40, y0: 440, x1: 760, y1: 440, color: 'black' } } },\n  { payload: { line: { x0: 40, y0: 80, x1: 40, y1: 440, color: 'black' } } },\n];\nvalues.forEach((v, i) => out.push({ payload: { rect: { x: 60 + i * 100, y: 440 - 2 * v, w: 64, h: 2 * v, color: 'black', fill: true } } }));\nout.push({ payload: { show: true } });\nreturn [out];",
+    "outputs": 1,
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "ssd1677_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1677-device-1",
+    "type": "ssd1677-device",
+    "name": "SSD1677",
+    "busyTimeout": "60000",
+    "gpioChip": "0",
+    "spiBus": "0",
+    "height": "480",
+    "resPin": "17",
+    "width": "800",
+    "busyPin": "24",
+    "autoShow": false,
+    "dcPin": "25",
+    "spiDevice": "0",
+    "updateMode": "color"
+  },
+  {
+    "id": "ssd1677_node",
+    "type": "ssd1677",
+    "z": "ssd1677_tab",
+    "name": "",
+    "x": 590,
+    "y": 100,
+    "wires": [
+      [
+        "ssd1677_updated"
+      ]
+    ],
+    "device": "ssd1677-device-1"
+  },
+  {
+    "id": "ssd1677_updated",
+    "type": "switch",
+    "z": "ssd1677_tab",
+    "name": "updated?",
+    "property": "payload.updated",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "true"
+      }
+    ],
+    "checkall": "true",
+    "outputs": 1,
+    "x": 780,
+    "y": 100,
+    "wires": [
+      [
+        "ssd1677_sleep"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1677_sleep",
+    "type": "change",
+    "z": "ssd1677_tab",
+    "name": "sleep",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "{\"sleep\":true}",
+        "tot": "json"
+      }
+    ],
+    "x": 930,
+    "y": 100,
+    "wires": [
+      [
+        "ssd1677_node"
+      ]
+    ]
+  }
+]
