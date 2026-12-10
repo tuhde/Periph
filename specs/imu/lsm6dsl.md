@@ -638,25 +638,25 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Unit test `go/periph/chips/imu/lsm6dsl_test.go` — struct literal implementing `Connection`, run via `go test ./periph/chips/...`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### JVM
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/imu/LSM6DSLMinimal.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/imu/LSM6DSLFull.java` — Javadoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/imu/LSM6DSLMinimal.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/imu/LSM6DSLFull.kt` — KDoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/imu/LSM6DSLMinimal.groovy` — Groovydoc on every class and public method
-- [ ] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/imu/LSM6DSLFull.groovy` — Groovydoc on every class and public method
-- [ ] Examples `jvm/examples/java/imu/lsm6dsl/Minimal.java` — Tier-1
-- [ ] Examples `jvm/examples/java/imu/lsm6dsl/Complete.java` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/java/imu/lsm6dsl/Demo.java` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/kotlin/imu/lsm6dsl/Minimal.kt` — Tier-1
-- [ ] Examples `jvm/examples/kotlin/imu/lsm6dsl/Complete.kt` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/kotlin/imu/lsm6dsl/Demo.kt` — Tier-1 + Tier-3
-- [ ] Examples `jvm/examples/groovy/imu/lsm6dsl/Minimal.groovy` — Tier-1
-- [ ] Examples `jvm/examples/groovy/imu/lsm6dsl/Complete.groovy` — Tier-1 + Tier-2
-- [ ] Examples `jvm/examples/groovy/imu/lsm6dsl/Demo.groovy` — Tier-1 + Tier-3
-- [ ] Tests `jvm/tests/imu/lsm6dsl/LSM6DSLTest.java` (Pi hardware, JBang)
-- [ ] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/imu/LSM6DSLTest.java` (JUnit)
-- [ ] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/imu/LSM6DSLTest.kt` (Kotest/JUnit5)
-- [ ] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/imu/LSM6DSLSpec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/imu/LSM6DSLMinimal.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-java/src/main/java/it/uhde/periph/chips/imu/LSM6DSLFull.java` — Javadoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/imu/LSM6DSLMinimal.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-kotlin/src/main/kotlin/it/uhde/periph/chips/imu/LSM6DSLFull.kt` — KDoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/imu/LSM6DSLMinimal.groovy` — Groovydoc on every class and public method
+- [x] Driver `jvm/periph-groovy/src/main/groovy/it/uhde/periph/chips/imu/LSM6DSLFull.groovy` — Groovydoc on every class and public method
+- [x] Examples `jvm/examples/java/imu/lsm6dsl/Minimal.java` — Tier-1
+- [x] Examples `jvm/examples/java/imu/lsm6dsl/Complete.java` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/java/imu/lsm6dsl/Demo.java` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/kotlin/imu/lsm6dsl/Minimal.kt` — Tier-1
+- [x] Examples `jvm/examples/kotlin/imu/lsm6dsl/Complete.kt` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/kotlin/imu/lsm6dsl/Demo.kt` — Tier-1 + Tier-3
+- [x] Examples `jvm/examples/groovy/imu/lsm6dsl/Minimal.groovy` — Tier-1
+- [x] Examples `jvm/examples/groovy/imu/lsm6dsl/Complete.groovy` — Tier-1 + Tier-2
+- [x] Examples `jvm/examples/groovy/imu/lsm6dsl/Demo.groovy` — Tier-1 + Tier-3
+- [x] Tests `jvm/tests/imu/lsm6dsl/LSM6DSLTest.java` (Pi hardware, JBang)
+- [x] Unit test `jvm/periph-java/src/test/java/it/uhde/periph/chips/imu/LSM6DSLTest.java` (JUnit)
+- [x] Unit test `jvm/periph-kotlin/src/test/kotlin/it/uhde/periph/chips/imu/LSM6DSLTest.kt` (Kotest/JUnit5)
+- [x] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/imu/LSM6DSLSpec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
 
 ### Sigrok
 - [ ] Decoder `sigrok/lsm6dsl/__init__.py` — module docstring describing transport input, addresses, and what is annotated
