@@ -56,6 +56,15 @@ class SSD1306Minimal:
     _CMD_COM = 0xDA
     _CMD_VCOMH = 0xDB
 
+    # Initialization profile: subclasses for SSD1306-compatible chips override these (None = the
+    # chip has no charge pump, so the 0x8D command is never sent).
+    _PUMP_ON = 0x14
+    _PUMP_OFF = 0x10
+    _CLOCK_INIT = 0x80
+    _PRECHARGE_INIT = 0x22
+    _VCOMH_INIT = 0x20
+    _PRE_RESET_MS = 0
+
     def __init__(self, connection, width=128, height=64, external_vcc=False):
         self._setup(I2cOledBus(connection, self.I2C_CHUNK), width, height, external_vcc)
 
@@ -89,25 +98,37 @@ class SSD1306Minimal:
     def _address_bytes(self, page):
         return bytes((self._CMD_PAGE | (page & 7), 0x00, 0x10))
 
+    def _extra_setup(self):
+        """Chip-specific setup bytes appended before the display-mode commands (default none)."""
+        return ()
+
+    def _setup_stream(self):
+        """The setup command stream sent with the display off (built from the class profile)."""
+        stream = [self._CMD_DISPLAY,
+                  self._CMD_CLOCK, self._CLOCK_INIT,
+                  self._CMD_MULTIPLEX, self.height - 1,
+                  self._CMD_OFFSET, 0x00,
+                  self._CMD_START_LINE]
+        if self._PUMP_ON is not None:
+            stream += [self._CMD_CHARGE_PUMP, self._PUMP_OFF if self._external_vcc else self._PUMP_ON]
+        stream += [self._CMD_ADDR_MODE, 0x02,
+                   self._CMD_SEG_REMAP | self._adc,
+                   self._CMD_SCAN | (self._scan << 3),
+                   self._CMD_COM, 0x12 if self.height > 32 else 0x02,
+                   self._CMD_CONTRAST, 0x7F,
+                   self._CMD_PRECHARGE, self._PRECHARGE_INIT,
+                   self._CMD_VCOMH, self._VCOMH_INIT]
+        stream += self._extra_setup()
+        stream += [self._CMD_ALL_ON, self._CMD_INVERT]
+        return stream
+
     def _init_sequence(self):
         """Datasheet power-on flow: reset, setup stream, RAM clear, display on."""
+        if self._PRE_RESET_MS:
+            self._sleep_ms(self._PRE_RESET_MS)
         self._bus.hardware_reset()
         self._sleep_ms(1)
-        self._command(self._CMD_DISPLAY,
-                      self._CMD_CLOCK, 0x80,
-                      self._CMD_MULTIPLEX, self.height - 1,
-                      self._CMD_OFFSET, 0x00,
-                      self._CMD_START_LINE,
-                      self._CMD_CHARGE_PUMP, 0x10 if self._external_vcc else 0x14,
-                      self._CMD_ADDR_MODE, 0x02,
-                      self._CMD_SEG_REMAP | self._adc,
-                      self._CMD_SCAN | (self._scan << 3),
-                      self._CMD_COM, 0x12 if self.height > 32 else 0x02,
-                      self._CMD_CONTRAST, 0x7F,
-                      self._CMD_PRECHARGE, 0x22,
-                      self._CMD_VCOMH, 0x20,
-                      self._CMD_ALL_ON,
-                      self._CMD_INVERT)
+        self._command(*self._setup_stream())
         blank = bytes(self.WIDTH)
         for page in range(8):
             self._bus.write_commands(self._address_bytes(page))
