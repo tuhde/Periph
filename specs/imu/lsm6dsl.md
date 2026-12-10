@@ -604,17 +604,17 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Unit test `cpp/tests/imu/lsm6dsl_test_unit/lsm6dsl_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node.js
-- [ ] Driver `nodejs/packages/periph/src/chips/imu/lsm6dsl.js` — JSDoc on every class and exported method
-- [ ] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/minimal.js` — Tier-1
-- [ ] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/complete.js` — Tier-1 + Tier-2
-- [ ] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/demo.js` — Tier-1 + Tier-3
-- [ ] Tests `nodejs/tests/imu/lsm6dsl_test.js`
-- [ ] Unit test `nodejs/tests/imu/lsm6dsl_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `nodejs/packages/periph/src/chips/imu/lsm6dsl.js` — JSDoc on every class and exported method
+- [x] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/minimal.js` — Tier-1
+- [x] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/complete.js` — Tier-1 + Tier-2
+- [x] Examples `nodejs/packages/periph/examples/imu/lsm6dsl/demo.js` — Tier-1 + Tier-3
+- [x] Tests `nodejs/tests/imu/lsm6dsl_test.js`
+- [x] Unit test `nodejs/tests/imu/lsm6dsl_test_unit.js` — mocked via `nodejs/packages/periph/src/connection/i2c_mock.js`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node-RED
-- [ ] Node runtime `nodejs/packages/node-red-contrib-periph-imu/nodes/lsm6dsl/lsm6dsl.js`
-- [ ] Node editor `nodejs/packages/node-red-contrib-periph-imu/nodes/lsm6dsl/lsm6dsl.html` — `data-help-name` section with inputs, outputs, and config description
-- [ ] Demo flow `nodejs/packages/node-red-contrib-periph-imu/examples/lsm6dsl/demo.json` — tab `info` field describes the scenario
+- [x] Node runtime `nodejs/packages/node-red-contrib-periph-imu/nodes/lsm6dsl/lsm6dsl.js`
+- [x] Node editor `nodejs/packages/node-red-contrib-periph-imu/nodes/lsm6dsl/lsm6dsl.html` — `data-help-name` section with inputs, outputs, and config description
+- [x] Demo flow `nodejs/packages/node-red-contrib-periph-imu/examples/lsm6dsl/demo.json` — tab `info` field describes the scenario
 
 ### Rust
 - [ ] Driver `rust/periph/src/chips/imu/lsm6dsl.rs` — `//!` module doc + `///` on every `pub` item

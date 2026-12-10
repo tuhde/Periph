@@ -131,6 +131,7 @@ Each chip exposes two classes:
 | LPS28DFW | Pressure sensor | `periph/src/chips/pressure/lps28dfw` |
 | LPS33HW | Pressure sensor | `periph/src/chips/pressure/lps33hw` |
 | LSM303 | Accelerometer | `periph/src/chips/accelerometer/lsm303` |
+| LSM6DSL | IMU | `periph/src/chips/imu/lsm6dsl` |
 | LTC4151 | Power monitor | `periph/src/chips/power/ltc4151` |
 | MAG3110 | Magnetometer | `periph/src/chips/magnetometer/mag3110` |
 | MAX17048 | Power monitor | `periph/src/chips/power/max17048` |
