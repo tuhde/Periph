@@ -103,7 +103,7 @@ class SH1107Minimal {
             _CMD_INVERT);
         await this._command(_CMD_DCDC, this._dcdc ? 0x81 : 0x80);
         const blank = Buffer.alloc(WIDTH);
-        for (let page = 0; page < this.height / 8; page++) {
+        for (let page = 0; page < HEIGHT / 8; page++) {
             await this._bus.writeCommands(this._addressBytes(page, 0));
             await this._bus.writeData(blank);
         }

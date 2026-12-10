@@ -81,7 +81,7 @@ void SH1107Minimal::_init_sequence() {
                                CMD_INVERT};
     _command(setup, sizeof(setup));
     _command2(CMD_DCDC, _dcdc ? 0x81 : 0x80);
-    for (uint8_t page = 0; page < _pages; page++) {
+    for (uint8_t page = 0; page < HEIGHT / 8; page++) {
         _address(page, 0);
         _bus.write_data(nullptr, WIDTH);
     }

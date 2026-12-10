@@ -48,6 +48,9 @@ pub use pcf8579::{Pcf8579Minimal, Pcf8579Full};
 pub mod mono_oled;
 pub mod sh1106;
 pub use sh1106::{Sh1106Minimal, Sh1106Full};
+
+pub mod sh1107;
+pub use sh1107::{Sh1107Minimal, Sh1107Full};
 pub mod ssd1306;
 pub use ssd1306::{Ssd1306Minimal, Ssd1306Full};
 pub mod ssd1305;

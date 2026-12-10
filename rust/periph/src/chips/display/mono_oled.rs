@@ -149,10 +149,10 @@ impl<B: DisplayBus, const CHUNK: usize> Transport for SpiBus<B, CHUNK> {
     }
 }
 
-/// Maximum framebuffer size in bytes (128 columns x 8 pages).
-pub const FB_SIZE: usize = 132 * 8;
+/// Maximum framebuffer size in bytes (128 columns x 16 pages; the 132-column SH1106 uses 132 x 8).
+pub const FB_SIZE: usize = 128 * 16;
 
-/// Page-major monochrome framebuffer of up to 128 x 64 pixels with drawing primitives.
+/// Page-major monochrome framebuffer of up to 128 x 128 pixels with drawing primitives.
 pub struct MonoFramebuffer {
     width: usize,
     height: usize,
@@ -160,7 +160,7 @@ pub struct MonoFramebuffer {
 }
 
 impl MonoFramebuffer {
-    /// Create a zeroed framebuffer; `width` ≤ 128 and `height` a multiple of 8 and ≤ 64 (not checked here).
+    /// Create a zeroed framebuffer; `width` ≤ 128 and `height` a multiple of 8 and ≤ 128 (not checked here).
     pub fn new(width: usize, height: usize) -> Self {
         Self { width, height, data: [0; FB_SIZE] }
     }
