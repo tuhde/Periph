@@ -101,6 +101,7 @@ var registry = []Chip{
 	{ID: "bno055", Driver: "bno055", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x28, 0x29}, Probe: &IdProbe{Register: 0x00, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0xA0}}},
 	{ID: "icm20948", Driver: "icm20948", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68, 0x69}, Probe: &IdProbe{Register: 0x00, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0xEA}}},
 	{ID: "qmi8658a", Driver: "qmi8658a", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x6A, 0x6B}, Probe: &IdProbe{Register: 0x00, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0x05}}},
+	{ID: "lsm6dsl", Driver: "", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x6A, 0x6B}, Probe: &IdProbe{Register: 0x0F, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0x6A}}},
 	{ID: "mpu9250", Driver: "mpu9250", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68, 0x69}, Probe: &IdProbe{Register: 0x75, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0x71}}},
 	{ID: "mpu9255", Driver: "mpu9255", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x68, 0x69}, Probe: &IdProbe{Register: 0x75, RegBytes: 1, Length: 1, LittleEndian: false, Mask: 0xFF, Expected: []uint32{0x73}}},
 	{ID: "mcp23008", Driver: "mcp23008", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27}, Probe: nil},
