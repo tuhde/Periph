@@ -26,6 +26,7 @@ pub use uc8179::{Uc8179Minimal, Uc8179Full};
 pub mod uc8276c;
 pub use uc8276c::{Uc8276cMinimal, Uc8276cFull};
 pub mod ssd1331;
+pub mod ssd1351;
 pub use ssd1331::{Ssd1331Minimal, Ssd1331Full};
 pub mod ssd1675a;
 pub mod ssd1680;
