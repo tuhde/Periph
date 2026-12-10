@@ -54,6 +54,8 @@ class LPS22HBMinimal:
     _CTRL_REG2_RESET   = 0x04
     _CTRL_REG2_DEFAULT = 0x10
 
+    _NAME = 'LPS22HB'
+
     def __init__(self, connection):
         self._connection = connection
         chip_id = self._read_reg(self._REG_WHO_AM_I, 1)[0]
@@ -78,7 +80,7 @@ class LPS22HBMinimal:
             if (status & mask) == mask:
                 return
             time.sleep(0.005)
-        raise OSError('LPS22HB data not ready (STATUS=0x{:02X})'.format(status))
+        raise OSError('{} data not ready (STATUS=0x{:02X})'.format(self._NAME, status))
 
     def pressure(self):
         """Read calibrated absolute pressure.
@@ -191,7 +193,7 @@ class LPS22HBFull(LPS22HBMinimal):
                 temperature_C = raw_temp / 100.0
                 return pressure_Pa, temperature_C
             time.sleep(0.005)
-        raise OSError('LPS22HB one-shot timeout (STATUS=0x{:02X})'.format(status))
+        raise OSError('{} one-shot timeout (STATUS=0x{:02X})'.format(self._NAME, status))
 
     def status(self):
         """Read the STATUS register.

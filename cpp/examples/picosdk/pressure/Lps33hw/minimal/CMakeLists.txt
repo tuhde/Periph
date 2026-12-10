@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 
 add_executable(lps33hw_minimal_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/pressure/Lps33hw.cpp
+    ${CPP_DIR}/src/chips/pressure/Lps22hb.cpp
 )
 
 target_include_directories(lps33hw_minimal_picosdk PRIVATE

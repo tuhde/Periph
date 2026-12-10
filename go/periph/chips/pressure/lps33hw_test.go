@@ -11,17 +11,17 @@ import (
 func TestLPS33HWFullAPI(t *testing.T) {
 	conn := newMockConnection()
 	// WHO_AM_I = 0xB1
-	conn.setRegister(lps33hwRegWhoAmI, 0xB1)
+	conn.setRegister(lps22hbRegWhoAmI, 0xB1)
 
 	// Preload STATUS to indicate P_DA | T_DA so read_press_temp doesn't loop.
 	// Burst returns raw_pressure = 4096 (= 100 Pa) and raw_temperature = 2500
 	// (= 25 °C).
-	conn.setRegister(lps33hwRegStatus, LPS33HWStatusPDA|LPS33HWStatusTDA)
-	conn.setRegister(lps33hwRegPressXl,
+	conn.setRegister(lps22hbRegStatus, LPS33HWStatusPDA|LPS33HWStatusTDA)
+	conn.setRegister(lps22hbRegPressXl,
 		0x00, 0x10, 0x00, 0xC4, 0x09,
 	)
 	// RES_CONF default value
-	conn.setRegister(lps33hwRegResConf, 0x00)
+	conn.setRegister(lps22hbRegResConf, 0x00)
 
 	chip, err := NewLPS33HWFull(conn, 0x5C)
 	if err != nil {
@@ -39,13 +39,13 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	}
 
 	// Status(): raw status byte.
-	conn.setRegister(lps33hwRegStatus, 0x03)
+	conn.setRegister(lps22hbRegStatus, 0x03)
 	if v, err := chip.Status(); err != nil || v != 0x03 {
 		t.Errorf("Status() = %v, %v, want 0x03, nil", v, err)
 	}
 
 	// InterruptStatus(): raw byte.
-	conn.setRegister(lps33hwRegIntSource, 0x04)
+	conn.setRegister(lps22hbRegIntSource, 0x04)
 	if v, err := chip.InterruptStatus(); err != nil || v != 0x04 {
 		t.Errorf("InterruptStatus() = %v, %v, want 0x04, nil", v, err)
 	}
@@ -55,7 +55,7 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	if err := chip.Configure(LPS33HWODR10Hz, 1, 1, LPS33HWLPFPBWODR20, 0, 0); err != nil {
 		t.Fatalf("Configure: %v", err)
 	}
-	if w := lastWriteTo(conn.writes, lps33hwRegCtrlReg1); w == nil || w[1] != 0x2E {
+	if w := lastWriteTo(conn.writes, lps22hbRegCtrlReg1); w == nil || w[1] != 0x2E {
 		t.Errorf("Configure: expected CTRL_REG1=0x2E, got %v", w)
 	}
 
@@ -63,10 +63,10 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	if err := chip.SetPressureOffset(16.0); err != nil {
 		t.Fatalf("SetPressureOffset: %v", err)
 	}
-	if w := lastWriteTo(conn.writes, lps33hwRegRpdsL); w == nil || w[1] != 0x00 {
+	if w := lastWriteTo(conn.writes, lps22hbRegRpdsL); w == nil || w[1] != 0x00 {
 		t.Errorf("SetPressureOffset: expected RPDS_L=0x00, got %v", w)
 	}
-	if w := lastWriteTo(conn.writes, lps33hwRegRpdsH); w == nil || w[1] != 0x01 {
+	if w := lastWriteTo(conn.writes, lps22hbRegRpdsH); w == nil || w[1] != 0x01 {
 		t.Errorf("SetPressureOffset: expected RPDS_H=0x01, got %v", w)
 	}
 
@@ -89,7 +89,7 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	if err := chip.ConfigureInterrupt(1, 1, 1, 1, 3, 1, 1); err != nil {
 		t.Fatalf("ConfigureInterrupt: %v", err)
 	}
-	if w := lastWriteTo(conn.writes, lps33hwRegCtrlReg3); w == nil || w[1] != 0xFF {
+	if w := lastWriteTo(conn.writes, lps22hbRegCtrlReg3); w == nil || w[1] != 0xFF {
 		t.Errorf("ConfigureInterrupt: expected CTRL_REG3=0xFF, got %v", w)
 	}
 
@@ -97,12 +97,12 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	if err := chip.EnableFifo(1, 16); err != nil {
 		t.Fatalf("EnableFifo: %v", err)
 	}
-	if w := lastWriteTo(conn.writes, lps33hwRegFifoCtrl); w == nil || w[1] != 0x30 {
+	if w := lastWriteTo(conn.writes, lps22hbRegFifoCtrl); w == nil || w[1] != 0x30 {
 		t.Errorf("EnableFifo: expected FIFO_CTRL=0x30, got %v", w)
 	}
 
 	// FifoStatus(): raw byte
-	conn.setRegister(lps33hwRegFifoStatus, 0x80)
+	conn.setRegister(lps22hbRegFifoStatus, 0x80)
 	if v, err := chip.FifoStatus(); err != nil || v != 0x80 {
 		t.Errorf("FifoStatus() = %v, %v, want 0x80, nil", v, err)
 	}
@@ -113,7 +113,7 @@ func TestLPS33HWFullAPI(t *testing.T) {
 	}
 
 	// ResetLpf()
-	conn.setRegister(lps33hwRegLpfpRes, 0x00)
+	conn.setRegister(lps22hbRegLpfpRes, 0x00)
 	if err := chip.ResetLpf(); err != nil {
 		t.Fatalf("ResetLpf: %v", err)
 	}
@@ -131,7 +131,7 @@ func TestLPS33HWFullAPI(t *testing.T) {
 
 func TestLPS33HWWrongChipID(t *testing.T) {
 	conn := newMockConnection()
-	conn.setRegister(lps33hwRegWhoAmI, 0x00) // wrong
+	conn.setRegister(lps22hbRegWhoAmI, 0x00) // wrong
 	if _, err := NewLPS33HWMinimal(conn, 0x5C); err == nil {
 		t.Error("expected error for wrong chip ID, got nil")
 	}

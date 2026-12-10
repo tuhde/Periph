@@ -70,6 +70,11 @@ class Lps22hbMinimal {
      * @param connection I²C connection bound to address 0x5C
      * @throws IOException on I²C error or wrong chip ID
      */
+    /** Chip name used in error messages; subclasses for register-compatible chips override it. */
+    protected String chipName() {
+        return "LPS22HB"
+    }
+
     Lps22hbMinimal(RegisterConnection connection) {
         this.connection = connection
 
@@ -77,7 +82,7 @@ class Lps22hbMinimal {
         int chipId = id[0] & 0xFF
         if (chipId != CHIP_ID) {
             throw new IOException(
-                "LPS22HB not found: expected 0xB1, got 0x" +
+                chipName() + " not found: expected 0xB1, got 0x" +
                 Integer.toHexString(chipId))
         }
 

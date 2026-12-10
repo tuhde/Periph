@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/pressure/lps22hb.py",
+      "github:tuhde/Periph/python/periph/chips/pressure/lps22hb.py"
+    ],
+    [
       "periph/chips/pressure/lps33hw.py",
       "github:tuhde/Periph/python/periph/chips/pressure/lps33hw.py"
     ],
