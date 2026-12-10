@@ -208,7 +208,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | LPS28DFW | Pressure sensor (water-resistant, dual FS) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | LPS33HW | Pressure sensor (water-resistant) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | LSM303 | Accelerometer (3-axis) + magnetometer (3-axis) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| LSM6DSL | IMU (6-axis) | ✓ |  |  |  |  |  |  |  |
+| LSM6DSL | IMU (6-axis) | ✓ | ✓ |  |  |  |  |  |  |
 | LTC4151 | High-voltage (7–80 V) high-side current/voltage/power monitor (12-bit, snapshot mode, ADIN) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | MAG3110 | 3-axis digital magnetometer (±1000 µT, 80 Hz, INT1) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | MAX17048 | 1-cell/2-cell (MAX17049) lithium fuel gauge, ModelGauge, no sense resistor (alerts, hibernate/sleep) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

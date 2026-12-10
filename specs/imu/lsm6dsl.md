@@ -574,34 +574,34 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Exported `python/uiflow2/imu/lsm6dsl/LSM6DSL.m5b2` — built by hand in the UiFlow 2 web IDE's Block Designer (no generator — see `python/uiflow2/UIFLOW2_BLOCKS.md` § Workflow), commit the output alongside the wrapper class
 
 ### C++
-- [ ] Driver `cpp/src/chips/imu/LSM6DSL.h` — Doxygen `/** @brief */` on every class and public method
-- [ ] Driver `cpp/src/chips/imu/LSM6DSL.cpp`
-- [ ] Examples `cpp/examples/arduino/imu/LSM6DSL/minimal/minimal.ino` — Tier-1
-- [ ] Examples `cpp/examples/arduino/imu/LSM6DSL/complete/complete.ino` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/arduino/imu/LSM6DSL/demo/demo.ino` — Tier-1 + Tier-3
-- [ ] Arduino sketches use `#include <Periph.h>`; `cpp/src/Periph.h` regenerated (`node cpp/scripts/generate-periph-header.js`); `cpp/test_arduino_examples.sh` passes for `esp32:esp32:esp32s3` and `arduino:avr:mega` (see AGENTS.md)
-- [ ] Examples `cpp/examples/linux/imu/LSM6DSL/minimal/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/linux/imu/LSM6DSL/complete/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/linux/imu/LSM6DSL/demo/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/zephyr/imu/LSM6DSL/minimal/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/zephyr/imu/LSM6DSL/complete/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/zephyr/imu/LSM6DSL/demo/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/espidf/imu/LSM6DSL/minimal/main/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/espidf/imu/LSM6DSL/complete/main/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/espidf/imu/LSM6DSL/demo/main/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/picosdk/imu/LSM6DSL/minimal/src/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/picosdk/imu/LSM6DSL/complete/src/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/picosdk/imu/LSM6DSL/demo/src/main.cpp` — Tier-1 + Tier-3
-- [ ] Examples `cpp/examples/stm32cube/imu/LSM6DSL/minimal/Core/Src/main.cpp` — Tier-1
-- [ ] Examples `cpp/examples/stm32cube/imu/LSM6DSL/complete/Core/Src/main.cpp` — Tier-1 + Tier-2
-- [ ] Examples `cpp/examples/stm32cube/imu/LSM6DSL/demo/Core/Src/main.cpp` — Tier-1 + Tier-3
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test/lsm6dsl_test.ino` (Arduino)
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test_linux/lsm6dsl_test_linux.cpp` (Linux GCC)
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test_zephyr/src/main.cpp` (Zephyr)
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test_espidf/main/main.cpp` (ESP-IDF)
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test_picosdk/src/main.cpp` (Pico SDK)
-- [ ] Tests `cpp/tests/imu/lsm6dsl_test_stm32cube/Core/Src/main.cpp` (STM32Cube)
-- [ ] Unit test `cpp/tests/imu/lsm6dsl_test_unit/lsm6dsl_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `cpp/src/chips/imu/LSM6DSL.h` — Doxygen `/** @brief */` on every class and public method
+- [x] Driver `cpp/src/chips/imu/LSM6DSL.cpp`
+- [x] Examples `cpp/examples/arduino/imu/LSM6DSL/minimal/minimal.ino` — Tier-1
+- [x] Examples `cpp/examples/arduino/imu/LSM6DSL/complete/complete.ino` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/arduino/imu/LSM6DSL/demo/demo.ino` — Tier-1 + Tier-3
+- [x] Arduino sketches use `#include <Periph.h>`; `cpp/src/Periph.h` regenerated (`node cpp/scripts/generate-periph-header.js`); `cpp/test_arduino_examples.sh` passes for `esp32:esp32:esp32s3` and `arduino:avr:mega` (see AGENTS.md)
+- [x] Examples `cpp/examples/linux/imu/LSM6DSL/minimal/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/linux/imu/LSM6DSL/complete/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/linux/imu/LSM6DSL/demo/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/zephyr/imu/LSM6DSL/minimal/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/zephyr/imu/LSM6DSL/complete/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/zephyr/imu/LSM6DSL/demo/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/espidf/imu/LSM6DSL/minimal/main/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/espidf/imu/LSM6DSL/complete/main/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/espidf/imu/LSM6DSL/demo/main/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/picosdk/imu/LSM6DSL/minimal/src/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/picosdk/imu/LSM6DSL/complete/src/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/picosdk/imu/LSM6DSL/demo/src/main.cpp` — Tier-1 + Tier-3
+- [x] Examples `cpp/examples/stm32cube/imu/LSM6DSL/minimal/Core/Src/main.cpp` — Tier-1
+- [x] Examples `cpp/examples/stm32cube/imu/LSM6DSL/complete/Core/Src/main.cpp` — Tier-1 + Tier-2
+- [x] Examples `cpp/examples/stm32cube/imu/LSM6DSL/demo/Core/Src/main.cpp` — Tier-1 + Tier-3
+- [x] Tests `cpp/tests/imu/lsm6dsl_test/lsm6dsl_test.ino` (Arduino)
+- [x] Tests `cpp/tests/imu/lsm6dsl_test_linux/lsm6dsl_test_linux.cpp` (Linux GCC)
+- [x] Tests `cpp/tests/imu/lsm6dsl_test_zephyr/src/main.cpp` (Zephyr)
+- [x] Tests `cpp/tests/imu/lsm6dsl_test_espidf/main/main.cpp` (ESP-IDF)
+- [x] Tests `cpp/tests/imu/lsm6dsl_test_picosdk/src/main.cpp` (Pico SDK)
+- [x] Tests `cpp/tests/imu/lsm6dsl_test_stm32cube/Core/Src/main.cpp` (STM32Cube)
+- [x] Unit test `cpp/tests/imu/lsm6dsl_test_unit/lsm6dsl_test_unit.cpp` — mocked via `cpp/src/connection/I2CConnectionMock.h/.cpp`, run via `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Node.js
 - [ ] Driver `nodejs/packages/periph/src/chips/imu/lsm6dsl.js` — JSDoc on every class and exported method
