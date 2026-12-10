@@ -73,6 +73,18 @@
       "github:tuhde/Periph/python/periph/chips/display/ssd1306.py"
     ],
     [
+      "periph/chips/display/ssd1309.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1309.py"
+    ],
+    [
+      "periph/chips/display/ssd1312.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1312.py"
+    ],
+    [
+      "periph/chips/display/ssd1315.py",
+      "github:tuhde/Periph/python/periph/chips/display/ssd1315.py"
+    ],
+    [
       "periph/chips/display/ssd1331.py",
       "github:tuhde/Periph/python/periph/chips/display/ssd1331.py"
     ],

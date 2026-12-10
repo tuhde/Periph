@@ -219,6 +219,9 @@ Each chip exposes two structs:
 | SPS30 | Gas sensor | Laser particulate matter sensor (Sensirion), I²C driver. |
 | SSD1305 | Display driver | 132 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), the chip behind the |
 | SSD1306 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), the chip behind the |
+| SSD1309 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a command-compatible |
+| SSD1312 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a largely |
+| SSD1315 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a command-compatible |
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller (Waveshare 0.95inch RGB OLED). |
 | SSD1675A | Display driver | Black/white/red e-paper controller, up to 160 x 296 pixels. |
 | SSD1677 | Display driver | Black/white/red e-paper controller, up to 960 x 680 pixels. |

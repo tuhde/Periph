@@ -51,7 +51,7 @@ void ssd1315Checks(CHIP& chip, REPORT report) {
     chip.set_display_offset(0);
     chip.set_multiplex(64);
     chip.set_clock(1, 8);
-    chip.set_precharge(2, 2);
+    chip.set_precharge(4, 4);
     chip.set_com_config(true);
     chip.set_vcomh(0x20);
     chip.set_charge_pump(true);
@@ -64,6 +64,16 @@ void ssd1315Checks(CHIP& chip, REPORT report) {
     chip.set_addressing_mode(SSD1315Minimal::ADDR_PAGE);
     chip.show_page(0);
     chip.show();
+    chip.set_charge_pump(true, SSD1315_PUMP_8V5);
+    chip.set_charge_pump(true);
+    chip.set_scroll_horizontal(false, 0, 7, 7, 8, 120);
+    chip.set_scroll_vertical(true, 0, 7, 7, 0, 1, 8, 120);
+    chip.scroll_content(false, 2, 5, 8, 120);
+    chip.set_internal_iref(false);
+    chip.set_fade(SSD1315_FADE_BLINK, 4);
+    chip.set_fade(SSD1315_FADE_OFF);
+    report("zoom_alternative_com", chip.set_zoom(true));
+    chip.set_zoom(false);
     report("commands_accepted", chip.valid());
 }
 

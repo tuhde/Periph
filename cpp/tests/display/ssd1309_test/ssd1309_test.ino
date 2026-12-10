@@ -53,8 +53,8 @@ void ssd1309Checks(CHIP& chip, REPORT report) {
     chip.set_clock(1, 8);
     chip.set_precharge(2, 2);
     chip.set_com_config(true);
-    chip.set_vcomh(0x20);
-    chip.set_charge_pump(true);
+    chip.set_vcomh(0x34);
+    report("charge_pump_unsupported", !chip.set_charge_pump(true));
     chip.set_scroll_horizontal(true, 0, 7, 7);
     chip.scroll_start();
     report("show_refused_while_scrolling", !chip.show());
@@ -64,6 +64,12 @@ void ssd1309Checks(CHIP& chip, REPORT report) {
     chip.set_addressing_mode(SSD1309Minimal::ADDR_PAGE);
     chip.show_page(0);
     chip.show();
+    chip.set_scroll_horizontal(false, 0, 7, 7, 8, 120);
+    chip.set_scroll_vertical(true, 0, 7, 7, 0, 1, 8, 120);
+    chip.scroll_content(false, 2, 5, 8, 120);
+    chip.set_gpio(2);
+    chip.set_command_lock(true);
+    chip.set_command_lock(false);
     report("commands_accepted", chip.valid());
 }
 

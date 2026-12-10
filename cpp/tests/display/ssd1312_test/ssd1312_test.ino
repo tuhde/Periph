@@ -51,19 +51,24 @@ void ssd1312Checks(CHIP& chip, REPORT report) {
     chip.set_display_offset(0);
     chip.set_multiplex(64);
     chip.set_clock(1, 8);
-    chip.set_precharge(2, 2);
+    chip.set_precharge(4, 4);
     chip.set_com_config(true);
     chip.set_vcomh(0x20);
     chip.set_charge_pump(true);
-    chip.set_scroll_horizontal(true, 0, 7, 7);
-    chip.scroll_start();
-    report("show_refused_while_scrolling", !chip.show());
-    chip.scroll_stop();
-    chip.set_addressing_mode(SSD1312Minimal::ADDR_HORIZONTAL);
+    report("scroll_unsupported", !chip.scroll_start());
+    chip.set_addressing_mode(SSD1312_ADDR_VERTICAL);
     chip.show();
-    chip.set_addressing_mode(SSD1312Minimal::ADDR_PAGE);
+    chip.set_addressing_mode(SSD1312_ADDR_PAGE);
     chip.show_page(0);
     chip.show();
+    chip.set_charge_pump(true, SSD1312_PUMP_9V0);
+    chip.set_charge_pump(true);
+    chip.set_internal_iref(false);
+    chip.set_command_lock(true);
+    chip.set_command_lock(false);
+    chip.set_addressing_mode(SSD1312_ADDR_SEG_PAGE);
+    report("show_refused_in_seg_page", !chip.show());
+    chip.set_addressing_mode(SSD1312_ADDR_PAGE);
     report("commands_accepted", chip.valid());
 }
 

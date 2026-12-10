@@ -208,6 +208,9 @@ Each chip exposes two classes:
 | SPS30 | Gas sensor | `periph/src/chips/gas/sps30` |
 | SSD1305 | Display driver | `periph/src/chips/display/ssd1305` |
 | SSD1306 | Display driver | `periph/src/chips/display/ssd1306` |
+| SSD1309 | Display driver | `periph/src/chips/display/ssd1309` |
+| SSD1312 | Display driver | `periph/src/chips/display/ssd1312` |
+| SSD1315 | Display driver | `periph/src/chips/display/ssd1315` |
 | SSD1331 | Display driver | `periph/src/chips/display/ssd1331` |
 | SSD1675A | Display driver | `periph/src/chips/display/ssd1675a` |
 | SSD1677 | Display driver | `periph/src/chips/display/ssd1677` |

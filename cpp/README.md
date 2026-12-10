@@ -215,6 +215,9 @@ Each chip exposes two classes:
 | Sps30 | Gas sensor | `chips/gas/Sps30.h` |
 | SSD1305 | Display driver | `chips/display/SSD1305.h` |
 | SSD1306 | Display driver | `chips/display/SSD1306.h` |
+| SSD1309 | Display driver | `chips/display/SSD1309.h` |
+| SSD1312 | Display driver | `chips/display/SSD1312.h` |
+| SSD1315 | Display driver | `chips/display/SSD1315.h` |
 | St25dv | RFID/NFC | `chips/rfid/St25dv.h` |
 | STDS75 | Temperature sensor | `chips/temperature/STDS75.h` |
 | TCA9554 | IO expander | `chips/io_expander/TCA9554.h` |
