@@ -425,6 +425,10 @@
       "github:tuhde/Periph/python/periph/chips/imu/icm20948.py"
     ],
     [
+      "periph/chips/imu/lsm6dsl.py",
+      "github:tuhde/Periph/python/periph/chips/imu/lsm6dsl.py"
+    ],
+    [
       "periph/chips/imu/mpu6050.py",
       "github:tuhde/Periph/python/periph/chips/imu/mpu6050.py"
     ],

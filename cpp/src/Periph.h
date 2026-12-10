@@ -134,6 +134,7 @@
 #include "chips/humidity/Si7021.h"
 #include "chips/imu/BNO055.h"
 #include "chips/imu/ICM20948.h"
+#include "chips/imu/LSM6DSL.h"
 #include "chips/imu/MPU6050.h"
 #include "chips/imu/MPU9250.h"
 #include "chips/imu/MPU9255.h"

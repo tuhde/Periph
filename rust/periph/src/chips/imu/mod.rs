@@ -15,3 +15,6 @@ pub use qmi8658a::{Qmi8658aMinimal, Qmi8658aFull, Qmi8658aError};
 
 pub mod bno055;
 pub use bno055::{Bno055Minimal, Bno055Full, Bno055Error};
+
+pub mod lsm6dsl;
+pub use lsm6dsl::{Lsm6dslMinimal, Lsm6dslFull, Lsm6dslError};

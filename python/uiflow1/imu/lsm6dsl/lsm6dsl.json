@@ -1,0 +1,290 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "lsm6dsl_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init LSM6DSL",
+          "type": "label"
+        },
+        {
+          "name": "I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_accel_x",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL acceleration X (m/s²)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_accel_y",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL acceleration Y (m/s²)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_accel_z",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL acceleration Z (m/s²)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_gyro_x",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL angular rate X (rad/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_gyro_y",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL angular rate Y (rad/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_gyro_z",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL angular rate Z (rad/s)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_temperature",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL temperature (°C)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_data_ready",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL new accelerometer data ready?",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_timestamp",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL timestamp counter",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_configure_accel",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL set accel range: 0=±2, 1=±4, 2=±8, 3=±16 g",
+          "type": "label"
+        },
+        {
+          "name": "range code",
+          "type": "label"
+        },
+        {
+          "name": "_full_scale",
+          "type": "number"
+        },
+        {
+          "name": "ODR code (4 = 104 Hz)",
+          "type": "label"
+        },
+        {
+          "name": "_odr",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_configure_gyro",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL set gyro range: 0=±125, 1=±250, 2=±500, 3=±1000, 4=±2000 dps",
+          "type": "label"
+        },
+        {
+          "name": "range code",
+          "type": "label"
+        },
+        {
+          "name": "_full_scale",
+          "type": "number"
+        },
+        {
+          "name": "ODR code (4 = 104 Hz)",
+          "type": "label"
+        },
+        {
+          "name": "_odr",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_enable_timestamp",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL timestamp on (1) or off (0)",
+          "type": "label"
+        },
+        {
+          "name": "enabled",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_enable_pedometer",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL pedometer on (1) or off (0)",
+          "type": "label"
+        },
+        {
+          "name": "enabled",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_step_count",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL step count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_reset_step_count",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL reset step count",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_fifo_count",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL FIFO unread words",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_reset_fifo",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL reset FIFO",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_tap_count",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL last tap count (0, 1 single, 2 double)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_tap_axes",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL last tap axis mask (1 X, 2 Y, 4 Z)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_poll_interrupt",
+      "type": "value",
+      "params": [
+        {
+          "name": "LSM6DSL interrupt status flags",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "lsm6dsl_reset",
+      "type": "execute",
+      "params": [
+        {
+          "name": "LSM6DSL soft reset",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

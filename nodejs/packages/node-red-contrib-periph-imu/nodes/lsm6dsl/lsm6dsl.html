@@ -1,0 +1,141 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('lsm6dsl-device', {
+        category: 'config',
+        defaults: {
+            name:       { value: '' },
+            transport:  { value: 'i2c', required: true },
+            bus:        { value: '1', required: true, validate: RED.validators.number() },
+            device:     { value: '0' },
+            address:    { value: '0x6A' },
+            accelRange: { value: '0', required: true, validate: RED.validators.number() },
+            gyroRange:  { value: '1', required: true, validate: RED.validators.number() },
+            odr:        { value: '4', required: true, validate: RED.validators.number() }
+        },
+        label: function() {
+            return this.name || ('LSM6DSL @ ' + this.address + ' (bus ' + this.bus + ')');
+        },
+        oneditprepare: function() {
+            function toggle() {
+                var spi = $('#node-config-input-transport').val() === 'spi';
+                $('.lsm-i2c').toggle(!spi);
+                $('.lsm-spi').toggle(spi);
+            }
+            $('#node-config-input-transport').on('change', toggle);
+            toggle();
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="lsm6dsl-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="LSM6DSL">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-transport"><i class="fa fa-exchange"></i> Transport</label>
+        <select id="node-config-input-transport" style="width:120px">
+            <option value="i2c" selected>I²C</option>
+            <option value="spi">SPI</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> Bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N or /dev/spidevN.M)
+    </div>
+    <div class="form-row lsm-spi">
+        <label for="node-config-input-device"><i class="fa fa-microchip"></i> SPI device</label>
+        <input type="number" id="node-config-input-device" min="0" style="width:80px"> &nbsp;(chip select N in /dev/spidevB.N)
+    </div>
+    <div class="form-row lsm-i2c">
+        <label for="node-config-input-address"><i class="fa fa-microchip"></i> I²C address</label>
+        <select id="node-config-input-address" style="width:160px">
+            <option value="0x6A" selected>0x6A (SA0 = GND)</option>
+            <option value="0x6B">0x6B (SA0 = VDD_IO)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-accelRange"><i class="fa fa-cog"></i> Accelerometer range</label>
+        <select id="node-config-input-accelRange" style="width:120px">
+            <option value="0" selected>±2 g</option>
+            <option value="1">±4 g</option>
+            <option value="2">±8 g</option>
+            <option value="3">±16 g</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gyroRange"><i class="fa fa-cog"></i> Gyroscope range</label>
+        <select id="node-config-input-gyroRange" style="width:120px">
+            <option value="0">±125 dps</option>
+            <option value="1" selected>±250 dps</option>
+            <option value="2">±500 dps</option>
+            <option value="3">±1000 dps</option>
+            <option value="4">±2000 dps</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-odr"><i class="fa fa-clock-o"></i> Output data rate</label>
+        <select id="node-config-input-odr" style="width:120px">
+            <option value="1">12.5 Hz</option>
+            <option value="2">26 Hz</option>
+            <option value="3">52 Hz</option>
+            <option value="4" selected>104 Hz</option>
+            <option value="5">208 Hz</option>
+            <option value="6">416 Hz</option>
+            <option value="7">833 Hz</option>
+            <option value="8">1660 Hz</option>
+        </select>
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('lsm6dsl', {
+        category:  'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:       { value: '' },
+            device: { value: '', type: 'lsm6dsl-device', required: true }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: 'bridge.svg',
+        label:   function() { return this.name || 'LSM6DSL'; },
+        paletteLabel: 'LSM6DSL'
+    });
+</script>
+
+<script type="text/html" data-template-name="lsm6dsl">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="LSM6DSL">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="lsm6dsl">
+    <p>Reads acceleration, angular rate and die temperature from an STMicroelectronics LSM6DSL 6-axis IMU over
+    I²C (0x6A with SA0 = GND, 0x6B with SA0 = VDD_IO) or 4-wire SPI. The three values come from one 14-byte burst,
+    so they belong to the same sample.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt>
+        <dd>Any incoming message triggers one coherent measurement.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.accel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, z }</code> acceleration in m/s².</dd>
+        <dt>payload.gyro <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, z }</code> angular rate in rad/s.</dd>
+        <dt>payload.temperature <span class="property-type">number</span></dt>
+        <dd>Die temperature in °C (refreshed at 52 Hz).</dd>
+    </dl>
+    <h3>Configuration</h3>
+    <p>Transport (I²C or SPI), the I²C bus number or SPI bus and chip select, the I²C address, the accelerometer
+    range (±2/±4/±8/±16 g), the gyroscope range (±125 … ±2000 dps) and the output data rate (12.5 … 1660 Hz, shared
+    by both sensors). The first measurement after deploying is delayed until the sensors have settled (≈80 ms).</p>
+</script>
