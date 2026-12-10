@@ -659,10 +659,10 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Unit test `jvm/periph-groovy/src/test/groovy/it/uhde/periph/chips/imu/LSM6DSLSpec.groovy` (Spock) — all three reuse `MockConnection` from `periph-connection`'s test scope, run via `mvn test` per module, wrapped by `test_linux_<lang>.sh` (see `specs/testing_framework.md`)
 
 ### Sigrok
-- [ ] Decoder `sigrok/lsm6dsl/__init__.py` — module docstring describing transport input, addresses, and what is annotated
-- [ ] Decoder `sigrok/lsm6dsl/pd.py` — for every Timing Constraint above with a conformance check, emits the named start/end annotation pair the Sigrok Decoder section names
+- [x] Decoder `sigrok/lsm6dsl/__init__.py` — module docstring describing transport input, addresses, and what is annotated
+- [x] Decoder `sigrok/lsm6dsl/pd.py` — for every Timing Constraint above with a conformance check, emits the named start/end annotation pair the Sigrok Decoder section names
 
 ### Conformance
-- [ ] Checker `conformance/imu/lsm6dsl_conformance.py` — one per chip (not per language); see `specs/testing_framework.md`, "Conformance Implementation"
-- [ ] Timing config `specs/imu/lsm6dsl_timing.conf` — machine-readable mirror of this spec's Timing Constraints section, one entry per conformance-checked constraint
-- [ ] Decoder `sigrok/lsm6dsl/pd.py` — annotates all named registers / fields; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
+- [x] Checker `conformance/imu/lsm6dsl_conformance.py` — one per chip (not per language); see `specs/testing_framework.md`, "Conformance Implementation"
+- [x] Timing config `specs/imu/lsm6dsl_timing.conf` — machine-readable mirror of this spec's Timing Constraints section, one entry per conformance-checked constraint
+- [x] Decoder `sigrok/lsm6dsl/pd.py` — annotates all named registers / fields; produces `OUTPUT_ANN` and `OUTPUT_PYTHON` (see `specs/sigrok_annotations.md`)
