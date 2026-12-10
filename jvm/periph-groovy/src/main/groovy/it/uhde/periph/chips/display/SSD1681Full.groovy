@@ -37,6 +37,22 @@ class SSD1681Full extends SSD1681Minimal {
         super(connection, width, height, busyTimeoutMs)
     }
 
+    /**
+     * Constructor of the derived drivers that differ in the panel size limits only.
+     *
+     * @param connection    display connection
+     * @param width         pixels per row, a multiple of 8, 8..maxWidth
+     * @param height        rows, 1..maxHeight
+     * @param busyTimeoutMs limit for every BUSY wait, {@code <= 0} for no limit
+     * @param maxWidth      largest accepted width
+     * @param maxHeight     largest accepted height
+     * @throws IOException if the bus fails or BUSY never goes low
+     */
+    protected SSD1681Full(DisplayConn connection, int width, int height, long busyTimeoutMs,
+                          int maxWidth, int maxHeight) throws IOException {
+        super(connection, width, height, busyTimeoutMs, maxWidth, maxHeight)
+    }
+
     // ---- framebuffer -------------------------------------------------------------------
 
     /**
