@@ -287,7 +287,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | SSD1309 | OLED display (128×64, external VCC; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1312 | OLED display (128×64; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1315 | OLED display (128×64; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SSD1327 | OLED display (128×128, 16 gray levels) |  |  |  |  |  |  |  |  |
+| SSD1327 | OLED display (128×128, 16 gray levels) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1331 | OLED display (96×64, RGB) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1351 | OLED display (128×128, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1675A | E-paper display controller (160×296, B/W/R; IL3897) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

@@ -223,7 +223,9 @@ Each chip exposes two structs:
 | SSD1309 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a command-compatible |
 | SSD1312 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a largely |
 | SSD1315 | Display driver | 128 x 64 OLED/PLED segment/common driver with controller (Solomon Systech), a command-compatible |
+| SSD1327 | Display driver | 128 x 128 16-gray (4 bits per pixel) OLED/PLED segment/common driver with controller (Solomon Systech). |
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller (Waveshare 0.95inch RGB OLED). |
+| SSD1351 | Display driver | 128 x 128 RGB OLED controller (Waveshare 1.5inch RGB OLED, 1.27inch variant at 128 x 96). |
 | SSD1675A | Display driver | Black/white/red e-paper controller, up to 160 x 296 pixels. |
 | SSD1677 | Display driver | Black/white/red e-paper controller, up to 960 x 680 pixels. |
 | SSD1680 | Display driver | Black/white/red e-paper controller, up to 176 x 296 pixels. |

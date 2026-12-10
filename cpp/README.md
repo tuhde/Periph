@@ -219,6 +219,7 @@ Each chip exposes two classes:
 | SSD1309 | Display driver | `chips/display/SSD1309.h` |
 | SSD1312 | Display driver | `chips/display/SSD1312.h` |
 | SSD1315 | Display driver | `chips/display/SSD1315.h` |
+| SSD1327 | Display driver | `chips/display/SSD1327.h` |
 | St25dv | RFID/NFC | `chips/rfid/St25dv.h` |
 | STDS75 | Temperature sensor | `chips/temperature/STDS75.h` |
 | TCA9554 | IO expander | `chips/io_expander/TCA9554.h` |
