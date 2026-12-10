@@ -45,6 +45,38 @@ public class SSD1306Minimal {
     protected static final int CMD_COM = 0xDA;
     protected static final int CMD_VCOMH = 0xDB;
 
+    /**
+     * Initialization profile of an SSD1306-compatible chip: data, not behaviour, so a sibling chip driver passes its
+     * own profile to the protected constructors instead of copying the driver.
+     *
+     * <p>{@code pumpOn} / {@code pumpOff} are the {@code 0x8D} arguments ({@code -1}: the chip has no charge pump and
+     * {@code 0x8D} is never sent); {@code clock}, {@code precharge} and {@code vcomh} are the bytes of the setup
+     * stream; {@code preResetMs} is a wait before the reset pulse; {@code extra} holds setup bytes appended before the
+     * display-mode commands (for example the {@code 0xAD} IREF selection).
+     */
+    public static final class Profile {
+        public final int pumpOn;
+        public final int pumpOff;
+        public final int clock;
+        public final int precharge;
+        public final int vcomh;
+        public final int preResetMs;
+        public final int[] extra;
+
+        public Profile(int pumpOn, int pumpOff, int clock, int precharge, int vcomh, int preResetMs, int... extra) {
+            this.pumpOn = pumpOn;
+            this.pumpOff = pumpOff;
+            this.clock = clock;
+            this.precharge = precharge;
+            this.vcomh = vcomh;
+            this.preResetMs = preResetMs;
+            this.extra = extra.clone();
+        }
+    }
+
+    /** The SSD1306 profile. */
+    public static final Profile PROFILE = new Profile(0x14, 0x10, 0x80, 0x22, 0x20, 0);
+
     /** Horizontal addressing: the column pointer advances first. */
     public static final int ADDR_HORIZONTAL = 0;
     /** Vertical addressing: the page pointer advances first. */
@@ -55,6 +87,7 @@ public class SSD1306Minimal {
     protected final MonoOledBus bus;
     protected final MonoFramebuffer canvas;
     protected final boolean externalVcc;
+    protected final Profile profile;
     protected int mode = ADDR_PAGE;
     protected boolean scrolling;
     protected int adc;
@@ -81,6 +114,12 @@ public class SSD1306Minimal {
 
     /** Construct on an explicit transport (used by the SPI classes). */
     protected SSD1306Minimal(MonoOledBus bus, int width, int height, boolean externalVcc) throws IOException {
+        this(bus, width, height, externalVcc, PROFILE);
+    }
+
+    /** Construct on an explicit transport with the initialization profile of an SSD1306-compatible chip. */
+    protected SSD1306Minimal(MonoOledBus bus, int width, int height, boolean externalVcc, Profile profile)
+            throws IOException {
         if (width < 1 || width > WIDTH) throw new IllegalArgumentException("width must be 1..128");
         if (height < 16 || height > HEIGHT || height % 8 != 0) {
             throw new IllegalArgumentException("height must be a multiple of 8, 16..64");
@@ -88,6 +127,7 @@ public class SSD1306Minimal {
         this.bus = bus;
         this.canvas = new MonoFramebuffer(width, height);
         this.externalVcc = externalVcc;
+        this.profile = profile;
         initSequence();
     }
 
@@ -177,23 +217,23 @@ public class SSD1306Minimal {
 
     /** Datasheet power-on flow: reset, setup stream, RAM clear, display on. */
     private void initSequence() throws IOException {
+        if (profile.preResetMs > 0) sleepMs(profile.preResetMs);
         bus.hardwareReset();
         sleepMs(1);
-        command(CMD_DISPLAY,
-                CMD_CLOCK, 0x80,
-                CMD_MULTIPLEX, canvas.height() - 1,
-                CMD_OFFSET, 0x00,
-                CMD_START_LINE,
-                CMD_CHARGE_PUMP, externalVcc ? 0x10 : 0x14,
-                CMD_ADDR_MODE, 0x02,
-                CMD_SEG_REMAP | adc,
-                CMD_SCAN | (scan << 3),
-                CMD_COM, canvas.height() > 32 ? 0x12 : 0x02,
-                CMD_CONTRAST, 0x7F,
-                CMD_PRECHARGE, 0x22,
-                CMD_VCOMH, 0x20,
-                CMD_ALL_ON,
-                CMD_INVERT);
+        java.util.ArrayList<Integer> stream = new java.util.ArrayList<>();
+        for (int v : new int[] {CMD_DISPLAY, CMD_CLOCK, profile.clock, CMD_MULTIPLEX, canvas.height() - 1,
+                CMD_OFFSET, 0x00, CMD_START_LINE}) stream.add(v);
+        if (profile.pumpOn >= 0) {
+            stream.add(CMD_CHARGE_PUMP);
+            stream.add(externalVcc ? profile.pumpOff : profile.pumpOn);
+        }
+        for (int v : new int[] {CMD_ADDR_MODE, 0x02, CMD_SEG_REMAP | adc, CMD_SCAN | (scan << 3),
+                CMD_COM, canvas.height() > 32 ? 0x12 : 0x02, CMD_CONTRAST, 0x7F,
+                CMD_PRECHARGE, profile.precharge, CMD_VCOMH, profile.vcomh}) stream.add(v);
+        for (int v : profile.extra) stream.add(v);
+        stream.add(CMD_ALL_ON);
+        stream.add(CMD_INVERT);
+        command(stream.stream().mapToInt(Integer::intValue).toArray());
         byte[] blank = new byte[WIDTH];
         for (int page = 0; page < 8; page++) {
             bus.writeCommands(addressBytes(page));

@@ -37,6 +37,12 @@ public class SSD1306Full extends SSD1306Minimal {
         super(bus, width, height, externalVcc);
     }
 
+    /** Construct on an explicit transport with the initialization profile of an SSD1306-compatible chip. */
+    protected SSD1306Full(MonoOledBus bus, int width, int height, boolean externalVcc, Profile profile)
+            throws IOException {
+        super(bus, width, height, externalVcc, profile);
+    }
+
     // ---- framebuffer -----------------------------------------------------------------------
 
     /**
