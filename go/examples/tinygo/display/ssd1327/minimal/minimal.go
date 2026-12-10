@@ -2,7 +2,7 @@
 
 // SSD1327 minimal example — TinyGo / Raspberry Pi Pico W.
 //
-// 1.5" 128 x 128 OLED module (SSD1327) on machine.I2C1 with GP4 = SDA and GP5 = SCL, VCC = 3V3;
+// 1.5" 128 x 128 16-gray OLED module (SSD1327) on machine.I2C1 with GP4 = SDA and GP5 = SCL, VCC = 3V3;
 // address 0x3C (SA0 = VSS) or 0x3D (SA0 = VCI). Minimal use: a gray ramp, a border and a diagonal.
 package main
 
