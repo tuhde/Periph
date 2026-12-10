@@ -1113,6 +1113,27 @@
       "datasheet": "datasheets/imu/qmi8658a.pdf"
     },
     {
+      "id": "lsm6dsl",
+      "name": "LSM6DSL",
+      "category": "imu",
+      "addresses": [
+        "0x6A..0x6B"
+      ],
+      "id_probe": {
+        "register": "0x0F",
+        "reg_bytes": 1,
+        "length": 1,
+        "byte_order": "big",
+        "mask": "0xFF",
+        "expected": [
+          "0x6A"
+        ]
+      },
+      "probe_safety": "register_pointer",
+      "driver": null,
+      "datasheet": "datasheets/imu/lsm6dsl.pdf"
+    },
+    {
       "id": "mpu9250",
       "name": "MPU9250",
       "category": "imu",
