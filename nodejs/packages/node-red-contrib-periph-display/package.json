@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-display",
   "version": "1.6.2",
-  "description": "Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C",
+  "description": "Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C",
   "keywords": [
     "node-red",
     "display",
@@ -26,6 +26,7 @@
     "ssd1312",
     "ssd1315",
     "ssd1331",
+    "ssd1351",
     "ssd1677",
     "ssd1680",
     "ssd1681",
@@ -63,6 +64,7 @@
       "ssd1315": "nodes/ssd1315/ssd1315.js",
       "ssd1305": "nodes/ssd1305/ssd1305.js",
       "ssd1331": "nodes/ssd1331/ssd1331.js",
+      "ssd1351": "nodes/ssd1351/ssd1351.js",
       "ssd1675a": "nodes/ssd1675a/ssd1675a.js",
       "il3820": "nodes/il3820/il3820.js",
       "ssd1677": "nodes/ssd1677/ssd1677.js",

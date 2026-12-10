@@ -1,0 +1,147 @@
+[
+    {
+        "id": "ssd1351_tab",
+        "type": "tab",
+        "label": "SSD1351 moving bar",
+        "disabled": false,
+        "info": "Draws a moving colour gradient bar on a Waveshare 1.5inch 128 x 128 RGB OLED on SPI0 (DC = GPIO25, RST = GPIO17, no BUSY) every 100 ms. The second inject toggles the master contrast between 4/16 and 16/16, the third starts and stops the controller's hardware horizontal scroll."
+    },
+    {
+        "id": "ssd1351_tick",
+        "type": "inject",
+        "z": "ssd1351_tab",
+        "name": "every 100 ms",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "0.1",
+        "once": true,
+        "onceDelay": "1",
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 130,
+        "y": 80,
+        "wires": [
+            [
+                "ssd1351_frame"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351_frame",
+        "type": "function",
+        "z": "ssd1351_tab",
+        "name": "draw moving bar",
+        "func": "const t = context.get('t') || 0;\ncontext.set('t', t + 1);\nconst x = (t * 4) % 128;\nconst out = [{ payload: { clear: 'black' } }];\nfor (let i = 0; i < 32; i++) {\n    const v = Math.round(i * 255 / 31);\n    out.push({ payload: { rect: { x: (x + i * 2) % 126, y: 40, w: 2, h: 48, color: [v, 255 - v, 128], fill: true } } });\n}\nout.push({ payload: { rect: { x: 0, y: 0, w: 128, h: 128, color: 'white' } } });\nout.push({ payload: { show: true } });\nreturn [out];",
+        "outputs": 1,
+        "x": 330,
+        "y": 80,
+        "wires": [
+            [
+                "ssd1351_node"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351_master_inject",
+        "type": "inject",
+        "z": "ssd1351_tab",
+        "name": "toggle master contrast",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 160,
+        "y": 160,
+        "wires": [
+            [
+                "ssd1351_master"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351_master",
+        "type": "function",
+        "z": "ssd1351_tab",
+        "name": "master 4 / 16",
+        "func": "const low = !context.get('low');\ncontext.set('low', low);\nreturn { payload: { master: low ? 4 : 16 } };",
+        "outputs": 1,
+        "x": 360,
+        "y": 160,
+        "wires": [
+            [
+                "ssd1351_node"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351_scroll_inject",
+        "type": "inject",
+        "z": "ssd1351_tab",
+        "name": "start / stop scroll",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 140,
+        "y": 240,
+        "wires": [
+            [
+                "ssd1351_scroll"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351_scroll",
+        "type": "function",
+        "z": "ssd1351_tab",
+        "name": "scroll on / off",
+        "func": "const on = !context.get('on');\ncontext.set('on', on);\nreturn { payload: { scroll: on ? { direction: 'right', columns: 1, startRow: 0, rows: 128, interval: 1 } : false } };",
+        "outputs": 1,
+        "x": 340,
+        "y": 240,
+        "wires": [
+            [
+                "ssd1351_node"
+            ]
+        ]
+    },
+    {
+        "id": "ssd1351-device-1",
+        "type": "ssd1351-device",
+        "name": "SSD1351",
+        "resPin": "17",
+        "spiDevice": "0",
+        "dcPin": "25",
+        "autoShow": false,
+        "spiBus": "0",
+        "gpioChip": "0",
+        "width": "128",
+        "height": "128",
+        "remap": "68"
+    },
+    {
+        "id": "ssd1351_node",
+        "type": "ssd1351",
+        "z": "ssd1351_tab",
+        "name": "OLED",
+        "x": 560,
+        "y": 160,
+        "wires": [
+            []
+        ],
+        "device": "ssd1351-device-1"
+    }
+]
