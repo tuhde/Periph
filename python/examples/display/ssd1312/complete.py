@@ -66,22 +66,20 @@ lcd.set_clock(1, 8)                                      # Set clock, (divide 1.
                                                          # divide ratio 1 at the reset oscillator setting
 lcd.set_precharge(4, 4)                                  # Set pre-charge, (phase1 2..30, phase2 2..30)
                                                          # periods in DCLK, counted by the chip in units of 2 DCLK; 4 + 4 is the reset value
-lcd.set_com_config(True)                                 # Set SEG pin configuration, (alternative=True, swap=False)
+lcd.set_com_config(True)                                 # Set COM pin configuration, (alternative, swap)
                                                          # 0xDA: odd / even SEG assignment is the reset value; swap mirrors SEG left / right
 lcd.set_vcomh(0x20)                                      # Set VCOMH deselect level, (value 0x00..0x30)
                                                          # 0x20 (about 0.77 x VCC) is the reset value
-lcd.set_charge_pump(True, 9.0)                           # Enable the charge pump, (enabled, voltage=7.5|8.0|9.0|10.0)
+lcd.set_charge_pump(True, 9.0)                           # Enable the charge pump, (enabled, voltage 7.5|8.0|9.0|10.0)
                                                          # 0x8D 0x72 = 9.0 V; takes effect with the display on
-lcd.set_charge_pump(True)                                # Enable the charge pump, (enabled, voltage=7.5)
-                                                         # back to the 7.5 V reset setting (0x8D 0x12)
 
 # Addressing modes.
 lcd.set_addressing_mode('vertical')                      # Select addressing mode, (mode 'page'|'vertical'|'seg_page')
-                                                         # COM-Page H-mode: show() then streams the frame in one transfer; there is no horizontal mode
+                                                         # show() then streams the frame in one transfer
 lcd.show()                                               # Update display, ()
 lcd.set_addressing_mode('page')                          # Select addressing mode, (mode 'page'|'vertical'|'seg_page')
 
-# SSD1312 additions: internal IREF and command lock (the scroll commands are not documented for this chip and raise NotImplementedError).
+# SSD1312 additions: internal IREF and command lock (the scroll commands are not documented for this chip).
 lcd.set_internal_iref(True)                              # Select internal IREF, (enabled)
                                                          # 0xAD 0x50; send with the display off
 lcd.set_internal_iref(False)                             # Select internal IREF, (enabled)

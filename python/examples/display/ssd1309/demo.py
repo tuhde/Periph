@@ -57,6 +57,19 @@ lcd.scroll_start()                                       # Start scrolling, ()
 time.sleep(5)
 lcd.scroll_stop()                                        # Stop scrolling, ()
 
+# --- Content-scroll marquee ---
+# scroll_content moves the RAM content of the window (pages 2..5, columns 8..120) one column per call;
+# the bars are drawn once, the chip does the marching. The incoming column would be written at the edge by the caller.
+lcd.clear()                                              # Clear framebuffer, ()
+lcd.draw_rect(0, 0, 128, 64)                             # Draw rectangle, (x, y, w, h, on=True, fill=False)
+lcd.draw_rect(24, 16, 12, 32, True, True)                # Draw rectangle, (x, y, w, h, on=True, fill=False)
+lcd.draw_rect(56, 16, 12, 32, True, True)                # Draw rectangle, (x, y, w, h, on=True, fill=False)
+lcd.draw_rect(88, 16, 12, 32, True, True)                # Draw rectangle, (x, y, w, h, on=True, fill=False)
+lcd.show()                                               # Send framebuffer to the display, ()
+for i in range(40):
+    lcd.scroll_content(False, 2, 5, 8, 120)              # Scroll RAM content one column, (right, start_page, end_page, start_col, end_col)
+    time.sleep(0.05)
+
 # --- Power down ---
 # Sleep turns the display off; RAM and registers are kept.
 lcd.sleep()                                              # Enter sleep, ()

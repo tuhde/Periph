@@ -70,10 +70,8 @@ lcd.set_com_config(True)                                 # Set COM pin configura
                                                          # alternative is the reset value and right for 128 x 64 modules
 lcd.set_vcomh(0x20)                                      # Set VCOMH deselect level, (value 0x00..0x30)
                                                          # 0x20 (about 0.77 x VCC) is the reset value
-lcd.set_charge_pump(True, 8.5)                           # Enable the charge pump, (enabled, voltage=7.5|8.5|9.0)
+lcd.set_charge_pump(True, 8.5)                           # Enable the charge pump, (enabled, voltage 7.5|8.5|9.0)
                                                          # 0x8D 0x94 = 8.5 V (needs VBAT >= 3.6 V); takes effect with the display on
-lcd.set_charge_pump(True)                                # Enable the charge pump, (enabled, voltage=7.5)
-                                                         # back to the 7.5 V reset setting
 
 # Addressing modes.
 lcd.set_addressing_mode('horizontal')                    # Select addressing mode, (mode 'page'|'horizontal'|'vertical')
@@ -109,12 +107,12 @@ lcd.scroll_content(False, 2, 5, 8, 120)                  # Scroll RAM content on
                                                          # moves the window content one column and waits 20 ms; the caller then writes the incoming column
 lcd.set_internal_iref(True, 19)                          # Select internal IREF, (enabled, microamps=19|30)
                                                          # 0xAD 0x10; send with the display off
-lcd.set_internal_iref(False)                             # Select internal IREF, (enabled, microamps=19|30)
+lcd.set_internal_iref(False, 19)                         # Select internal IREF, (enabled, microamps=19|30)
                                                          # back to the external IREF resistor
-lcd.set_fade('blink', 4)                                 # Fade out / blink, (mode 'off'|'fade'|'blink', interval 0..15)
+lcd.set_fade('blink', 4)                                 # Fade out / blink, (mode off|fade|blink, interval 0..15)
                                                          # the display fades out and in; one step is 8 * (interval + 1) frames
-time.sleep(3)
-lcd.set_fade('off')                                      # Fade out / blink, (mode 'off'|'fade'|'blink', interval 0..15)
+time.sleep(2)
+lcd.set_fade('off', 0)                                   # Fade out / blink, (mode off|fade|blink, interval 0..15)
                                                          # restores the RAM output
 lcd.set_zoom(True)                                       # Zoom in, (on)
                                                          # rows 0..31 on two display rows each; needs the alternative COM configuration

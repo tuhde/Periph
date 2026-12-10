@@ -79,7 +79,7 @@ lcd.set_addressing_mode('page')                          # Select addressing mod
 
 # Hardware scrolling (RAM access is refused while a scroll is active).
 lcd.set_scroll_horizontal(True, 0, 7, 7)                 # Set horizontal scroll, (right, start_page, end_page, interval 0..7)
-                                                         # interval index 7 = 2 frames per step
+                                                         # interval index 7 = 1 frame per step
 lcd.scroll_start()                                       # Start scrolling, ()
 time.sleep(2)
 lcd.scroll_stop()                                        # Stop scrolling, ()
