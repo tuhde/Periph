@@ -89,6 +89,9 @@ open class Uc8176Minimal @JvmOverloads constructor(
     protected var powered: Boolean = false
     protected var asleep: Boolean = false
 
+    /** Chip name used in error messages. */
+    protected open val chipName: String get() = "UC8176"
+
     init {
         require(width in 8..MAX_WIDTH && width % 8 == 0) { "width must be a multiple of 8 in 8..$MAX_WIDTH" }
         require(height in 1..MAX_HEIGHT) { "height must be in 1..$MAX_HEIGHT" }
@@ -161,7 +164,7 @@ open class Uc8176Minimal @JvmOverloads constructor(
 
     protected fun waitReady() {
         if (!connection.waitBusy(false, busyTimeoutMs)) {
-            throw IOException("UC8176: BUSY_N did not go high within $busyTimeoutMs ms")
+            throw IOException("$chipName: BUSY_N did not go high within $busyTimeoutMs ms")
         }
     }
 

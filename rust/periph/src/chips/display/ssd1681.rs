@@ -89,7 +89,7 @@ impl<E> From<E> for Error<E> {
 /// See the [module documentation](self) for the update sequence and buffer
 /// ownership. `B` is the display connection ([`DisplayBus`]).
 pub struct Ssd1681Minimal<'a, B: DisplayBus> {
-    bus: B,
+    pub(crate) bus: B,
     bw: &'a mut [u8],
     red: Option<&'a mut [u8]>,
     width: u16,
@@ -137,7 +137,21 @@ impl<'a, B: DisplayBus> Ssd1681Minimal<'a, B> {
         height: u16,
         busy_timeout_ms: Option<u32>,
     ) -> Result<Self, Error<B::Error>> {
-        if width < 8 || width > MAX_WIDTH || width % 8 != 0 || height < 1 || height > MAX_HEIGHT {
+        Self::new_sized(bus, bw, red, width, height, busy_timeout_ms, MAX_WIDTH, MAX_HEIGHT)
+    }
+
+    /// [`new`](Self::new) with the panel size limits of a derived driver (the SSD1680).
+    pub(crate) fn new_sized(
+        bus: B,
+        bw: &'a mut [u8],
+        red: Option<&'a mut [u8]>,
+        width: u16,
+        height: u16,
+        busy_timeout_ms: Option<u32>,
+        max_width: u16,
+        max_height: u16,
+    ) -> Result<Self, Error<B::Error>> {
+        if width < 8 || width > max_width || width % 8 != 0 || height < 1 || height > max_height {
             return Err(Error::InvalidSize);
         }
         let size = Self::buffer_size(width, height);
@@ -245,7 +259,7 @@ impl<'a, B: DisplayBus> Ssd1681Minimal<'a, B> {
         self.width as usize / 8
     }
 
-    fn command(&mut self, cmd: u8, data: &[u8]) -> Result<(), Error<B::Error>> {
+    pub(crate) fn command(&mut self, cmd: u8, data: &[u8]) -> Result<(), Error<B::Error>> {
         self.bus.send_command_hold_cs(cmd, data)?;
         Ok(())
     }
@@ -417,7 +431,7 @@ impl<'a, B: DisplayBus> Ssd1681Minimal<'a, B> {
 /// voltages, border, soft start, temperature sensor, a user waveform and a raw
 /// command.
 pub struct Ssd1681Full<'a, B: DisplayBus> {
-    inner: Ssd1681Minimal<'a, B>,
+    pub(crate) inner: Ssd1681Minimal<'a, B>,
 }
 
 impl<'a, B: DisplayBus> core::ops::Deref for Ssd1681Full<'a, B> {
@@ -446,6 +460,22 @@ impl<'a, B: DisplayBus> Ssd1681Full<'a, B> {
     ) -> Result<Self, Error<B::Error>> {
         Ok(Self {
             inner: Ssd1681Minimal::new(bus, bw, red, width, height, busy_timeout_ms)?,
+        })
+    }
+
+    /// [`new`](Self::new) with the panel size limits of a derived driver (the SSD1680).
+    pub(crate) fn new_sized(
+        bus: B,
+        bw: &'a mut [u8],
+        red: Option<&'a mut [u8]>,
+        width: u16,
+        height: u16,
+        busy_timeout_ms: Option<u32>,
+        max_width: u16,
+        max_height: u16,
+    ) -> Result<Self, Error<B::Error>> {
+        Ok(Self {
+            inner: Ssd1681Minimal::new_sized(bus, bw, red, width, height, busy_timeout_ms, max_width, max_height)?,
         })
     }
 

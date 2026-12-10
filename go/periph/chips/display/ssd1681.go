@@ -99,11 +99,16 @@ type SSD1681Minimal struct {
 // width is a multiple of 8 in 8..200, height in 1..200 (e-Paper (B) V2); busyTimeout limits every BUSY wait (<= 0 waits forever,
 // 30 s is a good default).
 func NewSSD1681Minimal(conn connection.DisplayConn, width, height int, busyTimeout time.Duration) (*SSD1681Minimal, error) {
-	if width < 8 || width > SSD1681MaxWidth || width%8 != 0 {
-		return nil, fmt.Errorf("ssd1681: width %d must be a multiple of 8 in 8..%d", width, SSD1681MaxWidth)
+	return newSSD1681Sized(conn, width, height, busyTimeout, "ssd1681", SSD1681MaxWidth, SSD1681MaxHeight)
+}
+
+// newSSD1681Sized is the constructor shared with the SSD1680 driver, which differs in the panel size limits only.
+func newSSD1681Sized(conn connection.DisplayConn, width, height int, busyTimeout time.Duration, name string, maxWidth, maxHeight int) (*SSD1681Minimal, error) {
+	if width < 8 || width > maxWidth || width%8 != 0 {
+		return nil, fmt.Errorf("%s: width %d must be a multiple of 8 in 8..%d", name, width, maxWidth)
 	}
-	if height < 1 || height > SSD1681MaxHeight {
-		return nil, fmt.Errorf("ssd1681: height %d must be in 1..%d", height, SSD1681MaxHeight)
+	if height < 1 || height > maxHeight {
+		return nil, fmt.Errorf("%s: height %d must be in 1..%d", name, height, maxHeight)
 	}
 	d := &SSD1681Minimal{
 		conn:     conn,

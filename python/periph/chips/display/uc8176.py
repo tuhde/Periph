@@ -55,6 +55,8 @@ class UC8176Minimal:
         TimeoutError: If BUSY_N does not go high during initialisation.
     """
 
+    _NAME = 'UC8176'
+
     BLACK = 0
     WHITE = 1
     RED = 2
@@ -197,7 +199,7 @@ class UC8176Minimal:
         if timeout_ms is _DEFAULT:
             timeout_ms = self._timeout
         if not self._connection.wait_busy(False, timeout_ms):
-            raise TimeoutError('UC8176: BUSY_N did not go high within %s ms' % timeout_ms)
+            raise TimeoutError('%s: BUSY_N did not go high within %s ms' % (self._NAME, timeout_ms))
 
     def _init_sequence(self):
         self._powered = False

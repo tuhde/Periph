@@ -88,10 +88,15 @@ public:
      */
     explicit SSD1681Minimal(CONN& connection, uint16_t width = MAX_WIDTH,
                             uint16_t height = MAX_HEIGHT, uint32_t busy_timeout_ms = 30000)
+        : SSD1681Minimal(connection, width, height, busy_timeout_ms, MAX_WIDTH, MAX_HEIGHT) {}
+
+    /** @brief Constructor of the derived drivers that differ in the panel size limits only. */
+    SSD1681Minimal(CONN& connection, uint16_t width, uint16_t height, uint32_t busy_timeout_ms,
+                   uint16_t max_width, uint16_t max_height)
         : _connection(connection), _bw(nullptr), _red(nullptr), _width(width), _height(height),
           _timeout(busy_timeout_ms), _mode(0), _gateScan(0), _flipH(false), _flipV(false),
           _userLut(false), _asleep(false), _valid(false) {
-        if (_width < 8 || _width > 200 || (_width & 7) != 0 || _height < 1 || _height > 200 ||
+        if (_width < 8 || _width > max_width || (_width & 7) != 0 || _height < 1 || _height > max_height ||
             !_connection.valid()) {
             return;
         }
@@ -358,6 +363,11 @@ public:
     explicit SSD1681Full(CONN& connection, uint16_t width = 200, uint16_t height = 200,
                          uint32_t busy_timeout_ms = 30000)
         : Base(connection, width, height, busy_timeout_ms) {}
+
+    /** @brief Constructor of the derived drivers that differ in the panel size limits only. */
+    SSD1681Full(CONN& connection, uint16_t width, uint16_t height, uint32_t busy_timeout_ms,
+                uint16_t max_width, uint16_t max_height)
+        : Base(connection, width, height, busy_timeout_ms, max_width, max_height) {}
 
     // ---- framebuffer ---------------------------------------------------------------------
 

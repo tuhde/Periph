@@ -94,6 +94,8 @@ function _code(value, base, step, maxCode) {
  * @throws {RangeError} If width or height is out of range.
  */
 class UC8176Minimal {
+    static get NAME() { return 'UC8176'; }
+
     constructor(connection, { width = MAX_WIDTH, height = MAX_HEIGHT, busyTimeoutMs = 30000 } = {}) {
         if (!Number.isInteger(width) || width < 8 || width > MAX_WIDTH || width % 8 !== 0) {
             throw new RangeError(`width must be a multiple of 8 in 8..${MAX_WIDTH}`);
@@ -199,7 +201,7 @@ class UC8176Minimal {
 
     async _waitReady(timeoutMs = this._timeout) {
         if (!(await this._conn.waitBusy(false, timeoutMs))) {
-            throw new Error(`UC8176: BUSY_N did not go high within ${timeoutMs} ms`);
+            throw new Error(`${this.constructor.NAME}: BUSY_N did not go high within ${timeoutMs} ms`);
         }
     }
 

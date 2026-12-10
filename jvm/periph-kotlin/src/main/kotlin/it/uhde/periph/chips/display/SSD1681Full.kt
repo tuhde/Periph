@@ -21,7 +21,9 @@ open class SSD1681Full @JvmOverloads constructor(
     width: Int = MAX_WIDTH,
     height: Int = MAX_HEIGHT,
     busyTimeoutMs: Long = 30_000L,
-) : SSD1681Minimal(connection, width, height, busyTimeoutMs) {
+    maxWidth: Int = MAX_WIDTH,
+    maxHeight: Int = MAX_HEIGHT,
+) : SSD1681Minimal(connection, width, height, busyTimeoutMs, maxWidth, maxHeight) {
 
     private companion object {
         /** Round a non-negative step count half up. */
