@@ -23,7 +23,7 @@ public class SH1106Minimal {
     public static final int WIDTH = 132;
     public static final int HEIGHT = 64;
     /** Largest write in bytes including the control byte (the 32-byte limit of some I2C layers). */
-    public static final int I2C_CHUNK = SH1106I2cBus.CHUNK;
+    public static final int I2C_CHUNK = MonoOledI2cBus.CHUNK;
 
     protected static final int CMD_COL_LO = 0x00;       // | A[3:0]
     protected static final int CMD_COL_HI = 0x10;       // | A[7:4]
@@ -44,12 +44,12 @@ public class SH1106Minimal {
     protected static final int CMD_COM = 0xDA;
     protected static final int CMD_VCOM = 0xDB;
 
-    protected final SH1106Bus bus;
+    protected final MonoOledBus bus;
     protected final int width;
     protected final int height;
     protected final int pages;
     protected final int offset;
-    protected final byte[] fb;
+    protected final MonoFramebuffer canvas;
     protected boolean dcdc;
     protected int adc;
     protected int scan;
@@ -67,7 +67,7 @@ public class SH1106Minimal {
      */
     public SH1106Minimal(Connection connection, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
-        this(new SH1106I2cBus(connection), width, height, columnOffset, internalDcdc);
+        this(new MonoOledI2cBus(connection), width, height, columnOffset, internalDcdc);
     }
 
     /** Construct with the defaults 128 x 64, column offset 2 and the internal DC-DC. */
@@ -76,7 +76,7 @@ public class SH1106Minimal {
     }
 
     /** Construct on an explicit transport (used by the SPI classes). */
-    protected SH1106Minimal(SH1106Bus bus, int width, int height, int columnOffset, boolean internalDcdc)
+    protected SH1106Minimal(MonoOledBus bus, int width, int height, int columnOffset, boolean internalDcdc)
             throws IOException {
         if (width < 1 || width > WIDTH) throw new IllegalArgumentException("width must be 1..132");
         if (height < 8 || height > HEIGHT || height % 8 != 0) {
@@ -91,7 +91,7 @@ public class SH1106Minimal {
         this.pages = height / 8;
         this.offset = columnOffset;
         this.dcdc = internalDcdc;
-        this.fb = new byte[width * pages];
+        this.canvas = new MonoFramebuffer(width, height);
         initSequence();
     }
 
@@ -107,7 +107,7 @@ public class SH1106Minimal {
 
     /** Zero the framebuffer. Call {@link #show()} to update the panel. */
     public void clear() {
-        java.util.Arrays.fill(fb, (byte) 0);
+        canvas.clear();
     }
 
     /**
@@ -118,13 +118,7 @@ public class SH1106Minimal {
      * @param on true to set the pixel, false to clear it
      */
     public void setPixel(int x, int y, boolean on) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return;
-        int i = (y >> 3) * width + x;
-        if (on) {
-            fb[i] |= (byte) (1 << (y & 7));
-        } else {
-            fb[i] &= (byte) ~(1 << (y & 7));
-        }
+        canvas.setPixel(x, y, on);
     }
 
     /** Set one pixel in the framebuffer. */
@@ -165,7 +159,7 @@ public class SH1106Minimal {
 
     protected void showPage0(int page) throws IOException {
         bus.writeCommands(addressBytes(page, offset));
-        bus.writeData(fb, page * width, width);
+        bus.writeData(canvas.data(), page * width, width);
     }
 
     /** Datasheet power-on flow: setup stream, DC-DC, RAM clear, display on. */

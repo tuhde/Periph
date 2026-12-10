@@ -55,33 +55,12 @@ open class Uc8179Full @JvmOverloads constructor(
 
     /** Bresenham line into the framebuffer. */
     fun drawLine(x0: Int, y0: Int, x1: Int, y1: Int, color: Int = BLACK) {
-        var cx = x0
-        var cy = y0
-        val dx = abs(x1 - x0)
-        val dy = -abs(y1 - y0)
-        val sx = if (x0 < x1) 1 else -1
-        val sy = if (y0 < y1) 1 else -1
-        var err = dx + dy
-        while (true) {
-            setPixel(cx, cy, color)
-            if (cx == x1 && cy == y1) break
-            val e2 = 2 * err
-            if (e2 >= dy) { err += dy; cx += sx }
-            if (e2 <= dx) { err += dx; cy += sy }
-        }
+        EpdDrawing.drawLine(::setPixel, x0, y0, x1, y1, color)
     }
 
     /** Rectangle outline or, with [fill], a filled rectangle into the framebuffer. */
     fun drawRect(x: Int, y: Int, w: Int, h: Int, color: Int = BLACK, fill: Boolean = false) {
-        if (w <= 0 || h <= 0) return
-        if (fill) {
-            for (j in 0 until h) for (i in 0 until w) setPixel(x + i, y + j, color)
-            return
-        }
-        drawLine(x, y, x + w - 1, y, color)
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, color)
-        drawLine(x, y, x, y + h - 1, color)
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, color)
+        EpdDrawing.drawRect(::setPixel, ::drawLine, x, y, w, h, color, fill)
     }
 
     /**
@@ -90,15 +69,7 @@ open class Uc8179Full @JvmOverloads constructor(
      * leave the framebuffer unchanged.
      */
     fun blit(x: Int, y: Int, data: ByteArray, w: Int, h: Int, color: Int = BLACK) {
-        if (w <= 0 || h <= 0) return
-        val rb = (w + 7) / 8
-        for (j in 0 until h) {
-            for (i in 0 until w) {
-                if ((data[j * rb + (i shr 3)].toInt() and (0x80 shr (i and 7))) != 0) {
-                    setPixel(x + i, y + j, color)
-                }
-            }
-        }
+        EpdDrawing.blit(::setPixel, x, y, data, w, h, color)
     }
 
     // ---- updates -----------------------------------------------------------------------

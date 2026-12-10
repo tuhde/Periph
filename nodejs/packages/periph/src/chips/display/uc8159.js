@@ -1,5 +1,7 @@
 'use strict';
 
+const { EpdDraw, mixin } = require('./epd_draw');
+
 const BLACK = 0;
 const WHITE = 1;
 const GREEN = 2;
@@ -188,73 +190,6 @@ class UC8159Full extends UC8159Minimal {
     }
 
     /**
-     * Bresenham line into the framebuffer.
-     * @param {number} x0 - Start column.
-     * @param {number} y0 - Start row.
-     * @param {number} x1 - End column.
-     * @param {number} y1 - End row.
-     * @param {number} [color=BLACK] - Colour code 0..7.
-     */
-    drawLine(x0, y0, x1, y1, color = BLACK) {
-        const dx = Math.abs(x1 - x0);
-        const dy = -Math.abs(y1 - y0);
-        const sx = x0 < x1 ? 1 : -1;
-        const sy = y0 < y1 ? 1 : -1;
-        let err = dx + dy;
-        for (;;) {
-            this.setPixel(x0, y0, color);
-            if (x0 === x1 && y0 === y1) break;
-            const e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
-    }
-
-    /**
-     * Rectangle outline or filled rectangle into the framebuffer.
-     * @param {number} x - Left column.
-     * @param {number} y - Top row.
-     * @param {number} w - Width in pixels.
-     * @param {number} h - Height in pixels.
-     * @param {number} [color=BLACK] - Colour code 0..7.
-     * @param {boolean} [fill=false] - true fills the rectangle.
-     */
-    drawRect(x, y, w, h, color = BLACK, fill = false) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (let j = 0; j < h; j++) {
-                for (let i = 0; i < w; i++) this.setPixel(x + i, y + j, color);
-            }
-            return;
-        }
-        this.drawLine(x, y, x + w - 1, y, color);
-        this.drawLine(x, y + h - 1, x + w - 1, y + h - 1, color);
-        this.drawLine(x, y, x, y + h - 1, color);
-        this.drawLine(x + w - 1, y, x + w - 1, y + h - 1, color);
-    }
-
-    /**
-     * Copy a 1-bit-per-pixel bitmap into the framebuffer. Row-major, MSB-first,
-     * rows padded to whole bytes. Set bits are drawn in color, clear bits leave
-     * the framebuffer unchanged.
-     * @param {number} x - Left column.
-     * @param {number} y - Top row.
-     * @param {Buffer|Uint8Array|number[]} data - Bitmap bytes.
-     * @param {number} w - Bitmap width in pixels.
-     * @param {number} h - Bitmap height in pixels.
-     * @param {number} [color=BLACK] - Colour code 0..7.
-     */
-    blit(x, y, data, w, h, color = BLACK) {
-        if (w <= 0 || h <= 0) return;
-        const rowBytes = Math.ceil(w / 8);
-        for (let j = 0; j < h; j++) {
-            for (let i = 0; i < w; i++) {
-                if (data[j * rowBytes + (i >> 3)] & (0x80 >> (i & 7))) this.setPixel(x + i, y + j, color);
-            }
-        }
-    }
-
-    /**
      * Hardware reset and initialisation (exit from deep sleep). The framebuffer is kept.
      * @returns {Promise<void>}
      */
@@ -387,6 +322,8 @@ class UC8159Full extends UC8159Minimal {
         return this._conn.readData(length);
     }
 }
+
+mixin(UC8159Full, EpdDraw);
 
 module.exports = {
     UC8159Minimal, UC8159Full,

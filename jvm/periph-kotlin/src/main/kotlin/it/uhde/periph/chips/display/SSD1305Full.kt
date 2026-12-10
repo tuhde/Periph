@@ -17,7 +17,7 @@ import java.io.IOException
  * @param columnOffset first RAM column shown (4 for 128-pixel modules)
  */
 open class SSD1305Full protected constructor(
-    bus: SSD1305Bus,
+    bus: MonoOledBus,
     width: Int,
     height: Int,
     columnOffset: Int,
@@ -29,50 +29,28 @@ open class SSD1305Full protected constructor(
         width: Int = 128,
         height: Int = HEIGHT,
         columnOffset: Int = 4,
-    ) : this(SSD1305I2cBus(connection), width, height, columnOffset)
+    ) : this(MonoOledI2cBus(connection), width, height, columnOffset)
 
     // ---- framebuffer ----------------------------------------------------------------------
 
     /** Return a framebuffer pixel; out-of-range coordinates read as false. */
     fun getPixel(x: Int, y: Int): Boolean {
-        if (x < 0 || y < 0 || x >= width || y >= height) return false
-        return (fb[(y shr 3) * width + x].toInt() and (1 shl (y and 7))) != 0
+        return canvas.getPixel(x, y)
     }
 
     /** Set (or clear) the whole framebuffer. */
     fun fill(on: Boolean) {
-        fb.fill(if (on) 0xFF.toByte() else 0)
+        canvas.fill(on)
     }
 
     /** Draw a Bresenham line into the framebuffer. */
     fun drawLine(x0: Int, y0: Int, x1: Int, y1: Int, on: Boolean) {
-        var x = x0
-        var y = y0
-        val dx = Math.abs(x1 - x0)
-        val dy = -Math.abs(y1 - y0)
-        val sx = if (x0 < x1) 1 else -1
-        val sy = if (y0 < y1) 1 else -1
-        var err = dx + dy
-        while (true) {
-            setPixel(x, y, on)
-            if (x == x1 && y == y1) break
-            val e2 = 2 * err
-            if (e2 >= dy) { err += dy; x += sx }
-            if (e2 <= dx) { err += dx; y += sy }
-        }
+        canvas.drawLine(x0, y0, x1, y1, on)
     }
 
     /** Draw a rectangle outline or a filled rectangle into the framebuffer. */
     fun drawRect(x: Int, y: Int, w: Int, h: Int, on: Boolean, fill: Boolean) {
-        if (w <= 0 || h <= 0) return
-        if (fill) {
-            for (yy in y until y + h) for (xx in x until x + w) setPixel(xx, yy, on)
-            return
-        }
-        drawLine(x, y, x + w - 1, y, on)
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, on)
-        drawLine(x, y, x, y + h - 1, on)
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, on)
+        canvas.drawRect(x, y, w, h, on, fill)
     }
 
     /**
@@ -83,16 +61,7 @@ open class SSD1305Full protected constructor(
      * @throws IllegalArgumentException if y is not a multiple of 8
      */
     fun blit(x: Int, y: Int, columns: ByteArray, heightPages: Int) {
-        require(y % 8 == 0 && heightPages > 0) { "y must be a multiple of 8" }
-        val n = columns.size / heightPages
-        for (p in 0 until heightPages) {
-            val page = y / 8 + p
-            if (page < 0 || page >= pages) continue
-            for (c in 0 until n) {
-                val xx = x + c
-                if (xx in 0 until width) fb[page * width + xx] = columns[p * n + c]
-            }
-        }
+        canvas.blit(x, y, columns, heightPages)
     }
 
     /**
@@ -107,7 +76,7 @@ open class SSD1305Full protected constructor(
             return
         }
         command(CMD_COL_RANGE, columnOffset, columnOffset + width - 1, CMD_PAGE_RANGE, page, page)
-        bus.writeData(fb, page * width, width)
+        bus.writeData(canvas.data, page * width, width)
     }
 
     // ---- display control ------------------------------------------------------------------

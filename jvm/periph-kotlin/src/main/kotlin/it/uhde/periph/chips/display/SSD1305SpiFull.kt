@@ -16,4 +16,4 @@ class SSD1305SpiFull(
     width: Int = 128,
     height: Int = HEIGHT,
     columnOffset: Int = 4,
-) : SSD1305Full(SSD1305SpiBus(connection), width, height, columnOffset)
+) : SSD1305Full(MonoOledSpiBus(connection, 132), width, height, columnOffset)

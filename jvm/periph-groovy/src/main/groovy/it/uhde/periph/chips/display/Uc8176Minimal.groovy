@@ -195,7 +195,7 @@ class Uc8176Minimal {
 
     protected void waitReady() {
         if (!connection.waitBusy(false, busyTimeoutMs)) {
-            throw new IOException("UC8176: BUSY_N did not go high within ${busyTimeoutMs} ms".toString())
+            throw new IOException("${chipName()}: BUSY_N did not go high within ${busyTimeoutMs} ms".toString())
         }
     }
 
@@ -262,5 +262,10 @@ class Uc8176Minimal {
         connection.sendCommand(CMD_POF, new byte[0])
         powered = false
         waitReady()
+    }
+
+    /** @return the chip name used in error messages */
+    protected String chipName() {
+        return "UC8176"
     }
 }

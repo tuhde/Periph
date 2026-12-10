@@ -99,11 +99,16 @@ type SSD1681Minimal struct {
 // width is a multiple of 8 in 8..200, height in 1..200 (e-Paper (B) V2); busyTimeout limits every BUSY wait (<= 0 waits forever,
 // 30 s is a good default).
 func NewSSD1681Minimal(conn connection.DisplayConn, width, height int, busyTimeout time.Duration) (*SSD1681Minimal, error) {
-	if width < 8 || width > SSD1681MaxWidth || width%8 != 0 {
-		return nil, fmt.Errorf("ssd1681: width %d must be a multiple of 8 in 8..%d", width, SSD1681MaxWidth)
+	return newSSD1681Sized(conn, width, height, busyTimeout, "ssd1681", SSD1681MaxWidth, SSD1681MaxHeight)
+}
+
+// newSSD1681Sized is the constructor shared with the SSD1680 driver, which differs in the panel size limits only.
+func newSSD1681Sized(conn connection.DisplayConn, width, height int, busyTimeout time.Duration, name string, maxWidth, maxHeight int) (*SSD1681Minimal, error) {
+	if width < 8 || width > maxWidth || width%8 != 0 {
+		return nil, fmt.Errorf("%s: width %d must be a multiple of 8 in 8..%d", name, width, maxWidth)
 	}
-	if height < 1 || height > SSD1681MaxHeight {
-		return nil, fmt.Errorf("ssd1681: height %d must be in 1..%d", height, SSD1681MaxHeight)
+	if height < 1 || height > maxHeight {
+		return nil, fmt.Errorf("%s: height %d must be in 1..%d", name, height, maxHeight)
 	}
 	d := &SSD1681Minimal{
 		conn:     conn,
@@ -132,48 +137,13 @@ func (d *SSD1681Minimal) Height() int { return d.height }
 // Clear fills the framebuffers with one colour (SSD1681White, SSD1681Black or
 // SSD1681Red). The panel is unchanged until Show().
 func (d *SSD1681Minimal) Clear(color uint8) {
-	fill := byte(0x00)
-	if color == SSD1681White {
-		fill = 0xFF
-	}
-	for i := range d.bw {
-		d.bw[i] = fill
-	}
-	if color == SSD1681Red {
-		if d.red == nil {
-			d.red = make([]byte, d.size)
-		}
-		for i := range d.red {
-			d.red[i] = 0xFF
-		}
-	} else if d.red != nil {
-		for i := range d.red {
-			d.red[i] = 0
-		}
-	}
+	epdClear(d.bw, &d.red, d.size, color)
 }
 
 // SetPixel sets one framebuffer pixel; out-of-range coordinates are ignored.
 // The red plane is allocated on the first SSD1681Red pixel.
 func (d *SSD1681Minimal) SetPixel(x, y int, color uint8) {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return
-	}
-	index := y*d.rowBytes + (x >> 3)
-	mask := byte(0x80 >> uint(x&7))
-	if color == SSD1681White {
-		d.bw[index] |= mask
-	} else {
-		d.bw[index] &^= mask
-	}
-	if color == SSD1681Red {
-		if d.red == nil {
-			d.red = make([]byte, d.size)
-		}
-		d.red[index] |= mask
-	} else if d.red != nil {
-		d.red[index] &^= mask
-	}
+	epdSetPixel(d.bw, &d.red, d.size, d.width, d.height, d.rowBytes, x, y, color)
 }
 
 // Show writes both planes to the controller RAM and runs a full display
@@ -380,90 +350,24 @@ func NewSSD1681Full(conn connection.DisplayConn, width, height int, busyTimeout 
 
 // GetPixel returns the colour of one framebuffer pixel (SSD1681Black when out of range).
 func (d *SSD1681Full) GetPixel(x, y int) uint8 {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return SSD1681Black
-	}
-	index := y*d.rowBytes + (x >> 3)
-	mask := byte(0x80 >> uint(x&7))
-	if d.red != nil && d.red[index]&mask != 0 {
-		return SSD1681Red
-	}
-	if d.bw[index]&mask != 0 {
-		return SSD1681White
-	}
-	return SSD1681Black
-}
-
-func ssd1681Abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
+	return epdGetPixel(d.bw, d.red, d.width, d.height, d.rowBytes, x, y)
 }
 
 // DrawLine draws a Bresenham line into the framebuffer.
 func (d *SSD1681Full) DrawLine(x0, y0, x1, y1 int, color uint8) {
-	dx := ssd1681Abs(x1 - x0)
-	dy := -ssd1681Abs(y1 - y0)
-	sx, sy := 1, 1
-	if x0 >= x1 {
-		sx = -1
-	}
-	if y0 >= y1 {
-		sy = -1
-	}
-	err := dx + dy
-	for {
-		d.SetPixel(x0, y0, color)
-		if x0 == x1 && y0 == y1 {
-			break
-		}
-		e2 := 2 * err
-		if e2 >= dy {
-			err += dy
-			x0 += sx
-		}
-		if e2 <= dx {
-			err += dx
-			y0 += sy
-		}
-	}
+	epdDrawLine(d.SetPixel, x0, y0, x1, y1, color)
 }
 
 // DrawRect draws a rectangle outline, or a filled rectangle when fill is true.
 func (d *SSD1681Full) DrawRect(x, y, w, h int, color uint8, fill bool) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	if fill {
-		for j := 0; j < h; j++ {
-			for i := 0; i < w; i++ {
-				d.SetPixel(x+i, y+j, color)
-			}
-		}
-		return
-	}
-	d.DrawLine(x, y, x+w-1, y, color)
-	d.DrawLine(x, y+h-1, x+w-1, y+h-1, color)
-	d.DrawLine(x, y, x, y+h-1, color)
-	d.DrawLine(x+w-1, y, x+w-1, y+h-1, color)
+	epdDrawRect(d.SetPixel, d.DrawLine, x, y, w, h, color, fill)
 }
 
 // Blit copies a 1-bit-per-pixel bitmap (row-major, MSB-first, rows padded to
 // whole bytes) into the framebuffer. Set bits are drawn in color, clear bits
 // leave the framebuffer unchanged.
 func (d *SSD1681Full) Blit(x, y int, data []byte, w, h int, color uint8) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	rowBytes := (w + 7) / 8
-	for j := 0; j < h; j++ {
-		for i := 0; i < w; i++ {
-			if data[j*rowBytes+(i>>3)]&(0x80>>uint(i&7)) != 0 {
-				d.SetPixel(x+i, y+j, color)
-			}
-		}
-	}
+	epdBlit(d.SetPixel, x, y, data, w, h, color)
 }
 
 // ShowRegion writes only the RAM window covering a region, then runs a full

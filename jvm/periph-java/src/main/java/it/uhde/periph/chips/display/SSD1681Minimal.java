@@ -91,11 +91,28 @@ public class SSD1681Minimal {
      */
     public SSD1681Minimal(DisplayConn connection, int width, int height, long busyTimeoutMs)
             throws IOException {
-        if (width < 8 || width > MAX_WIDTH || width % 8 != 0) {
-            throw new IllegalArgumentException("width must be a multiple of 8 in 8.." + MAX_WIDTH);
+        this(connection, width, height, busyTimeoutMs, MAX_WIDTH, MAX_HEIGHT);
+    }
+
+    /**
+     * Constructor of the derived drivers that differ in the panel size limits only.
+     *
+     * @param connection    display connection
+     * @param width         pixels per row, a multiple of 8, 8..maxWidth
+     * @param height        rows, 1..maxHeight
+     * @param busyTimeoutMs limit for every BUSY wait in milliseconds, {@code <= 0} for no limit
+     * @param maxWidth      largest accepted width
+     * @param maxHeight     largest accepted height
+     * @throws IllegalArgumentException if width or height is out of range
+     * @throws IOException if the bus fails or BUSY never goes low
+     */
+    protected SSD1681Minimal(DisplayConn connection, int width, int height, long busyTimeoutMs,
+                             int maxWidth, int maxHeight) throws IOException {
+        if (width < 8 || width > maxWidth || width % 8 != 0) {
+            throw new IllegalArgumentException("width must be a multiple of 8 in 8.." + maxWidth);
         }
-        if (height < 1 || height > MAX_HEIGHT) {
-            throw new IllegalArgumentException("height must be in 1.." + MAX_HEIGHT);
+        if (height < 1 || height > maxHeight) {
+            throw new IllegalArgumentException("height must be in 1.." + maxHeight);
         }
         this.connection = connection;
         this.width = width;
@@ -188,7 +205,7 @@ public class SSD1681Minimal {
 
     protected void waitReady(long timeoutMs) throws IOException {
         if (!connection.waitBusy(true, timeoutMs)) {
-            throw new IOException("SSD1681: BUSY did not go low within " + timeoutMs + " ms");
+            throw new IOException(chipName() + ": BUSY did not go low within " + timeoutMs + " ms");
         }
     }
 
@@ -287,5 +304,10 @@ public class SSD1681Minimal {
         command(CMD_UPDATE_CTRL2, sequence);
         command(CMD_ACTIVATE);
         waitReady(busyTimeoutMs);
+    }
+
+    /** @return the chip name used in error messages */
+    protected String chipName() {
+        return "SSD1681";
     }
 }

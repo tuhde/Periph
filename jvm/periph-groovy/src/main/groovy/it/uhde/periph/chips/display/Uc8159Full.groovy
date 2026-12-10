@@ -50,35 +50,12 @@ class Uc8159Full extends Uc8159Minimal {
 
     /** Bresenham line into the framebuffer. */
     void drawLine(int x0, int y0, int x1, int y1, int color = BLACK) {
-        int cx = x0
-        int cy = y0
-        int dx = Math.abs(x1 - x0)
-        int dy = -Math.abs(y1 - y0)
-        int sx = x0 < x1 ? 1 : -1
-        int sy = y0 < y1 ? 1 : -1
-        int err = dx + dy
-        while (true) {
-            setPixel(cx, cy, color)
-            if (cx == x1 && cy == y1) break
-            int e2 = 2 * err
-            if (e2 >= dy) { err += dy; cx += sx }
-            if (e2 <= dx) { err += dx; cy += sy }
-        }
+        EpdDrawing.drawLine(sink(), x0, y0, x1, y1, color)
     }
 
     /** Rectangle outline or, with {@code fill}, a filled rectangle into the framebuffer. */
     void drawRect(int x, int y, int w, int h, int color = BLACK, boolean fill = false) {
-        if (w <= 0 || h <= 0) return
-        if (fill) {
-            for (int j = 0; j < h; j++) {
-                for (int i = 0; i < w; i++) setPixel(x + i, y + j, color)
-            }
-            return
-        }
-        drawLine(x, y, x + w - 1, y, color)
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, color)
-        drawLine(x, y, x, y + h - 1, color)
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, color)
+        EpdDrawing.drawRect(sink(), { int ax, int ay, int bx, int by, int c -> drawLine(ax, ay, bx, by, c) } as EpdDrawing.LineSink, x, y, w, h, color, fill)
     }
 
     /**
@@ -87,13 +64,7 @@ class Uc8159Full extends Uc8159Minimal {
      * clear bits leave the framebuffer unchanged.
      */
     void blit(int x, int y, byte[] data, int w, int h, int color = BLACK) {
-        if (w <= 0 || h <= 0) return
-        int rb = (w + 7).intdiv(8)
-        for (int j = 0; j < h; j++) {
-            for (int i = 0; i < w; i++) {
-                if ((data[j * rb + (i >> 3)] & (0x80 >> (i & 7))) != 0) setPixel(x + i, y + j, color)
-            }
-        }
+        EpdDrawing.blit(sink(), x, y, data, w, h, color)
     }
 
     /** Hardware reset and initialisation (exit from deep sleep). The framebuffer is kept. */
@@ -178,5 +149,9 @@ class Uc8159Full extends Uc8159Minimal {
     double readVcom() {
         int c = read(CMD_VV, 1)[0] & 0x7F
         -0.10d - 0.05d * (c > 2 ? c - 2 : 0)
+    }
+
+    private EpdDrawing.PixelSink sink() {
+        return { int x, int y, int c -> setPixel(x, y, c) } as EpdDrawing.PixelSink
     }
 }

@@ -22,4 +22,4 @@ class SH1106SpiMinimal(
     height: Int = HEIGHT,
     columnOffset: Int = 2,
     internalDcdc: Boolean = true,
-) : SH1106Minimal(SH1106SpiBus(connection), width, height, columnOffset, internalDcdc)
+) : SH1106Minimal(MonoOledSpiBus(connection, 132), width, height, columnOffset, internalDcdc)

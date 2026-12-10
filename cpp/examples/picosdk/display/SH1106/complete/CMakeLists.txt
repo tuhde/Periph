@@ -13,6 +13,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 add_executable(sh1106_complete_picosdk
     src/main.cpp
     ${CPP_DIR}/src/chips/display/SH1106.cpp
+    ${CPP_DIR}/src/chips/display/MonoOledBase.cpp
 )
 
 target_include_directories(sh1106_complete_picosdk PRIVATE

@@ -30,6 +30,9 @@ use embedded_hal::i2c::I2c;
 
 use crate::connection::display::DisplayBus;
 
+use super::mono_oled::MonoFramebuffer;
+pub use super::mono_oled::{Error, I2cBus, SpiBus, Transport};
+
 /// Maximum number of RAM columns.
 pub const WIDTH: usize = 132;
 /// Maximum number of rows.
@@ -38,8 +41,6 @@ pub const HEIGHT: usize = 64;
 pub const I2C_CHUNK: usize = 32;
 /// Largest data write in bytes on the SPI transport (one page).
 pub const SPI_CHUNK: usize = 132;
-
-const FB_SIZE: usize = WIDTH * HEIGHT / 8;
 
 const CMD_COL_LO: u8 = 0x00; // | A[3:0]
 const CMD_COL_HI: u8 = 0x10; // | A[7:4]
@@ -60,137 +61,6 @@ const CMD_PRECHARGE: u8 = 0xD9;
 const CMD_COM: u8 = 0xDA;
 const CMD_VCOM: u8 = 0xDB;
 
-/// Error type of the SH1106 driver.
-#[derive(Debug)]
-pub enum Error<E> {
-    /// The bus reported an error.
-    Bus(E),
-    /// A size, position or buffer argument was out of range.
-    InvalidArgument,
-    /// The operation needs read-back, which the 4-wire SPI interface does not have.
-    Unsupported,
-}
-
-/// Transport of the SH1106 drivers.
-///
-/// Implemented by [`I2cBus`] (control-byte framing on one I²C address) and [`SpiBus`] (a display connection).
-pub trait Transport {
-    /// Error type of the transfers.
-    type Error;
-    /// `true` if status and RAM can be read back (I²C); SPI is write-only.
-    const CAN_READ: bool;
-    /// Send bytes as one command stream.
-    fn write_commands(&mut self, bytes: &[u8]) -> Result<(), Self::Error>;
-    /// Send RAM data bytes (in chunks if the transport needs it).
-    fn write_data(&mut self, bytes: &[u8]) -> Result<(), Self::Error>;
-    /// Read the status byte.
-    fn read_status(&mut self) -> Result<u8, Self::Error>;
-    /// Read `buf.len() + 1` RAM bytes and return the bytes after the dummy byte.
-    fn read_ram(&mut self, buf: &mut [u8]) -> Result<(), Self::Error>;
-    /// Pulse the hardware reset line, if any.
-    fn hardware_reset(&mut self) -> Result<(), Self::Error>;
-    /// Block for `ms` milliseconds.
-    fn delay_ms(&mut self, ms: u32);
-}
-
-/// I²C transport with control-byte framing (`0x00` commands, `0x40` RAM data).
-pub struct I2cBus<I2C, D> {
-    i2c: I2C,
-    delay: D,
-    addr: u8,
-}
-
-impl<I2C: I2c, D: DelayNs> Transport for I2cBus<I2C, D> {
-    type Error = I2C::Error;
-    const CAN_READ: bool = true;
-
-    fn write_commands(&mut self, bytes: &[u8]) -> Result<(), Self::Error> {
-        let mut buf = [0u8; I2C_CHUNK];
-        for chunk in bytes.chunks(I2C_CHUNK - 1) {
-            buf[0] = 0x00;
-            buf[1..=chunk.len()].copy_from_slice(chunk);
-            self.i2c.write(self.addr, &buf[..=chunk.len()])?;
-        }
-        Ok(())
-    }
-
-    fn write_data(&mut self, bytes: &[u8]) -> Result<(), Self::Error> {
-        let mut buf = [0u8; I2C_CHUNK];
-        for chunk in bytes.chunks(I2C_CHUNK - 1) {
-            buf[0] = 0x40;
-            buf[1..=chunk.len()].copy_from_slice(chunk);
-            self.i2c.write(self.addr, &buf[..=chunk.len()])?;
-        }
-        Ok(())
-    }
-
-    fn read_status(&mut self) -> Result<u8, Self::Error> {
-        let mut s = [0u8; 1];
-        self.i2c.write(self.addr, &[0x00])?;
-        self.i2c.read(self.addr, &mut s)?;
-        Ok(s[0])
-    }
-
-    fn read_ram(&mut self, buf: &mut [u8]) -> Result<(), Self::Error> {
-        let mut raw = [0u8; I2C_CHUNK];
-        let n = buf.len();
-        self.i2c.write(self.addr, &[0x40])?;
-        self.i2c.read(self.addr, &mut raw[..n + 1])?;
-        buf.copy_from_slice(&raw[1..n + 1]);
-        Ok(())
-    }
-
-    fn hardware_reset(&mut self) -> Result<(), Self::Error> {
-        Ok(())
-    }
-
-    fn delay_ms(&mut self, ms: u32) {
-        self.delay.delay_ms(ms);
-    }
-}
-
-/// 4-wire SPI transport on a [`DisplayBus`]: D/C low for every command byte, high for RAM data.
-pub struct SpiBus<B> {
-    conn: B,
-}
-
-impl<B: DisplayBus> Transport for SpiBus<B> {
-    type Error = B::Error;
-    const CAN_READ: bool = false;
-
-    fn write_commands(&mut self, bytes: &[u8]) -> Result<(), Self::Error> {
-        for &b in bytes {
-            self.conn.send_command(b, &[])?;
-        }
-        Ok(())
-    }
-
-    fn write_data(&mut self, bytes: &[u8]) -> Result<(), Self::Error> {
-        for chunk in bytes.chunks(SPI_CHUNK) {
-            self.conn.send_data(chunk)?;
-        }
-        Ok(())
-    }
-
-    fn read_status(&mut self) -> Result<u8, Self::Error> {
-        let mut s = [0u8; 1];
-        self.conn.read_data(&mut s)?;
-        Ok(s[0])
-    }
-
-    fn read_ram(&mut self, buf: &mut [u8]) -> Result<(), Self::Error> {
-        self.conn.read_data(buf)
-    }
-
-    fn hardware_reset(&mut self) -> Result<(), Self::Error> {
-        self.conn.reset()
-    }
-
-    fn delay_ms(&mut self, ms: u32) {
-        let _ = self.conn.delay_ms(ms);
-    }
-}
-
 /// SH1106 minimal driver — a monochrome framebuffer display of up to 132 x 64 pixels.
 ///
 /// See the [module documentation](self).
@@ -203,7 +73,7 @@ pub struct Sh1106Minimal<B> {
     dcdc: bool,
     adc: u8,
     scan: u8,
-    fb: [u8; FB_SIZE],
+    canvas: MonoFramebuffer,
 }
 
 impl<I2C: I2c, D: DelayNs> Sh1106Minimal<I2cBus<I2C, D>> {
@@ -240,7 +110,7 @@ impl<I2C: I2c, D: DelayNs> Sh1106Minimal<I2cBus<I2C, D>> {
     }
 }
 
-impl<DB: DisplayBus> Sh1106Minimal<SpiBus<DB>> {
+impl<DB: DisplayBus> Sh1106Minimal<SpiBus<DB, SPI_CHUNK>> {
     /// Create the driver on a 4-wire SPI display connection and run the initialisation sequence (about 250 ms).
     ///
     /// # Arguments
@@ -294,7 +164,7 @@ impl<B: Transport> Sh1106Minimal<B> {
             dcdc: internal_dcdc,
             adc: 0,
             scan: 0,
-            fb: [0; FB_SIZE],
+            canvas: MonoFramebuffer::new(width, height),
         };
         d.init_sequence()?;
         Ok(d)
@@ -312,7 +182,7 @@ impl<B: Transport> Sh1106Minimal<B> {
 
     /// Zero the framebuffer. Call [`Self::show`] to update the panel.
     pub fn clear(&mut self) {
-        self.fb.fill(0);
+        self.canvas.clear();
     }
 
     /// Set or clear one pixel in the framebuffer. Out-of-range coordinates are ignored.
@@ -323,15 +193,7 @@ impl<B: Transport> Sh1106Minimal<B> {
     /// * `y`  – Row, 0..height.
     /// * `on` – `true` to set the pixel, `false` to clear it.
     pub fn set_pixel(&mut self, x: i32, y: i32, on: bool) {
-        if x < 0 || y < 0 || x as usize >= self.width || y as usize >= self.height {
-            return;
-        }
-        let i = (y as usize >> 3) * self.width + x as usize;
-        if on {
-            self.fb[i] |= 1 << (y & 7);
-        } else {
-            self.fb[i] &= !(1u8 << (y & 7));
-        }
+        self.canvas.set_pixel(x, y, on);
     }
 
     /// Write the whole framebuffer to the display RAM (page + column command, then `width` data bytes per page).
@@ -357,10 +219,9 @@ impl<B: Transport> Sh1106Minimal<B> {
     }
 
     fn show_page_inner(&mut self, page: u8) -> Result<(), Error<B::Error>> {
-        let start = page as usize * self.width;
         let mut buf = [0u8; WIDTH];
         let w = self.width;
-        buf[..w].copy_from_slice(&self.fb[start..start + w]);
+        buf[..w].copy_from_slice(self.canvas.page(page as usize));
         self.command(&Self::address_bytes(page, self.offset))?;
         self.bus.write_data(&buf[..w]).map_err(Error::Bus)
     }
@@ -431,10 +292,10 @@ impl<B> core::ops::DerefMut for Sh1106Full<B> {
 }
 
 /// SH1106 over 4-wire SPI — minimal driver ([`Sh1106Minimal`] on a [`SpiBus`]; create it with `new_spi`).
-pub type Sh1106SpiMinimal<DB> = Sh1106Minimal<SpiBus<DB>>;
+pub type Sh1106SpiMinimal<DB> = Sh1106Minimal<SpiBus<DB, SPI_CHUNK>>;
 
 /// SH1106 over 4-wire SPI — full driver ([`Sh1106Full`] on a [`SpiBus`]; create it with `new_spi`).
-pub type Sh1106SpiFull<DB> = Sh1106Full<SpiBus<DB>>;
+pub type Sh1106SpiFull<DB> = Sh1106Full<SpiBus<DB, SPI_CHUNK>>;
 
 impl<I2C: I2c, D: DelayNs> Sh1106Full<I2cBus<I2C, D>> {
     /// Create the driver on an I²C bus and run the initialisation sequence.
@@ -465,7 +326,7 @@ impl<I2C: I2c, D: DelayNs> Sh1106Full<I2cBus<I2C, D>> {
     }
 }
 
-impl<DB: DisplayBus> Sh1106Full<SpiBus<DB>> {
+impl<DB: DisplayBus> Sh1106Full<SpiBus<DB, SPI_CHUNK>> {
     /// Create the driver on a 4-wire SPI display connection and run the initialisation sequence.
     ///
     /// # Arguments
@@ -495,59 +356,22 @@ impl<B: Transport> Sh1106Full<B> {
 
     /// Return a framebuffer pixel; out-of-range coordinates read as `false`.
     pub fn get_pixel(&self, x: i32, y: i32) -> bool {
-        if x < 0 || y < 0 || x as usize >= self.width || y as usize >= self.height {
-            return false;
-        }
-        self.fb[(y as usize >> 3) * self.width + x as usize] & (1 << (y & 7)) != 0
+        self.canvas.get_pixel(x, y)
     }
 
     /// Set (or clear) the whole framebuffer.
     pub fn fill(&mut self, on: bool) {
-        self.fb.fill(if on { 0xFF } else { 0 });
+        self.canvas.fill(on);
     }
 
     /// Draw a Bresenham line into the framebuffer.
     pub fn draw_line(&mut self, x0: i32, y0: i32, x1: i32, y1: i32, on: bool) {
-        let (mut x0, mut y0) = (x0, y0);
-        let dx = (x1 - x0).abs();
-        let dy = -(y1 - y0).abs();
-        let sx = if x0 < x1 { 1 } else { -1 };
-        let sy = if y0 < y1 { 1 } else { -1 };
-        let mut err = dx + dy;
-        loop {
-            self.set_pixel(x0, y0, on);
-            if x0 == x1 && y0 == y1 {
-                break;
-            }
-            let e2 = 2 * err;
-            if e2 >= dy {
-                err += dy;
-                x0 += sx;
-            }
-            if e2 <= dx {
-                err += dx;
-                y0 += sy;
-            }
-        }
+        self.canvas.draw_line(x0, y0, x1, y1, on);
     }
 
     /// Draw a rectangle outline or a filled rectangle into the framebuffer.
     pub fn draw_rect(&mut self, x: i32, y: i32, w: i32, h: i32, on: bool, fill: bool) {
-        if w <= 0 || h <= 0 {
-            return;
-        }
-        if fill {
-            for yy in y..y + h {
-                for xx in x..x + w {
-                    self.set_pixel(xx, yy, on);
-                }
-            }
-            return;
-        }
-        self.draw_line(x, y, x + w - 1, y, on);
-        self.draw_line(x, y + h - 1, x + w - 1, y + h - 1, on);
-        self.draw_line(x, y, x, y + h - 1, on);
-        self.draw_line(x + w - 1, y, x + w - 1, y + h - 1, on);
+        self.canvas.draw_rect(x, y, w, h, on, fill);
     }
 
     /// Copy a column-major bitmap (8 pixels per byte, bit 0 = top) into the framebuffer.
@@ -559,24 +383,11 @@ impl<B: Transport> Sh1106Full<B> {
     ///
     /// [`Error::InvalidArgument`] if `y` is not a multiple of 8 or `height_pages` is 0.
     pub fn blit(&mut self, x: i32, y: i32, columns: &[u8], height_pages: usize) -> Result<(), Error<B::Error>> {
-        if y % 8 != 0 || height_pages == 0 {
-            return Err(Error::InvalidArgument);
+        if self.canvas.blit(x, y, columns, height_pages) {
+            Ok(())
+        } else {
+            Err(Error::InvalidArgument)
         }
-        let n = columns.len() / height_pages;
-        for p in 0..height_pages {
-            let page = y / 8 + p as i32;
-            if page < 0 || page >= self.pages as i32 {
-                continue;
-            }
-            for c in 0..n {
-                let xx = x + c as i32;
-                if xx >= 0 && (xx as usize) < self.width {
-                    let i = page as usize * self.width + xx as usize;
-                    self.fb[i] = columns[p * n + c];
-                }
-            }
-        }
-        Ok(())
     }
 
     /// Write one framebuffer page to the display RAM (cheaper partial update); out-of-range pages are ignored.

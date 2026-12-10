@@ -24,104 +24,6 @@ var ErrSSD1305Argument = errors.New("ssd1305: argument out of range")
 // ErrSSD1305Unsupported is returned by ReadStatus and ReadPage on the 4-wire SPI interface, which is write-only.
 var ErrSSD1305Unsupported = errors.New("ssd1305: the SPI interface is write-only")
 
-// ssd1305Bus is the transport of the driver.
-type ssd1305Bus interface {
-	writeCommands(b []byte) error
-	writeData(b []byte) error
-	canRead() bool
-	readStatus() (byte, error)
-	readRAM(n int) ([]byte, error)
-	hardwareReset() error
-}
-
-// ssd1305I2C is the I2C transport: every transaction starts with a control byte (0x00 commands, 0x40 RAM data).
-type ssd1305I2C struct{ conn connection.Connection }
-
-func (t *ssd1305I2C) writeCommands(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SSD1305I2CChunk-1 {
-			n = SSD1305I2CChunk - 1
-		}
-		if err := t.conn.Write(append([]byte{0x00}, b[:n]...)); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *ssd1305I2C) writeData(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SSD1305I2CChunk-1 {
-			n = SSD1305I2CChunk - 1
-		}
-		if err := t.conn.Write(append([]byte{0x40}, b[:n]...)); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *ssd1305I2C) canRead() bool { return true }
-
-func (t *ssd1305I2C) readStatus() (byte, error) {
-	if err := t.conn.Write([]byte{0x00}); err != nil {
-		return 0, err
-	}
-	b, err := t.conn.Read(1)
-	if err != nil {
-		return 0, err
-	}
-	return b[0], nil
-}
-
-func (t *ssd1305I2C) readRAM(n int) ([]byte, error) {
-	if err := t.conn.Write([]byte{0x40}); err != nil {
-		return nil, err
-	}
-	b, err := t.conn.Read(n + 1)
-	if err != nil {
-		return nil, err
-	}
-	return append([]byte(nil), b[1:]...), nil
-}
-
-func (t *ssd1305I2C) hardwareReset() error { return nil }
-
-// ssd1305SPI is the 4-wire SPI transport: D/C low for every command byte, high for RAM data.
-type ssd1305SPI struct{ conn connection.DisplayConn }
-
-func (t *ssd1305SPI) writeCommands(b []byte) error {
-	for _, c := range b {
-		if err := t.conn.SendCommand(c, nil); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (t *ssd1305SPI) writeData(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SSD1305SPIChunk {
-			n = SSD1305SPIChunk
-		}
-		if err := t.conn.SendData(b[:n]); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *ssd1305SPI) canRead() bool                 { return false }
-func (t *ssd1305SPI) readStatus() (byte, error)     { return 0, ErrSSD1305Unsupported }
-func (t *ssd1305SPI) readRAM(n int) ([]byte, error) { return nil, ErrSSD1305Unsupported }
-func (t *ssd1305SPI) hardwareReset() error          { return t.conn.Reset() }
-
 const (
 	ssd1305CmdColLo      = 0x00
 	ssd1305CmdColHi      = 0x10
@@ -177,7 +79,7 @@ const (
 // OLED supply VCC (7..15 V) must be supplied by the board. The initialisation follows the datasheet power-on
 // flow: setup stream with the display off, RAM cleared, display on + 100 ms.
 type SSD1305Minimal struct {
-	bus    ssd1305Bus
+	bus    monoOLEDBus
 	width  int
 	height int
 	pages  int
@@ -185,7 +87,7 @@ type SSD1305Minimal struct {
 	mode   SSD1305AddressingMode
 	adc    byte
 	scan   byte
-	fb     []byte
+	canvas *monoFramebuffer
 }
 
 // NewSSD1305Minimal creates the driver on an I2C connection and runs the initialisation sequence (about 100 ms).
@@ -194,7 +96,7 @@ type SSD1305Minimal struct {
 // defaults 128 and 64; heights up to 32 use sequential COM wiring). columnOffset is the first RAM column
 // shown (4 for 128-pixel modules). It returns ErrSSD1305Argument for bad arguments.
 func NewSSD1305Minimal(conn connection.Connection, width, height, columnOffset int) (*SSD1305Minimal, error) {
-	return newSSD1305(&ssd1305I2C{conn}, width, height, columnOffset)
+	return newSSD1305(&monoOLEDI2C{conn: conn}, width, height, columnOffset)
 }
 
 // NewSSD1305SpiMinimal creates the driver on a 4-wire SPI display connection (CS, D/C, RES optional, no
@@ -202,10 +104,10 @@ func NewSSD1305Minimal(conn connection.Connection, width, height, columnOffset i
 // arguments, is sent with D/C low; RAM data with D/C high. SPI cannot read: ReadStatus / ReadPage of the
 // full driver return ErrSSD1305Unsupported. Arguments as for NewSSD1305Minimal.
 func NewSSD1305SpiMinimal(conn connection.DisplayConn, width, height, columnOffset int) (*SSD1305Minimal, error) {
-	return newSSD1305(&ssd1305SPI{conn}, width, height, columnOffset)
+	return newSSD1305(&monoOLEDSPI{conn: conn, chunk: SSD1305SPIChunk}, width, height, columnOffset)
 }
 
-func newSSD1305(bus ssd1305Bus, width, height, columnOffset int) (*SSD1305Minimal, error) {
+func newSSD1305(bus monoOLEDBus, width, height, columnOffset int) (*SSD1305Minimal, error) {
 	if width == 0 {
 		width = 128
 	}
@@ -218,7 +120,7 @@ func newSSD1305(bus ssd1305Bus, width, height, columnOffset int) (*SSD1305Minima
 	}
 	d := &SSD1305Minimal{
 		bus: bus, width: width, height: height, pages: height / 8, offset: columnOffset,
-		mode: SSD1305AddrPage, fb: make([]byte, width*(height/8)),
+		mode: SSD1305AddrPage, canvas: newMonoFramebuffer(width, height),
 	}
 	if err := d.initSequence(); err != nil {
 		return nil, err
@@ -234,22 +136,12 @@ func (d *SSD1305Minimal) Height() int { return d.height }
 
 // Clear zeroes the framebuffer. Call Show to update the panel.
 func (d *SSD1305Minimal) Clear() {
-	for i := range d.fb {
-		d.fb[i] = 0
-	}
+	d.canvas.fill(false)
 }
 
 // SetPixel sets or clears one pixel in the framebuffer. Out-of-range coordinates are ignored.
 func (d *SSD1305Minimal) SetPixel(x, y int, on bool) {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return
-	}
-	i := (y>>3)*d.width + x
-	if on {
-		d.fb[i] |= 1 << uint(y&7)
-	} else {
-		d.fb[i] &^= 1 << uint(y&7)
-	}
+	d.canvas.setPixel(x, y, on)
 }
 
 // Show writes the whole framebuffer to the display RAM. Page addressing (default): per page a page + column
@@ -271,15 +163,9 @@ func (d *SSD1305Minimal) showAll() error {
 		return err
 	}
 	if d.mode == SSD1305AddrHorizontal {
-		return d.bus.writeData(d.fb)
+		return d.bus.writeData(d.canvas.data)
 	}
-	out := make([]byte, 0, len(d.fb))
-	for x := 0; x < d.width; x++ {
-		for p := 0; p < d.pages; p++ {
-			out = append(out, d.fb[p*d.width+x])
-		}
-	}
-	return d.bus.writeData(out)
+	return d.bus.writeData(d.canvas.transposed())
 }
 
 // ---- internals ------------------------------------------------------------------------------
@@ -294,8 +180,7 @@ func (d *SSD1305Minimal) showPage(page int) error {
 	if err := d.bus.writeCommands(ssd1305Address(page, d.offset)); err != nil {
 		return err
 	}
-	start := page * d.width
-	return d.bus.writeData(d.fb[start : start+d.width])
+	return d.bus.writeData(d.canvas.page(page))
 }
 
 // initSequence is the datasheet power-on flow: reset, setup stream, RAM clear, display on.
@@ -354,7 +239,7 @@ type SSD1305Full struct {
 // NewSSD1305Full creates the driver on an I2C connection and runs the initialisation sequence (arguments as
 // for NewSSD1305Minimal).
 func NewSSD1305Full(conn connection.Connection, width, height, columnOffset int) (*SSD1305Full, error) {
-	m, err := newSSD1305(&ssd1305I2C{conn}, width, height, columnOffset)
+	m, err := newSSD1305(&monoOLEDI2C{conn: conn}, width, height, columnOffset)
 	if err != nil {
 		return nil, err
 	}
@@ -363,7 +248,7 @@ func NewSSD1305Full(conn connection.Connection, width, height, columnOffset int)
 
 // NewSSD1305SpiFull creates the full driver on a 4-wire SPI display connection (see NewSSD1305SpiMinimal).
 func NewSSD1305SpiFull(conn connection.DisplayConn, width, height, columnOffset int) (*SSD1305Full, error) {
-	m, err := newSSD1305(&ssd1305SPI{conn}, width, height, columnOffset)
+	m, err := newSSD1305(&monoOLEDSPI{conn: conn, chunk: SSD1305SPIChunk}, width, height, columnOffset)
 	if err != nil {
 		return nil, err
 	}
@@ -372,97 +257,30 @@ func NewSSD1305SpiFull(conn connection.DisplayConn, width, height, columnOffset 
 
 // GetPixel returns a framebuffer pixel; out-of-range coordinates read as false.
 func (d *SSD1305Full) GetPixel(x, y int) bool {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return false
-	}
-	return d.fb[(y>>3)*d.width+x]&(1<<uint(y&7)) != 0
+	return d.canvas.getPixel(x, y)
 }
 
 // Fill sets (or clears) the whole framebuffer.
 func (d *SSD1305Full) Fill(on bool) {
-	var v byte
-	if on {
-		v = 0xFF
-	}
-	for i := range d.fb {
-		d.fb[i] = v
-	}
-}
-
-func ssd1305Abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
+	d.canvas.fill(on)
 }
 
 // DrawLine draws a Bresenham line into the framebuffer.
 func (d *SSD1305Full) DrawLine(x0, y0, x1, y1 int, on bool) {
-	dx := ssd1305Abs(x1 - x0)
-	dy := -ssd1305Abs(y1 - y0)
-	sx, sy := -1, -1
-	if x0 < x1 {
-		sx = 1
-	}
-	if y0 < y1 {
-		sy = 1
-	}
-	err := dx + dy
-	for {
-		d.SetPixel(x0, y0, on)
-		if x0 == x1 && y0 == y1 {
-			break
-		}
-		e2 := 2 * err
-		if e2 >= dy {
-			err += dy
-			x0 += sx
-		}
-		if e2 <= dx {
-			err += dx
-			y0 += sy
-		}
-	}
+	d.canvas.drawLine(x0, y0, x1, y1, on)
 }
 
 // DrawRect draws a rectangle outline or a filled rectangle into the framebuffer.
 func (d *SSD1305Full) DrawRect(x, y, w, h int, on, fill bool) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	if fill {
-		for yy := y; yy < y+h; yy++ {
-			for xx := x; xx < x+w; xx++ {
-				d.SetPixel(xx, yy, on)
-			}
-		}
-		return
-	}
-	d.DrawLine(x, y, x+w-1, y, on)
-	d.DrawLine(x, y+h-1, x+w-1, y+h-1, on)
-	d.DrawLine(x, y, x, y+h-1, on)
-	d.DrawLine(x+w-1, y, x+w-1, y+h-1, on)
+	d.canvas.drawRect(x, y, w, h, on, fill)
 }
 
 // Blit copies a column-major bitmap (8 pixels per byte, bit 0 = top) into the framebuffer. columns holds
 // heightPages groups of columns, page by page: byte p*n+c is column c of page row p (n = len(columns) /
 // heightPages). The bitmap is clipped to the framebuffer; y must be a multiple of 8, else ErrSSD1305Argument.
 func (d *SSD1305Full) Blit(x, y int, columns []byte, heightPages int) error {
-	if y%8 != 0 || heightPages <= 0 {
+	if d.canvas.blit(x, y, columns, heightPages) != nil {
 		return ErrSSD1305Argument
-	}
-	n := len(columns) / heightPages
-	for p := 0; p < heightPages; p++ {
-		page := y/8 + p
-		if page < 0 || page >= d.pages {
-			continue
-		}
-		for c := 0; c < n; c++ {
-			xx := x + c
-			if xx >= 0 && xx < d.width {
-				d.fb[page*d.width+xx] = columns[p*n+c]
-			}
-		}
 	}
 	return nil
 }
@@ -479,8 +297,7 @@ func (d *SSD1305Full) ShowPage(page int) error {
 		ssd1305CmdPageRange, byte(page), byte(page)); err != nil {
 		return err
 	}
-	start := page * d.width
-	return d.bus.writeData(d.fb[start : start+d.width])
+	return d.bus.writeData(d.canvas.page(page))
 }
 
 // SetContrast sets the segment output current (contrast), 0..255 (reset 0x80).

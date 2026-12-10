@@ -38,4 +38,21 @@ public final class MonoOledI2cBus implements MonoOledBus {
     @Override public void writeData(byte[] buf, int off, int len) throws IOException {
         writeFramed(0x40, buf, off, len);
     }
+
+    @Override public boolean canRead() {
+        return true;
+    }
+
+    @Override public int readStatus() throws IOException {
+        conn.write(new byte[] {0x00});
+        return conn.read(1)[0] & 0xFF;
+    }
+
+    @Override public byte[] readRam(int n) throws IOException {
+        conn.write(new byte[] {0x40});
+        byte[] raw = conn.read(n + 1);
+        byte[] out = new byte[n];
+        System.arraycopy(raw, 1, out, 0, n);
+        return out;
+    }
 }

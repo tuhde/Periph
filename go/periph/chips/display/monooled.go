@@ -25,8 +25,14 @@ var ErrMonoOLEDArgument = errors.New("monooled: argument out of range")
 type monoOLEDBus interface {
 	writeCommands(b []byte) error
 	writeData(b []byte) error
+	canRead() bool
+	readStatus() (byte, error)
+	readRAM(n int) ([]byte, error)
 	hardwareReset() error
 }
+
+// ErrMonoOLEDUnsupported is returned by the read methods of the write-only SPI transport.
+var ErrMonoOLEDUnsupported = errors.New("monooled: the SPI interface is write-only")
 
 // monoOLEDI2C is the I2C transport: every transaction starts with a control byte (0x00 commands, 0x40 RAM data).
 type monoOLEDI2C struct{ conn connection.Connection }
@@ -48,9 +54,35 @@ func (t *monoOLEDI2C) writeFramed(control byte, b []byte) error {
 func (t *monoOLEDI2C) writeCommands(b []byte) error { return t.writeFramed(0x00, b) }
 func (t *monoOLEDI2C) writeData(b []byte) error     { return t.writeFramed(0x40, b) }
 func (t *monoOLEDI2C) hardwareReset() error         { return nil }
+func (t *monoOLEDI2C) canRead() bool                { return true }
+
+func (t *monoOLEDI2C) readStatus() (byte, error) {
+	if err := t.conn.Write([]byte{0x00}); err != nil {
+		return 0, err
+	}
+	b, err := t.conn.Read(1)
+	if err != nil {
+		return 0, err
+	}
+	return b[0], nil
+}
+
+func (t *monoOLEDI2C) readRAM(n int) ([]byte, error) {
+	if err := t.conn.Write([]byte{0x40}); err != nil {
+		return nil, err
+	}
+	b, err := t.conn.Read(n + 1)
+	if err != nil {
+		return nil, err
+	}
+	return append([]byte(nil), b[1:]...), nil
+}
 
 // monoOLEDSPI is the 4-wire SPI transport: D/C low for every command byte, high for RAM data.
-type monoOLEDSPI struct{ conn connection.DisplayConn }
+type monoOLEDSPI struct {
+	conn  connection.DisplayConn
+	chunk int // largest data write; 0 selects MonoOLEDSPIChunk
+}
 
 func (t *monoOLEDSPI) writeCommands(b []byte) error {
 	for _, c := range b {
@@ -63,9 +95,12 @@ func (t *monoOLEDSPI) writeCommands(b []byte) error {
 
 func (t *monoOLEDSPI) writeData(b []byte) error {
 	for len(b) > 0 {
-		n := len(b)
-		if n > MonoOLEDSPIChunk {
-			n = MonoOLEDSPIChunk
+		n, limit := len(b), t.chunk
+		if limit == 0 {
+			limit = MonoOLEDSPIChunk
+		}
+		if n > limit {
+			n = limit
 		}
 		if err := t.conn.SendData(b[:n]); err != nil {
 			return err
@@ -76,6 +111,11 @@ func (t *monoOLEDSPI) writeData(b []byte) error {
 }
 
 func (t *monoOLEDSPI) hardwareReset() error { return t.conn.Reset() }
+func (t *monoOLEDSPI) canRead() bool        { return false }
+
+func (t *monoOLEDSPI) readStatus() (byte, error) { return 0, ErrMonoOLEDUnsupported }
+
+func (t *monoOLEDSPI) readRAM(n int) ([]byte, error) { return nil, ErrMonoOLEDUnsupported }
 
 // monoFramebuffer is a page-major monochrome framebuffer (bit 0 of a byte = top pixel of its page) with
 // drawing primitives.

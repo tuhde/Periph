@@ -37,7 +37,7 @@ class SSD1305Full extends SSD1305Minimal {
     }
 
     /** Construct on an explicit transport (used by {@link SSD1305SpiFull}). */
-    protected SSD1305Full(SSD1305Bus bus, int width, int height, int columnOffset)
+    protected SSD1305Full(MonoOledBus bus, int width, int height, int columnOffset)
             throws IOException {
         super(bus, width, height, columnOffset)
     }
@@ -52,8 +52,7 @@ class SSD1305Full extends SSD1305Minimal {
      * @return true if the pixel is set
      */
     boolean getPixel(int x, int y) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return false
-        return (fb[(y >> 3) * width + x] & (1 << (y & 7))) != 0
+        return canvas.getPixel(x, y)
     }
 
     /**
@@ -62,7 +61,7 @@ class SSD1305Full extends SSD1305Minimal {
      * @param on true to set every pixel
      */
     void fill(boolean on) {
-        Arrays.fill(fb, on ? (byte) 0xFF : (byte) 0)
+        canvas.fill(on)
     }
 
     /**
@@ -75,18 +74,7 @@ class SSD1305Full extends SSD1305Minimal {
      * @param on true to set pixels, false to clear them
      */
     void drawLine(int x0, int y0, int x1, int y1, boolean on) {
-        int dx = Math.abs(x1 - x0)
-        int dy = -Math.abs(y1 - y0)
-        int sx = x0 < x1 ? 1 : -1
-        int sy = y0 < y1 ? 1 : -1
-        int err = dx + dy
-        for (;;) {
-            setPixel(x0, y0, on)
-            if (x0 == x1 && y0 == y1) break
-            int e2 = 2 * err
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
+        canvas.drawLine(x0, y0, x1, y1, on)
     }
 
     /**
@@ -100,17 +88,7 @@ class SSD1305Full extends SSD1305Minimal {
      * @param fill true for a filled rectangle
      */
     void drawRect(int x, int y, int w, int h, boolean on, boolean fill) {
-        if (w <= 0 || h <= 0) return
-        if (fill) {
-            for (int yy = y; yy < y + h; yy++) {
-                for (int xx = x; xx < x + w; xx++) setPixel(xx, yy, on)
-            }
-            return
-        }
-        drawLine(x, y, x + w - 1, y, on)
-        drawLine(x, y + h - 1, x + w - 1, y + h - 1, on)
-        drawLine(x, y, x, y + h - 1, on)
-        drawLine(x + w - 1, y, x + w - 1, y + h - 1, on)
+        canvas.drawRect(x, y, w, h, on, fill)
     }
 
     /**
@@ -125,16 +103,7 @@ class SSD1305Full extends SSD1305Minimal {
      * @throws IllegalArgumentException if y is not a multiple of 8
      */
     void blit(int x, int y, byte[] columns, int heightPages) {
-        if (y % 8 != 0) throw new IllegalArgumentException("y must be a multiple of 8")
-        int n = columns.length.intdiv(heightPages)
-        for (int p = 0; p < heightPages; p++) {
-            int page = y.intdiv(8) + p
-            if (page < 0 || page >= pages) continue
-            for (int c = 0; c < n; c++) {
-                int xx = x + c
-                if (xx >= 0 && xx < width) fb[page * width + xx] = columns[p * n + c]
-            }
-        }
+        canvas.blit(x, y, columns, heightPages)
     }
 
     /**
@@ -150,7 +119,7 @@ class SSD1305Full extends SSD1305Minimal {
             return
         }
         command(CMD_COL_RANGE, offset, offset + width - 1, CMD_PAGE_RANGE, page, page)
-        bus.writeData(fb, page * width, width)
+        bus.writeData(canvas.data(), page * width, width)
     }
 
     // ---- display control -------------------------------------------------------------------

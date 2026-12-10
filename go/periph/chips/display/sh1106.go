@@ -24,104 +24,6 @@ var ErrSH1106Argument = errors.New("sh1106: argument out of range")
 // ErrSH1106Unsupported is returned by ReadStatus and ReadPage on the 4-wire SPI interface, which is write-only.
 var ErrSH1106Unsupported = errors.New("sh1106: the SPI interface is write-only")
 
-// sh1106Bus is the transport of the driver.
-type sh1106Bus interface {
-	writeCommands(b []byte) error
-	writeData(b []byte) error
-	canRead() bool
-	readStatus() (byte, error)
-	readRAM(n int) ([]byte, error)
-	hardwareReset() error
-}
-
-// sh1106I2C is the I2C transport: every transaction starts with a control byte (0x00 commands, 0x40 RAM data).
-type sh1106I2C struct{ conn connection.Connection }
-
-func (t *sh1106I2C) writeCommands(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SH1106I2CChunk-1 {
-			n = SH1106I2CChunk - 1
-		}
-		if err := t.conn.Write(append([]byte{0x00}, b[:n]...)); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *sh1106I2C) writeData(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SH1106I2CChunk-1 {
-			n = SH1106I2CChunk - 1
-		}
-		if err := t.conn.Write(append([]byte{0x40}, b[:n]...)); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *sh1106I2C) canRead() bool { return true }
-
-func (t *sh1106I2C) readStatus() (byte, error) {
-	if err := t.conn.Write([]byte{0x00}); err != nil {
-		return 0, err
-	}
-	b, err := t.conn.Read(1)
-	if err != nil {
-		return 0, err
-	}
-	return b[0], nil
-}
-
-func (t *sh1106I2C) readRAM(n int) ([]byte, error) {
-	if err := t.conn.Write([]byte{0x40}); err != nil {
-		return nil, err
-	}
-	b, err := t.conn.Read(n + 1)
-	if err != nil {
-		return nil, err
-	}
-	return append([]byte(nil), b[1:]...), nil
-}
-
-func (t *sh1106I2C) hardwareReset() error { return nil }
-
-// sh1106SPI is the 4-wire SPI transport: D/C low for every command byte, high for RAM data.
-type sh1106SPI struct{ conn connection.DisplayConn }
-
-func (t *sh1106SPI) writeCommands(b []byte) error {
-	for _, c := range b {
-		if err := t.conn.SendCommand(c, nil); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (t *sh1106SPI) writeData(b []byte) error {
-	for len(b) > 0 {
-		n := len(b)
-		if n > SH1106SPIChunk {
-			n = SH1106SPIChunk
-		}
-		if err := t.conn.SendData(b[:n]); err != nil {
-			return err
-		}
-		b = b[n:]
-	}
-	return nil
-}
-
-func (t *sh1106SPI) canRead() bool                 { return false }
-func (t *sh1106SPI) readStatus() (byte, error)     { return 0, ErrSH1106Unsupported }
-func (t *sh1106SPI) readRAM(n int) ([]byte, error) { return nil, ErrSH1106Unsupported }
-func (t *sh1106SPI) hardwareReset() error          { return t.conn.Reset() }
-
 const (
 	sh1106CmdColLo     = 0x00
 	sh1106CmdColHi     = 0x10
@@ -154,7 +56,7 @@ const (
 // datasheet power-on flow with the internal DC-DC: setup stream with the display off, DC-DC on + 100 ms,
 // RAM cleared, display on + 150 ms.
 type SH1106Minimal struct {
-	bus    sh1106Bus
+	bus    monoOLEDBus
 	width  int
 	height int
 	pages  int
@@ -162,7 +64,7 @@ type SH1106Minimal struct {
 	dcdc   bool
 	adc    byte
 	scan   byte
-	fb     []byte
+	canvas *monoFramebuffer
 }
 
 // NewSH1106Minimal creates the driver on an I2C connection and runs the initialisation sequence (about 250 ms).
@@ -171,7 +73,7 @@ type SH1106Minimal struct {
 // defaults 128 and 64). columnOffset is the first RAM column shown (2 for 128-pixel modules). internalDCDC
 // selects the internal charge pump (false: external VPP). It returns ErrSH1106Argument for bad arguments.
 func NewSH1106Minimal(conn connection.Connection, width, height, columnOffset int, internalDCDC bool) (*SH1106Minimal, error) {
-	return newSH1106(&sh1106I2C{conn}, width, height, columnOffset, internalDCDC)
+	return newSH1106(&monoOLEDI2C{conn: conn}, width, height, columnOffset, internalDCDC)
 }
 
 // NewSH1106SpiMinimal creates the driver on a 4-wire SPI display connection (CS, D/C = A0, RES optional, no
@@ -179,10 +81,10 @@ func NewSH1106Minimal(conn connection.Connection, width, height, columnOffset in
 // arguments, is sent with D/C low; RAM data with D/C high. SPI cannot read: ReadStatus / ReadPage of the
 // full driver return ErrSH1106Unsupported. Arguments as for NewSH1106Minimal.
 func NewSH1106SpiMinimal(conn connection.DisplayConn, width, height, columnOffset int, internalDCDC bool) (*SH1106Minimal, error) {
-	return newSH1106(&sh1106SPI{conn}, width, height, columnOffset, internalDCDC)
+	return newSH1106(&monoOLEDSPI{conn: conn, chunk: SH1106SPIChunk}, width, height, columnOffset, internalDCDC)
 }
 
-func newSH1106(bus sh1106Bus, width, height, columnOffset int, internalDCDC bool) (*SH1106Minimal, error) {
+func newSH1106(bus monoOLEDBus, width, height, columnOffset int, internalDCDC bool) (*SH1106Minimal, error) {
 	if width == 0 {
 		width = 128
 	}
@@ -195,7 +97,7 @@ func newSH1106(bus sh1106Bus, width, height, columnOffset int, internalDCDC bool
 	}
 	d := &SH1106Minimal{
 		bus: bus, width: width, height: height, pages: height / 8, offset: columnOffset,
-		dcdc: internalDCDC, fb: make([]byte, width*(height/8)),
+		dcdc: internalDCDC, canvas: newMonoFramebuffer(width, height),
 	}
 	if err := d.initSequence(); err != nil {
 		return nil, err
@@ -211,22 +113,12 @@ func (d *SH1106Minimal) Height() int { return d.height }
 
 // Clear zeroes the framebuffer. Call Show to update the panel.
 func (d *SH1106Minimal) Clear() {
-	for i := range d.fb {
-		d.fb[i] = 0
-	}
+	d.canvas.fill(false)
 }
 
 // SetPixel sets or clears one pixel in the framebuffer. Out-of-range coordinates are ignored.
 func (d *SH1106Minimal) SetPixel(x, y int, on bool) {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return
-	}
-	i := (y>>3)*d.width + x
-	if on {
-		d.fb[i] |= 1 << uint(y&7)
-	} else {
-		d.fb[i] &^= 1 << uint(y&7)
-	}
+	d.canvas.setPixel(x, y, on)
 }
 
 // Show writes the whole framebuffer to the display RAM (page + column command, then width data bytes per page).
@@ -251,8 +143,7 @@ func (d *SH1106Minimal) showPage(page int) error {
 	if err := d.bus.writeCommands(sh1106Address(page, d.offset)); err != nil {
 		return err
 	}
-	start := page * d.width
-	return d.bus.writeData(d.fb[start : start+d.width])
+	return d.bus.writeData(d.canvas.page(page))
 }
 
 // initSequence is the datasheet power-on flow: setup stream, DC-DC, RAM clear, display on.
@@ -317,7 +208,7 @@ type SH1106Full struct {
 // NewSH1106Full creates the driver on an I2C connection and runs the initialisation sequence (arguments as
 // for NewSH1106Minimal).
 func NewSH1106Full(conn connection.Connection, width, height, columnOffset int, internalDCDC bool) (*SH1106Full, error) {
-	m, err := newSH1106(&sh1106I2C{conn}, width, height, columnOffset, internalDCDC)
+	m, err := newSH1106(&monoOLEDI2C{conn: conn}, width, height, columnOffset, internalDCDC)
 	if err != nil {
 		return nil, err
 	}
@@ -326,7 +217,7 @@ func NewSH1106Full(conn connection.Connection, width, height, columnOffset int, 
 
 // NewSH1106SpiFull creates the full driver on a 4-wire SPI display connection (see NewSH1106SpiMinimal).
 func NewSH1106SpiFull(conn connection.DisplayConn, width, height, columnOffset int, internalDCDC bool) (*SH1106Full, error) {
-	m, err := newSH1106(&sh1106SPI{conn}, width, height, columnOffset, internalDCDC)
+	m, err := newSH1106(&monoOLEDSPI{conn: conn, chunk: SH1106SPIChunk}, width, height, columnOffset, internalDCDC)
 	if err != nil {
 		return nil, err
 	}
@@ -335,97 +226,30 @@ func NewSH1106SpiFull(conn connection.DisplayConn, width, height, columnOffset i
 
 // GetPixel returns a framebuffer pixel; out-of-range coordinates read as false.
 func (d *SH1106Full) GetPixel(x, y int) bool {
-	if x < 0 || y < 0 || x >= d.width || y >= d.height {
-		return false
-	}
-	return d.fb[(y>>3)*d.width+x]&(1<<uint(y&7)) != 0
+	return d.canvas.getPixel(x, y)
 }
 
 // Fill sets (or clears) the whole framebuffer.
 func (d *SH1106Full) Fill(on bool) {
-	var v byte
-	if on {
-		v = 0xFF
-	}
-	for i := range d.fb {
-		d.fb[i] = v
-	}
-}
-
-func sh1106Abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
+	d.canvas.fill(on)
 }
 
 // DrawLine draws a Bresenham line into the framebuffer.
 func (d *SH1106Full) DrawLine(x0, y0, x1, y1 int, on bool) {
-	dx := sh1106Abs(x1 - x0)
-	dy := -sh1106Abs(y1 - y0)
-	sx, sy := -1, -1
-	if x0 < x1 {
-		sx = 1
-	}
-	if y0 < y1 {
-		sy = 1
-	}
-	err := dx + dy
-	for {
-		d.SetPixel(x0, y0, on)
-		if x0 == x1 && y0 == y1 {
-			break
-		}
-		e2 := 2 * err
-		if e2 >= dy {
-			err += dy
-			x0 += sx
-		}
-		if e2 <= dx {
-			err += dx
-			y0 += sy
-		}
-	}
+	d.canvas.drawLine(x0, y0, x1, y1, on)
 }
 
 // DrawRect draws a rectangle outline or a filled rectangle into the framebuffer.
 func (d *SH1106Full) DrawRect(x, y, w, h int, on, fill bool) {
-	if w <= 0 || h <= 0 {
-		return
-	}
-	if fill {
-		for yy := y; yy < y+h; yy++ {
-			for xx := x; xx < x+w; xx++ {
-				d.SetPixel(xx, yy, on)
-			}
-		}
-		return
-	}
-	d.DrawLine(x, y, x+w-1, y, on)
-	d.DrawLine(x, y+h-1, x+w-1, y+h-1, on)
-	d.DrawLine(x, y, x, y+h-1, on)
-	d.DrawLine(x+w-1, y, x+w-1, y+h-1, on)
+	d.canvas.drawRect(x, y, w, h, on, fill)
 }
 
 // Blit copies a column-major bitmap (8 pixels per byte, bit 0 = top) into the framebuffer. columns holds
 // heightPages groups of columns, page by page: byte p*n+c is column c of page row p (n = len(columns) /
 // heightPages). The bitmap is clipped to the framebuffer; y must be a multiple of 8, else ErrSH1106Argument.
 func (d *SH1106Full) Blit(x, y int, columns []byte, heightPages int) error {
-	if y%8 != 0 || heightPages <= 0 {
+	if d.canvas.blit(x, y, columns, heightPages) != nil {
 		return ErrSH1106Argument
-	}
-	n := len(columns) / heightPages
-	for p := 0; p < heightPages; p++ {
-		page := y/8 + p
-		if page < 0 || page >= d.pages {
-			continue
-		}
-		for c := 0; c < n; c++ {
-			xx := x + c
-			if xx >= 0 && xx < d.width {
-				d.fb[page*d.width+xx] = columns[p*n+c]
-			}
-		}
 	}
 	return nil
 }

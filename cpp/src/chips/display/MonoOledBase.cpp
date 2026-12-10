@@ -25,6 +25,25 @@ void MonoOledI2CBus::write_data(const uint8_t* bytes, size_t len) {
     }
 }
 
+bool MonoOledI2CBus::read_status(uint8_t& status) {
+    const uint8_t control = 0x00;
+    _conn->write(&control, 1);
+    if (!_conn->ok()) return false;
+    _conn->read(&status, 1);
+    return _conn->ok();
+}
+
+bool MonoOledI2CBus::read_ram(uint8_t* buf, size_t n) {
+    if (n > CHUNK - 1) n = CHUNK - 1;
+    const uint8_t control = 0x40;
+    _conn->write(&control, 1);
+    if (!_conn->ok()) return false;
+    _conn->read(_buf, n + 1);
+    if (!_conn->ok()) return false;
+    for (size_t i = 0; i < n; i++) buf[i] = _buf[i + 1];
+    return true;
+}
+
 MonoFramebuffer::MonoFramebuffer(uint8_t* storage, uint16_t width, uint16_t height)
     : _buf(storage), _width(width), _height(height), _pages(static_cast<uint8_t>(height / 8)) {
     clear();

@@ -1,3 +1,6 @@
+from .epd_draw import EpdDrawMixin
+
+
 # Frame rate in Hz for PLL M (1..7) and N (1..7), panel datasheet p. 24.
 _PLL_HZ = (
     (29, 14, 10, 7, 6, 5, 4),
@@ -225,7 +228,7 @@ class IL0373Minimal:
         self._connection.send_data(bytes(self._fb))
 
 
-class IL0373Full(IL0373Minimal):
+class IL0373Full(IL0373Minimal, EpdDrawMixin):
     """IL0373 black/white e-paper controller — full interface.
 
     Extends IL0373Minimal with drawing helpers, partial-window updates, scan
@@ -259,78 +262,6 @@ class IL0373Full(IL0373Minimal):
         index = y * self._row_bytes + (x >> 3)
         mask = 0x80 >> (x & 7)
         return self.WHITE if self._fb[index] & mask else self.BLACK
-
-    def draw_line(self, x0, y0, x1, y1, color=IL0373Minimal.BLACK):
-        """Bresenham line into the framebuffer.
-
-        Args:
-            x0: Start column.
-            y0: Start row.
-            x1: End column.
-            y1: End row.
-            color: BLACK (default) or WHITE.
-        """
-        dx = abs(x1 - x0)
-        dy = -abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx + dy
-        while True:
-            self.set_pixel(x0, y0, color)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
-
-    def draw_rect(self, x, y, w, h, color=IL0373Minimal.BLACK, fill=False):
-        """Rectangle outline or filled rectangle into the framebuffer.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            w: Width in pixels.
-            h: Height in pixels.
-            color: BLACK (default) or WHITE.
-            fill: True fills the rectangle.
-        """
-        if w <= 0 or h <= 0:
-            return
-        if fill:
-            for j in range(h):
-                for i in range(w):
-                    self.set_pixel(x + i, y + j, color)
-            return
-        self.draw_line(x, y, x + w - 1, y, color)
-        self.draw_line(x, y + h - 1, x + w - 1, y + h - 1, color)
-        self.draw_line(x, y, x, y + h - 1, color)
-        self.draw_line(x + w - 1, y, x + w - 1, y + h - 1, color)
-
-    def blit(self, x, y, data, w, h, color=IL0373Minimal.BLACK):
-        """Copy a 1-bit-per-pixel bitmap into the framebuffer.
-
-        Row-major, MSB-first, rows padded to whole bytes. Set bits are drawn in
-        color, clear bits leave the framebuffer unchanged.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            data: Bitmap bytes.
-            w: Bitmap width in pixels.
-            h: Bitmap height in pixels.
-            color: BLACK (default) or WHITE.
-        """
-        if w <= 0 or h <= 0:
-            return
-        row_bytes = (w + 7) // 8
-        for j in range(h):
-            for i in range(w):
-                if data[j * row_bytes + (i >> 3)] & (0x80 >> (i & 7)):
-                    self.set_pixel(x + i, y + j, color)
 
     # -- updates -----------------------------------------------------------
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <stdint.h>
+#include "EpdDraw.h"
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -87,10 +88,15 @@ public:
      */
     explicit SSD1681Minimal(CONN& connection, uint16_t width = MAX_WIDTH,
                             uint16_t height = MAX_HEIGHT, uint32_t busy_timeout_ms = 30000)
+        : SSD1681Minimal(connection, width, height, busy_timeout_ms, MAX_WIDTH, MAX_HEIGHT) {}
+
+    /** @brief Constructor of the derived drivers that differ in the panel size limits only. */
+    SSD1681Minimal(CONN& connection, uint16_t width, uint16_t height, uint32_t busy_timeout_ms,
+                   uint16_t max_width, uint16_t max_height)
         : _connection(connection), _bw(nullptr), _red(nullptr), _width(width), _height(height),
           _timeout(busy_timeout_ms), _mode(0), _gateScan(0), _flipH(false), _flipV(false),
           _userLut(false), _asleep(false), _valid(false) {
-        if (_width < 8 || _width > 200 || (_width & 7) != 0 || _height < 1 || _height > 200 ||
+        if (_width < 8 || _width > max_width || (_width & 7) != 0 || _height < 1 || _height > max_height ||
             !_connection.valid()) {
             return;
         }
@@ -350,13 +356,18 @@ protected:
  * @tparam CONN Display connection class.
  */
 template <typename CONN>
-class SSD1681Full : public SSD1681Minimal<CONN> {
+class SSD1681Full : public SSD1681Minimal<CONN>, public EpdDraw<SSD1681Full<CONN>> {
 public:
     typedef SSD1681Minimal<CONN> Base;
 
     explicit SSD1681Full(CONN& connection, uint16_t width = 200, uint16_t height = 200,
                          uint32_t busy_timeout_ms = 30000)
         : Base(connection, width, height, busy_timeout_ms) {}
+
+    /** @brief Constructor of the derived drivers that differ in the panel size limits only. */
+    SSD1681Full(CONN& connection, uint16_t width, uint16_t height, uint32_t busy_timeout_ms,
+                uint16_t max_width, uint16_t max_height)
+        : Base(connection, width, height, busy_timeout_ms, max_width, max_height) {}
 
     // ---- framebuffer ---------------------------------------------------------------------
 
@@ -368,52 +379,6 @@ public:
         uint8_t mask = static_cast<uint8_t>(0x80 >> (x & 7));
         if (this->_red != nullptr && (this->_red[index] & mask)) return 2;
         return (this->_bw[index] & mask) ? 1 : 0;
-    }
-
-    /** @brief Bresenham line into the framebuffer. */
-    void draw_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1, uint8_t color = 0) {
-        int16_t dx = x1 > x0 ? x1 - x0 : x0 - x1;
-        int16_t dy = y1 > y0 ? y0 - y1 : y1 - y0;   // negative |dy|
-        int16_t sx = x0 < x1 ? 1 : -1;
-        int16_t sy = y0 < y1 ? 1 : -1;
-        int16_t err = dx + dy;
-        for (;;) {
-            this->set_pixel(x0, y0, color);
-            if (x0 == x1 && y0 == y1) break;
-            int16_t e2 = static_cast<int16_t>(2 * err);
-            if (e2 >= dy) { err = static_cast<int16_t>(err + dy); x0 = static_cast<int16_t>(x0 + sx); }
-            if (e2 <= dx) { err = static_cast<int16_t>(err + dx); y0 = static_cast<int16_t>(y0 + sy); }
-        }
-    }
-
-    /** @brief Rectangle outline or filled rectangle into the framebuffer. */
-    void draw_rect(int16_t x, int16_t y, int16_t w, int16_t h, uint8_t color = 0, bool fill = false) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (int16_t j = 0; j < h; j++)
-                for (int16_t i = 0; i < w; i++) this->set_pixel(x + i, y + j, color);
-            return;
-        }
-        draw_line(x, y, x + w - 1, y, color);
-        draw_line(x, y + h - 1, x + w - 1, y + h - 1, color);
-        draw_line(x, y, x, y + h - 1, color);
-        draw_line(x + w - 1, y, x + w - 1, y + h - 1, color);
-    }
-
-    /**
-     * @brief Copy a 1-bit-per-pixel bitmap into the framebuffer.
-     *
-     * Row-major, MSB-first, rows padded to whole bytes. Set bits are drawn in
-     * @p color, clear bits leave the framebuffer unchanged.
-     */
-    void blit(int16_t x, int16_t y, const uint8_t* data, int16_t w, int16_t h, uint8_t color = 0) {
-        if (data == nullptr || w <= 0 || h <= 0) return;
-        size_t rowBytes = static_cast<size_t>((w + 7) / 8);
-        for (int16_t j = 0; j < h; j++) {
-            for (int16_t i = 0; i < w; i++) {
-                if (data[j * rowBytes + (i >> 3)] & (0x80 >> (i & 7))) this->set_pixel(x + i, y + j, color);
-            }
-        }
     }
 
     // ---- updates -------------------------------------------------------------------------

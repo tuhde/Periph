@@ -25,7 +25,7 @@ class SSD1305Minimal {
     static final int WIDTH = 132
     static final int HEIGHT = 64
     /** Largest write in bytes including the control byte (the 32-byte limit of some I2C layers). */
-    static final int I2C_CHUNK = SSD1305I2cBus.CHUNK
+    static final int I2C_CHUNK = MonoOledI2cBus.CHUNK
 
     protected static final int CMD_COL_LO = 0x00;       // | A[3:0]
     protected static final int CMD_COL_HI = 0x10;       // | A[7:4]
@@ -63,12 +63,12 @@ class SSD1305Minimal {
     /** Page addressing (reset default). */
     static final int ADDR_PAGE = 2
 
-    protected final SSD1305Bus bus
+    protected final MonoOledBus bus
     protected final int width
     protected final int height
     protected final int pages
     protected final int offset
-    protected final byte[] fb
+    protected final MonoFramebuffer canvas
     protected int mode = ADDR_PAGE
     protected int adc
     protected int scan
@@ -85,7 +85,7 @@ class SSD1305Minimal {
      */
     SSD1305Minimal(Connection connection, int width, int height, int columnOffset)
             throws IOException {
-        this(new SSD1305I2cBus(connection), width, height, columnOffset)
+        this(new MonoOledI2cBus(connection), width, height, columnOffset)
     }
 
     /** Construct with the defaults 128 x 64, column offset 4. */
@@ -94,7 +94,7 @@ class SSD1305Minimal {
     }
 
     /** Construct on an explicit transport (used by the SPI classes). */
-    protected SSD1305Minimal(SSD1305Bus bus, int width, int height, int columnOffset)
+    protected SSD1305Minimal(MonoOledBus bus, int width, int height, int columnOffset)
             throws IOException {
         if (width < 1 || width > WIDTH) throw new IllegalArgumentException("width must be 1..132")
         if (height < 16 || height > HEIGHT || height % 8 != 0) {
@@ -108,7 +108,7 @@ class SSD1305Minimal {
         this.height = height
         this.pages = height.intdiv(8)
         this.offset = columnOffset
-        this.fb = new byte[width * pages]
+        this.canvas = new MonoFramebuffer(width, height)
         initSequence()
     }
 
@@ -124,7 +124,7 @@ class SSD1305Minimal {
 
     /** Zero the framebuffer. Call {@link #show()} to update the panel. */
     void clear() {
-        Arrays.fill(fb, (byte) 0)
+        canvas.clear()
     }
 
     /**
@@ -135,10 +135,7 @@ class SSD1305Minimal {
      * @param on true to set the pixel, false to clear it
      */
     void setPixel(int x, int y, boolean on) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return
-        int i = (y >> 3) * width + x
-        int mask = 1 << (y & 7)
-        fb[i] = (byte) (on ? (fb[i] | mask) : (fb[i] & ~mask))
+        canvas.setPixel(x, y, on)
     }
 
     /** Set one pixel in the framebuffer. */
@@ -180,7 +177,7 @@ class SSD1305Minimal {
 
     protected void showPage0(int page) throws IOException {
         bus.writeCommands(addressBytes(page, offset))
-        bus.writeData(fb, page * width, width)
+        bus.writeData(canvas.data(), page * width, width)
     }
 
     protected void showAll() throws IOException {
@@ -190,14 +187,10 @@ class SSD1305Minimal {
         }
         command(CMD_COL_RANGE, offset, offset + width - 1, CMD_PAGE_RANGE, 0, pages - 1)
         if (mode == ADDR_HORIZONTAL) {
-            bus.writeData(fb, 0, width * pages)
+            bus.writeData(canvas.data(), 0, width * pages)
             return
         }
-        byte[] out = new byte[width * pages]
-        int n = 0
-        for (int x = 0; x < width; x++) {
-            for (int p = 0; p < pages; p++) out[n++] = fb[p * width + x]
-        }
+        byte[] out = canvas.transposed()
         bus.writeData(out, 0, out.length)
     }
 

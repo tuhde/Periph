@@ -71,6 +71,7 @@
 #include "chips/comms/RFM9x.h"
 #include "chips/comms/TEA5767.h"
 #include "chips/display/BU9796.h"
+#include "chips/display/EpdDraw.h"
 #include "chips/display/IL0373.h"
 #include "chips/display/IL0376F.h"
 #include "chips/display/IL0398.h"

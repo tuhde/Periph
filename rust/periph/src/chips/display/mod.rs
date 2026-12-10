@@ -1,4 +1,5 @@
 pub mod bu9796;
+mod epd_draw;
 pub use bu9796::{AllPixels, Bu9796Error, Bu9796Full, Bu9796Minimal, BU9796_COMMONS, BU9796_I2C_ADDRESS, BU9796_SEGMENTS};
 pub mod il0373;
 pub use il0373::{Il0373Minimal, Il0373Full};

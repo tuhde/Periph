@@ -1,3 +1,6 @@
+from .epd_draw import EpdDrawMixin
+
+
 _DEFAULT = object()
 
 _FRAME_BYTES = 600 * 448 // 2
@@ -168,7 +171,7 @@ class UC8159Minimal:
         self._init_sequence()
 
 
-class UC8159Full(UC8159Minimal):
+class UC8159Full(UC8159Minimal, EpdDrawMixin):
     """UC8159 seven-colour e-paper controller — full interface.
 
     Extends UC8159Minimal with drawing helpers, scan direction, frame rate,
@@ -197,78 +200,6 @@ class UC8159Full(UC8159Minimal):
             return self.BLACK
         b = self._fb[(y * self.WIDTH + x) >> 1]
         return (b & 7) if x & 1 else ((b >> 4) & 7)
-
-    def draw_line(self, x0, y0, x1, y1, color=UC8159Minimal.BLACK):
-        """Bresenham line into the framebuffer.
-
-        Args:
-            x0: Start column.
-            y0: Start row.
-            x1: End column.
-            y1: End row.
-            color: Colour code 0..7.
-        """
-        dx = abs(x1 - x0)
-        dy = -abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx + dy
-        while True:
-            self.set_pixel(x0, y0, color)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
-
-    def draw_rect(self, x, y, w, h, color=UC8159Minimal.BLACK, fill=False):
-        """Rectangle outline or filled rectangle into the framebuffer.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            w: Width in pixels.
-            h: Height in pixels.
-            color: Colour code 0..7.
-            fill: True fills the rectangle.
-        """
-        if w <= 0 or h <= 0:
-            return
-        if fill:
-            for j in range(h):
-                for i in range(w):
-                    self.set_pixel(x + i, y + j, color)
-            return
-        self.draw_line(x, y, x + w - 1, y, color)
-        self.draw_line(x, y + h - 1, x + w - 1, y + h - 1, color)
-        self.draw_line(x, y, x, y + h - 1, color)
-        self.draw_line(x + w - 1, y, x + w - 1, y + h - 1, color)
-
-    def blit(self, x, y, data, w, h, color=UC8159Minimal.BLACK):
-        """Copy a 1-bit-per-pixel bitmap into the framebuffer.
-
-        Row-major, MSB-first, rows padded to whole bytes. Set bits are drawn in
-        color, clear bits leave the framebuffer unchanged.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            data: Bitmap bytes.
-            w: Bitmap width in pixels.
-            h: Bitmap height in pixels.
-            color: Colour code 0..7.
-        """
-        if w <= 0 or h <= 0:
-            return
-        row_bytes = (w + 7) // 8
-        for j in range(h):
-            for i in range(w):
-                if data[j * row_bytes + (i >> 3)] & (0x80 >> (i & 7)):
-                    self.set_pixel(x + i, y + j, color)
 
     # -- control -----------------------------------------------------------
 

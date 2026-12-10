@@ -22,7 +22,7 @@ class SSD1305SpiFull extends SSD1305Full {
      */
     SSD1305SpiFull(DisplayConn connection, int width, int height, int columnOffset)
             throws IOException {
-        super(new SSD1305SpiBus(connection), width, height, columnOffset)
+        super(new MonoOledSpiBus(connection, 132), width, height, columnOffset)
     }
 
     /** Construct with the defaults 128 x 64, column offset 4. */

@@ -1,3 +1,6 @@
+from .epd_draw import EpdPixelMixin, EpdDrawMixin
+
+
 _DEFAULT = object()
 
 
@@ -12,7 +15,7 @@ def _reverse_bits(value):
     return ((value & 0xAA) >> 1) | ((value & 0x55) << 1)
 
 
-class SSD1681Minimal:
+class SSD1681Minimal(EpdPixelMixin):
     """SSD1681 black/white/red e-paper controller — minimal interface.
 
     Drives an electrophoretic panel of up to 200 source x 200 gate outputs.
@@ -52,6 +55,8 @@ class SSD1681Minimal:
 
     MODE_COLOR = 0
     MODE_BW = 1
+
+    _NAME = 'SSD1681'
 
     MAX_WIDTH = 200
     MAX_HEIGHT = 200
@@ -109,44 +114,6 @@ class SSD1681Minimal:
         """int: Panel height in pixels."""
         return self._height
 
-    def clear(self, color=WHITE):
-        """Fill the framebuffers with one colour. The panel is unchanged until show().
-
-        Args:
-            color: WHITE (default), BLACK or RED.
-        """
-        n = self._size
-        self._bw = bytearray(b'\xff' if color == self.WHITE else b'\x00') * n
-        if color == self.RED:
-            self._red = bytearray(b'\xff') * n
-        elif self._red is not None:
-            self._red = bytearray(n)
-
-    def set_pixel(self, x, y, color=BLACK):
-        """Set one pixel in the framebuffer. Out-of-range coordinates are ignored.
-
-        The red plane is allocated on the first RED pixel.
-
-        Args:
-            x: Column, 0 <= x < width.
-            y: Row, 0 <= y < height.
-            color: BLACK (default), WHITE or RED.
-        """
-        if x < 0 or y < 0 or x >= self._width or y >= self._height:
-            return
-        index = y * self._row_bytes + (x >> 3)
-        mask = 0x80 >> (x & 7)
-        if color == self.WHITE:
-            self._bw[index] |= mask
-        else:
-            self._bw[index] &= ~mask & 0xFF
-        if color == self.RED:
-            if self._red is None:
-                self._red = bytearray(self._size)
-            self._red[index] |= mask
-        elif self._red is not None:
-            self._red[index] &= ~mask & 0xFF
-
     def show(self):
         """Write both planes to the controller RAM and run a full display update.
 
@@ -178,7 +145,7 @@ class SSD1681Minimal:
         if timeout_ms is _DEFAULT:
             timeout_ms = self._timeout
         if not self._connection.wait_busy(True, timeout_ms):
-            raise TimeoutError('SSD1681: BUSY did not go low within %s ms' % timeout_ms)
+            raise TimeoutError('%s: BUSY did not go low within %s ms' % (self._NAME, timeout_ms))
 
     def _init_sequence(self):
         self._connection.delay_ms(10)
@@ -269,7 +236,7 @@ class SSD1681Minimal:
         self._wait_ready()
 
 
-class SSD1681Full(SSD1681Minimal):
+class SSD1681Full(SSD1681Minimal, EpdDrawMixin):
     """SSD1681 black/white/red e-paper controller — full interface.
 
     Extends SSD1681Minimal with drawing helpers, RAM-window updates, update
@@ -284,96 +251,6 @@ class SSD1681Full(SSD1681Minimal):
     """
 
     # -- framebuffer -------------------------------------------------------
-
-    def get_pixel(self, x, y):
-        """Return the colour of one framebuffer pixel.
-
-        Args:
-            x: Column.
-            y: Row.
-
-        Returns:
-            int: BLACK, WHITE or RED (BLACK when out of range).
-        """
-        if x < 0 or y < 0 or x >= self._width or y >= self._height:
-            return self.BLACK
-        index = y * self._row_bytes + (x >> 3)
-        mask = 0x80 >> (x & 7)
-        if self._red is not None and self._red[index] & mask:
-            return self.RED
-        return self.WHITE if self._bw[index] & mask else self.BLACK
-
-    def draw_line(self, x0, y0, x1, y1, color=SSD1681Minimal.BLACK):
-        """Bresenham line into the framebuffer.
-
-        Args:
-            x0: Start column.
-            y0: Start row.
-            x1: End column.
-            y1: End row.
-            color: BLACK (default), WHITE or RED.
-        """
-        dx = abs(x1 - x0)
-        dy = -abs(y1 - y0)
-        sx = 1 if x0 < x1 else -1
-        sy = 1 if y0 < y1 else -1
-        err = dx + dy
-        while True:
-            self.set_pixel(x0, y0, color)
-            if x0 == x1 and y0 == y1:
-                break
-            e2 = 2 * err
-            if e2 >= dy:
-                err += dy
-                x0 += sx
-            if e2 <= dx:
-                err += dx
-                y0 += sy
-
-    def draw_rect(self, x, y, w, h, color=SSD1681Minimal.BLACK, fill=False):
-        """Rectangle outline or filled rectangle into the framebuffer.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            w: Width in pixels.
-            h: Height in pixels.
-            color: BLACK (default), WHITE or RED.
-            fill: True fills the rectangle.
-        """
-        if w <= 0 or h <= 0:
-            return
-        if fill:
-            for j in range(h):
-                for i in range(w):
-                    self.set_pixel(x + i, y + j, color)
-            return
-        self.draw_line(x, y, x + w - 1, y, color)
-        self.draw_line(x, y + h - 1, x + w - 1, y + h - 1, color)
-        self.draw_line(x, y, x, y + h - 1, color)
-        self.draw_line(x + w - 1, y, x + w - 1, y + h - 1, color)
-
-    def blit(self, x, y, data, w, h, color=SSD1681Minimal.BLACK):
-        """Copy a 1-bit-per-pixel bitmap into the framebuffer.
-
-        Row-major, MSB-first, rows padded to whole bytes. Set bits are drawn in
-        color, clear bits leave the framebuffer unchanged.
-
-        Args:
-            x: Left column.
-            y: Top row.
-            data: Bitmap bytes.
-            w: Bitmap width in pixels.
-            h: Bitmap height in pixels.
-            color: BLACK (default), WHITE or RED.
-        """
-        if w <= 0 or h <= 0:
-            return
-        row_bytes = (w + 7) // 8
-        for j in range(h):
-            for i in range(w):
-                if data[j * row_bytes + (i >> 3)] & (0x80 >> (i & 7)):
-                    self.set_pixel(x + i, y + j, color)
 
     # -- updates -----------------------------------------------------------
 

@@ -81,14 +81,14 @@ type SSD1306Minimal struct {
 // defaults 128 and 64; heights up to 32 use sequential COM wiring). externalVCC keeps the charge pump off when the
 // board supplies VCC. It returns ErrSSD1306Argument for bad arguments.
 func NewSSD1306Minimal(conn connection.Connection, width, height int, externalVCC bool) (*SSD1306Minimal, error) {
-	return newSSD1306(&monoOLEDI2C{conn}, width, height, externalVCC)
+	return newSSD1306(&monoOLEDI2C{conn: conn}, width, height, externalVCC)
 }
 
 // NewSSD1306SpiMinimal creates the driver on a 4-wire SPI display connection (CS, D/C, RES optional, no BUSY; SPI
 // mode 0, up to 10 MHz, 4 MHz recommended; chip strapped BS0 = BS1 = BS2 = 0). Every command byte, including
 // arguments, is sent with D/C low; RAM data with D/C high. Arguments as for NewSSD1306Minimal.
 func NewSSD1306SpiMinimal(conn connection.DisplayConn, width, height int, externalVCC bool) (*SSD1306Minimal, error) {
-	return newSSD1306(&monoOLEDSPI{conn}, width, height, externalVCC)
+	return newSSD1306(&monoOLEDSPI{conn: conn}, width, height, externalVCC)
 }
 
 func newSSD1306(bus monoOLEDBus, width, height int, externalVCC bool) (*SSD1306Minimal, error) {

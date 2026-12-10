@@ -1,5 +1,7 @@
 'use strict';
 
+const { EpdDraw, mixin } = require('./epd_draw');
+
 const BLACK = 0;
 const WHITE = 1;
 const RED = 2;
@@ -92,6 +94,8 @@ function _code(value, base, step, maxCode) {
  * @throws {RangeError} If width or height is out of range.
  */
 class UC8176Minimal {
+    static get NAME() { return 'UC8176'; }
+
     constructor(connection, { width = MAX_WIDTH, height = MAX_HEIGHT, busyTimeoutMs = 30000 } = {}) {
         if (!Number.isInteger(width) || width < 8 || width > MAX_WIDTH || width % 8 !== 0) {
             throw new RangeError(`width must be a multiple of 8 in 8..${MAX_WIDTH}`);
@@ -197,7 +201,7 @@ class UC8176Minimal {
 
     async _waitReady(timeoutMs = this._timeout) {
         if (!(await this._conn.waitBusy(false, timeoutMs))) {
-            throw new Error(`UC8176: BUSY_N did not go high within ${timeoutMs} ms`);
+            throw new Error(`${this.constructor.NAME}: BUSY_N did not go high within ${timeoutMs} ms`);
         }
     }
 
@@ -282,73 +286,6 @@ class UC8176Full extends UC8176Minimal {
         const mask = 0x80 >> (x & 7);
         if (this._mode === MODE_KWR && this._red !== null && (this._red[index] & mask)) return RED;
         return (this._bw[index] & mask) ? WHITE : BLACK;
-    }
-
-    /**
-     * Bresenham line into the framebuffer.
-     * @param {number} x0 - Start column.
-     * @param {number} y0 - Start row.
-     * @param {number} x1 - End column.
-     * @param {number} y1 - End row.
-     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
-     */
-    drawLine(x0, y0, x1, y1, color = BLACK) {
-        const dx = Math.abs(x1 - x0);
-        const dy = -Math.abs(y1 - y0);
-        const sx = x0 < x1 ? 1 : -1;
-        const sy = y0 < y1 ? 1 : -1;
-        let err = dx + dy;
-        for (;;) {
-            this.setPixel(x0, y0, color);
-            if (x0 === x1 && y0 === y1) break;
-            const e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; }
-            if (e2 <= dx) { err += dx; y0 += sy; }
-        }
-    }
-
-    /**
-     * Rectangle outline or filled rectangle into the framebuffer.
-     * @param {number} x - Left column.
-     * @param {number} y - Top row.
-     * @param {number} w - Width in pixels.
-     * @param {number} h - Height in pixels.
-     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
-     * @param {boolean} [fill=false] - true fills the rectangle.
-     */
-    drawRect(x, y, w, h, color = BLACK, fill = false) {
-        if (w <= 0 || h <= 0) return;
-        if (fill) {
-            for (let j = 0; j < h; j++) {
-                for (let i = 0; i < w; i++) this.setPixel(x + i, y + j, color);
-            }
-            return;
-        }
-        this.drawLine(x, y, x + w - 1, y, color);
-        this.drawLine(x, y + h - 1, x + w - 1, y + h - 1, color);
-        this.drawLine(x, y, x, y + h - 1, color);
-        this.drawLine(x + w - 1, y, x + w - 1, y + h - 1, color);
-    }
-
-    /**
-     * Copy a 1-bit-per-pixel bitmap into the framebuffer. Row-major, MSB-first,
-     * rows padded to whole bytes. Set bits are drawn in color, clear bits leave
-     * the framebuffer unchanged.
-     * @param {number} x - Left column.
-     * @param {number} y - Top row.
-     * @param {Buffer|Uint8Array|number[]} data - Bitmap bytes.
-     * @param {number} w - Bitmap width in pixels.
-     * @param {number} h - Bitmap height in pixels.
-     * @param {number} [color=BLACK] - BLACK, WHITE or RED.
-     */
-    blit(x, y, data, w, h, color = BLACK) {
-        if (w <= 0 || h <= 0) return;
-        const rowBytes = Math.ceil(w / 8);
-        for (let j = 0; j < h; j++) {
-            for (let i = 0; i < w; i++) {
-                if (data[j * rowBytes + (i >> 3)] & (0x80 >> (i & 7))) this.setPixel(x + i, y + j, color);
-            }
-        }
     }
 
     // -- updates ----------------------------------------------------------
@@ -657,6 +594,8 @@ class UC8176Full extends UC8176Minimal {
         return this._conn.readData(length);
     }
 }
+
+mixin(UC8176Full, EpdDraw);
 
 module.exports = {
     UC8176Minimal, UC8176Full,

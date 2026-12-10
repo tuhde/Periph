@@ -33,6 +33,32 @@ public interface MonoOledBus {
      *
      * @throws IOException if the reset fails
      */
+    /** @return true if status and RAM can be read back (I2C); the SPI interface is write-only */
+    default boolean canRead() {
+        return false;
+    }
+
+    /**
+     * Read the status byte.
+     *
+     * @return the status byte
+     * @throws IOException if a transfer fails
+     */
+    default int readStatus() throws IOException {
+        throw new UnsupportedOperationException("read-back is not available on this transport");
+    }
+
+    /**
+     * Read {@code n + 1} RAM bytes and return the {@code n} bytes after the dummy byte.
+     *
+     * @param n number of bytes
+     * @return the RAM bytes
+     * @throws IOException if a transfer fails
+     */
+    default byte[] readRam(int n) throws IOException {
+        throw new UnsupportedOperationException("read-back is not available on this transport");
+    }
+
     default void hardwareReset() throws IOException {
     }
 }
