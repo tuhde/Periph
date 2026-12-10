@@ -1,0 +1,317 @@
+[
+  {
+    "id": "ssd1315_tab",
+    "type": "tab",
+    "label": "info",
+    "disabled": false,
+    "info": "Bounces a 6 x 6 ball inside a frame on a 0.96\" 128 x 64 SSD1315 OLED on I2C bus 1 (address 0x3C). A second inject toggles the inverse display and a third fades the contrast down and back up, two more start and stop the hardware scroll, two toggle blinking and two toggle zoom (zoom needs the alternative COM configuration, which the node selects). Auto-show sends the framebuffer after every drawing message. Stop the scroll before the bouncing-ball frames resume: the display refuses RAM writes while a scroll is active."
+  },
+  {
+    "id": "ssd1315_frame_inject",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "draw frame",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": true,
+    "onceDelay": "2",
+    "payload": "{\"clear\":true,\"rect\":{\"x\":0,\"y\":0,\"w\":128,\"h\":64}}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 80,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_tick",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "every 100 ms",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.1",
+    "once": true,
+    "onceDelay": "4",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 160,
+    "wires": [
+      [
+        "ssd1315_ball"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_ball",
+    "type": "function",
+    "z": "ssd1315_tab",
+    "name": "ball",
+    "func": "let s = context.get('s') || { x: 20, y: 12, dx: 3, dy: 2 };\nconst erase = { rect: { x: s.x, y: s.y, w: 6, h: 6, on: false, fill: true } };\ns.x += s.dx; s.y += s.dy;\nif (s.x < 2 || s.x > 120) { s.dx = -s.dx; s.x += 2 * s.dx; }\nif (s.y < 2 || s.y > 56) { s.dy = -s.dy; s.y += 2 * s.dy; }\ncontext.set('s', s);\nreturn [[{ payload: erase }, { payload: { rect: { x: s.x, y: s.y, w: 6, h: 6, on: true, fill: true } } }]];",
+    "outputs": 1,
+    "x": 320,
+    "y": 160,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_invert",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "toggle invert",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "once": false,
+    "onceDelay": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 240,
+    "wires": [
+      [
+        "ssd1315_invert_fn"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_invert_fn",
+    "type": "function",
+    "z": "ssd1315_tab",
+    "name": "flip invert state",
+    "func": "const on = !(context.get('inv') || false);\ncontext.set('inv', on);\nreturn { payload: { invert: on } };",
+    "outputs": 1,
+    "x": 330,
+    "y": 240,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_contrast",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "contrast 0x20",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"contrast\":32}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 320,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_contrast_reset",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "contrast 0x80",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"contrast\":128}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 380,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_scroll_on",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "scroll right",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"scroll\":{\"direction\":\"right\",\"startPage\":0,\"endPage\":7,\"interval\":7}}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 440,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_scroll_off",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "scroll stop",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"scroll\":false}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 500,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_blink",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "blink",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"fade\":\"blink\",\"interval\":4}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 500,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_fade_off",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "fade off",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"fade\":\"off\"}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 560,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_zoom_on",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "zoom on",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"zoom\":true}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 620,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_zoom_off",
+    "type": "inject",
+    "z": "ssd1315_tab",
+    "name": "zoom off",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"zoom\":false}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 680,
+    "wires": [
+      [
+        "ssd1315_node"
+      ]
+    ]
+  },
+  {
+    "id": "ssd1315_node",
+    "type": "ssd1315",
+    "z": "ssd1315_tab",
+    "name": "0.96\" OLED",
+    "autoShow": true,
+    "x": 640,
+    "y": 200,
+    "wires": [],
+    "device": "ssd1315-device-1"
+  },
+  {
+    "id": "ssd1315-device-1",
+    "type": "ssd1315-device",
+    "name": "SSD1315",
+    "externalVcc": false,
+    "address": "0x3C",
+    "height": "64",
+    "autoShow": true,
+    "width": "128",
+    "i2cBus": "1",
+    "transport": "i2c",
+    "pumpVoltage": "7.5",
+    "internalIref": ""
+  }
+]
