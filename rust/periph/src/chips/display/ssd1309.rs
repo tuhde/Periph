@@ -11,7 +11,9 @@
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
-use super::mono_oled::{Error, I2cBus, SpiBus, Transport};
+pub use super::mono_oled::Error;
+use super::mono_oled::{I2cBus, SpiBus, Transport};
+pub use super::ssd1306::AddressingMode;
 use super::ssd1306::{Profile, Ssd1306Full, Ssd1306Minimal};
 use crate::connection::display::DisplayBus;
 
