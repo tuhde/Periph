@@ -43,6 +43,22 @@ const (
 	ssd1306CmdVcomh      = 0xDB
 )
 
+// ssd1306Profile is the initialization profile of an SSD1306-compatible chip: data, not behaviour, so the sibling
+// drivers build their own profile and embed the SSD1306 types instead of copying them. pumpOn / pumpOff are the
+// 0x8D arguments (pumpOn < 0: the chip has no charge pump and 0x8D is never sent); clock, precharge and vcomh are
+// the bytes of the setup stream; preResetMs is a wait before the reset pulse; extra holds setup bytes appended
+// before the display-mode commands (e.g. the 0xAD IREF selection).
+type ssd1306Profile struct {
+	pumpOn, pumpOff int
+	clock           byte
+	precharge       byte
+	vcomh           byte
+	preResetMs      int
+	extra           []byte
+}
+
+var ssd1306DefaultProfile = ssd1306Profile{pumpOn: 0x14, pumpOff: 0x10, clock: 0x80, precharge: 0x22, vcomh: 0x20}
+
 // SSD1306AddressingMode selects how Show writes the display RAM (see SetAddressingMode).
 type SSD1306AddressingMode byte
 
@@ -69,6 +85,7 @@ type SSD1306Minimal struct {
 	bus         monoOLEDBus
 	canvas      *monoFramebuffer
 	externalVCC bool
+	profile     ssd1306Profile
 	mode        SSD1306AddressingMode
 	scrolling   bool
 	adc         byte
@@ -81,17 +98,17 @@ type SSD1306Minimal struct {
 // defaults 128 and 64; heights up to 32 use sequential COM wiring). externalVCC keeps the charge pump off when the
 // board supplies VCC. It returns ErrSSD1306Argument for bad arguments.
 func NewSSD1306Minimal(conn connection.Connection, width, height int, externalVCC bool) (*SSD1306Minimal, error) {
-	return newSSD1306(&monoOLEDI2C{conn: conn}, width, height, externalVCC)
+	return newSSD1306(&monoOLEDI2C{conn: conn}, width, height, externalVCC, ssd1306DefaultProfile)
 }
 
 // NewSSD1306SpiMinimal creates the driver on a 4-wire SPI display connection (CS, D/C, RES optional, no BUSY; SPI
 // mode 0, up to 10 MHz, 4 MHz recommended; chip strapped BS0 = BS1 = BS2 = 0). Every command byte, including
 // arguments, is sent with D/C low; RAM data with D/C high. Arguments as for NewSSD1306Minimal.
 func NewSSD1306SpiMinimal(conn connection.DisplayConn, width, height int, externalVCC bool) (*SSD1306Minimal, error) {
-	return newSSD1306(&monoOLEDSPI{conn: conn}, width, height, externalVCC)
+	return newSSD1306(&monoOLEDSPI{conn: conn}, width, height, externalVCC, ssd1306DefaultProfile)
 }
 
-func newSSD1306(bus monoOLEDBus, width, height int, externalVCC bool) (*SSD1306Minimal, error) {
+func newSSD1306(bus monoOLEDBus, width, height int, externalVCC bool, profile ssd1306Profile) (*SSD1306Minimal, error) {
 	if width == 0 {
 		width = SSD1306Width
 	}
@@ -101,7 +118,7 @@ func newSSD1306(bus monoOLEDBus, width, height int, externalVCC bool) (*SSD1306M
 	if width < 1 || width > SSD1306Width || height < 16 || height > SSD1306Height || height%8 != 0 {
 		return nil, ErrSSD1306Argument
 	}
-	d := &SSD1306Minimal{bus: bus, canvas: newMonoFramebuffer(width, height), externalVCC: externalVCC, mode: SSD1306AddrPage}
+	d := &SSD1306Minimal{bus: bus, canvas: newMonoFramebuffer(width, height), externalVCC: externalVCC, profile: profile, mode: SSD1306AddrPage}
 	if err := d.initSequence(); err != nil {
 		return nil, err
 	}
@@ -167,32 +184,41 @@ func (d *SSD1306Minimal) showAll() error {
 
 // initSequence is the datasheet power-on flow: reset, setup stream, RAM clear, display on.
 func (d *SSD1306Minimal) initSequence() error {
+	p := d.profile
+	if p.preResetMs > 0 {
+		time.Sleep(time.Duration(p.preResetMs) * time.Millisecond)
+	}
 	if err := d.bus.hardwareReset(); err != nil {
 		return err
 	}
 	time.Sleep(time.Millisecond)
-	com, pump := byte(0x12), byte(0x14)
+	com := byte(0x12)
 	if d.canvas.height <= 32 {
 		com = 0x02
 	}
-	if d.externalVCC {
-		pump = 0x10
-	}
-	if err := d.command(ssd1306CmdDisplay,
-		ssd1306CmdClock, 0x80,
-		ssd1306CmdMultiplex, byte(d.canvas.height-1),
+	stream := []byte{ssd1306CmdDisplay,
+		ssd1306CmdClock, p.clock,
+		ssd1306CmdMultiplex, byte(d.canvas.height - 1),
 		ssd1306CmdOffset, 0x00,
-		ssd1306CmdStartLine,
-		ssd1306CmdChargePump, pump,
+		ssd1306CmdStartLine}
+	if p.pumpOn >= 0 {
+		pump := p.pumpOn
+		if d.externalVCC {
+			pump = p.pumpOff
+		}
+		stream = append(stream, ssd1306CmdChargePump, byte(pump))
+	}
+	stream = append(stream,
 		ssd1306CmdAddrMode, 0x02,
 		ssd1306CmdSegRemap|d.adc,
 		ssd1306CmdScan|d.scan<<3,
 		ssd1306CmdCom, com,
 		ssd1306CmdContrast, 0x7F,
-		ssd1306CmdPrecharge, 0x22,
-		ssd1306CmdVcomh, 0x20,
-		ssd1306CmdAllOn,
-		ssd1306CmdInvert); err != nil {
+		ssd1306CmdPrecharge, p.precharge,
+		ssd1306CmdVcomh, p.vcomh)
+	stream = append(stream, p.extra...)
+	stream = append(stream, ssd1306CmdAllOn, ssd1306CmdInvert)
+	if err := d.command(stream...); err != nil {
 		return err
 	}
 	blank := make([]byte, SSD1306Width)
@@ -224,6 +250,15 @@ type SSD1306Full struct {
 // NewSSD1306Minimal).
 func NewSSD1306Full(conn connection.Connection, width, height int, externalVCC bool) (*SSD1306Full, error) {
 	m, err := NewSSD1306Minimal(conn, width, height, externalVCC)
+	if err != nil {
+		return nil, err
+	}
+	return &SSD1306Full{m}, nil
+}
+
+// newSSD1306Full builds a Full driver from an already constructed bus and profile (used by the sibling drivers).
+func newSSD1306Full(bus monoOLEDBus, width, height int, externalVCC bool, profile ssd1306Profile) (*SSD1306Full, error) {
+	m, err := newSSD1306(bus, width, height, externalVCC, profile)
 	if err != nil {
 		return nil, err
 	}
