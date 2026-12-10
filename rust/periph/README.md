@@ -208,6 +208,7 @@ Each chip exposes two structs:
 | SGP30 | Gas sensor | MOx gas sensor (Sensirion), TVOC and CO₂eq. |
 | SGP40 | Gas sensor | MOx VOC sensor (Sensirion), raw signal and VOC Index. |
 | SH1106 | Display driver | 132 x 64 OLED/PLED segment/common driver with controller (Sino Wealth), the chip behind the common |
+| SH1107 | Display driver | 128 x 128 OLED/PLED segment/common driver with controller (Sino Wealth), the chip behind the |
 | SHT31 | Humidity sensor | Digital temperature and humidity sensor (Sensirion SHT3x-DIS family). |
 | SHTC3 | Humidity sensor | Relative humidity and temperature sensor (Sensirion). |
 | SI1132 | Light sensor | UV index and ambient light sensor (Silicon Labs). |

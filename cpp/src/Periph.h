@@ -85,6 +85,7 @@
 #include "chips/display/PCF8578.h"
 #include "chips/display/PCF8579.h"
 #include "chips/display/SH1106.h"
+#include "chips/display/SH1107.h"
 #include "chips/display/SSD1305.h"
 #include "chips/display/SSD1306.h"
 #include "chips/display/SSD1309.h"

@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (29):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (30):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -46,6 +46,8 @@ npm install node-red-contrib-periph-display
 | `pcf8579` | input | Draws into the display RAM of a PCF8579 LCD column driver over I²C. The PCF8579 cannot run alone: a PCF8578 (or an equivalent source) must supply the clock, frame sync and row waveforms. Any incoming message triggers the writes described below. The device is configured via a pcf8579-device config node. |
 | `sh1106-device` | config | I²C bus and address for a SH1106 |
 | `sh1106` | input | Draws on an SH1106 monochrome OLED (132 x 64 RAM, typically a 1.3" 128 x 64 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. 128-pixel-wide modules show RAM columns 2..129, hence the default column offset of 2 (use 0 for a true 132-column panel). |
+| `sh1107-device` | config | I²C bus and address for a SH1107 |
+| `sh1107` | input | Draws on an SH1107 monochrome OLED (128 x 128, typically a 1.5" module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. |
 | `ssd1305-device` | config | I²C bus and address for a SSD1305 |
 | `ssd1305` | input | Draws on an SSD1305 monochrome OLED (132 x 64 RAM, typically a 1.3" 128 x 64 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. 128-pixel-wide modules usually show RAM columns 4..131, hence the default column offset of 4 (use 0 for a true 132-column panel, 2 for some panels). |
 | `ssd1306-device` | config | I²C bus and address for a SSD1306 |

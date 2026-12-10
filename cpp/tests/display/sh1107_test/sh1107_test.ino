@@ -36,6 +36,7 @@ void sh1107Checks(CHIP& chip, REPORT report) {
     report("status_read", ok);
     report("status_not_busy", (s & 0x80) == 0);
     report("status_display_on", (s & 0x40) == 0);
+    report("status_chip_id", (s & 0x3F) == 0x07);
 
     chip.sleep();
     chip.read_status(s);
@@ -53,13 +54,13 @@ void sh1107Checks(CHIP& chip, REPORT report) {
     uint8_t ram[16];
     bool match0 = true, match3 = true;
     for (int part = 0; part < 4; part++) {
-        chip.read_page(0, (uint8_t)(2 + part * 16), ram, 16);
+        chip.read_page(0, (uint8_t)(part * 16), ram, 16);
         for (int x = 0; x < 16; x++) {
             uint8_t expected = 0;
             for (int b = 0; b < 8; b++) if (chip.get_pixel(part * 16 + x, b)) expected |= (uint8_t)(1 << b);
             if (ram[x] != expected) match0 = false;
         }
-        chip.read_page(3, (uint8_t)(2 + part * 16), ram, 16);
+        chip.read_page(3, (uint8_t)(part * 16), ram, 16);
         for (int x = 0; x < 16; x++) {
             uint8_t expected = 0;
             for (int b = 0; b < 8; b++) if (chip.get_pixel(part * 16 + x, 24 + b)) expected |= (uint8_t)(1 << b);
@@ -83,9 +84,11 @@ void sh1107Checks(CHIP& chip, REPORT report) {
     chip.set_multiplex(128);
     chip.set_clock(1, 5);
     chip.set_precharge(2, 2);
-    chip.set_com_config(true);
     chip.set_vcom_deselect(0x35);
-    chip.set_pump_voltage(0);
+    chip.set_dcdc(true, 0);
+    chip.set_addressing_mode(true);
+    chip.show();
+    chip.set_addressing_mode(false);
     chip.show_page(0);
     chip.show();
     chip.read_status(s);

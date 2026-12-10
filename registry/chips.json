@@ -721,7 +721,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "sh1107",
       "datasheet": "datasheets/display/sh1107.pdf"
     },
     {

@@ -204,6 +204,7 @@ Each chip exposes two classes:
 | Sgp30 | Gas sensor | `chips/gas/Sgp30.h` |
 | Sgp40 | Gas sensor | `chips/gas/Sgp40.h` |
 | SH1106 | Display driver | `chips/display/SH1106.h` |
+| SH1107 | Display driver | `chips/display/SH1107.h` |
 | SHT31 | Humidity sensor | `chips/humidity/SHT31.h` |
 | Shtc3 | Humidity sensor | `chips/humidity/Shtc3.h` |
 | Si1132 | Light sensor | `chips/light/Si1132.h` |
