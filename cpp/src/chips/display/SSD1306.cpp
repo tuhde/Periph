@@ -25,17 +25,18 @@ constexpr uint16_t SSD1306Minimal::HEIGHT;
 constexpr size_t   SSD1306Minimal::I2C_CHUNK;
 
 SSD1306Minimal::SSD1306Minimal(MonoOledBus* bus, Connection* connection, uint16_t width, uint16_t height,
-                               bool external_vcc)
+                               bool external_vcc, const SSD1306Profile& profile)
     : _i2c(connection), _bus(bus ? *bus : static_cast<MonoOledBus&>(_i2c)), _storage{},
       _canvas(_storage, width < 1 || width > WIDTH || height > HEIGHT ? WIDTH : width,
               height < 16 || height > HEIGHT ? HEIGHT : static_cast<uint16_t>(height - height % 8)),
       _valid(true), _width(width), _height(height), _pages(static_cast<uint8_t>(height / 8)),
       _external_vcc(external_vcc), _mode(ADDR_PAGE), _scrolling(false), _adc(0), _scan(0) {
-    if (width < 1 || width > WIDTH || height < 16 || height > HEIGHT || (height % 8) != 0) {
+    if (width < 1 || width > WIDTH || height < 16 || height > HEIGHT || (height % 8) != 0 || !profile.ok ||
+        (profile.require_external_vcc && !external_vcc)) {
         _valid = false;
         return;
     }
-    _init_sequence();
+    _init_sequence(profile);
 }
 
 void SSD1306Minimal::_sleep_ms(uint32_t ms) {
@@ -61,25 +62,40 @@ void SSD1306Minimal::_address(uint8_t page) {
 }
 
 /** Datasheet power-on flow: reset, setup stream, RAM clear, display on. */
-void SSD1306Minimal::_init_sequence() {
+void SSD1306Minimal::_init_sequence(const SSD1306Profile& profile) {
+    if (profile.pre_reset_ms) _sleep_ms(profile.pre_reset_ms);
     _bus.hardware_reset();
     _sleep_ms(1);
-    const uint8_t setup[24] = {CMD_DISPLAY,
-                               CMD_CLOCK, 0x80,
-                               CMD_MULTIPLEX, static_cast<uint8_t>(_height - 1),
-                               CMD_OFFSET, 0x00,
-                               CMD_START_LINE,
-                               CMD_CHARGE_PUMP, static_cast<uint8_t>(_external_vcc ? 0x10 : 0x14),
-                               CMD_ADDR_MODE, 0x02,
-                               static_cast<uint8_t>(CMD_SEG_REMAP | _adc),
-                               static_cast<uint8_t>(CMD_SCAN | (_scan << 3)),
-                               CMD_COM, static_cast<uint8_t>(_height > 32 ? 0x12 : 0x02),
-                               CMD_CONTRAST, 0x7F,
-                               CMD_PRECHARGE, 0x22,
-                               CMD_VCOMH, 0x20,
-                               CMD_ALL_ON,
-                               CMD_INVERT};
-    _command(setup, sizeof(setup));
+    uint8_t setup[28];
+    size_t n = 0;
+    setup[n++] = CMD_DISPLAY;
+    setup[n++] = CMD_CLOCK;
+    setup[n++] = profile.clock;
+    setup[n++] = CMD_MULTIPLEX;
+    setup[n++] = static_cast<uint8_t>(_height - 1);
+    setup[n++] = CMD_OFFSET;
+    setup[n++] = 0x00;
+    setup[n++] = CMD_START_LINE;
+    if (profile.pump_on >= 0) {
+        setup[n++] = CMD_CHARGE_PUMP;
+        setup[n++] = static_cast<uint8_t>(_external_vcc ? profile.pump_off : profile.pump_on);
+    }
+    setup[n++] = CMD_ADDR_MODE;
+    setup[n++] = 0x02;
+    setup[n++] = static_cast<uint8_t>(CMD_SEG_REMAP | _adc);
+    setup[n++] = static_cast<uint8_t>(CMD_SCAN | (_scan << 3));
+    setup[n++] = CMD_COM;
+    setup[n++] = static_cast<uint8_t>(_height > 32 ? 0x12 : 0x02);
+    setup[n++] = CMD_CONTRAST;
+    setup[n++] = 0x7F;
+    setup[n++] = CMD_PRECHARGE;
+    setup[n++] = profile.precharge;
+    setup[n++] = CMD_VCOMH;
+    setup[n++] = profile.vcomh;
+    for (uint8_t i = 0; i < profile.extra_len && i < 2; i++) setup[n++] = profile.extra[i];
+    setup[n++] = CMD_ALL_ON;
+    setup[n++] = CMD_INVERT;
+    _command(setup, n);
     for (uint8_t page = 0; page < 8; page++) {
         _address(page);
         _bus.write_data(nullptr, WIDTH);

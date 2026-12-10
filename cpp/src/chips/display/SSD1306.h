@@ -4,6 +4,27 @@
 #include "../../connection/Connection.h"
 #include "MonoOledBase.h"
 
+/** @brief Initialization profile of an SSD1306-compatible chip (data, not virtual: the constructor runs the init).
+ *
+ *  pump_on / pump_off are the 0x8D arguments (-1 = the chip has no charge pump and 0x8D is never sent);
+ *  clock, precharge and vcomh are the bytes of the setup stream; pre_reset_ms is a wait before the reset
+ *  pulse; extra holds up to 2 setup bytes appended before the display-mode commands (e.g. the 0xAD IREF
+ *  selection); require_external_vcc rejects external_vcc = false; ok = false marks invalid constructor
+ *  arguments of the chip subclass (valid() then returns false).
+ */
+struct SSD1306Profile {
+    int16_t pump_on = 0x14;
+    int16_t pump_off = 0x10;
+    uint8_t clock = 0x80;
+    uint8_t precharge = 0x22;
+    uint8_t vcomh = 0x20;
+    uint8_t pre_reset_ms = 0;
+    uint8_t extra[2] = {0, 0};
+    uint8_t extra_len = 0;
+    bool require_external_vcc = false;
+    bool ok = true;
+};
+
 /** @brief SSD1306 128 x 64 OLED controller-driver — minimal interface (I²C).
  *
  *  Drives a monochrome SSD1306 OLED panel (0.96" 128 x 64 or 128 x 32 modules) over I²C at
@@ -81,10 +102,12 @@ public:
     bool show();
 
 protected:
-    SSD1306Minimal(MonoOledBus* bus, Connection* connection, uint16_t width, uint16_t height, bool external_vcc);
+    SSD1306Minimal(MonoOledBus* bus, Connection* connection, uint16_t width, uint16_t height, bool external_vcc,
+                   const SSD1306Profile& profile = SSD1306Profile());
     /** @brief Constructor for the SPI classes: the transport is already built. */
-    SSD1306Minimal(MonoOledBus& bus, uint16_t width, uint16_t height, bool external_vcc)
-        : SSD1306Minimal(&bus, nullptr, width, height, external_vcc) {}
+    SSD1306Minimal(MonoOledBus& bus, uint16_t width, uint16_t height, bool external_vcc,
+                   const SSD1306Profile& profile = SSD1306Profile())
+        : SSD1306Minimal(&bus, nullptr, width, height, external_vcc, profile) {}
 
     void _sleep_ms(uint32_t ms);
     void _command(const uint8_t* bytes, size_t len);
@@ -110,7 +133,7 @@ protected:
     uint8_t        _scan;
 
 private:
-    void _init_sequence();
+    void _init_sequence(const SSD1306Profile& profile);
 };
 
 /** @brief SSD1306 OLED controller-driver — full interface (I²C).
@@ -204,8 +227,11 @@ public:
     void send_command(const uint8_t* bytes, size_t len);
 
 protected:
-    SSD1306Full(MonoOledBus& bus, uint16_t width, uint16_t height, bool external_vcc)
-        : SSD1306Minimal(bus, width, height, external_vcc) {}
+    SSD1306Full(MonoOledBus& bus, uint16_t width, uint16_t height, bool external_vcc,
+                const SSD1306Profile& profile = SSD1306Profile())
+        : SSD1306Minimal(bus, width, height, external_vcc, profile) {}
+    SSD1306Full(Connection& connection, uint16_t width, uint16_t height, bool external_vcc, const SSD1306Profile& profile)
+        : SSD1306Minimal(nullptr, &connection, width, height, external_vcc, profile) {}
 };
 
 namespace ssd1306_detail {

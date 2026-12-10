@@ -74,10 +74,26 @@ CHIP_SRC=$(find "$SRC_DIR/chips/$CATEGORY" -maxdepth 1 -iname "${CHIP}.cpp" | he
 CHIP_HDR=$(find "$SRC_DIR/chips/$CATEGORY" -maxdepth 1 -iname "${CHIP}.h" | head -1)
 CHIP_BASE_SRCS=()
 if [ -n "$CHIP_HDR" ]; then
-    while IFS= read -r base_hdr; do
-        base_cpp="$SRC_DIR/chips/$CATEGORY/${base_hdr%.h}.cpp"
-        [ -f "$base_cpp" ] && CHIP_BASE_SRCS+=("$base_cpp")
-    done < <(grep -oP '#include "\K[A-Za-z0-9_]+Base\.h(?=")' "$CHIP_HDR" 2>/dev/null)
+    # Follow the chip's own #include "*.h" lines transitively; every included header with a sibling .cpp in the
+    # category directory is a shared base class (NeoPixelRGBBase, MonoOledBase, SSD1306 for its register-compatible
+    # siblings, ...) whose translation unit has to be linked too.
+    declare -A seen_hdrs=()
+    pending=("$(basename "$CHIP_HDR")")
+    seen_hdrs["$(basename "$CHIP_HDR")"]=1
+    while [ "${#pending[@]}" -gt 0 ]; do
+        cur="${pending[0]}"
+        pending=("${pending[@]:1}")
+        [ -f "$SRC_DIR/chips/$CATEGORY/$cur" ] || continue
+        while IFS= read -r inc_hdr; do
+            [ -n "${seen_hdrs[$inc_hdr]:-}" ] && continue
+            seen_hdrs["$inc_hdr"]=1
+            base_cpp="$SRC_DIR/chips/$CATEGORY/${inc_hdr%.h}.cpp"
+            if [ -f "$base_cpp" ]; then
+                CHIP_BASE_SRCS+=("$base_cpp")
+                pending+=("$inc_hdr")
+            fi
+        done < <(grep -oP '#include "\K[A-Za-z0-9_]+\.h(?=")' "$SRC_DIR/chips/$CATEGORY/$cur" 2>/dev/null)
+    done
 fi
 
 # --- helpers -----------------------------------------------------------------
