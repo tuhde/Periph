@@ -29,7 +29,7 @@ void report(const char* label, bool ok) {
 template <typename CHIP, typename REPORT>
 void sh1107Checks(CHIP& chip, REPORT report) {
     report("init_valid", chip.valid());
-    report("geometry_128x64", chip.width() == 128 && chip.height() == 64);
+    report("geometry_128x128", chip.width() == 128 && chip.height() == 128);
 
     uint8_t s = 0xFF;
     bool ok = chip.read_status(s);
@@ -80,7 +80,7 @@ void sh1107Checks(CHIP& chip, REPORT report) {
     chip.set_start_line(16);
     chip.set_start_line(0);
     chip.set_display_offset(0);
-    chip.set_multiplex(64);
+    chip.set_multiplex(128);
     chip.set_clock(1, 5);
     chip.set_precharge(2, 2);
     chip.set_com_config(true);

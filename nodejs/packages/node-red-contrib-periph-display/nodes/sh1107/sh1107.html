@@ -13,8 +13,7 @@
             dcPin:    { value: '25', validate: RED.validators.number() },
             resPin:   { value: '17', validate: RED.validators.number() },
             width:    { value: '128', required: true, validate: RED.validators.number() },
-            height:   { value: '64', required: true, validate: RED.validators.number() },
-            columnOffset: { value: '2', required: true, validate: RED.validators.number() }
+            height:   { value: '128', required: true, validate: RED.validators.number() }
         },
         label: function() {
             return this.name || 'SH1107';
@@ -73,12 +72,8 @@
     </div>
     <div class="form-row">
         <label for="node-config-input-width">Size</label>
-        <input type="number" id="node-config-input-width" min="1" max="132" style="width:70px"> x
-        <input type="number" id="node-config-input-height" min="8" max="64" step="8" style="width:70px">
-    </div>
-    <div class="form-row">
-        <label for="node-config-input-columnOffset">Column offset</label>
-        <input type="number" id="node-config-input-columnOffset" min="0" max="131" style="width:70px">
+        <input type="number" id="node-config-input-width" min="1" max="128" style="width:70px"> x
+        <input type="number" id="node-config-input-height" min="8" max="128" step="8" style="width:70px">
     </div>
 </script>
 
@@ -116,7 +111,7 @@
 </script>
 
 <script type="text/html" data-help-name="sh1107">
-    <p>Draws on an SH1107 monochrome OLED (132 x 64 RAM, typically a 1.3" 128 x 64 module) over I2C (<code>0x3C</code> / <code>0x3D</code>) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; <code>payload.status</code> is not available. 128-pixel-wide modules show RAM columns 2..129, hence the default column offset of 2 (use 0 for a true 132-column panel).</p>
+    <p>Draws on an SH1107 monochrome OLED (128 x 128, typically a 1.5" module) over I2C (<code>0x3C</code> / <code>0x3D</code>) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; <code>payload.status</code> is not available.</p>
     <p>Drawing commands change a framebuffer; with <em>Auto-show</em> the framebuffer is sent after every message that draws, otherwise send <code>{ show: true }</code>.</p>
 
     <h3>Inputs</h3>
@@ -138,7 +133,7 @@
         <dt>payload.display <span class="property-type">boolean</span></dt>
         <dd>Display on, or off.</dd>
         <dt>payload.scroll <span class="property-type">number</span></dt>
-        <dd>Display start line 0..63 (hardware vertical scroll).</dd>
+        <dd>Display start line 0..127 (hardware vertical scroll).</dd>
         <dt>payload.show <span class="property-type">boolean</span></dt>
         <dd><code>true</code> sends the framebuffer to the display.</dd>
         <dt>payload.status <span class="property-type">boolean</span></dt>

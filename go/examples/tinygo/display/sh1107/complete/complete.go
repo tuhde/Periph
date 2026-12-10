@@ -2,7 +2,7 @@
 
 // SH1107 complete example — TinyGo / Raspberry Pi Pico W.
 //
-// 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) on machine.I2C1 with GP4 = SDA and GP5 = SCL, VCC = 3V3;
+// 1.5" 128 x 128 OLED module (SH1107) on machine.I2C1 with GP4 = SDA and GP5 = SCL, VCC = 3V3;
 // address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Complete: every Full method - drawing, contrast, invert, flip, scroll, drive tuning, reads, sleep.
 package main
 
@@ -25,7 +25,7 @@ func main() {
 	}
 
 	conn := connection.NewI2CConnection(i2c, 0x3C, nil, nil) // Create I2C connection, (i2c, addr=0x3C) → (*I2CConnection)
-	lcd, err := display.NewSH1107Full(conn, 0, 0, 2, true)   // Create SH1107 driver, (conn, width=128, height=64, columnOffset=2, internalDCDC=true) → (*SH1107Full, error)
+	lcd, err := display.NewSH1107Full(conn, 0, 0, true)      // Create SH1107 driver, (conn, width=128, height=128, internalDCDC=true) → (*SH1107Full, error)
 	if err != nil {
 		panic(err)
 	}
@@ -35,8 +35,8 @@ func main() {
 	// zeroes every pixel of the framebuffer; the panel is unchanged until Show()
 	lcd.Fill(true) // Fill framebuffer, (on)
 	// sets (or clears) every pixel
-	lcd.Fill(false)                          // Fill framebuffer, (on)
-	lcd.DrawRect(0, 0, 128, 64, true, false) // Draw rectangle, (x, y, w, h, on, fill)
+	lcd.Fill(false)                           // Fill framebuffer, (on)
+	lcd.DrawRect(0, 0, 128, 128, true, false) // Draw rectangle, (x, y, w, h, on, fill)
 	// one-pixel outline around the whole panel
 	lcd.DrawLine(0, 0, 127, 63, true) // Draw line, (x0, y0, x1, y1, on)
 	// Bresenham line into the framebuffer
@@ -58,7 +58,7 @@ func main() {
 		panic(err)
 	}
 	time.Sleep(2 * time.Second)
-	if err := lcd.ShowPage(2); err != nil { // Send one framebuffer page, (page 0..7) → error
+	if err := lcd.ShowPage(2); err != nil { // Send one framebuffer page, (page 0..15) → error
 		// cheaper partial update of 8 rows
 		panic(err)
 	}
@@ -98,21 +98,21 @@ func main() {
 	}
 
 	// Hardware vertical scroll and drive tuning.
-	for line := uint8(0); line < 64; line += 2 {
-		if err := lcd.SetStartLine(line); err != nil { // Scroll the image up, (line 0..63) → error
+	for line := uint8(0); line < 128; line += 2 {
+		if err := lcd.SetStartLine(line); err != nil { // Scroll the image up, (line 0..127) → error
 			// RAM line shown at COM0; the image wraps around
 			panic(err)
 		}
 		time.Sleep(30 * time.Millisecond)
 	}
-	if err := lcd.SetStartLine(0); err != nil { // Scroll the image up, (line 0..63) → error
+	if err := lcd.SetStartLine(0); err != nil { // Scroll the image up, (line 0..127) → error
 		panic(err)
 	}
-	if err := lcd.SetDisplayOffset(0); err != nil { // Set COM offset, (offset 0..63) → error
+	if err := lcd.SetDisplayOffset(0); err != nil { // Set COM offset, (offset 0..127) → error
 		// shifts the COM mapping
 		panic(err)
 	}
-	if err := lcd.SetMultiplex(64); err != nil { // Set multiplex ratio, (ratio 1..64) → error
+	if err := lcd.SetMultiplex(128); err != nil { // Set multiplex ratio, (ratio 1..128) → error
 		// number of driven rows
 		panic(err)
 	}
@@ -120,29 +120,31 @@ func main() {
 		// divide ratio 1 at the nominal oscillator frequency
 		panic(err)
 	}
-	if err := lcd.SetPrecharge(2, 2); err != nil { // Set pre-charge, (precharge 1..15, discharge 1..15) → error
+	if err := lcd.SetPrecharge(2, 2); err != nil { // Set pre-charge, (precharge 0..15, discharge 1..15) → error
 		// pre-charge and discharge periods in display clocks
-		panic(err)
-	}
-	if err := lcd.SetComConfig(true); err != nil { // Set COM pin configuration, (alternative) → error
-		// alternative (0x12) is the reset value and right for 128 x 64 modules
 		panic(err)
 	}
 	if err := lcd.SetVcomDeselect(0x35); err != nil { // Set VCOM deselect level, (value 0..255) → error
 		panic(err)
 	}
-	if err := lcd.SetPumpVoltage(0); err != nil { // Set pump voltage, (level 0..3) → error
-		// 0 = 7.4 V, 1 = 8.0 V, 2 = 8.4 V, 3 = 9.0 V
+	if err := lcd.SetAddressingMode(display.SH1107AddrVertical); err != nil { // Set addressing mode, (mode SH1107AddrPage|SH1107AddrVertical) → error
+		// show() then writes column by column
+		panic(err)
+	}
+	if err := lcd.Show(); err != nil { // Send framebuffer to the display, () → error
+		panic(err)
+	}
+	if err := lcd.SetAddressingMode(display.SH1107AddrPage); err != nil { // Set addressing mode, (mode SH1107AddrPage|SH1107AddrVertical) → error
 		panic(err)
 	}
 
 	// Reads (I2C only) and raw commands.
 	status, err := lcd.ReadStatus() // Read status, () → (byte, error)
-	// bit 7 BUSY, bit 6 = 1 when the display is off
+	// bit 7 BUSY, bit 6 = 1 when the display is off, bits 5..0 = chip ID 0x07
 	if err != nil {
 		panic(err)
 	}
-	ram, err := lcd.ReadPage(0, 2, 8) // Read display RAM, (page 0..7, column, n) → ([]byte, error)
+	ram, err := lcd.ReadPage(0, 0, 8) // Read display RAM, (page 0..15, column, n) → ([]byte, error)
 	// sets the address and discards the dummy byte
 	if err != nil {
 		panic(err)
@@ -170,8 +172,8 @@ func main() {
 		// display on and a 100 ms wait for VPP
 		panic(err)
 	}
-	if err := lcd.SetDCDC(true); err != nil { // Switch the internal DC-DC, (on) → error
-		// issue while the display is off; true = 0x8B, false = 0x8A for an external VPP
+	if err := lcd.SetDCDC(true, 0); err != nil { // Switch the internal DC-DC, (on, freq=0) → error
+		// issue while the display is off; freq 0..7 sets the switching frequency; false selects an external VPP
 		panic(err)
 	}
 	println("status", status, "lit", lit, "ram", len(ram))

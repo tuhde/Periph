@@ -3,7 +3,7 @@
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
 //DEPS it.uhde:periph-connection:1.6.2
 //DEPS it.uhde:periph-kotlin:1.6.2
-// SH1107 demo example: 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) over I2C on a Raspberry Pi (JVM).
+// SH1107 demo example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (JVM).
 // Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Demo: a bouncing ball inside a border, a contrast fade, inverse flashes, hardware scroll and sleep.
 
 import it.uhde.periph.connection.I2CConnection
@@ -13,12 +13,12 @@ fun main() {
     val bus  = System.getenv("I2C_BUS")?.toInt()  ?: 1
     val addr = System.getenv("I2C_ADDR")?.let { Integer.decode(it) } ?: 0x3C
     I2CConnection(bus, addr).use { conn ->                                    // open I2C connection, (bus, address=0x3C) → I2CConnection
-        val lcd = SH1107Full(conn)                                            // construct driver, (connection, width=128, height=64, columnOffset=2, internalDcdc=true) → SH1107Full
+        val lcd = SH1107Full(conn)                                            // construct driver, (connection, width=128, height=128, internalDcdc=true) → SH1107Full
 
         // --- Draw the border once ---
-        // A one-pixel border around the 128 x 64 panel; the ball bounces inside it.
+        // A one-pixel border around the 128 x 128 panel; the ball bounces inside it.
         lcd.clear()                                                           // clear framebuffer, () → void
-        lcd.drawRect(0, 0, 128, 64, true, false)                              // draw rectangle, (x, y, w, h, on, fill) → void
+        lcd.drawRect(0, 0, 128, 128, true, false)                             // draw rectangle, (x, y, w, h, on, fill) → void
         lcd.show()                                                            // send framebuffer to the display, () → void
 
         // --- Bounce a 6 x 6 ball at about 20 frames per second ---
@@ -32,7 +32,7 @@ fun main() {
             bx += dx
             by += dy
             if (bx < 2 || bx > 120) { dx = -dx; bx += 2 * dx; }
-            if (by < 2 || by > 56) { dy = -dy; by += 2 * dy; }
+            if (by < 2 || by > 120) { dy = -dy; by += 2 * dy; }
             lcd.drawRect(bx, by, 6, 6, true, true)                            // draw rectangle, (x, y, w, h, on, fill) → void
             lcd.show()                                                        // send framebuffer to the display, () → void
             Thread.sleep(50)
@@ -59,13 +59,13 @@ fun main() {
 
         // --- Hardware scroll ---
         // Stepping the display start line moves the image up inside the controller, no data is re-sent
-        // the picture wraps around after 64 lines.
-        for (line in 0 until 64) {
-            lcd.setStartLine(line)                                            // scroll the image up, (line 0..63) → void
+        // the picture wraps around after 128 lines.
+        for (line in 0 until 128) {
+            lcd.setStartLine(line)                                            // scroll the image up, (line 0..127) → void
             Thread.sleep(30)
         }
-        for (line in 63 downTo 0) {
-            lcd.setStartLine(line)                                            // scroll the image up, (line 0..63) → void
+        for (line in 127 downTo 0) {
+            lcd.setStartLine(line)                                            // scroll the image up, (line 0..127) → void
             Thread.sleep(30)
         }
 

@@ -3,7 +3,7 @@
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
 //DEPS it.uhde:periph-connection:1.6.2
 //DEPS it.uhde:periph-kotlin:1.6.2
-// SH1107 complete example: 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) over I2C on a Raspberry Pi (JVM).
+// SH1107 complete example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (JVM).
 // Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Complete: every Full method - drawing, contrast, invert, flip, scroll, drive tuning, reads, sleep.
 
 import it.uhde.periph.connection.I2CConnection
@@ -13,7 +13,7 @@ fun main() {
     val bus  = System.getenv("I2C_BUS")?.toInt()  ?: 1
     val addr = System.getenv("I2C_ADDR")?.let { Integer.decode(it) } ?: 0x3C
     I2CConnection(bus, addr).use { conn ->                                    // open I2C connection, (bus, address=0x3C) → I2CConnection
-        val lcd = SH1107Full(conn)                                            // construct driver, (connection, width=128, height=64, columnOffset=2, internalDcdc=true) → SH1107Full
+        val lcd = SH1107Full(conn)                                            // construct driver, (connection, width=128, height=128, internalDcdc=true) → SH1107Full
 
         // Framebuffer drawing: everything is composed in RAM and sent with show().
         lcd.clear()                                                           // clear framebuffer, () → void
@@ -21,7 +21,7 @@ fun main() {
         lcd.fill(true)                                                        // fill framebuffer, (on) → void
                                                                               // sets (or clears) every pixel
         lcd.fill(false)                                                       // fill framebuffer, (on) → void
-        lcd.drawRect(0, 0, 128, 64, true, false)                              // draw rectangle, (x, y, w, h, on, fill) → void
+        lcd.drawRect(0, 0, 128, 128, true, false)                             // draw rectangle, (x, y, w, h, on, fill) → void
                                                                               // one-pixel outline around the whole panel
         lcd.drawLine(0, 0, 127, 63, true)                                     // draw line, (x0, y0, x1, y1, on) → void
                                                                               // Bresenham line into the framebuffer
@@ -39,7 +39,7 @@ fun main() {
         lcd.show()                                                            // send framebuffer to the display, () → void
                                                                               // per page: page + column command, then 128 data bytes in 31-byte chunks
         Thread.sleep(2000)
-        lcd.showPage(2)                                                       // send one framebuffer page, (page 0..7) → void
+        lcd.showPage(2)                                                       // send one framebuffer page, (page 0..15) → void
                                                                               // cheaper partial update of 8 rows
 
         // Contrast and display modes.
@@ -61,30 +61,30 @@ fun main() {
         lcd.setFlip(false, false)                                             // mirror display, (horizontal, vertical) → void
 
         // Hardware vertical scroll and drive tuning.
-        for (line in 0 until 64 step 2) {
-            lcd.setStartLine(line)                                            // scroll the image up, (line 0..63) → void
+        for (line in 0 until 128 step 2) {
+            lcd.setStartLine(line)                                            // scroll the image up, (line 0..127) → void
                                                                               // RAM line shown at COM0; the image wraps around
             Thread.sleep(30)
         }
-        lcd.setStartLine(0)                                                   // scroll the image up, (line 0..63) → void
-        lcd.setDisplayOffset(0)                                               // set COM offset, (offset 0..63) → void
+        lcd.setStartLine(0)                                                   // scroll the image up, (line 0..127) → void
+        lcd.setDisplayOffset(0)                                               // set COM offset, (offset 0..127) → void
                                                                               // shifts the COM mapping
-        lcd.setMultiplex(64)                                                  // set multiplex ratio, (ratio 1..64) → void
+        lcd.setMultiplex(128)                                                 // set multiplex ratio, (ratio 1..128) → void
                                                                               // number of driven rows
         lcd.setClock(1, 5)                                                    // set clock, (divide 1..16, osc 0..15) → void
                                                                               // divide ratio 1 at the nominal oscillator frequency
-        lcd.setPrecharge(2, 2)                                                // set pre-charge, (precharge 1..15, discharge 1..15) → void
+        lcd.setPrecharge(2, 2)                                                // set pre-charge, (precharge 0..15, discharge 1..15) → void
                                                                               // pre-charge and discharge periods in display clocks
-        lcd.setComConfig(true)                                                // set COM pin configuration, (alternative) → void
-                                                                              // alternative (0x12) is the reset value and right for 128 x 64 modules
         lcd.setVcomDeselect(0x35)                                             // set VCOM deselect level, (value 0..255) → void
-        lcd.setPumpVoltage(0)                                                 // set pump voltage, (level 0..3) → void
-                                                                              // 0 = 7.4 V, 1 = 8.0 V, 2 = 8.4 V, 3 = 9.0 V
+        lcd.setAddressingMode(true)                                           // set addressing mode, (vertical) → void
+                                                                              // true = vertical, false = page (reset); show() then uses the matching write procedure
+        lcd.show()                                                            // send framebuffer to the display, () → void
+        lcd.setAddressingMode(false)                                          // set addressing mode, (vertical) → void
 
         // Reads (I2C only) and raw commands.
         var status = lcd.readStatus()                                         // read status, () → int
-                                                                              // bit 7 BUSY, bit 6 = 1 when the display is off
-        val ram = lcd.readPage(0, 2, 8)                                       // read display RAM, (page 0..7, column, n) → byte[]
+                                                                              // bit 7 BUSY, bit 6 = 1 when the display is off, bits 5..0 = chip ID 0x07
+        val ram = lcd.readPage(0, 0, 8)                                       // read display RAM, (page 0..15, column, n) → byte[]
                                                                               // sets the address and discards the dummy byte
         lcd.sendCommand(0xE3)                                                 // send raw command stream, (bytes...) → void
                                                                               // NOP
@@ -99,8 +99,8 @@ fun main() {
         Thread.sleep(1000)
         lcd.wake()                                                            // leave sleep, () → void
                                                                               // display on and a 100 ms wait for VPP
-        lcd.setDcdc(true)                                                     // switch the internal DC-DC, (on) → void
-                                                                              // issue while the display is off; true = 0x8B, false = 0x8A for an external VPP
+        lcd.setDcdc(true, 0)                                                  // switch the internal DC-DC, (on) → void
+                                                                              // issue while the display is off; freq 0..7 sets the switching frequency; false selects an external VPP
         println("status 0x" + Integer.toHexString(status) + ", lit " + lit + ", ram bytes " + ram.size)
     }
 }

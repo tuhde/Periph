@@ -1,7 +1,7 @@
-// SH1107 minimal example: SH1107 128 x 64 OLED, Arduino (3.3 V board)
+// SH1107 minimal example: SH1107 128 x 128 OLED, Arduino (3.3 V board)
 // Wiring: SDA/SCL = the board's Wire pins (ESP32: TEST_SDA 8 / TEST_SCL 9); VDD = 3V3
-// Module: 1.3" 128 x 64 OLED (SH1107, RAM columns 2..129), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
-// Minimal use: a border and a diagonal on the 128 x 64 panel.
+// Module: 1.5" 128 x 128 OLED (SH1107), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
+// Minimal use: a border and a diagonal on the 128 x 128 panel.
 #include <stdarg.h>
 #include <stdio.h>
 #include <Wire.h>
@@ -30,13 +30,13 @@ static void PRINT(const char* fmt, ...) {
 static void run(SH1107Minimal& lcd) {
     lcd.clear();                                    // Clear framebuffer, ()
     for (int16_t x = 0; x < 128; x++) {
-        lcd.set_pixel(x, 0);                        // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(x, 63);                       // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(x, static_cast<int16_t>(x / 2));  // Set pixel, (x 0..127, y 0..63, on=true)
+        lcd.set_pixel(x, 0);                        // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(x, 127);                      // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(x, static_cast<int16_t>(x / 2));  // Set pixel, (x 0..127, y 0..127, on=true)
     }
-    for (int16_t y = 0; y < 64; y++) {
-        lcd.set_pixel(0, y);                        // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(127, y);                      // Set pixel, (x 0..127, y 0..63, on=true)
+    for (int16_t y = 0; y < 128; y++) {
+        lcd.set_pixel(0, y);                        // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(127, y);                      // Set pixel, (x 0..127, y 0..127, on=true)
     }
     lcd.show();                                     // Send framebuffer to the display, ()
 }
@@ -50,8 +50,8 @@ void setup() {
     Wire.begin();
     Wire.setClock(400000);
 #endif
-    static I2CConnection conn(Wire, TEST_ADDR);                   // Create I2C connection, (wire, addr=0x3C)
-    static SH1107Minimal lcd(conn);  // Create SH1107 driver, (connection, width=128, height=64, column_offset=2, internal_dcdc=true)
+    static I2CConnection conn(Wire, TEST_ADDR);     // Create I2C connection, (wire, addr=0x3C)
+    static SH1107Minimal lcd(conn);                 // Create SH1107 driver, (connection, width=128, height=128, internal_dcdc=true)
     if (!lcd.valid()) {
         PRINT("SH1107 init failed\n");
         return;

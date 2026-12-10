@@ -1,11 +1,11 @@
-// SH1107 complete example: 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) over I2C on a Raspberry Pi (Node.js).
+// SH1107 complete example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (Node.js).
 // Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Complete: every Full method - drawing, contrast, invert, flip, scroll, drive tuning, reads, sleep.
 'use strict';
 const { I2CConnection } = require('../../../src/connection/i2c');
 const { SH1107Full } = require('../../../src/chips/display/sh1107');
 
-const connection = new I2CConnection(1, 0x3C); // Create I2C connection, (busNumber=1, addr=0x3C)
-const lcd = new SH1107Full(connection); // Create SH1107 driver, (connection, width=128, height=64, columnOffset=2, internalDcdc=true)
+const connection = new I2CConnection(1, 0x3C);                        // Create I2C connection, (busNumber=1, addr=0x3C)
+const lcd = new SH1107Full(connection);                               // Create SH1107 driver, (connection, width=128, height=128, internalDcdc=true)
 
 (async () => {
     await lcd.ready();
@@ -15,7 +15,7 @@ const lcd = new SH1107Full(connection); // Create SH1107 driver, (connection, wi
     lcd.fill(true);                                                   // Fill framebuffer, (on=true)
                                                                       // sets (or clears) every pixel
     lcd.fill(false);                                                  // Fill framebuffer, (on=true)
-    lcd.drawRect(0, 0, 128, 64);                                      // Draw rectangle, (x, y, w, h, on=true, fill=false)
+    lcd.drawRect(0, 0, 128, 128);                                     // Draw rectangle, (x, y, w, h, on=true, fill=false)
                                                                       // one-pixel outline around the whole panel
     lcd.drawLine(0, 0, 127, 63);                                      // Draw line, (x0, y0, x1, y1, on=true)
                                                                       // Bresenham line into the framebuffer
@@ -33,7 +33,7 @@ const lcd = new SH1107Full(connection); // Create SH1107 driver, (connection, wi
     await lcd.show();                                                 // Send framebuffer to the display, () → Promise<void>
                                                                       // per page: page + column command, then 128 data bytes in 31-byte chunks
     await new Promise((r) => setTimeout(r, 2000));
-    await lcd.showPage(2);                                            // Send one framebuffer page, (page 0..7) → Promise<void>
+    await lcd.showPage(2);                                            // Send one framebuffer page, (page 0..15) → Promise<void>
                                                                       // cheaper partial update of 8 rows
 
     // Contrast and display modes.
@@ -55,30 +55,30 @@ const lcd = new SH1107Full(connection); // Create SH1107 driver, (connection, wi
     await lcd.setFlip(false, false);                                  // Mirror display, (horizontal, vertical) → Promise<void>
 
     // Hardware vertical scroll and drive tuning.
-    for (let line = 0; line < 64; line += 2) {
-        await lcd.setStartLine(line);                                 // Scroll the image up, (line 0..63) → Promise<void>
+    for (let line = 0; line < 128; line += 2) {
+        await lcd.setStartLine(line);                                 // Scroll the image up, (line 0..127) → Promise<void>
                                                                       // RAM line shown at COM0; the image wraps around
         await new Promise((r) => setTimeout(r, 30));
     }
-    await lcd.setStartLine(0);                                        // Scroll the image up, (line 0..63) → Promise<void>
-    await lcd.setDisplayOffset(0);                                    // Set COM offset, (offset 0..63) → Promise<void>
+    await lcd.setStartLine(0);                                        // Scroll the image up, (line 0..127) → Promise<void>
+    await lcd.setDisplayOffset(0);                                    // Set COM offset, (offset 0..127) → Promise<void>
                                                                       // shifts the COM mapping
-    await lcd.setMultiplex(64);                                       // Set multiplex ratio, (ratio 1..64) → Promise<void>
+    await lcd.setMultiplex(128);                                      // Set multiplex ratio, (ratio 1..128) → Promise<void>
                                                                       // number of driven rows
     await lcd.setClock(1, 5);                                         // Set clock, (divide 1..16, osc 0..15) → Promise<void>
                                                                       // divide ratio 1 at the nominal oscillator frequency
-    await lcd.setPrecharge(2, 2);                                     // Set pre-charge, (precharge 1..15, discharge 1..15) → Promise<void>
+    await lcd.setPrecharge(2, 2);                                     // Set pre-charge, (precharge 0..15, discharge 1..15) → Promise<void>
                                                                       // pre-charge and discharge periods in display clocks
-    await lcd.setComConfig(true);                                     // Set COM pin configuration, (alternative) → Promise<void>
-                                                                      // alternative (0x12) is the reset value and right for 128 x 64 modules
     await lcd.setVcomDeselect(0x35);                                  // Set VCOM deselect level, (value 0..255) → Promise<void>
-    await lcd.setPumpVoltage(0);                                      // Set pump voltage, (level 0..3) → Promise<void>
-                                                                      // 0 = 7.4 V, 1 = 8.0 V, 2 = 8.4 V, 3 = 9.0 V
+    await lcd.setAddressingMode('vertical');                          // Set addressing mode, (mode 'page'|'vertical') → Promise<void>
+                                                                      // show() then writes column by column
+    await lcd.show();                                                 // Send framebuffer to the display, () → Promise<void>
+    await lcd.setAddressingMode('page');                              // Set addressing mode, (mode 'page'|'vertical') → Promise<void>
 
     // Reads (I2C only) and raw commands.
     const status = await lcd.readStatus();                            // Read status, () → Promise<number>
-                                                                      // bit 7 BUSY, bit 6 = 1 when the display is off
-    const ram = await lcd.readPage(0, 2, 8);                          // Read display RAM, (page 0..7, column, n) → Promise<Buffer>
+                                                                      // bit 7 BUSY, bit 6 = 1 when the display is off, bits 5..0 = chip ID 0x07
+    const ram = await lcd.readPage(0, 0, 8);                          // Read display RAM, (page 0..15, column, n) → Promise<Buffer>
                                                                       // sets the address and discards the dummy byte
     await lcd.sendCommand(0xE3);                                      // Send raw command stream, (...bytes) → Promise<void>
                                                                       // NOP
@@ -93,8 +93,8 @@ const lcd = new SH1107Full(connection); // Create SH1107 driver, (connection, wi
     await new Promise((r) => setTimeout(r, 1000));
     await lcd.wake();                                                 // Leave sleep, () → Promise<void>
                                                                       // display on and a 100 ms wait for VPP
-    await lcd.setDcdc(true);                                          // Switch the internal DC-DC, (on) → Promise<void>
-                                                                      // issue while the display is off; true = 0x8B, false = 0x8A for an external VPP
+    await lcd.setDcdc(true, 0);                                       // Switch the internal DC-DC, (on, freq=0) → Promise<void>
+                                                                      // issue while the display is off; freq 0..7 sets the switching frequency; false selects an external VPP
     console.log(`status 0x${status.toString(16)}, lit ${lit}, ram ${ram.toString("hex")}`);
     connection.close();
     process.exit(0);

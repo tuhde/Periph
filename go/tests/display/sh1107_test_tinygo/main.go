@@ -44,18 +44,19 @@ func main() {
 		}
 	}
 
-	chip, err := display.NewSH1107Full(conn, 0, 0, 2, true)
+	chip, err := display.NewSH1107Full(conn, 0, 0, true)
 	if err != nil {
 		fmt.Printf("FAIL new: %v\n", err)
 		fmt.Println("===DONE: 0 passed, 1 failed===")
 		return
 	}
-	check("geometry_128x64", chip.Width() == 128 && chip.Height() == 64)
+	check("geometry_128x128", chip.Width() == 128 && chip.Height() == 128)
 
 	s, err := chip.ReadStatus()
 	must("read_status", err)
 	check("status_not_busy", s&0x80 == 0)
 	check("status_display_on", s&0x40 == 0)
+	check("status_chip_id", s&0x3F == 0x07)
 
 	must("sleep", chip.Sleep())
 	s, err = chip.ReadStatus()
@@ -74,7 +75,7 @@ func main() {
 	must("show", chip.Show())
 	match0, match3 := true, true
 	for part := 0; part < 4; part++ {
-		ram, err := chip.ReadPage(0, 2+part*16, 16)
+		ram, err := chip.ReadPage(0, part*16, 16)
 		must("read_page", err)
 		for x := 0; x < 16 && len(ram) == 16; x++ {
 			var expected byte
@@ -87,7 +88,7 @@ func main() {
 				match0 = false
 			}
 		}
-		ram, err = chip.ReadPage(3, 2+part*16, 16)
+		ram, err = chip.ReadPage(3, part*16, 16)
 		must("read_page", err)
 		for x := 0; x < 16 && len(ram) == 16; x++ {
 			var expected byte
@@ -115,12 +116,14 @@ func main() {
 	must("set_start_line", chip.SetStartLine(16))
 	must("set_start_line", chip.SetStartLine(0))
 	must("set_display_offset", chip.SetDisplayOffset(0))
-	must("set_multiplex", chip.SetMultiplex(64))
+	must("set_multiplex", chip.SetMultiplex(128))
 	must("set_clock", chip.SetClock(1, 5))
 	must("set_precharge", chip.SetPrecharge(2, 2))
-	must("set_com_config", chip.SetComConfig(true))
 	must("set_vcom_deselect", chip.SetVcomDeselect(0x35))
-	must("set_pump_voltage", chip.SetPumpVoltage(0))
+	must("set_dcdc", chip.SetDCDC(true, 0))
+	must("set_addressing_mode", chip.SetAddressingMode(display.SH1107AddrVertical))
+	must("show", chip.Show())
+	must("set_addressing_mode", chip.SetAddressingMode(display.SH1107AddrPage))
 	must("show_page", chip.ShowPage(0))
 	must("show", chip.Show())
 	s, err = chip.ReadStatus()

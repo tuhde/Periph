@@ -13,11 +13,12 @@ function check(label, ok) {
 }
 
 async function run(chip) {
-    check('geometry_128x64', chip.width === 128 && chip.height === 64);
+    check('geometry_128x128', chip.width === 128 && chip.height === 64);
 
     let s = await chip.readStatus();
     check('status_not_busy', (s & 0x80) === 0);
     check('status_display_on', (s & 0x40) === 0);
+    check('status_chip_id', (s & 0x3F) === 0x07);
 
     await chip.sleep();
     check('sleep_sets_off_bit', ((await chip.readStatus()) & 0x40) !== 0);
@@ -33,13 +34,13 @@ async function run(chip) {
     let match0 = true;
     let match3 = true;
     for (let half = 0; half < 2; half++) {
-        let ram = await chip.readPage(0, 2 + half * 16, 16);
+        let ram = await chip.readPage(0, half * 16, 16);
         for (let x = 0; x < 16; x++) {
             let expected = 0;
             for (let b = 0; b < 8; b++) if (chip.getPixel(half * 16 + x, b)) expected |= 1 << b;
             if (ram[x] !== expected) match0 = false;
         }
-        ram = await chip.readPage(3, 2 + half * 16, 16);
+        ram = await chip.readPage(3, half * 16, 16);
         for (let x = 0; x < 16; x++) {
             let expected = 0;
             for (let b = 0; b < 8; b++) if (chip.getPixel(half * 16 + x, 24 + b)) expected |= 1 << b;
@@ -60,12 +61,14 @@ async function run(chip) {
     await chip.setStartLine(16);
     await chip.setStartLine(0);
     await chip.setDisplayOffset(0);
-    await chip.setMultiplex(64);
+    await chip.setMultiplex(128);
     await chip.setClock(1, 5);
     await chip.setPrecharge(2, 2);
-    await chip.setComConfig(true);
     await chip.setVcomDeselect(0x35);
-    await chip.setPumpVoltage(0);
+    await chip.setDcdc(true, 0);
+    await chip.setAddressingMode('vertical');
+    await chip.show();
+    await chip.setAddressingMode('page');
     await chip.showPage(0);
     await chip.show();
     s = await chip.readStatus();

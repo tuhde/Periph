@@ -1,4 +1,4 @@
-//! SH1107 demo example: 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) over I2C on a Raspberry Pi (Linux host).
+//! SH1107 demo example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (Linux host).
 //!
 //! Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Demo: a bouncing ball inside a border, a contrast fade, inverse flashes, hardware scroll and sleep.
 use linux_embedded_hal::{Delay, I2cdev};
@@ -16,12 +16,12 @@ fn main() {
         .unwrap_or(0x3C);
 
     let dev = I2cdev::new(format!("/dev/i2c-{}", i2c_bus)).expect("open i2c bus");
-    let mut lcd = Sh1107Full::new(dev, addr, Delay, 128, 64, 2, true).expect("init SH1107"); // Create SH1107 driver, (i2c, addr=0x3C, delay, width=128, height=64, column_offset=2, internal_dcdc=true)
+    let mut lcd = Sh1107Full::new(dev, addr, Delay, 128, 128, true).expect("init SH1107"); // Create SH1107 driver, (i2c, addr=0x3C, delay, width=128, height=128, internal_dcdc=true)
 
     // --- Draw the border once ---
-    // A one-pixel border around the 128 x 64 panel; the ball bounces inside it.
+    // A one-pixel border around the 128 x 128 panel; the ball bounces inside it.
     lcd.clear();                                                                // Clear framebuffer, ()
-    lcd.draw_rect(0, 0, 128, 64, true, false);                                  // Draw rectangle, (x, y, w, h, on, fill)
+    lcd.draw_rect(0, 0, 128, 128, true, false);                                 // Draw rectangle, (x, y, w, h, on, fill)
     lcd.show().expect("show");                                                  // Send framebuffer to the display, () → ()
 
     // --- Bounce a 6 x 6 ball at about 20 frames per second ---
@@ -35,7 +35,7 @@ fn main() {
             dx = -dx;
             bx += 2 * dx;
         }
-        if by < 2 || by > 56 {
+        if by < 2 || by > 120 {
             dy = -dy;
             by += 2 * dy;
         }
@@ -61,9 +61,9 @@ fn main() {
 
     // --- Hardware scroll ---
     // Stepping the display start line moves the image up inside the controller, no data is re-sent;
-    // the picture wraps around after 64 lines.
-    for line in (0..64u8).chain((0..64u8).rev()) {
-        lcd.set_start_line(line).expect("set_start_line");                      // Scroll the image up, (line 0..63) → ()
+    // the picture wraps around after 128 lines.
+    for line in (0..128u8).chain((0..128u8).rev()) {
+        lcd.set_start_line(line).expect("set_start_line");                      // Scroll the image up, (line 0..127) → ()
         sleep(30);
     }
 

@@ -28,6 +28,7 @@ public class SH1107Test {
             int s = chip.readStatus();
             checkTrue("status_not_busy", (s & 0x80) == 0);
             checkTrue("status_display_on", (s & 0x40) == 0);
+            checkTrue("status_chip_id", (s & 0x3F) == 0x07);
 
             chip.sleep();
             checkTrue("sleep_sets_off_bit", (chip.readStatus() & 0x40) != 0);
@@ -43,13 +44,13 @@ public class SH1107Test {
             boolean match0 = true;
             boolean match3 = true;
             for (int part = 0; part < 4; part++) {
-                byte[] ram = chip.readPage(0, 2 + part * 16, 16);
+                byte[] ram = chip.readPage(0, part * 16, 16);
                 for (int x = 0; x < 16; x++) {
                     int expected = 0;
                     for (int b = 0; b < 8; b++) if (chip.getPixel(part * 16 + x, b)) expected |= 1 << b;
                     if ((ram[x] & 0xFF) != expected) match0 = false;
                 }
-                ram = chip.readPage(3, 2 + part * 16, 16);
+                ram = chip.readPage(3, part * 16, 16);
                 for (int x = 0; x < 16; x++) {
                     int expected = 0;
                     for (int b = 0; b < 8; b++) if (chip.getPixel(part * 16 + x, 24 + b)) expected |= 1 << b;
@@ -73,9 +74,11 @@ public class SH1107Test {
             chip.setMultiplex(64);
             chip.setClock(1, 5);
             chip.setPrecharge(2, 2);
-            chip.setComConfig(true);
             chip.setVcomDeselect(0x35);
-            chip.setPumpVoltage(0);
+            chip.setDcdc(true, 0);
+            chip.setAddressingMode(true);
+            chip.show();
+            chip.setAddressingMode(false);
             chip.showPage(0);
             chip.show();
             checkTrue("commands_accepted", (chip.readStatus() & 0x80) == 0);

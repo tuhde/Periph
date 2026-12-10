@@ -1,7 +1,7 @@
-// SH1107 minimal example: SH1107 128 x 64 OLED, ESP-IDF (ESP32-S3 / ESP32, I2C_NUM_0)
+// SH1107 minimal example: SH1107 128 x 128 OLED, ESP-IDF (ESP32-S3 / ESP32, I2C_NUM_0)
 // Wiring: SDA=GPIO21, SCL=GPIO22; VDD = 3V3
-// Module: 1.3" 128 x 64 OLED (SH1107, RAM columns 2..129), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
-// Minimal use: a border and a diagonal on the 128 x 64 panel.
+// Module: 1.5" 128 x 128 OLED (SH1107), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
+// Minimal use: a border and a diagonal on the 128 x 128 panel.
 #include <stdio.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -15,13 +15,13 @@
 static void run(SH1107Minimal& lcd) {
     lcd.clear();                                    // Clear framebuffer, ()
     for (int16_t x = 0; x < 128; x++) {
-        lcd.set_pixel(x, 0);                        // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(x, 63);                       // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(x, static_cast<int16_t>(x / 2));  // Set pixel, (x 0..127, y 0..63, on=true)
+        lcd.set_pixel(x, 0);                        // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(x, 127);                      // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(x, static_cast<int16_t>(x / 2));  // Set pixel, (x 0..127, y 0..127, on=true)
     }
-    for (int16_t y = 0; y < 64; y++) {
-        lcd.set_pixel(0, y);                        // Set pixel, (x 0..127, y 0..63, on=true)
-        lcd.set_pixel(127, y);                      // Set pixel, (x 0..127, y 0..63, on=true)
+    for (int16_t y = 0; y < 128; y++) {
+        lcd.set_pixel(0, y);                        // Set pixel, (x 0..127, y 0..127, on=true)
+        lcd.set_pixel(127, y);                      // Set pixel, (x 0..127, y 0..127, on=true)
     }
     lcd.show();                                     // Send framebuffer to the display, ()
 }
@@ -45,8 +45,8 @@ extern "C" void app_main(void) {
     i2c_master_dev_handle_t dev;
     i2c_master_bus_add_device(bus, &dev_cfg, &dev);
 
-    I2CConnectionESPIDF conn(dev);                       // Create I2C connection, (dev)
-    static SH1107Minimal lcd(conn);  // Create SH1107 driver, (connection, width=128, height=64, column_offset=2, internal_dcdc=true)
+    I2CConnectionESPIDF conn(dev);                  // Create I2C connection, (dev)
+    static SH1107Minimal lcd(conn);                 // Create SH1107 driver, (connection, width=128, height=128, internal_dcdc=true)
     if (!lcd.valid()) {
         PRINT("SH1107 init failed\n");
         return;

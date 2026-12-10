@@ -1,8 +1,8 @@
-//! SH1107 complete example: 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) over I2C on a Raspberry Pi (Linux host).
+//! SH1107 complete example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (Linux host).
 //!
 //! Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Complete: every Full method - drawing, contrast, invert, flip, scroll, drive tuning, reads, sleep.
 use linux_embedded_hal::{Delay, I2cdev};
-use periph::chips::display::sh1107::Sh1107Full;
+use periph::chips::display::sh1107::{Addressing, Sh1107Full};
 
 fn sleep(ms: u64) {
     std::thread::sleep(std::time::Duration::from_millis(ms));
@@ -16,7 +16,7 @@ fn main() {
         .unwrap_or(0x3C);
 
     let dev = I2cdev::new(format!("/dev/i2c-{}", i2c_bus)).expect("open i2c bus");
-    let mut lcd = Sh1107Full::new(dev, addr, Delay, 128, 64, 2, true).expect("init SH1107"); // Create SH1107 driver, (i2c, addr=0x3C, delay, width=128, height=64, column_offset=2, internal_dcdc=true)
+    let mut lcd = Sh1107Full::new(dev, addr, Delay, 128, 128, true).expect("init SH1107"); // Create SH1107 driver, (i2c, addr=0x3C, delay, width=128, height=128, internal_dcdc=true)
 
     // Framebuffer drawing: everything is composed in RAM and sent with show().
     lcd.clear();                                                                // Clear framebuffer, ()
@@ -24,7 +24,7 @@ fn main() {
     lcd.fill(true);                                                             // Fill framebuffer, (on)
                                                                                 // sets (or clears) every pixel
     lcd.fill(false);                                                            // Fill framebuffer, (on)
-    lcd.draw_rect(0, 0, 128, 64, true, false);                                  // Draw rectangle, (x, y, w, h, on, fill)
+    lcd.draw_rect(0, 0, 128, 128, true, false);                                 // Draw rectangle, (x, y, w, h, on, fill)
                                                                                 // one-pixel outline around the whole panel
     lcd.draw_line(0, 0, 127, 63, true);                                         // Draw line, (x0, y0, x1, y1, on)
                                                                                 // Bresenham line into the framebuffer
@@ -42,7 +42,7 @@ fn main() {
     lcd.show().expect("show");                                                  // Send framebuffer to the display, () → ()
                                                                                 // per page: page + column command, then 128 data bytes in 31-byte chunks
     sleep(2000);
-    lcd.show_page(2).expect("show_page");                                       // Send one framebuffer page, (page 0..7) → ()
+    lcd.show_page(2).expect("show_page");                                       // Send one framebuffer page, (page 0..15) → ()
                                                                                 // cheaper partial update of 8 rows
 
     // Contrast and display modes.
@@ -64,31 +64,31 @@ fn main() {
     lcd.set_flip(false, false).expect("set_flip");                              // Mirror display, (horizontal, vertical) → ()
 
     // Hardware vertical scroll and drive tuning.
-    for line in (0..64).step_by(2) {
-        lcd.set_start_line(line).expect("set_start_line");                      // Scroll the image up, (line 0..63) → ()
+    for line in (0..128).step_by(2) {
+        lcd.set_start_line(line).expect("set_start_line");                      // Scroll the image up, (line 0..127) → ()
                                                                                 // RAM line shown at COM0; the image wraps around
         sleep(30);
     }
-    lcd.set_start_line(0).expect("set_start_line");                             // Scroll the image up, (line 0..63) → ()
-    lcd.set_display_offset(0).expect("set_display_offset");                     // Set COM offset, (offset 0..63) → ()
+    lcd.set_start_line(0).expect("set_start_line");                             // Scroll the image up, (line 0..127) → ()
+    lcd.set_display_offset(0).expect("set_display_offset");                     // Set COM offset, (offset 0..127) → ()
                                                                                 // shifts the COM mapping
-    lcd.set_multiplex(64).expect("set_multiplex");                              // Set multiplex ratio, (ratio 1..64) → ()
+    lcd.set_multiplex(128).expect("set_multiplex");                             // Set multiplex ratio, (ratio 1..128) → ()
                                                                                 // number of driven rows
     lcd.set_clock(1, 5).expect("set_clock");                                    // Set clock, (divide 1..16, osc 0..15) → ()
                                                                                 // divide ratio 1 at the nominal oscillator frequency
-    lcd.set_precharge(2, 2).expect("set_precharge");                            // Set pre-charge, (precharge 1..15, discharge 1..15) → ()
+    lcd.set_precharge(2, 2).expect("set_precharge");                            // Set pre-charge, (precharge 0..15, discharge 1..15) → ()
                                                                                 // pre-charge and discharge periods in display clocks
-    lcd.set_com_config(true).expect("set_com_config");                          // Set COM pin configuration, (alternative) → ()
-                                                                                // alternative (0x12) is the reset value and right for 128 x 64 modules
     lcd.set_vcom_deselect(0x35).expect("set_vcom_deselect");                    // Set VCOM deselect level, (value 0..255) → ()
-    lcd.set_pump_voltage(0).expect("set_pump_voltage");                         // Set pump voltage, (level 0..3) → ()
-                                                                                // 0 = 7.4 V, 1 = 8.0 V, 2 = 8.4 V, 3 = 9.0 V
+    lcd.set_addressing_mode(Addressing::Vertical).expect("set_addressing_mode");// Set addressing mode, (mode Addressing::Page|Addressing::Vertical) → ()
+                                                                                // show() then writes column by column
+    lcd.show().expect("show");                                                  // Send framebuffer to the display, () → ()
+    lcd.set_addressing_mode(Addressing::Page).expect("set_addressing_mode");    // Set addressing mode, (mode Addressing::Page|Addressing::Vertical) → ()
 
     // Reads (I2C only) and raw commands.
     let status = lcd.read_status().expect("read_status");                       // Read status, () → u8
-                                                                                // bit 7 BUSY, bit 6 = 1 when the display is off
+                                                                                // bit 7 BUSY, bit 6 = 1 when the display is off, bits 5..0 = chip ID 0x07
     let mut ram = [0u8; 8];
-    lcd.read_page(0, 2, &mut ram).expect("read_page");                          // Read display RAM, (page 0..7, column, buf) → ()
+    lcd.read_page(0, 0, &mut ram).expect("read_page");                          // Read display RAM, (page 0..15, column, buf) → ()
                                                                                 // sets the address and discards the dummy byte
     lcd.send_command(&[0xE3]).expect("send_command");                           // Send raw command stream, (bytes) → ()
                                                                                 // NOP
@@ -103,7 +103,7 @@ fn main() {
     sleep(1000);
     lcd.wake().expect("wake");                                                  // Leave sleep, () → ()
                                                                                 // display on and a 100 ms wait for VPP
-    lcd.set_dcdc(true).expect("set_dcdc");                                      // Switch the internal DC-DC, (on) → ()
-                                                                                // issue while the display is off; true = 0x8B, false = 0x8A for an external VPP
+    lcd.set_dcdc(true, 0).expect("set_dcdc");                                   // Switch the internal DC-DC, (on, freq=0) → ()
+                                                                                // issue while the display is off; freq 0..7 sets the switching frequency; false selects an external VPP
     println!("status 0x{:02X}, lit {}, ram {:02X?}", status, lit, ram);
 }

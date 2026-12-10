@@ -6,7 +6,7 @@ use esp_bootloader_esp_idf::esp_app_desc;
 use esp_hal::delay::Delay;
 use esp_hal::i2c::master::{Config, I2c};
 use esp_println::println;
-use periph::chips::display::sh1107::Sh1107Full;
+use periph::chips::display::sh1107::{Addressing, Sh1107Full};
 
 esp_app_desc!();
 
@@ -36,7 +36,7 @@ fn main() -> ! {
     let mut passed = 0i32;
     let mut failed = 0i32;
 
-    let mut chip = match Sh1107Full::new(i2c, TEST_ADDR, Delay::new(), 128, 64, 2, true) {
+    let mut chip = match Sh1107Full::new(i2c, TEST_ADDR, Delay::new(), 128, 128, true) {
         Ok(c) => c,
         Err(_) => {
             println!("FAIL init: could not reach SH1107 at 0x{:02X}", TEST_ADDR);
@@ -45,11 +45,12 @@ fn main() -> ! {
         }
     };
 
-    check_true!(chip.width() == 128 && chip.height() == 64, "geometry_128x64", passed, failed);
+    check_true!(chip.width() == 128 && chip.height() == 128, "geometry_128x128", passed, failed);
 
     let s = chip.read_status().expect("read_status");
     check_true!(s & 0x80 == 0, "status_not_busy", passed, failed);
     check_true!(s & 0x40 == 0, "status_display_on", passed, failed);
+    check_true!(s & 0x3F == 0x07, "status_chip_id", passed, failed);
 
     chip.sleep().expect("sleep");
     check_true!(chip.read_status().expect("read_status") & 0x40 != 0, "sleep_sets_off_bit", passed, failed);
@@ -65,7 +66,7 @@ fn main() -> ! {
     let mut ram = [0u8; 16];
     let (mut match0, mut match3) = (true, true);
     for part in 0..4i32 {
-        chip.read_page(0, (2 + part * 16) as u8, &mut ram).expect("read_page");
+        chip.read_page(0, (part * 16) as u8, &mut ram).expect("read_page");
         for x in 0..16i32 {
             let mut expected = 0u8;
             for b in 0..8 {
@@ -77,7 +78,7 @@ fn main() -> ! {
                 match0 = false;
             }
         }
-        chip.read_page(3, (2 + part * 16) as u8, &mut ram).expect("read_page");
+        chip.read_page(3, (part * 16) as u8, &mut ram).expect("read_page");
         for x in 0..16i32 {
             let mut expected = 0u8;
             for b in 0..8 {
@@ -104,12 +105,14 @@ fn main() -> ! {
     chip.set_start_line(16).expect("set_start_line");
     chip.set_start_line(0).expect("set_start_line");
     chip.set_display_offset(0).expect("set_display_offset");
-    chip.set_multiplex(64).expect("set_multiplex");
+    chip.set_multiplex(128).expect("set_multiplex");
     chip.set_clock(1, 5).expect("set_clock");
     chip.set_precharge(2, 2).expect("set_precharge");
-    chip.set_com_config(true).expect("set_com_config");
     chip.set_vcom_deselect(0x35).expect("set_vcom_deselect");
-    chip.set_pump_voltage(0).expect("set_pump_voltage");
+    chip.set_dcdc(true, 0).expect("set_dcdc");
+    chip.set_addressing_mode(Addressing::Vertical).expect("set_addressing_mode");
+    chip.show().expect("show");
+    chip.set_addressing_mode(Addressing::Page).expect("set_addressing_mode");
     chip.show_page(0).expect("show_page");
     chip.show().expect("show");
     check_true!(chip.read_status().expect("read_status") & 0x80 == 0, "commands_accepted", passed, failed);

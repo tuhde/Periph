@@ -2,7 +2,7 @@
 
 // SH1107 demo example — Linux host.
 //
-// 1.3" 128 x 64 OLED module (SH1107, RAM columns 2..129) on /dev/i2c-N. Wiring: SDA=GPIO2, SCL=GPIO3 (Raspberry Pi), VCC = 3V3;
+// 1.5" 128 x 128 OLED module (SH1107) on /dev/i2c-N. Wiring: SDA=GPIO2, SCL=GPIO3 (Raspberry Pi), VCC = 3V3;
 // address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Demo: a bouncing ball inside a border, a contrast fade, inverse flashes, hardware scroll and sleep.
 package main
 
@@ -31,16 +31,16 @@ func main() {
 	}
 	defer conn.Close()
 
-	lcd, err := display.NewSH1107Full(conn, 0, 0, 2, true) // Create SH1107 driver, (conn, width=128, height=64, columnOffset=2, internalDCDC=true) → (*SH1107Full, error)
+	lcd, err := display.NewSH1107Full(conn, 0, 0, true) // Create SH1107 driver, (conn, width=128, height=128, internalDCDC=true) → (*SH1107Full, error)
 	if err != nil {
 		panic(err)
 	}
 
 	// --- Draw the border once ---
-	// A one-pixel border around the 128 x 64 panel; the ball bounces inside it.
-	lcd.Clear()                              // Clear framebuffer, ()
-	lcd.DrawRect(0, 0, 128, 64, true, false) // Draw rectangle, (x, y, w, h, on, fill)
-	if err := lcd.Show(); err != nil {       // Send framebuffer to the display, () → error
+	// A one-pixel border around the 128 x 128 panel; the ball bounces inside it.
+	lcd.Clear()                               // Clear framebuffer, ()
+	lcd.DrawRect(0, 0, 128, 128, true, false) // Draw rectangle, (x, y, w, h, on, fill)
+	if err := lcd.Show(); err != nil {        // Send framebuffer to the display, () → error
 		panic(err)
 	}
 
@@ -55,7 +55,7 @@ func main() {
 			dx = -dx
 			bx += 2 * dx
 		}
-		if by < 2 || by > 56 {
+		if by < 2 || by > 120 {
 			dy = -dy
 			by += 2 * dy
 		}
@@ -95,13 +95,13 @@ func main() {
 
 	// --- Hardware scroll ---
 	// Stepping the display start line moves the image up inside the controller, no data is re-sent;
-	// the picture wraps around after 64 lines.
-	for i := 0; i < 128; i++ {
+	// the picture wraps around after 128 lines.
+	for i := 0; i < 256; i++ {
 		line := uint8(i)
-		if i >= 64 {
-			line = uint8(127 - i)
+		if i >= 128 {
+			line = uint8(255 - i)
 		}
-		if err := lcd.SetStartLine(line); err != nil { // Scroll the image up, (line 0..63) → error
+		if err := lcd.SetStartLine(line); err != nil { // Scroll the image up, (line 0..127) → error
 			panic(err)
 		}
 		time.Sleep(30 * time.Millisecond)

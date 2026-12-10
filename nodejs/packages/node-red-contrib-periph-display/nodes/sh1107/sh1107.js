@@ -13,8 +13,7 @@ module.exports = function(RED) {
 
         try {
             const width = parseInt(config.width || 128, 10);
-            const height = parseInt(config.height || 64, 10);
-            const offset = parseInt(config.columnOffset === undefined || config.columnOffset === '' ? 2 : config.columnOffset, 10);
+            const height = parseInt(config.height || 128, 10);
             if (config.transport === 'spi') {
                 const { Default } = require('opengpio');
                 const chip = parseInt(config.gpioChip || 0, 10);
@@ -25,12 +24,12 @@ module.exports = function(RED) {
                     deviceNumber: parseInt(config.spiDevice || 0, 10),
                     dc, res, maxSpeedHz: 2000000,
                 });
-                node.driver = new S.SH1107SpiFull(node.connection, width, height, offset);
+                node.driver = new S.SH1107SpiFull(node.connection, width, height);
             } else {
                 const bus = parseInt(config.i2cBus || 1, 10);
                 const addr = parseInt(config.address || '0x3C', 16);
                 node.i2c = new I2CConnection(bus, addr);
-                node.driver = new S.SH1107Full(node.i2c, width, height, offset);
+                node.driver = new S.SH1107Full(node.i2c, width, height);
             }
             node.driver.ready().then(() => node.status({ fill: 'green', shape: 'dot', text: 'ready' }))
                 .catch((e) => node.error('SH1107 init failed: ' + e.message));

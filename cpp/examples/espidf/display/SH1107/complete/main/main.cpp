@@ -1,6 +1,6 @@
-// SH1107 complete example: SH1107 128 x 64 OLED, ESP-IDF (ESP32-S3 / ESP32, I2C_NUM_0)
+// SH1107 complete example: SH1107 128 x 128 OLED, ESP-IDF (ESP32-S3 / ESP32, I2C_NUM_0)
 // Wiring: SDA=GPIO21, SCL=GPIO22; VDD = 3V3
-// Module: 1.3" 128 x 64 OLED (SH1107, RAM columns 2..129), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
+// Module: 1.5" 128 x 128 OLED (SH1107), I2C address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1); pull-ups 4.7 k to 3.3 V.
 // Complete: every Full method - drawing, contrast, invert, flip, scroll, drive tuning, reads, sleep.
 #include <stdio.h>
 #include <freertos/FreeRTOS.h>
@@ -19,7 +19,7 @@ static void run(SH1107Full& lcd) {
     lcd.fill(true);                                 // Fill framebuffer, (on=true)
                                                     // sets (or clears) every pixel
     lcd.fill(false);                                // Fill framebuffer, (on=true)
-    lcd.draw_rect(0, 0, 128, 64);                   // Draw rectangle, (x, y, w, h, on=true, fill=false)
+    lcd.draw_rect(0, 0, 128, 128);                  // Draw rectangle, (x, y, w, h, on=true, fill=false)
                                                     // one-pixel outline around the whole panel
     lcd.draw_line(0, 0, 127, 63);                   // Draw line, (x0, y0, x1, y1, on=true)
                                                     // Bresenham line into the framebuffer
@@ -38,7 +38,7 @@ static void run(SH1107Full& lcd) {
     lcd.show();                                     // Send framebuffer to the display, ()
                                                     // per page: page + column command, then 128 data bytes in 31-byte chunks
     DELAY_MS(2000);
-    lcd.show_page(2);                               // Send one framebuffer page, (page 0..7)
+    lcd.show_page(2);                               // Send one framebuffer page, (page 0..15)
                                                     // cheaper partial update of 8 rows
 
     // Contrast and display modes.
@@ -60,32 +60,32 @@ static void run(SH1107Full& lcd) {
     lcd.set_flip(false, false);                     // Mirror display, (horizontal, vertical)
 
     // Hardware vertical scroll and drive tuning.
-    for (uint8_t line = 0; line < 64; line += 2) {
-        lcd.set_start_line(line);                   // Scroll the image up, (line 0..63)
+    for (uint8_t line = 0; line < 128; line += 2) {
+        lcd.set_start_line(line);                   // Scroll the image up, (line 0..127)
                                                     // RAM line shown at COM0; the image wraps around
         DELAY_MS(30);
     }
-    lcd.set_start_line(0);                          // Scroll the image up, (line 0..63)
-    lcd.set_display_offset(0);                      // Set COM offset, (offset 0..63)
+    lcd.set_start_line(0);                          // Scroll the image up, (line 0..127)
+    lcd.set_display_offset(0);                      // Set COM offset, (offset 0..127)
                                                     // shifts the COM mapping
-    lcd.set_multiplex(64);                          // Set multiplex ratio, (ratio 1..64)
+    lcd.set_multiplex(128);                         // Set multiplex ratio, (ratio 1..128)
                                                     // number of driven rows
     lcd.set_clock(1, 5);                            // Set clock, (divide 1..16, osc 0..15)
                                                     // divide ratio 1 at the nominal oscillator frequency
-    lcd.set_precharge(2, 2);                        // Set pre-charge, (precharge 1..15, discharge 1..15)
+    lcd.set_precharge(2, 2);                        // Set pre-charge, (precharge 0..15, discharge 1..15)
                                                     // pre-charge and discharge periods in display clocks
-    lcd.set_com_config(true);                       // Set COM pin configuration, (alternative)
-                                                    // alternative (0x12) is the reset value and right for 128 x 64 modules
     lcd.set_vcom_deselect(0x35);                    // Set VCOM deselect level, (value 0..255)
-    lcd.set_pump_voltage(0);                        // Set pump voltage, (level 0..3)
-                                                    // 0 = 7.4 V, 1 = 8.0 V, 2 = 8.4 V, 3 = 9.0 V
+    lcd.set_addressing_mode(true);                  // Set addressing mode, (vertical)
+                                                    // true = vertical, false = page (reset); show() then uses the matching write procedure
+    lcd.show();                                     // Send framebuffer to the display, ()
+    lcd.set_addressing_mode(false);                 // Set addressing mode, (vertical)
 
     // Reads (I2C only) and raw commands.
     uint8_t status = 0;
     bool ok = lcd.read_status(status);              // Read status, (status&) → bool
-                                                    // bit 7 BUSY, bit 6 = 1 when the display is off
+                                                    // bit 7 BUSY, bit 6 = 1 when the display is off, bits 5..0 = chip ID 0x07
     uint8_t ram[8];
-    ok = lcd.read_page(0, 2, ram, 8);               // Read display RAM, (page 0..7, column, buf, n) → bool
+    ok = lcd.read_page(0, 0, ram, 8);               // Read display RAM, (page 0..15, column, buf, n) → bool
                                                     // sets the address and discards the dummy byte
     (void)ok;
     static const uint8_t nop[1] = {0xE3};
@@ -102,8 +102,8 @@ static void run(SH1107Full& lcd) {
     DELAY_MS(1000);
     lcd.wake();                                     // Leave sleep, ()
                                                     // display on and a 100 ms wait for VPP
-    lcd.set_dcdc(true);                             // Switch the internal DC-DC, (on)
-                                                    // issue while the display is off; true = 0x8B, false = 0x8A for an external VPP
+    lcd.set_dcdc(true, 0);                          // Switch the internal DC-DC, (on, freq=0)
+                                                    // issue while the display is off; freq 0..7 sets the switching frequency; false selects an external VPP
     PRINT("status 0x%02X\n", status);
 }
 
@@ -126,8 +126,8 @@ extern "C" void app_main(void) {
     i2c_master_dev_handle_t dev;
     i2c_master_bus_add_device(bus, &dev_cfg, &dev);
 
-    I2CConnectionESPIDF conn(dev);                       // Create I2C connection, (dev)
-    static SH1107Full lcd(conn);  // Create SH1107 driver, (connection, width=128, height=64, column_offset=2, internal_dcdc=true)
+    I2CConnectionESPIDF conn(dev);                  // Create I2C connection, (dev)
+    static SH1107Full lcd(conn);                    // Create SH1107 driver, (connection, width=128, height=128, internal_dcdc=true)
     if (!lcd.valid()) {
         PRINT("SH1107 init failed\n");
         return;
