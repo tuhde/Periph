@@ -1,7 +1,6 @@
 package it.uhde.periph.chips.display
 
 import it.uhde.periph.connection.DisplayConn
-import java.io.IOException
 
 /**
  * IL0398 black/white e-paper controller — minimal driver.
@@ -36,201 +35,21 @@ import java.io.IOException
  * @throws IOException if the bus fails or BUSY_N never goes high
  */
 open class Il0398Minimal @JvmOverloads constructor(
-    protected val connection: DisplayConn,
-    val width: Int = MAX_WIDTH,
-    val height: Int = MAX_HEIGHT,
-    protected val busyTimeoutMs: Long = 30_000L,
-) {
+    connection: DisplayConn,
+    width: Int = MAX_WIDTH,
+    height: Int = MAX_HEIGHT,
+    busyTimeoutMs: Long = 30_000L,
+) : Uc8176Minimal(connection, width, height, busyTimeoutMs) {
 
     companion object {
-        const val BLACK = 0
-        const val WHITE = 1
-        const val RED = 2
-
-        const val MODE_KW = 0
-        const val MODE_KWR = 1
-
-        const val MAX_WIDTH = 400
-        const val MAX_HEIGHT = 300
-
-        const val CMD_PSR = 0x00
-        const val CMD_PWR = 0x01
-        const val CMD_POF = 0x02
-        const val CMD_PON = 0x04
-        const val CMD_BTST = 0x06
-        const val CMD_DSLP = 0x07
-        const val CMD_DTM1 = 0x10
-        const val CMD_DRF = 0x12
-        const val CMD_DTM2 = 0x13
-        const val CMD_LUTC = 0x20
-        const val CMD_PLL = 0x30
-        const val CMD_TSC = 0x40
-        const val CMD_TSE = 0x41
-        const val CMD_CDI = 0x50
-        const val CMD_LPD = 0x51
-        const val CMD_TRES = 0x61
-        const val CMD_REV = 0x70
-        const val CMD_FLG = 0x71
-        const val CMD_VV = 0x81
-        const val CMD_VDCS = 0x82
-        const val CMD_PTL = 0x90
-        const val CMD_PTIN = 0x91
-        const val CMD_PTOUT = 0x92
-        const val CMD_ROTP = 0xA2
+        const val BLACK = Uc8176Minimal.BLACK
+        const val WHITE = Uc8176Minimal.WHITE
+        const val RED = Uc8176Minimal.RED
+        const val MODE_KW = Uc8176Minimal.MODE_KW
+        const val MODE_KWR = Uc8176Minimal.MODE_KWR
+        const val MAX_WIDTH = Uc8176Minimal.MAX_WIDTH
+        const val MAX_HEIGHT = Uc8176Minimal.MAX_HEIGHT
     }
 
-    protected val rowBytes: Int
-    protected val size: Int
-    protected val bw: ByteArray
-    protected var red: ByteArray? = null // allocated by Il0398Full.setMode(MODE_KWR)
-    protected var pixelMode: Int = MODE_KW
-    protected var psr: Int = 0x1F
-    protected var cdi: Int = 0x97
-    protected var powered: Boolean = false
-    protected var asleep: Boolean = false
-
-    init {
-        require(width in 8..MAX_WIDTH && width % 8 == 0) { "width must be a multiple of 8 in 8..$MAX_WIDTH" }
-        require(height in 1..MAX_HEIGHT) { "height must be in 1..$MAX_HEIGHT" }
-        rowBytes = width / 8
-        size = rowBytes * height
-        bw = ByteArray(size) { 0xFF.toByte() }
-        initSequence()
-    }
-
-    /**
-     * Fill the framebuffer with one colour. The panel is unchanged until [show].
-     *
-     * @param color [WHITE] or [BLACK]; [RED] in [MODE_KWR] (black in [MODE_KW])
-     */
-    fun clear(color: Int = WHITE) {
-        bw.fill(if (color == WHITE) 0xFF.toByte() else 0x00)
-        red?.fill(if (color == RED && pixelMode == MODE_KWR) 0xFF.toByte() else 0x00)
-    }
-
-    /**
-     * Set one pixel in the framebuffer. Out-of-range coordinates are ignored.
-     * [RED] is drawn as black in [MODE_KW].
-     *
-     * @param x column, 0 <= x < width
-     * @param y row, 0 <= y < height
-     * @param color [BLACK], [WHITE] or [RED]
-     */
-    fun setPixel(x: Int, y: Int, color: Int = BLACK) {
-        if (x < 0 || y < 0 || x >= width || y >= height) return
-        val index = y * rowBytes + (x shr 3)
-        val mask = 0x80 shr (x and 7)
-        bw[index] = if (color == WHITE) (bw[index].toInt() or mask).toByte()
-        else (bw[index].toInt() and mask.inv()).toByte()
-        red?.let {
-            it[index] = if (color == RED && pixelMode == MODE_KWR) (it[index].toInt() or mask).toByte()
-            else (it[index].toInt() and mask.inv()).toByte()
-        }
-    }
-
-    /**
-     * Write the planes to the controller and run a full display update: DTM1,
-     * DTM2, PON, wait BUSY_N, DRF, wait BUSY_N, POF, wait BUSY_N. A sleeping
-     * controller is woken (hardware reset + initialisation) first.
-     *
-     * @throws IOException on a bus error or when a BUSY_N wait exceeds the timeout
-     */
-    fun show() {
-        if (asleep) wake()
-        writePlanes()
-        powerCycleRefresh()
-    }
-
-    /**
-     * Put the controller into deep sleep (`POF` if powered, then `DSLP` with
-     * check code 0xA5). Only a
-     * hardware reset restores communication; [show] and `Il0398Full.wake` do
-     * that. The panel keeps its image.
-     *
-     * @throws IOException on a bus error
-     */
-    fun sleep() {
-        if (powered) {
-            connection.sendCommand(CMD_POF, ByteArray(0))
-            powered = false
-            waitReady()
-        }
-        connection.sendCommand(CMD_DSLP, byteArrayOf(0xA5.toByte()))
-        asleep = true
-    }
-
-    protected fun waitReady() {
-        if (!connection.waitBusy(false, busyTimeoutMs)) {
-            throw IOException("IL0398: BUSY_N did not go high within $busyTimeoutMs ms")
-        }
-    }
-
-    protected fun initSequence() {
-        powered = false
-        connection.reset()
-        waitReady()
-        connection.sendCommand(CMD_PSR, byteArrayOf(psr.toByte()))
-        connection.sendCommand(
-            CMD_TRES,
-            byteArrayOf(
-                ((width shr 8) and 1).toByte(), (width and 0xF8).toByte(),
-                ((height shr 8) and 1).toByte(), (height and 0xFF).toByte(),
-            ),
-        )
-        // KW: VBD = 10, DDX = 01 (0x97); KWR: VBD = 11, DDX = 01 (0xD7)
-        connection.sendCommand(CMD_CDI, byteArrayOf(cdi.toByte()))
-    }
-
-    protected open fun wake() {
-        asleep = false
-        initSequence()
-    }
-
-    protected fun sendZeros(total: Int) {
-        var left = total
-        val zeros = ByteArray(512)
-        while (left > 0) {
-            val n = minOf(left, zeros.size)
-            connection.sendData(if (n == zeros.size) zeros else zeros.copyOf(n))
-            left -= n
-        }
-    }
-
-    protected fun sendPlane(cmd: Int, plane: ByteArray?) {
-        connection.sendCommand(cmd, ByteArray(0))
-        if (plane == null) sendZeros(size) else connection.sendData(plane)
-    }
-
-    protected fun sendInverted(plane: ByteArray, from: Int, to: Int) {
-        val block = ByteArray(64)
-        var i = from
-        while (i < to) {
-            val n = minOf(block.size, to - i)
-            for (k in 0 until n) block[k] = plane[i + k].toInt().inv().toByte()
-            connection.sendData(if (n == block.size) block else block.copyOf(n))
-            i += n
-        }
-    }
-
-    protected fun writePlanes() {
-        if (pixelMode == MODE_KW) {
-            connection.sendCommand(CMD_DTM1, ByteArray(0))
-            sendInverted(bw, 0, size) // OLD = NOT NEW
-            sendPlane(CMD_DTM2, bw) // NEW
-        } else {
-            sendPlane(CMD_DTM1, bw)
-            sendPlane(CMD_DTM2, red)
-        }
-    }
-
-    protected fun powerCycleRefresh() {
-        connection.sendCommand(CMD_PON, ByteArray(0))
-        powered = true
-        waitReady()
-        connection.sendCommand(CMD_DRF, ByteArray(0))
-        waitReady()
-        connection.sendCommand(CMD_POF, ByteArray(0))
-        powered = false
-        waitReady()
-    }
+    override val chipName: String get() = "IL0398"
 }

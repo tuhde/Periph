@@ -32,6 +32,8 @@ open class SSD1681Minimal @JvmOverloads constructor(
     val width: Int = MAX_WIDTH,
     val height: Int = MAX_HEIGHT,
     protected val busyTimeoutMs: Long = 30_000L,
+    maxWidth: Int = MAX_WIDTH,
+    maxHeight: Int = MAX_HEIGHT,
 ) {
 
     companion object {
@@ -79,9 +81,12 @@ open class SSD1681Minimal @JvmOverloads constructor(
     protected var gateScan: Int = 0
     protected var asleep: Boolean = false
 
+    /** Chip name used in error messages. */
+    protected open val chipName: String get() = "SSD1681"
+
     init {
-        require(width in 8..MAX_WIDTH && width % 8 == 0) { "width must be a multiple of 8 in 8..$MAX_WIDTH" }
-        require(height in 1..MAX_HEIGHT) { "height must be in 1..$MAX_HEIGHT" }
+        require(width in 8..maxWidth && width % 8 == 0) { "width must be a multiple of 8 in 8..$maxWidth" }
+        require(height in 1..maxHeight) { "height must be in 1..$maxHeight" }
         rowBytes = width / 8
         size = rowBytes * height
         bw = ByteArray(size) { 0xFF.toByte() }
@@ -158,7 +163,7 @@ open class SSD1681Minimal @JvmOverloads constructor(
 
     protected fun waitReady(timeoutMs: Long) {
         if (!connection.waitBusy(true, timeoutMs)) {
-            throw IOException("SSD1681: BUSY did not go low within $timeoutMs ms")
+            throw IOException("$chipName: BUSY did not go low within $timeoutMs ms")
         }
     }
 
