@@ -6,7 +6,7 @@ import it.uhde.periph.connection.Connection
  * MS5607 — full driver: single values, raw codes, oversampling, non-blocking conversion, PROM
  * access and altitude. Extends [Ms5607Minimal].
  */
-class Ms5607Full(connection: Connection) : Ms5607Minimal(connection) {
+open class Ms5607Full(connection: Connection) : Ms5607Minimal(connection) {
     companion object {
         /** Conversion kind: D1, pressure. */
         const val PRESSURE = 0

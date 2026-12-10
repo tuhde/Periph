@@ -44,6 +44,16 @@ const _big = BigInt;
  * The constructor does not touch the bus.
  */
 class MS5607Minimal {
+    static get NAME() { return 'MS5607'; }
+
+    /**
+     * Chip-specific compensation constants. OFF = C2 * 2^offShift + (C4 * dT) / 2^(23 - offShift), SENS likewise
+     * (C1, C3); the second-order terms are [numerator, denominator] pairs applied as n * x^2 / d.
+     */
+    static get PARAMS() {
+        return { offShift: 17n, sensShift: 16n, off2: [61n, 16n], sens2: [2n, 1n], off2Low: [15n, 1n], sens2Low: [8n, 1n] };
+    }
+
     /**
      * @param {import('../../connection/connection').Connection} connection - Configured I²C connection pointing at the device (address 0x77, or 0x76 with CSB high).
      */
@@ -65,7 +75,7 @@ class MS5607Minimal {
 
     async _loadProm() {
         const words = await this._readPromWords();
-        if (crc4(words) !== (words[7] & 0x0F)) throw new Error('MS5607 PROM CRC mismatch');
+        if (crc4(words) !== (words[7] & 0x0F)) throw new Error(this.constructor.NAME + ' PROM CRC mismatch');
         this._prom = words;
     }
 
@@ -73,7 +83,7 @@ class MS5607Minimal {
         await this._conn.write(Buffer.from([_CMD_ADC_READ]));
         const data = Buffer.from(await this._conn.read(3));
         const value = (data[0] << 16) | (data[1] << 8) | data[2];
-        if (value === 0) throw new Error('MS5607 ADC returned 0 (conversion not finished or not started)');
+        if (value === 0) throw new Error(this.constructor.NAME + ' ADC returned 0 (conversion not finished or not started)');
         return value;
     }
 
@@ -91,15 +101,16 @@ class MS5607Minimal {
 
     _secondOrder(dt, temp) {
         let t2 = 0n, off2 = 0n, sens2 = 0n;
+        const k = this.constructor.PARAMS;
         if (temp < 2000n) {
             const d = temp - 2000n;
             t2 = (dt * dt) / 2147483648n;
-            off2 = (61n * d * d) / 16n;
-            sens2 = 2n * d * d;
+            off2 = (k.off2[0] * d * d) / k.off2[1];
+            sens2 = (k.sens2[0] * d * d) / k.sens2[1];
             if (temp < -1500n) {
                 const e = temp + 1500n;
-                off2 += 15n * e * e;
-                sens2 += 8n * e * e;
+                off2 += (k.off2Low[0] * e * e) / k.off2Low[1];
+                sens2 += (k.sens2Low[0] * e * e) / k.sens2Low[1];
             }
         }
         return [t2, off2, sens2];
@@ -109,8 +120,9 @@ class MS5607Minimal {
         const c = this._prom;
         const [dt, t0] = this._temperatureTerms(d2);
         let temp = t0;
-        let off = _big(c[2]) * 131072n + (_big(c[4]) * dt) / 64n;
-        let sens = _big(c[1]) * 65536n + (_big(c[3]) * dt) / 128n;
+        const k = this.constructor.PARAMS;
+        let off = _big(c[2]) * (1n << k.offShift) + (_big(c[4]) * dt) / (1n << (23n - k.offShift));
+        let sens = _big(c[1]) * (1n << k.sensShift) + (_big(c[3]) * dt) / (1n << (23n - k.sensShift));
         if (secondOrder) {
             const [t2, off2, sens2] = this._secondOrder(dt, temp);
             temp -= t2;

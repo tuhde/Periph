@@ -16,7 +16,7 @@ const CMD_CONVERT_D2: u8 = 0x50;
 const CMD_ADC_READ: u8 = 0x00;
 const CMD_PROM_READ: u8 = 0xA0;
 
-const OSR_VALUES: [u16; 5] = [256, 512, 1024, 2048, 4096];
+pub(crate) const OSR_VALUES: [u16; 5] = [256, 512, 1024, 2048, 4096];
 /// Maximum conversion time per OSR in microseconds (datasheet).
 const T_CONV_US: [u32; 5] = [600, 1170, 2280, 4540, 9040];
 
@@ -71,21 +71,45 @@ fn osr_index(osr: u16) -> Option<usize> {
     OSR_VALUES.iter().position(|&v| v == osr)
 }
 
-fn compensate_raw(c: &[u16; 8], d1: u32, d2: u32, second_order: bool) -> (f32, f32) {
+/// Chip-specific compensation constants: OFF = C2 << `off_shift` + C4 * dT >> (23 - `off_shift`), SENS likewise
+/// (C1, C3); the second-order terms are (numerator, denominator) pairs applied as n * x^2 / d.
+struct Params {
+    off_shift: u32,
+    sens_shift: u32,
+    off2: (i64, i64),
+    sens2: (i64, i64),
+    off2_low: (i64, i64),
+    sens2_low: (i64, i64),
+}
+
+/// `CHIP` selector of [`Ms56xxMinimal`] / [`Ms56xxFull`] for the MS5607.
+pub const CHIP_MS5607: u8 = 7;
+/// `CHIP` selector of [`Ms56xxMinimal`] / [`Ms56xxFull`] for the MS5611.
+pub const CHIP_MS5611: u8 = 11;
+
+const fn params(chip: u8) -> Params {
+    if chip == CHIP_MS5611 {
+        Params { off_shift: 16, sens_shift: 15, off2: (5, 2), sens2: (5, 4), off2_low: (7, 1), sens2_low: (11, 2) }
+    } else {
+        Params { off_shift: 17, sens_shift: 16, off2: (61, 16), sens2: (2, 1), off2_low: (15, 1), sens2_low: (8, 1) }
+    }
+}
+
+fn compensate_raw(k: &Params, c: &[u16; 8], d1: u32, d2: u32, second_order: bool) -> (f32, f32) {
     let (c1, c2, c3, c4, c5, c6) = (c[1] as i64, c[2] as i64, c[3] as i64, c[4] as i64, c[5] as i64, c[6] as i64);
     let dt = d2 as i64 - c5 * 256;
     let mut temp = 2000 + dt * c6 / (1 << 23);
-    let mut off = c2 * (1 << 17) + c4 * dt / (1 << 6);
-    let mut sens = c1 * (1 << 16) + c3 * dt / (1 << 7);
+    let mut off = c2 * (1 << k.off_shift) + c4 * dt / (1 << (23 - k.off_shift));
+    let mut sens = c1 * (1 << k.sens_shift) + c3 * dt / (1 << (23 - k.sens_shift));
     if second_order && temp < 2000 {
         let d = temp - 2000;
         let t2 = dt * dt / (1 << 31);
-        let mut off2 = 61 * d * d / 16;
-        let mut sens2 = 2 * d * d;
+        let mut off2 = k.off2.0 * d * d / k.off2.1;
+        let mut sens2 = k.sens2.0 * d * d / k.sens2.1;
         if temp < -1500 {
             let e = temp + 1500;
-            off2 += 15 * e * e;
-            sens2 += 8 * e * e;
+            off2 += k.off2_low.0 * e * e / k.off2_low.1;
+            sens2 += k.sens2_low.0 * e * e / k.sens2_low.1;
         }
         temp -= t2;
         off -= off2;
@@ -99,14 +123,14 @@ fn compensate_raw(c: &[u16; 8], d1: u32, d2: u32, second_order: bool) -> (f32, f
 ///
 /// `init()` resets the chip and reads and verifies the PROM; each `read()` converts D2 then D1
 /// (waiting 10 ms each) and applies the first- and second-order compensation.
-pub struct MS5607Minimal<I2C> {
-    i2c: I2C,
+pub struct Ms56xxMinimal<I2C, const CHIP: u8> {
+    pub(crate) i2c: I2C,
     addr: u8,
     osr_index: usize,
     prom: [u16; 8],
 }
 
-impl<I2C: I2c> MS5607Minimal<I2C> {
+impl<I2C: I2c, const CHIP: u8> Ms56xxMinimal<I2C, CHIP> {
     /// Create a new `MS5607Minimal`; the constructor does no bus access.
     ///
     /// # Arguments
@@ -177,21 +201,21 @@ impl<I2C: I2c> MS5607Minimal<I2C> {
     pub fn read<D: DelayNs>(&mut self, delay: &mut D) -> Result<(f32, f32), Error<I2C::Error>> {
         let d2 = self.convert(Conversion::Temperature, delay)?;
         let d1 = self.convert(Conversion::Pressure, delay)?;
-        Ok(compensate_raw(&self.prom, d1, d2, true))
+        Ok(compensate_raw(&params(CHIP), &self.prom, d1, d2, true))
     }
 }
 
 /// MS5607 full driver — single values, raw codes, oversampling, non-blocking conversion, PROM access, altitude.
 ///
-/// Owns a [`MS5607Minimal`] and delegates `init` and `read`.
-pub struct MS5607Full<I2C> {
-    inner: MS5607Minimal<I2C>,
+/// Owns a [`Ms56xxMinimal`] and delegates `init` and `read`.
+pub struct Ms56xxFull<I2C, const CHIP: u8> {
+    pub(crate) inner: Ms56xxMinimal<I2C, CHIP>,
 }
 
-impl<I2C: I2c> MS5607Full<I2C> {
-    /// Create a new `MS5607Full`; same arguments as [`MS5607Minimal::new`]. No bus access.
+impl<I2C: I2c, const CHIP: u8> Ms56xxFull<I2C, CHIP> {
+    /// Create a new `MS5607Full`; same arguments as [`Ms56xxMinimal::new`]. No bus access.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { inner: MS5607Minimal::new(i2c, addr) }
+        Self { inner: Ms56xxMinimal::new(i2c, addr) }
     }
 
     /// Release the underlying I²C bus.
@@ -199,12 +223,12 @@ impl<I2C: I2c> MS5607Full<I2C> {
         self.inner.release()
     }
 
-    /// Reset, read and verify the PROM (see [`MS5607Minimal::init`]).
+    /// Reset, read and verify the PROM (see [`Ms56xxMinimal::init`]).
     pub fn init<D: DelayNs>(&mut self, delay: &mut D) -> Result<(), Error<I2C::Error>> {
         self.inner.init(delay)
     }
 
-    /// Measure temperature and pressure (see [`MS5607Minimal::read`]).
+    /// Measure temperature and pressure (see [`Ms56xxMinimal::read`]).
     pub fn read<D: DelayNs>(&mut self, delay: &mut D) -> Result<(f32, f32), Error<I2C::Error>> {
         self.inner.read(delay)
     }
@@ -224,7 +248,7 @@ impl<I2C: I2c> MS5607Full<I2C> {
     /// Convert D2 only and return the temperature in °C (with the low-temperature correction).
     pub fn read_temperature<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, Error<I2C::Error>> {
         let d2 = self.inner.convert(Conversion::Temperature, delay)?;
-        Ok(compensate_raw(&self.inner.prom, 0, d2, true).0)
+        Ok(compensate_raw(&params(CHIP), &self.inner.prom, 0, d2, true).0)
     }
 
     /// Set the oversampling ratio (256, 512, 1024, 2048 or 4096) used for both conversions.
@@ -272,7 +296,7 @@ impl<I2C: I2c> MS5607Full<I2C> {
 
     /// Pure computation with the stored coefficients (no bus access); `(temperature_c, pressure_pa)`.
     pub fn compensate(&self, d1: u32, d2: u32, second_order: bool) -> (f32, f32) {
-        compensate_raw(&self.inner.prom, d1, d2, second_order)
+        compensate_raw(&params(CHIP), &self.inner.prom, d1, d2, second_order)
     }
 
     /// Reset (`0x1E`), wait 3 ms and reload and verify the PROM.
@@ -307,6 +331,11 @@ impl<I2C: I2c> MS5607Full<I2C> {
         Ok(44330.0 * (1.0 - libm::powf(p / sea_level_pa, 1.0 / 5.255)))
     }
 }
+
+/// MS5607 minimal driver (see [`Ms56xxMinimal`]).
+pub type MS5607Minimal<I2C> = Ms56xxMinimal<I2C, CHIP_MS5607>;
+/// MS5607 full driver (see [`Ms56xxFull`]).
+pub type MS5607Full<I2C> = Ms56xxFull<I2C, CHIP_MS5607>;
 
 #[cfg(test)]
 mod tests {

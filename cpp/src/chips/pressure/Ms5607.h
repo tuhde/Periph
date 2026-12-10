@@ -14,6 +14,21 @@
  * @param connection Connection (I²C) pointing at the device (address 0x77, or 0x76 with CSB high).
  *        The constructor does no bus access.
  */
+/** @brief Chip-specific compensation constants of the MS56xx family.
+ *
+ *  OFF = C2 << off_shift + (C4 * dT) >> (23 - off_shift), SENS likewise (C1, C3); the second-order
+ *  terms are num * x^2 / den, truncating toward zero.
+ */
+struct MS56xxParams {
+    uint8_t off_shift, sens_shift;
+    int32_t off2_num, off2_den, sens2_num, sens2_den;
+    int32_t off2_low_num, off2_low_den, sens2_low_num, sens2_low_den;
+};
+
+/** @brief Compensation constants of the MS5607 and MS5611 (defined in Ms5607.cpp). */
+extern const MS56xxParams MS5607_PARAMS;
+extern const MS56xxParams MS5611_PARAMS;
+
 class MS5607Minimal {
 public:
     MS5607Minimal(Connection& connection);
@@ -31,6 +46,9 @@ public:
     bool read(float& temperature_c, float& pressure_pa);
 
 protected:
+    /** @brief For register-compatible chips (MS5611): same driver with other compensation constants. */
+    MS5607Minimal(Connection& connection, const MS56xxParams& params);
+
     static constexpr uint8_t CMD_RESET      = 0x1E;
     static constexpr uint8_t CMD_CONVERT_D1 = 0x40;
     static constexpr uint8_t CMD_CONVERT_D2 = 0x50;
@@ -38,6 +56,7 @@ protected:
     static constexpr uint8_t CMD_PROM_READ  = 0xA0;
 
     Connection& _connection;
+    const MS56xxParams& _params;
     uint8_t _osr_index = 4;
     uint16_t _prom[8] = {0};
 
@@ -63,6 +82,11 @@ public:
     static constexpr uint8_t TEMPERATURE = 1;
 
     MS5607Full(Connection& connection);
+
+protected:
+    MS5607Full(Connection& connection, const MS56xxParams& params);
+
+public:
 
     /** @brief Convert D2 and D1 at the current OSR and return the raw 24-bit codes.
      *  @return true on success.

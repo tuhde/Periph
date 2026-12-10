@@ -52,6 +52,19 @@ class MS5607Minimal:
         connection: Configured I²C connection pointing at the device (address 0x77, or 0x76 with CSB high).
     """
 
+    _NAME = 'MS5607'
+
+    # Compensation constants. Every chip-specific term of the MS56xx datasheets
+    # lives here, so MS5611 only overrides these. OFF = C2 << _OFF_SHIFT + (C4 * dT) >> (23 - _OFF_SHIFT),
+    # SENS likewise (C1, C3). Second-order terms are (numerator, denominator)
+    # pairs applied as numerator * x^2 / denominator, truncating toward zero.
+    _OFF_SHIFT = 17
+    _SENS_SHIFT = 16
+    _OFF2 = (61, 16)
+    _SENS2 = (2, 1)
+    _OFF2_LOW = (15, 1)
+    _SENS2_LOW = (8, 1)
+
     _CMD_RESET = 0x1E
     _CMD_CONVERT_D1 = 0x40
     _CMD_CONVERT_D2 = 0x50
@@ -72,7 +85,7 @@ class MS5607Minimal:
     def _load_prom(self):
         words = self.read_prom()
         if _crc4(words) != (words[7] & 0x0F):
-            raise ValueError('MS5607 PROM CRC mismatch')
+            raise ValueError('{} PROM CRC mismatch'.format(self._NAME))
         self._prom = words
         self._c = tuple(words[1:7])
 
@@ -100,7 +113,7 @@ class MS5607Minimal:
         data = bytes(self._connection.read(3))
         value = (data[0] << 16) | (data[1] << 8) | data[2]
         if value == 0:
-            raise ValueError('MS5607 ADC returned 0 (conversion not finished or not started)')
+            raise ValueError('{} ADC returned 0 (conversion not finished or not started)'.format(self._NAME))
         return value
 
     def _temperature_terms(self, d2):
@@ -115,19 +128,19 @@ class MS5607Minimal:
         if temp < 2000:
             d = temp - 2000
             t2 = _div(dt * dt, 1 << 31)
-            off2 = _div(61 * d * d, 16)
-            sens2 = 2 * d * d
+            off2 = _div(self._OFF2[0] * d * d, self._OFF2[1])
+            sens2 = _div(self._SENS2[0] * d * d, self._SENS2[1])
             if temp < -1500:
                 e = temp + 1500
-                off2 += 15 * e * e
-                sens2 += 8 * e * e
+                off2 += _div(self._OFF2_LOW[0] * e * e, self._OFF2_LOW[1])
+                sens2 += _div(self._SENS2_LOW[0] * e * e, self._SENS2_LOW[1])
         return t2, off2, sens2
 
     def _compensate(self, d1, d2, second_order=True):
         c = self._c
         dt, temp = self._temperature_terms(d2)
-        off = c[1] * (1 << 17) + _div(c[3] * dt, 1 << 6)
-        sens = c[0] * (1 << 16) + _div(c[2] * dt, 1 << 7)
+        off = c[1] * (1 << self._OFF_SHIFT) + _div(c[3] * dt, 1 << (23 - self._OFF_SHIFT))
+        sens = c[0] * (1 << self._SENS_SHIFT) + _div(c[2] * dt, 1 << (23 - self._SENS_SHIFT))
         if second_order:
             t2, off2, sens2 = self._second_order(dt, temp)
             temp -= t2

@@ -34,8 +34,14 @@ static int64_t div_pow2(int64_t a, int shift) {
 
 // --- Minimal ---
 
+const MS56xxParams MS5607_PARAMS = {17, 16, 61, 16, 2, 1, 15, 1, 8, 1};
+const MS56xxParams MS5611_PARAMS = {16, 15, 5, 2, 5, 4, 7, 1, 11, 2};
+
 MS5607Minimal::MS5607Minimal(Connection& connection)
-    : _connection(connection) {}
+    : _connection(connection), _params(MS5607_PARAMS) {}
+
+MS5607Minimal::MS5607Minimal(Connection& connection, const MS56xxParams& params)
+    : _connection(connection), _params(params) {}
 
 uint8_t MS5607Minimal::_crc4(const uint16_t words[8]) {
     uint16_t prom[8];
@@ -99,17 +105,17 @@ void MS5607Minimal::_compensate(uint32_t d1, uint32_t d2, bool second_order, flo
     int64_t c1 = _prom[1], c2 = _prom[2], c3 = _prom[3], c4 = _prom[4], c5 = _prom[5], c6 = _prom[6];
     int64_t dt   = (int64_t)d2 - c5 * 256;
     int64_t temp = 2000 + div_pow2(dt * c6, 23);
-    int64_t off  = c2 * 131072 + div_pow2(c4 * dt, 6);
-    int64_t sens = c1 * 65536 + div_pow2(c3 * dt, 7);
+    int64_t off  = c2 * ((int64_t)1 << _params.off_shift) + div_pow2(c4 * dt, 23 - _params.off_shift);
+    int64_t sens = c1 * ((int64_t)1 << _params.sens_shift) + div_pow2(c3 * dt, 23 - _params.sens_shift);
     if (second_order && temp < 2000) {
         int64_t d = temp - 2000;
         int64_t t2 = div_pow2(dt * dt, 31);
-        int64_t off2 = div_pow2(61 * d * d, 4);
-        int64_t sens2 = 2 * d * d;
+        int64_t off2 = _params.off2_num * d * d / _params.off2_den;
+        int64_t sens2 = _params.sens2_num * d * d / _params.sens2_den;
         if (temp < -1500) {
             int64_t e = temp + 1500;
-            off2 += 15 * e * e;
-            sens2 += 8 * e * e;
+            off2 += _params.off2_low_num * e * e / _params.off2_low_den;
+            sens2 += _params.sens2_low_num * e * e / _params.sens2_low_den;
         }
         temp -= t2;
         off -= off2;
@@ -140,6 +146,9 @@ bool MS5607Minimal::read(float& temperature_c, float& pressure_pa) {
 
 MS5607Full::MS5607Full(Connection& connection)
     : MS5607Minimal(connection) {}
+
+MS5607Full::MS5607Full(Connection& connection, const MS56xxParams& params)
+    : MS5607Minimal(connection, params) {}
 
 bool MS5607Full::read_raw(uint32_t& d1, uint32_t& d2) {
     return _convert(1, d2) && _convert(0, d1);
