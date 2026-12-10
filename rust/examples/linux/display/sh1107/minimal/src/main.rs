@@ -1,0 +1,28 @@
+//! SH1107 minimal example: 1.5" 128 x 128 OLED module (SH1107) over I2C on a Raspberry Pi (Linux host).
+//!
+//! Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VDD1). Minimal use: a border and a diagonal on the 128 x 128 panel.
+use linux_embedded_hal::{Delay, I2cdev};
+use periph::chips::display::sh1107::Sh1107Minimal;
+
+fn main() {
+    let i2c_bus: u8 = std::env::var("I2C_BUS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    let addr: u8 = std::env::var("I2C_ADDR")
+        .ok()
+        .and_then(|v| u8::from_str_radix(v.trim_start_matches("0x"), 16).ok())
+        .unwrap_or(0x3C);
+
+    let dev = I2cdev::new(format!("/dev/i2c-{}", i2c_bus)).expect("open i2c bus");
+    let mut lcd = Sh1107Minimal::new(dev, addr, Delay, 128, 128, true).expect("init SH1107"); // Create SH1107 driver, (i2c, addr=0x3C, delay, width=128, height=128, internal_dcdc=true)
+
+    lcd.clear();                                                                // Clear framebuffer, ()
+    for x in 0..128 {
+        lcd.set_pixel(x, 0, true);                                              // Set pixel, (x 0..127, y 0..127, on)
+        lcd.set_pixel(x, 127, true);                                            // Set pixel, (x 0..127, y 0..127, on)
+        lcd.set_pixel(x, x / 2, true);                                          // Set pixel, (x 0..127, y 0..127, on)
+    }
+    for y in 0..128 {
+        lcd.set_pixel(0, y, true);                                              // Set pixel, (x 0..127, y 0..127, on)
+        lcd.set_pixel(127, y, true);                                            // Set pixel, (x 0..127, y 0..127, on)
+    }
+    lcd.show().expect("show");                                                  // Send framebuffer to the display, () → ()
+}

@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (26):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SSD1305, SSD1306, SSD1331, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (32):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -46,12 +46,24 @@ npm install node-red-contrib-periph-display
 | `pcf8579` | input | Draws into the display RAM of a PCF8579 LCD column driver over I²C. The PCF8579 cannot run alone: a PCF8578 (or an equivalent source) must supply the clock, frame sync and row waveforms. Any incoming message triggers the writes described below. The device is configured via a pcf8579-device config node. |
 | `sh1106-device` | config | I²C bus and address for a SH1106 |
 | `sh1106` | input | Draws on an SH1106 monochrome OLED (132 x 64 RAM, typically a 1.3" 128 x 64 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. 128-pixel-wide modules show RAM columns 2..129, hence the default column offset of 2 (use 0 for a true 132-column panel). |
+| `sh1107-device` | config | I²C bus and address for a SH1107 |
+| `sh1107` | input | Draws on an SH1107 monochrome OLED (128 x 128, typically a 1.5" module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. |
 | `ssd1305-device` | config | I²C bus and address for a SSD1305 |
 | `ssd1305` | input | Draws on an SSD1305 monochrome OLED (132 x 64 RAM, typically a 1.3" 128 x 64 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES; payload.status is not available. 128-pixel-wide modules usually show RAM columns 4..131, hence the default column offset of 4 (use 0 for a true 132-column panel, 2 for some panels). |
 | `ssd1306-device` | config | I²C bus and address for a SSD1306 |
 | `ssd1306` | output | Draws on an SSD1306 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. External VCC keeps the internal charge pump off for boards that supply the OLED voltage themselves. |
+| `ssd1309-device` | config | I²C bus and address for a SSD1309 |
+| `ssd1309` | output | Draws on an SSD1309 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. The SSD1309 has no charge pump: the board supplies the OLED voltage VCC (7..16 V) itself. |
+| `ssd1312-device` | config | I²C bus and address for a SSD1312 |
+| `ssd1312` | output | Draws on an SSD1312 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. External VCC keeps the internal charge pump off for boards that supply the OLED voltage themselves. |
+| `ssd1315-device` | config | I²C bus and address for a SSD1315 |
+| `ssd1315` | output | Draws on an SSD1315 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. External VCC keeps the internal charge pump off for boards that supply the OLED voltage themselves. |
+| `ssd1327-device` | config | I²C bus and address for a SSD1327 |
+| `ssd1327` | input | Draws on an SSD1327 16-gray OLED (128 x 128, typically a 1.5" module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip is write-only. |
 | `ssd1331-device` | config | SPI bus and device index for a SSD1331 |
 | `ssd1331` | input | Draws on an SSD1331 96 x 64 RGB OLED (e.g. Waveshare 0.95inch RGB OLED) over SPI. The chip has no BUSY line. Drawing messages change the framebuffer only; show sends it to the display. The hw* messages use the controller's own drawing engine on the display RAM. |
+| `ssd1351-device` | config | SPI bus and device index for a SSD1351 |
+| `ssd1351` | input | Draws on an SSD1351 128 x 128 RGB OLED (e.g. Waveshare 1.5inch RGB OLED; 128 x 96 for the 1.27inch module) over SPI. The chip is write-only and has no BUSY line. Drawing messages change the framebuffer only; show sends it to the display (32 768 bytes, so the transfer takes tens of milliseconds). |
 | `ssd1675a-device` | config | SPI bus and device index for a SSD1675A |
 | `ssd1675a` | input | Draws on an SSD1675A black/white/red e-paper panel (up to 160 x 296; IL3897 compatible) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which takes several seconds. Messages for the same panel are processed in order. |
 | `ssd1677-device` | config | SPI bus and device index for a SSD1677 |

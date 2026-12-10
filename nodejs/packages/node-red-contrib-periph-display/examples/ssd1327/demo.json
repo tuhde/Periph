@@ -1,0 +1,218 @@
+[
+ {
+  "id": "ssd1327_tab",
+  "type": "tab",
+  "label": "info",
+  "disabled": false,
+  "info": "Draws a moving gray gradient bar on a 1.5\" 128 x 128 SSD1327 16-gray OLED on I2C bus 1 (address 0x3C). A second inject toggles the inverse display, a third and fourth change the contrast and a fifth starts or stops the hardware horizontal scroll. Auto-show sends the framebuffer after every drawing message."
+ },
+ {
+  "id": "ssd1327_frame_inject",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "draw frame",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": true,
+  "onceDelay": "2",
+  "payload": "{\"clear\":0,\"rect\":{\"x\":0,\"y\":0,\"w\":128,\"h\":128,\"gray\":15}}",
+  "payloadType": "json",
+  "x": 130,
+  "y": 80,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_tick",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "every 100 ms",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "0.1",
+  "once": true,
+  "onceDelay": "4",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 160,
+  "wires": [
+   [
+    "ssd1327_ball"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_ball",
+  "type": "function",
+  "z": "ssd1327_tab",
+  "name": "gradient bar",
+  "func": "let s = context.get('s') || { x: 4 };\nconst out = [{ payload: { rect: { x: 2, y: 56, w: 124, h: 16, gray: 0, fill: true } } }];\nfor (let g = 0; g < 16; g++) out.push({ payload: { rect: { x: s.x + g * 4, y: 56, w: 4, h: 16, gray: g, fill: true } } });\ns.x = (s.x + 3) % 60 + 2;\ncontext.set('s', s);\nreturn [out];",
+  "outputs": 1,
+  "x": 320,
+  "y": 160,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_invert",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "toggle invert",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "5",
+  "once": false,
+  "onceDelay": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 240,
+  "wires": [
+   [
+    "ssd1327_invert_fn"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_invert_fn",
+  "type": "function",
+  "z": "ssd1327_tab",
+  "name": "flip invert state",
+  "func": "const on = !(context.get('inv') || false);\ncontext.set('inv', on);\nreturn { payload: { invert: on } };",
+  "outputs": 1,
+  "x": 330,
+  "y": 240,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_contrast",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "contrast 0x20",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": false,
+  "onceDelay": "",
+  "payload": "{\"contrast\":32}",
+  "payloadType": "json",
+  "x": 130,
+  "y": 320,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_contrast_reset",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "contrast 0x7F",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": false,
+  "onceDelay": "",
+  "payload": "{\"contrast\":127}",
+  "payloadType": "json",
+  "x": 130,
+  "y": 380,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327-device-1",
+  "type": "ssd1327-device",
+  "name": "SSD1327",
+  "address": "0x3C",
+  "height": "128",
+  "autoShow": true,
+  "width": "128",
+  "i2cBus": "1",
+  "transport": "i2c",
+  "remap": "0"
+ },
+ {
+  "id": "ssd1327_node",
+  "type": "ssd1327",
+  "z": "ssd1327_tab",
+  "name": "1.5\" OLED",
+  "transport": "i2c",
+  "autoShow": true,
+  "x": 640,
+  "y": 200,
+  "wires": [
+   []
+  ],
+  "device": "ssd1327-device-1"
+ },
+ {
+  "id": "ssd1327_scroll",
+  "type": "inject",
+  "z": "ssd1327_tab",
+  "name": "toggle scroll",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": false,
+  "onceDelay": "",
+  "payload": "",
+  "payloadType": "date",
+  "x": 130,
+  "y": 440,
+  "wires": [
+   [
+    "ssd1327_scroll_fn"
+   ]
+  ]
+ },
+ {
+  "id": "ssd1327_scroll_fn",
+  "type": "function",
+  "z": "ssd1327_tab",
+  "name": "start / stop scroll",
+  "func": "const on = !(context.get('sc') || false);\ncontext.set('sc', on);\nreturn { payload: { scroll: on ? { direction: 'right', startRow: 0, endRow: 127, interval: 0 } : false } };",
+  "outputs": 1,
+  "x": 330,
+  "y": 440,
+  "wires": [
+   [
+    "ssd1327_node"
+   ]
+  ]
+ }
+]

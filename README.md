@@ -272,7 +272,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | SGP30 | MOx gas sensor (TVOC, CO₂eq, baseline, humidity compensation, 1.8 V, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SGP40 | MOx VOC sensor (raw signal + VOC Index via Gas Index Algorithm, humidity compensation, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SH1106 | OLED display (132×64) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SH1107 | OLED display (128×128, monochrome) |  |  |  |  |  |  |  |  |
+| SH1107 | OLED display (128×128, monochrome) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SHT31 | Humidity + temperature sensor (±2 %RH, ±0.2 °C, periodic mode, heater) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SHTC3 | Humidity and temperature sensor (±2 %RH, ±0.2 °C, sleep mode) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Si1132 | UV index and ambient light sensor (Si114x family, command interface, interrupt) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -284,12 +284,12 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | SPS30 | Laser particulate matter sensor (PM1/2.5/4/10, number concentration, fan cleaning, I²C) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1305 | OLED display (132×64) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1306 | OLED display (128×64) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SSD1309 | OLED display (128×64, monochrome, external VCC; SSD1306 alias) |  |  |  |  |  |  |  |  |
-| SSD1312 | OLED display (128×64, monochrome; SSD1306 alias) |  |  |  |  |  |  |  |  |
-| SSD1315 | OLED display (128×64, monochrome; SSD1306 alias) |  |  |  |  |  |  |  |  |
-| SSD1327 | OLED display (128×128, 16 gray levels) |  |  |  |  |  |  |  |  |
+| SSD1309 | OLED display (128×64, external VCC; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| SSD1312 | OLED display (128×64; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| SSD1315 | OLED display (128×64; SSD1306-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| SSD1327 | OLED display (128×128, 16 gray levels) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1331 | OLED display (96×64, RGB) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SSD1351 | OLED display (128×128, RGB565) |  |  |  |  |  |  |  |  |
+| SSD1351 | OLED display (128×128, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1675A | E-paper display controller (160×296, B/W/R; IL3897) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1677 | E-paper display controller (960×680, B/W/R) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SSD1680 | E-paper display controller (176×296, B/W/R) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

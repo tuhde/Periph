@@ -25,7 +25,24 @@ const _CMD_PRECHARGE = 0xD9;
 const _CMD_COM = 0xDA;
 const _CMD_VCOMH = 0xDB;
 
+/**
+ * Initialization profile of an SSD1306-compatible chip: charge pump bytes (`pumpOn` / `pumpOff`; `null` = the
+ * chip has no charge pump and 0x8D is never sent), the clock, pre-charge and VCOMH bytes of the setup stream,
+ * a wait before the reset pulse, and extra setup bytes appended before the display-mode commands.
+ */
+const PROFILE = Object.freeze({ pumpOn: 0x14, pumpOff: 0x10, clock: 0x80, precharge: 0x22, vcomh: 0x20, preResetMs: 0, extra: [] });
+
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The setup command stream sent with the display off, built from an initialization profile. */
+function _setupStream(p, height, externalVcc, adc, scan) {
+    const stream = [_CMD_DISPLAY, _CMD_CLOCK, p.clock, _CMD_MULTIPLEX, height - 1, _CMD_OFFSET, 0x00, _CMD_START_LINE];
+    if (p.pumpOn !== null) stream.push(_CMD_CHARGE_PUMP, externalVcc ? p.pumpOff : p.pumpOn);
+    stream.push(_CMD_ADDR_MODE, 0x02, _CMD_SEG_REMAP | adc, _CMD_SCAN | (scan << 3),
+        _CMD_COM, height > 32 ? 0x12 : 0x02, _CMD_CONTRAST, 0x7F, _CMD_PRECHARGE, p.precharge, _CMD_VCOMH, p.vcomh,
+        ...p.extra, _CMD_ALL_ON, _CMD_INVERT);
+    return stream;
+}
 
 /**
  * SSD1306 128 x 64 OLED controller-driver — minimal interface (I²C).
@@ -45,9 +62,10 @@ const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @param {number} [height=64] - Rows, a multiple of 8, 16..64 (up to 32 uses sequential COM wiring).
  * @param {boolean} [externalVcc=false] - True when the board supplies VCC (charge pump stays off).
  * @param {object} [bus] - Internal: transport override used by the SPI classes.
+ * @param {object} [profile] - Internal: initialization profile used by SSD1306-compatible subclasses.
  */
 class SSD1306Minimal {
-    constructor(connection, width = 128, height = 64, externalVcc = false, bus = null) {
+    constructor(connection, width = 128, height = 64, externalVcc = false, bus = null, profile = PROFILE) {
         if (!(width >= 1 && width <= WIDTH)) throw new RangeError('width must be 1..128');
         if (!(height >= 16 && height <= HEIGHT && height % 8 === 0)) throw new RangeError('height must be a multiple of 8, 16..64');
         this._bus = bus || new I2cOledBus(connection);
@@ -56,6 +74,7 @@ class SSD1306Minimal {
         this.height = height;
         this._pages = height / 8;
         this._externalVcc = externalVcc;
+        this._profile = profile;
         this._adc = 0;
         this._scan = 0;
         this._mode = 'page';
@@ -82,23 +101,11 @@ class SSD1306Minimal {
 
     /** Datasheet power-on flow: reset, setup stream, RAM clear, display on. */
     async _initSequence() {
+        const p = this._profile;
+        if (p.preResetMs) await sleepMs(p.preResetMs);
         await this._bus.hardwareReset();
         await sleepMs(1);
-        await this._command(_CMD_DISPLAY,
-            _CMD_CLOCK, 0x80,
-            _CMD_MULTIPLEX, this.height - 1,
-            _CMD_OFFSET, 0x00,
-            _CMD_START_LINE,
-            _CMD_CHARGE_PUMP, this._externalVcc ? 0x10 : 0x14,
-            _CMD_ADDR_MODE, 0x02,
-            _CMD_SEG_REMAP | this._adc,
-            _CMD_SCAN | (this._scan << 3),
-            _CMD_COM, this.height > 32 ? 0x12 : 0x02,
-            _CMD_CONTRAST, 0x7F,
-            _CMD_PRECHARGE, 0x22,
-            _CMD_VCOMH, 0x20,
-            _CMD_ALL_ON,
-            _CMD_INVERT);
+        await this._command(..._setupStream(p, this.height, this._externalVcc, this._adc, this._scan));
         const blank = Buffer.alloc(WIDTH);
         for (let page = 0; page < 8; page++) {
             await this._bus.writeCommands(this._addressBytes(page));
@@ -455,4 +462,4 @@ class SSD1306SpiFull extends SSD1306Full {
     }
 }
 
-module.exports = { SSD1306Minimal, SSD1306Full, SSD1306SpiMinimal, SSD1306SpiFull, WIDTH, HEIGHT, I2C_CHUNK, SPI_CHUNK };
+module.exports = { SSD1306Minimal, SSD1306Full, SSD1306SpiMinimal, SSD1306SpiFull, PROFILE, WIDTH, HEIGHT, I2C_CHUNK, SPI_CHUNK, sleepMs };

@@ -197,6 +197,7 @@ Each chip exposes two classes:
 | SGP30 | Gas sensor | `periph/src/chips/gas/sgp30` |
 | SGP40 | Gas sensor | `periph/src/chips/gas/sgp40` |
 | SH1106 | Display driver | `periph/src/chips/display/sh1106` |
+| SH1107 | Display driver | `periph/src/chips/display/sh1107` |
 | SHT31 | Humidity sensor | `periph/src/chips/humidity/sht31` |
 | SHTC3 | Humidity sensor | `periph/src/chips/humidity/shtc3` |
 | SI1132 | Light sensor | `periph/src/chips/light/si1132` |
@@ -208,7 +209,12 @@ Each chip exposes two classes:
 | SPS30 | Gas sensor | `periph/src/chips/gas/sps30` |
 | SSD1305 | Display driver | `periph/src/chips/display/ssd1305` |
 | SSD1306 | Display driver | `periph/src/chips/display/ssd1306` |
+| SSD1309 | Display driver | `periph/src/chips/display/ssd1309` |
+| SSD1312 | Display driver | `periph/src/chips/display/ssd1312` |
+| SSD1315 | Display driver | `periph/src/chips/display/ssd1315` |
+| SSD1327 | Display driver | `periph/src/chips/display/ssd1327` |
 | SSD1331 | Display driver | `periph/src/chips/display/ssd1331` |
+| SSD1351 | Display driver | `periph/src/chips/display/ssd1351` |
 | SSD1675A | Display driver | `periph/src/chips/display/ssd1675a` |
 | SSD1677 | Display driver | `periph/src/chips/display/ssd1677` |
 | SSD1680 | Display driver | `periph/src/chips/display/ssd1680` |

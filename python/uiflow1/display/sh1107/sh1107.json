@@ -1,0 +1,314 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "sh1107_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init SH1107 OLED (I2C), I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address (0x3C/0x3D)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 clear framebuffer",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_pixel",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 set pixel x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_show",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 show (send framebuffer)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_show_page",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 show page (0..15)",
+          "type": "label"
+        },
+        {
+          "name": "_page",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_fill",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 fill framebuffer, on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_draw_line",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 line x0",
+          "type": "label"
+        },
+        {
+          "name": "_x0",
+          "type": "number"
+        },
+        {
+          "name": "y0",
+          "type": "label"
+        },
+        {
+          "name": "_y0",
+          "type": "number"
+        },
+        {
+          "name": "x1",
+          "type": "label"
+        },
+        {
+          "name": "_x1",
+          "type": "number"
+        },
+        {
+          "name": "y1",
+          "type": "label"
+        },
+        {
+          "name": "_y1",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_draw_rect",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 rectangle x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "w",
+          "type": "label"
+        },
+        {
+          "name": "_w",
+          "type": "number"
+        },
+        {
+          "name": "h",
+          "type": "label"
+        },
+        {
+          "name": "_h",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        },
+        {
+          "name": "filled (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_fill",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_contrast",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 set contrast (0..255)",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 display on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_sleep",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 sleep",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_invert",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 invert (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_flip",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 flip horizontal (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_h",
+          "type": "number"
+        },
+        {
+          "name": "vertical (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_v",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_set_start_line",
+      "type": "execute",
+      "params": [
+        {
+          "name": "SH1107 scroll: start line (0..127)",
+          "type": "label"
+        },
+        {
+          "name": "_line",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "sh1107_read_status",
+      "type": "value",
+      "params": [
+        {
+          "name": "SH1107 status byte (bit 7 BUSY, bit 6 display off)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}

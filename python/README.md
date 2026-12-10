@@ -214,6 +214,7 @@ Each chip exposes two classes:
 | SGP30 | Gas sensor | Gas sensor |
 | SGP40 | Gas sensor | VOC sensor |
 | SH1106 | Display driver | 132 x 64 OLED controller-driver — minimal interface (I²C). |
+| SH1107 | Display driver | 128 x 128 OLED controller-driver — minimal interface (I²C). |
 | SHT31 | Humidity sensor | Temperature and humidity sensor |
 | SHTC3 | Humidity sensor | Humidity and temperature sensor |
 | SI1132 | Light sensor | UV index and ambient light sensor |
@@ -225,7 +226,12 @@ Each chip exposes two classes:
 | SPS30 | Gas sensor | Particulate matter sensor |
 | SSD1305 | Display driver | 132 x 64 OLED controller-driver — minimal interface (I²C). |
 | SSD1306 | Display driver | 128 x 64 OLED controller-driver — minimal interface (I²C). |
+| SSD1309 | Display driver | 128 x 64 OLED controller-driver — minimal interface (I²C). |
+| SSD1312 | Display driver | 128 x 64 OLED controller-driver — minimal interface (I²C). |
+| SSD1315 | Display driver | 128 x 64 OLED controller-driver — minimal interface (I²C). |
+| SSD1327 | Display driver | 128 x 128 16-gray OLED controller-driver — minimal interface (I²C). |
 | SSD1331 | Display driver | 96 x 64 RGB OLED controller |
+| SSD1351 | Display driver | 128 x 128 RGB OLED controller |
 | SSD1675A | Display driver | / IL3897 black/white/red e-paper controller |
 | SSD1677 | Display driver | Black/white/red e-paper controller |
 | SSD1680 | Display driver | Black/white/red e-paper controller |

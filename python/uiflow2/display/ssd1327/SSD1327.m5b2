@@ -1,0 +1,522 @@
+{
+  "category": "SSD1327",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_SSD1327_LANGUAGES = {\n  \"CUSTOM_SSD1327_INIT\": {\n    \"en\": \"%1 init bus %2 address (0x3C=60, 0x3D=61) %3\"\n  },\n  \"CUSTOM_SSD1327_CLEAR\": {\n    \"en\": \"%1 clear framebuffer gray (0..15) %2\"\n  },\n  \"CUSTOM_SSD1327_SET_PIXEL\": {\n    \"en\": \"%1 set pixel x %2 y %3 gray (0..15) %4\"\n  },\n  \"CUSTOM_SSD1327_SHOW\": {\n    \"en\": \"%1 show (send framebuffer)\"\n  },\n  \"CUSTOM_SSD1327_SHOW_REGION\": {\n    \"en\": \"%1 show region x %2 y %3 w %4 h %5\"\n  },\n  \"CUSTOM_SSD1327_FILL\": {\n    \"en\": \"%1 fill framebuffer gray (0..15) %2\"\n  },\n  \"CUSTOM_SSD1327_DRAW_LINE\": {\n    \"en\": \"%1 line x0 %2 y0 %3 x1 %4 y1 %5 gray (0..15) %6\"\n  },\n  \"CUSTOM_SSD1327_DRAW_RECT\": {\n    \"en\": \"%1 rectangle x %2 y %3 w %4 h %5 gray (0..15) %6 filled (1/0) %7\"\n  },\n  \"CUSTOM_SSD1327_SET_CONTRAST\": {\n    \"en\": \"%1 set contrast (0..255) %2\"\n  },\n  \"CUSTOM_SSD1327_SET_DISPLAY\": {\n    \"en\": \"%1 display on (1/0) %2\"\n  },\n  \"CUSTOM_SSD1327_SLEEP\": {\n    \"en\": \"%1 sleep\"\n  },\n  \"CUSTOM_SSD1327_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_SSD1327_SET_INVERT\": {\n    \"en\": \"%1 invert (1/0) %2\"\n  },\n  \"CUSTOM_SSD1327_SET_FLIP\": {\n    \"en\": \"%1 flip horizontal (1/0) %2 vertical (1/0) %3\"\n  },\n  \"CUSTOM_SSD1327_SET_START_LINE\": {\n    \"en\": \"%1 scroll: start line (0..127) %2\"\n  },\n  \"CUSTOM_SSD1327_SET_GRAY_LINEAR\": {\n    \"en\": \"%1 linear gray table\"\n  },\n  \"CUSTOM_SSD1327_SCROLL_START\": {\n    \"en\": \"%1 scroll horizontally, right (1/0) %2 interval (0..7) %3\"\n  },\n  \"CUSTOM_SSD1327_SCROLL_STOP\": {\n    \"en\": \"%1 stop scrolling\"\n  }\n};\n\nconst initType = 'custom_ssd1327_init';\nBlockly.BlockRegExpList['custom_ssd1327'] = {\n  regexp: new RegExp(/^custom_ssd1327_/),\n  code: \"from SSD1327 import SSD1327\",\n  initBlockType: initType,\n  categoryId: 'custom_ssd1327',\n}\nBlockly.utils.registerLanguages(CUSTOM_SSD1327_LANGUAGES)\n\nBlockly.Msg.CUSTOM_SSD1327_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_SSD1327 = 'SSD1327'\n\nBlockly.utils.getcustom_ssd1327Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['ssd1327_0', 'ssd1327_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_ssd1327_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_ssd1327Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'ssd1327_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = SSD1327(${bus}, ${address})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'gray'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var gray = Blockly.Python.valueToCode(block, 'gray', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.clear(${gray})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'gray'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var gray = Blockly.Python.valueToCode(block, 'gray', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_pixel(${x}, ${y}, ${gray})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_show\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SHOW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_show\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.show()\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_show_region\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SHOW_REGION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'w'\n        },\n        {\n          'type': 'input_value',\n          'name': 'h'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_show_region\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var w = Blockly.Python.valueToCode(block, 'w', Blockly.Python.ORDER_FUNCTION_CALL);\n  var h = Blockly.Python.valueToCode(block, 'h', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.show_region(${x}, ${y}, ${w}, ${h})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_fill\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_FILL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'gray'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_fill\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var gray = Blockly.Python.valueToCode(block, 'gray', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.fill(${gray})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_draw_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_DRAW_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'x1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'gray'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_draw_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x0 = Blockly.Python.valueToCode(block, 'x0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y0 = Blockly.Python.valueToCode(block, 'y0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var x1 = Blockly.Python.valueToCode(block, 'x1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y1 = Blockly.Python.valueToCode(block, 'y1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var gray = Blockly.Python.valueToCode(block, 'gray', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_line(${x0}, ${y0}, ${x1}, ${y1}, ${gray})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_draw_rect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_DRAW_RECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'w'\n        },\n        {\n          'type': 'input_value',\n          'name': 'h'\n        },\n        {\n          'type': 'input_value',\n          'name': 'gray'\n        },\n        {\n          'type': 'input_value',\n          'name': 'filled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_draw_rect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var w = Blockly.Python.valueToCode(block, 'w', Blockly.Python.ORDER_FUNCTION_CALL);\n  var h = Blockly.Python.valueToCode(block, 'h', Blockly.Python.ORDER_FUNCTION_CALL);\n  var gray = Blockly.Python.valueToCode(block, 'gray', Blockly.Python.ORDER_FUNCTION_CALL);\n  var filled = Blockly.Python.valueToCode(block, 'filled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_rect(${x}, ${y}, ${w}, ${h}, ${gray}, ${filled})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_contrast\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_CONTRAST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_contrast\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_contrast(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_display(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_sleep\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SLEEP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_sleep\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.sleep()\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_invert\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_INVERT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_invert\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_invert(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_flip\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_FLIP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'horizontal'\n        },\n        {\n          'type': 'input_value',\n          'name': 'vertical'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_flip\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var horizontal = Blockly.Python.valueToCode(block, 'horizontal', Blockly.Python.ORDER_FUNCTION_CALL);\n  var vertical = Blockly.Python.valueToCode(block, 'vertical', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_flip(${horizontal}, ${vertical})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_start_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_START_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'line'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_start_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var line = Blockly.Python.valueToCode(block, 'line', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_start_line(${line})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_set_gray_linear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SET_GRAY_LINEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_set_gray_linear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.set_gray_linear()\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_scroll_start\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SCROLL_START,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n        {\n          'type': 'input_value',\n          'name': 'interval'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_scroll_start\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  var interval = Blockly.Python.valueToCode(block, 'interval', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.scroll_start(${right}, ${interval})\\n`\n}\n\nBlockly.Blocks[\"custom_ssd1327_scroll_stop\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_SSD1327_SCROLL_STOP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_ssd1327Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_ssd1327_scroll_stop\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.scroll_stop()\\n`\n}\n",
+    "toolbox": "\n<category name=\"SSD1327\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_ssd1327\">\n<title text=\"SSD1327\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_ssd1327_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">60</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_clear\">\n  <value name=\"gray\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_pixel\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"gray\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_show\"/><block type=\"custom_ssd1327_show_region\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"w\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"h\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_fill\">\n  <value name=\"gray\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_draw_line\">\n  <value name=\"x0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"x1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"gray\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_draw_rect\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"w\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"h\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"gray\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"filled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_contrast\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_display\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_sleep\"/><block type=\"custom_ssd1327_wake\"/><block type=\"custom_ssd1327_set_invert\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_flip\">\n  <value name=\"horizontal\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"vertical\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_start_line\">\n  <value name=\"line\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_set_gray_linear\"/><block type=\"custom_ssd1327_scroll_start\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"interval\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_ssd1327_scroll_stop\"/>\n</category>\n",
+    "toolboxitemid": "custom_ssd1327",
+    "block_type": [
+      "custom_ssd1327___init__",
+      "custom_ssd1327_clear",
+      "custom_ssd1327_set_pixel",
+      "custom_ssd1327_show",
+      "custom_ssd1327_show_region",
+      "custom_ssd1327_fill",
+      "custom_ssd1327_draw_line",
+      "custom_ssd1327_draw_rect",
+      "custom_ssd1327_set_contrast",
+      "custom_ssd1327_set_display",
+      "custom_ssd1327_sleep",
+      "custom_ssd1327_wake",
+      "custom_ssd1327_set_invert",
+      "custom_ssd1327_set_flip",
+      "custom_ssd1327_set_start_line",
+      "custom_ssd1327_set_gray_linear",
+      "custom_ssd1327_scroll_start",
+      "custom_ssd1327_scroll_stop"
+    ]
+  },
+  "data": {
+    "name": "SSD1327",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "SSD1327",
+      "time": "2026-12-10",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.ssd1327 import SSD1327Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address (0x3C=60, 0x3D=61) %3"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "60",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = SSD1327Full(connection)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear framebuffer gray (0..15) %2"
+        },
+        "params": [
+          {
+            "name": "gray",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.clear(gray)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_pixel",
+        "note": {},
+        "label": {
+          "en": "%1 set pixel x %2 y %3 gray (0..15) %4"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "gray",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_pixel(x, y, gray)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "show",
+        "note": {},
+        "label": {
+          "en": "%1 show (send framebuffer)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.show()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "show_region",
+        "note": {},
+        "label": {
+          "en": "%1 show region x %2 y %3 w %4 h %5"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.show_region(x, y, w, h)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fill",
+        "note": {},
+        "label": {
+          "en": "%1 fill framebuffer gray (0..15) %2"
+        },
+        "params": [
+          {
+            "name": "gray",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.fill(gray)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_line",
+        "note": {},
+        "label": {
+          "en": "%1 line x0 %2 y0 %3 x1 %4 y1 %5 gray (0..15) %6"
+        },
+        "params": [
+          {
+            "name": "x0",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y0",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "x1",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y1",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "gray",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_line(x0, y0, x1, y1, gray)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_rect",
+        "note": {},
+        "label": {
+          "en": "%1 rectangle x %2 y %3 w %4 h %5 gray (0..15) %6 filled (1/0) %7"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "gray",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "filled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_rect(x, y, w, h, gray, bool(filled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_contrast",
+        "note": {},
+        "label": {
+          "en": "%1 set contrast (0..255) %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_contrast(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_display(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sleep",
+        "note": {},
+        "label": {
+          "en": "%1 sleep"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.sleep()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_invert",
+        "note": {},
+        "label": {
+          "en": "%1 invert (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_invert(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_flip",
+        "note": {},
+        "label": {
+          "en": "%1 flip horizontal (1/0) %2 vertical (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "horizontal",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "vertical",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_flip(bool(horizontal), bool(vertical))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_start_line",
+        "note": {},
+        "label": {
+          "en": "%1 scroll: start line (0..127) %2"
+        },
+        "params": [
+          {
+            "name": "line",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_start_line(line)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_gray_linear",
+        "note": {},
+        "label": {
+          "en": "%1 linear gray table"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.set_gray_table(None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "scroll_start",
+        "note": {},
+        "label": {
+          "en": "%1 scroll horizontally, right (1/0) %2 interval (0..7) %3"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "interval",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_scroll_horizontal(bool(right), 0, 127, interval)\n        self._driver.scroll_start()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "scroll_stop",
+        "note": {},
+        "label": {
+          "en": "%1 stop scrolling"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.scroll_stop()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "ssd1327"
+  },
+  "pyCode": "\"\"\"\nfile     SSD1327\ntime     2026-12-10\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.ssd1327 import SSD1327Full\n\n\nclass SSD1327:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 60):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address (0x3C=60, 0x3D=61) %3'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '60'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = SSD1327Full(connection)\n\n    def clear(self, gray: int):\n        \"\"\"\n        label:\n            en: '%1 clear framebuffer gray (0..15) %2'\n        params:\n            gray:\n                name: gray\n                type: int\n                field: number\n        \"\"\"\n        self._driver.clear(gray)\n\n    def set_pixel(self, x: int, y: int, gray: int):\n        \"\"\"\n        label:\n            en: '%1 set pixel x %2 y %3 gray (0..15) %4'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            gray:\n                name: gray\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_pixel(x, y, gray)\n\n    def show(self):\n        \"\"\"\n        label:\n            en: '%1 show (send framebuffer)'\n        \"\"\"\n        self._driver.show()\n\n    def show_region(self, x: int, y: int, w: int, h: int):\n        \"\"\"\n        label:\n            en: '%1 show region x %2 y %3 w %4 h %5'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            w:\n                name: w\n                type: int\n                field: number\n            h:\n                name: h\n                type: int\n                field: number\n        \"\"\"\n        self._driver.show_region(x, y, w, h)\n\n    def fill(self, gray: int):\n        \"\"\"\n        label:\n            en: '%1 fill framebuffer gray (0..15) %2'\n        params:\n            gray:\n                name: gray\n                type: int\n                field: number\n        \"\"\"\n        self._driver.fill(gray)\n\n    def draw_line(self, x0: int, y0: int, x1: int, y1: int, gray: int):\n        \"\"\"\n        label:\n            en: '%1 line x0 %2 y0 %3 x1 %4 y1 %5 gray (0..15) %6'\n        params:\n            x0:\n                name: x0\n                type: int\n                field: number\n            y0:\n                name: y0\n                type: int\n                field: number\n            x1:\n                name: x1\n                type: int\n                field: number\n            y1:\n                name: y1\n                type: int\n                field: number\n            gray:\n                name: gray\n                type: int\n                field: number\n        \"\"\"\n        self._driver.draw_line(x0, y0, x1, y1, gray)\n\n    def draw_rect(self, x: int, y: int, w: int, h: int, gray: int, filled: int):\n        \"\"\"\n        label:\n            en: '%1 rectangle x %2 y %3 w %4 h %5 gray (0..15) %6 filled (1/0) %7'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            w:\n                name: w\n                type: int\n                field: number\n            h:\n                name: h\n                type: int\n                field: number\n            gray:\n                name: gray\n                type: int\n                field: number\n            filled:\n                name: filled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.draw_rect(x, y, w, h, gray, bool(filled))\n\n    def set_contrast(self, value: int):\n        \"\"\"\n        label:\n            en: '%1 set contrast (0..255) %2'\n        params:\n            value:\n                name: value\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_contrast(value)\n\n    def set_display(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 display on (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_display(bool(enabled))\n\n    def sleep(self):\n        \"\"\"\n        label:\n            en: '%1 sleep'\n        \"\"\"\n        self._driver.sleep()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def set_invert(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 invert (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_invert(bool(enabled))\n\n    def set_flip(self, horizontal: int, vertical: int):\n        \"\"\"\n        label:\n            en: '%1 flip horizontal (1/0) %2 vertical (1/0) %3'\n        params:\n            horizontal:\n                name: horizontal\n                type: int\n                field: number\n            vertical:\n                name: vertical\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_flip(bool(horizontal), bool(vertical))\n\n    def set_start_line(self, line: int):\n        \"\"\"\n        label:\n            en: '%1 scroll: start line (0..127) %2'\n        params:\n            line:\n                name: line\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_start_line(line)\n\n    def set_gray_linear(self):\n        \"\"\"\n        label:\n            en: '%1 linear gray table'\n        \"\"\"\n        self._driver.set_gray_table(None)\n\n    def scroll_start(self, right: int, interval: int):\n        \"\"\"\n        label:\n            en: '%1 scroll horizontally, right (1/0) %2 interval (0..7) %3'\n        params:\n            right:\n                name: right\n                type: int\n                field: number\n            interval:\n                name: interval\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_scroll_horizontal(bool(right), 0, 127, interval)\n        self._driver.scroll_start()\n\n    def scroll_stop(self):\n        \"\"\"\n        label:\n            en: '%1 stop scrolling'\n        \"\"\"\n        self._driver.scroll_stop()\n",
+  "version": "alpha2"
+}

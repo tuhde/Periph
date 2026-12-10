@@ -59,6 +59,47 @@ const CMD_PRECHARGE: u8 = 0xD9;
 const CMD_COM: u8 = 0xDA;
 const CMD_VCOMH: u8 = 0xDB;
 
+/// Initialization profile of an SSD1306-compatible chip: data, not behaviour, so a sibling chip driver builds
+/// its own profile and wraps the SSD1306 driver instead of copying it.
+///
+/// `pump_on` / `pump_off` are the `0x8D` arguments (`None` = the chip has no charge pump and `0x8D` is never
+/// sent); `clock`, `precharge` and `vcomh` are the bytes of the setup stream; `pre_reset_ms` is a wait before
+/// the reset pulse; `extra` holds up to two setup bytes appended before the display-mode commands (e.g. the
+/// `0xAD` IREF selection, `extra_len` of them are sent).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Profile {
+    /// `0x8D` argument with the internal charge pump (`None`: no charge pump).
+    pub pump_on: Option<u8>,
+    /// `0x8D` argument with external VCC.
+    pub pump_off: u8,
+    /// `0xD5` argument.
+    pub clock: u8,
+    /// `0xD9` argument.
+    pub precharge: u8,
+    /// `0xDB` argument.
+    pub vcomh: u8,
+    /// Wait before the reset pulse in milliseconds.
+    pub pre_reset_ms: u32,
+    /// Extra setup bytes.
+    pub extra: [u8; 2],
+    /// Number of valid bytes in `extra`.
+    pub extra_len: usize,
+}
+
+impl Profile {
+    /// The SSD1306 profile.
+    pub const SSD1306: Profile = Profile {
+        pump_on: Some(0x14),
+        pump_off: 0x10,
+        clock: 0x80,
+        precharge: 0x22,
+        vcomh: 0x20,
+        pre_reset_ms: 0,
+        extra: [0, 0],
+        extra_len: 0,
+    };
+}
+
 /// RAM addressing mode used by `show` (see [`Ssd1306Full::set_addressing_mode`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AddressingMode {
@@ -77,6 +118,7 @@ pub struct Ssd1306Minimal<B> {
     bus: B,
     canvas: MonoFramebuffer,
     external_vcc: bool,
+    profile: Profile,
     mode: AddressingMode,
     scrolling: bool,
     adc: u8,
@@ -106,7 +148,20 @@ impl<I2C: I2c, D: DelayNs> Ssd1306Minimal<I2cBus<I2C, D>> {
         height: usize,
         external_vcc: bool,
     ) -> Result<Self, Error<I2C::Error>> {
-        Self::with_bus(I2cBus { i2c, delay, addr }, width, height, external_vcc)
+        Self::with_bus(I2cBus { i2c, delay, addr }, width, height, external_vcc, Profile::SSD1306)
+    }
+
+    /// Like [`new`](Self::new) with the initialization profile of an SSD1306-compatible chip (used by the sibling drivers).
+    pub fn with_profile(
+        i2c: I2C,
+        addr: u8,
+        delay: D,
+        width: usize,
+        height: usize,
+        external_vcc: bool,
+        profile: Profile,
+    ) -> Result<Self, Error<I2C::Error>> {
+        Self::with_bus(I2cBus { i2c, delay, addr }, width, height, external_vcc, profile)
     }
 
     /// Release the I²C bus and the delay provider.
@@ -134,7 +189,18 @@ impl<DB: DisplayBus> Ssd1306Minimal<SpiBus<DB>> {
         height: usize,
         external_vcc: bool,
     ) -> Result<Self, Error<DB::Error>> {
-        Self::with_bus(SpiBus { conn: connection }, width, height, external_vcc)
+        Self::with_bus(SpiBus { conn: connection }, width, height, external_vcc, Profile::SSD1306)
+    }
+
+    /// Like [`new_spi`](Self::new_spi) with the initialization profile of an SSD1306-compatible chip (used by the sibling drivers).
+    pub fn with_profile_spi(
+        connection: DB,
+        width: usize,
+        height: usize,
+        external_vcc: bool,
+        profile: Profile,
+    ) -> Result<Self, Error<DB::Error>> {
+        Self::with_bus(SpiBus { conn: connection }, width, height, external_vcc, profile)
     }
 
     /// Release the display connection.
@@ -144,7 +210,13 @@ impl<DB: DisplayBus> Ssd1306Minimal<SpiBus<DB>> {
 }
 
 impl<B: Transport> Ssd1306Minimal<B> {
-    fn with_bus(bus: B, width: usize, height: usize, external_vcc: bool) -> Result<Self, Error<B::Error>> {
+    fn with_bus(
+        bus: B,
+        width: usize,
+        height: usize,
+        external_vcc: bool,
+        profile: Profile,
+    ) -> Result<Self, Error<B::Error>> {
         if !(1..=WIDTH).contains(&width) || !(16..=HEIGHT).contains(&height) || height % 8 != 0 {
             return Err(Error::InvalidArgument);
         }
@@ -152,6 +224,7 @@ impl<B: Transport> Ssd1306Minimal<B> {
             bus,
             canvas: MonoFramebuffer::new(width, height),
             external_vcc,
+            profile,
             mode: AddressingMode::Page,
             scrolling: false,
             adc: 0,
@@ -193,7 +266,17 @@ impl<B: Transport> Ssd1306Minimal<B> {
 
     // ---- internals ------------------------------------------------------------------------
 
-    fn command(&mut self, bytes: &[u8]) -> Result<(), Error<B::Error>> {
+    /// Set the addressing mode used by `show` without sending a command (used by the sibling drivers).
+    pub(crate) fn set_mode(&mut self, mode: AddressingMode) {
+        self.mode = mode;
+    }
+
+    /// Wait `ms` milliseconds with the transport's delay provider (used by the sibling drivers).
+    pub(crate) fn delay_ms(&mut self, ms: u32) {
+        self.bus.delay_ms(ms);
+    }
+
+    pub(crate) fn command(&mut self, bytes: &[u8]) -> Result<(), Error<B::Error>> {
         self.bus.write_commands(bytes).map_err(Error::Bus)
     }
 
@@ -235,35 +318,29 @@ impl<B: Transport> Ssd1306Minimal<B> {
 
     /// Datasheet power-on flow: reset, setup stream, RAM clear, display on.
     fn init_sequence(&mut self) -> Result<(), Error<B::Error>> {
+        let p = self.profile;
+        if p.pre_reset_ms > 0 {
+            self.bus.delay_ms(p.pre_reset_ms);
+        }
         self.bus.hardware_reset().map_err(Error::Bus)?;
         self.bus.delay_ms(1);
-        let stream = [
-            CMD_DISPLAY,
-            CMD_CLOCK,
-            0x80,
-            CMD_MULTIPLEX,
-            (self.canvas.height() - 1) as u8,
-            CMD_OFFSET,
-            0x00,
-            CMD_START_LINE,
-            CMD_CHARGE_PUMP,
-            if self.external_vcc { 0x10 } else { 0x14 },
-            CMD_ADDR_MODE,
-            0x02,
-            CMD_SEG_REMAP | self.adc,
-            CMD_SCAN | (self.scan << 3),
-            CMD_COM,
-            if self.canvas.height() > 32 { 0x12 } else { 0x02 },
-            CMD_CONTRAST,
-            0x7F,
-            CMD_PRECHARGE,
-            0x22,
-            CMD_VCOMH,
-            0x20,
-            CMD_ALL_ON,
-            CMD_INVERT,
-        ];
-        self.command(&stream)?;
+        let mut stream = [0u8; 28];
+        let mut n = 0;
+        let mut push = |bytes: &[u8]| {
+            stream[n..n + bytes.len()].copy_from_slice(bytes);
+            n += bytes.len();
+        };
+        push(&[CMD_DISPLAY, CMD_CLOCK, p.clock, CMD_MULTIPLEX, (self.canvas.height() - 1) as u8]);
+        push(&[CMD_OFFSET, 0x00, CMD_START_LINE]);
+        if let Some(on) = p.pump_on {
+            push(&[CMD_CHARGE_PUMP, if self.external_vcc { p.pump_off } else { on }]);
+        }
+        push(&[CMD_ADDR_MODE, 0x02, CMD_SEG_REMAP | self.adc, CMD_SCAN | (self.scan << 3)]);
+        push(&[CMD_COM, if self.canvas.height() > 32 { 0x12 } else { 0x02 }, CMD_CONTRAST, 0x7F]);
+        push(&[CMD_PRECHARGE, p.precharge, CMD_VCOMH, p.vcomh]);
+        push(&p.extra[..p.extra_len]);
+        push(&[CMD_ALL_ON, CMD_INVERT]);
+        self.command(&stream[..n])?;
         let zeros = [0u8; WIDTH];
         for page in 0..8u8 {
             self.command(&Self::address_bytes(page))?;
@@ -317,6 +394,24 @@ impl<I2C: I2c, D: DelayNs> Ssd1306Full<I2cBus<I2C, D>> {
     ) -> Result<Self, Error<I2C::Error>> {
         Ok(Self { inner: Ssd1306Minimal::new(i2c, addr, delay, width, height, external_vcc)? })
     }
+
+    /// Release the I²C bus and the delay provider.
+    pub fn release(self) -> (I2C, D) {
+        self.inner.release()
+    }
+
+    /// Like [`new`](Self::new) with the initialization profile of an SSD1306-compatible chip (used by the sibling drivers).
+    pub fn with_profile(
+        i2c: I2C,
+        addr: u8,
+        delay: D,
+        width: usize,
+        height: usize,
+        external_vcc: bool,
+        profile: Profile,
+    ) -> Result<Self, Error<I2C::Error>> {
+        Ok(Self { inner: Ssd1306Minimal::with_profile(i2c, addr, delay, width, height, external_vcc, profile)? })
+    }
 }
 
 impl<DB: DisplayBus> Ssd1306Full<SpiBus<DB>> {
@@ -333,6 +428,22 @@ impl<DB: DisplayBus> Ssd1306Full<SpiBus<DB>> {
         external_vcc: bool,
     ) -> Result<Self, Error<DB::Error>> {
         Ok(Self { inner: Ssd1306Minimal::new_spi(connection, width, height, external_vcc)? })
+    }
+
+    /// Release the display connection.
+    pub fn release_spi(self) -> DB {
+        self.inner.release_spi()
+    }
+
+    /// Like [`new_spi`](Self::new_spi) with the initialization profile of an SSD1306-compatible chip (used by the sibling drivers).
+    pub fn with_profile_spi(
+        connection: DB,
+        width: usize,
+        height: usize,
+        external_vcc: bool,
+        profile: Profile,
+    ) -> Result<Self, Error<DB::Error>> {
+        Ok(Self { inner: Ssd1306Minimal::with_profile_spi(connection, width, height, external_vcc, profile)? })
     }
 }
 

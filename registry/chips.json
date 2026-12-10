@@ -721,7 +721,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "sh1107",
       "datasheet": "datasheets/display/sh1107.pdf"
     },
     {
@@ -757,7 +757,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "ssd1309",
       "datasheet": "datasheets/display/ssd1309.pdf"
     },
     {
@@ -769,7 +769,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "ssd1312",
       "datasheet": "datasheets/display/ssd1312.pdf"
     },
     {
@@ -781,7 +781,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "ssd1315",
       "datasheet": "datasheets/display/ssd1315.pdf"
     },
     {
