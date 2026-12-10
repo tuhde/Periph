@@ -49,7 +49,7 @@ def _warn_tag(msg):
     m = msg.lower()
     if 'argument' in m or 'missing' in m:
         return 'ARG?'
-    if 'not in the ssd1306' in m or 'unknown' in m:
+    if ('not in the' in m and 'command set' in m) or 'unknown' in m:
         return 'BAD?'
     if 'column' in m:
         return 'COL?'
@@ -93,7 +93,22 @@ SIBLING_ONLY = {0x82: 'brightness (SSD1305)', 0x91: 'look-up table (SSD1305)', 0
 
 
 class _Core:
-    """Command table, RAM tracker and annotations shared by the I2C and SPI decoders."""
+    """Command table, RAM tracker and annotations shared by the I2C and SPI decoders.
+
+    Sibling decoders (SSD1315, SSD1309, SSD1312) subclass it and override the class attributes and the
+    ``_cmd_info`` / ``_decode_cmd`` hooks for the commands that differ.
+    """
+
+    CHIP = 'SSD1306'
+    PUMP_ON = (0x14,)        # 0x8D arguments that enable the charge pump
+    NEEDS_PUMP = True        # warn when the display is switched on without a charge pump enable
+    SCROLL_SETUPS = (0x26, 0x27, 0x29, 0x2A)
+    INTERVALS = INTERVALS
+    SIBLINGS = SIBLING_ONLY
+
+    def _cmd_info(self, code):
+        """Return (argument bytes, name) of a command, or None when it is not in this chip's table."""
+        return cmd_info(code)
 
     def put(self, ss, es, out, data):
         if out == self.out_ann and data[0] != ANN_WARNING:
@@ -176,13 +191,13 @@ class _Core:
         if n in (0x26, 0x27):
             d = 'right' if n == 0x26 else 'left'
             if len(a) == 6:
-                return 'Horizontal scroll setup (%s): pages %d..%d, interval %s' % (d, a[1] & 7, a[3] & 7, INTERVALS[a[2] & 7])
+                return 'Horizontal scroll setup (%s): pages %d..%d, interval %s' % (d, a[1] & 7, a[3] & 7, self.INTERVALS[a[2] & 7])
             return 'Horizontal scroll setup (%s)' % d
         if n in (0x29, 0x2A):
             d = 'right' if n == 0x29 else 'left'
             if len(a) == 5:
                 return 'Vertical + horizontal scroll setup (%s): pages %d..%d, interval %s, %d row(s) per step' % (
-                    d, a[1] & 7, a[3] & 7, INTERVALS[a[2] & 7], a[4] & 0x3F)
+                    d, a[1] & 7, a[3] & 7, self.INTERVALS[a[2] & 7], a[4] & 0x3F)
             return 'Vertical + horizontal scroll setup (%s)' % d
         if n == 0x2E:
             self.scrolling = False
@@ -196,8 +211,8 @@ class _Core:
             return 'Set contrast %d (0x%02X)' % (a[0], a[0]) if a else 'Set contrast'
         if n == 0x8D:
             if a:
-                self.pump = a[0] == 0x14
-                return 'Charge pump %s (0x%02X)' % ('enabled' if a[0] == 0x14 else 'disabled' if a[0] == 0x10 else 'invalid', a[0])
+                self.pump = a[0] in self.PUMP_ON
+                return 'Charge pump %s (0x%02X)' % ('enabled' if a[0] in self.PUMP_ON else 'disabled' if a[0] == 0x10 else 'invalid', a[0])
             return 'Charge pump setting'
         if n in (0xA0, 0xA1):
             return 'Segment re-map ADC=%d (%s)' % (n & 1, 'column 127 = SEG0' if n & 1 else 'column 0 = SEG0')
@@ -244,7 +259,7 @@ class _Core:
         if len(args) < need and not missing_ok:
             self._warn(pss, es, 'Missing argument byte(s) for command 0x%02X' % code)
         text = self._decode_cmd(code, args)
-        info = cmd_info(code)
+        info = self._cmd_info(code)
         name = info[1] if info else 'Command'
         raw = '0x%02X' % code + ''.join(' 0x%02X' % a for a in args)
         self._ann(pss, es, ANN_CMD, '%s: %s' % (raw, text), text, name)
@@ -261,18 +276,18 @@ class _Core:
             if len(args) >= need:
                 self._flush_cmd(pss, es)
             return
-        info = cmd_info(b)
+        info = self._cmd_info(b)
         if info is None:
-            hint = SIBLING_ONLY.get(b)
+            hint = self.SIBLINGS.get(b)
             self._ann(ss, es, ANN_CMD, 'Unknown command 0x%02X' % b, '0x%02X?' % b, '?')
             if hint:
-                self._warn(ss, es, 'Command 0x%02X (%s) is not in the SSD1306 command set' % (b, hint))
+                self._warn(ss, es, 'Command 0x%02X (%s) is not in the %s command set' % (b, hint, self.CHIP))
             else:
-                self._warn(ss, es, 'Command 0x%02X is not in the SSD1306 command set' % b)
+                self._warn(ss, es, 'Command 0x%02X is not in the %s command set' % (b, self.CHIP))
             return
-        if b == 0xAF and not self.pump:
-            self._warn(ss, es, 'Display on without charge pump (0x8D 0x14 not seen): VCC must be external')
-        if b in (0x26, 0x27, 0x29, 0x2A) and self.scrolling:
+        if b == 0xAF and self.NEEDS_PUMP and not self.pump:
+            self._warn(ss, es, 'Display on without charge pump (0x8D 0x%02X not seen): VCC must be external' % self.PUMP_ON[0])
+        if b in self.SCROLL_SETUPS and self.scrolling:
             self._warn(ss, es, 'Scroll setup 0x%02X issued while scrolling is active (send 0x2E first)' % b)
         self.pend = [b, info[0], [], ss]
         if info[0] == 0:
@@ -413,7 +428,7 @@ class _Core:
             return
 
         if ptype == 'DATA READ' and self.is_read:
-            self._warn(ss, es, 'The SSD1306 serial interface has no read mode (byte 0x%02X not decoded)' % pdata)
+            self._warn(ss, es, 'The %s serial interface has no read mode (byte 0x%02X not decoded)' % (self.CHIP, pdata))
 
     def decode(self, ss, es, data):
         ptype, pdata = data
