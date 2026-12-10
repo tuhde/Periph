@@ -617,13 +617,13 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Demo flow `nodejs/packages/node-red-contrib-periph-imu/examples/lsm6dsl/demo.json` — tab `info` field describes the scenario
 
 ### Rust
-- [ ] Driver `rust/periph/src/chips/imu/lsm6dsl.rs` — `//!` module doc + `///` on every `pub` item
-- [ ] Examples `rust/examples/linux/imu/lsm6dsl/minimal/src/main.rs` — Tier-1
-- [ ] Examples `rust/examples/linux/imu/lsm6dsl/complete/src/main.rs` — Tier-1 + Tier-2
-- [ ] Examples `rust/examples/linux/imu/lsm6dsl/demo/src/main.rs` — Tier-1 + Tier-3
-- [ ] Tests `rust/tests/imu/lsm6dsl_test/src/main.rs` (Linux)
-- [ ] Tests `rust/tests/imu/lsm6dsl_test_esp32s3/src/main.rs` (ESP32-S3)
-- [ ] Unit tests `#[cfg(test)] mod tests` colocated in `rust/periph/src/chips/imu/lsm6dsl.rs` — `embedded-hal-mock`, run via `cargo test -p periph --features std`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
+- [x] Driver `rust/periph/src/chips/imu/lsm6dsl.rs` — `//!` module doc + `///` on every `pub` item
+- [x] Examples `rust/examples/linux/imu/lsm6dsl/minimal/src/main.rs` — Tier-1
+- [x] Examples `rust/examples/linux/imu/lsm6dsl/complete/src/main.rs` — Tier-1 + Tier-2
+- [x] Examples `rust/examples/linux/imu/lsm6dsl/demo/src/main.rs` — Tier-1 + Tier-3
+- [x] Tests `rust/tests/imu/lsm6dsl_test/src/main.rs` (Linux)
+- [x] Tests `rust/tests/imu/lsm6dsl_test_esp32s3/src/main.rs` (ESP32-S3)
+- [x] Unit tests `#[cfg(test)] mod tests` colocated in `rust/periph/src/chips/imu/lsm6dsl.rs` — `embedded-hal-mock`, run via `cargo test -p periph --features std`, wrapped by `test_linux.sh` (see `specs/testing_framework.md`)
 
 ### Go
 - [ ] Driver `go/periph/chips/imu/lsm6dsl.go` — Go doc comment on every exported type and method

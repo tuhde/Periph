@@ -144,6 +144,7 @@ Each chip exposes two structs:
 | LPS28DFW | Pressure sensor | Dual full-scale digital barometer (STMicroelectronics). |
 | LPS33HW | Pressure sensor | Water-resistant MEMS absolute pressure sensor (STMicroelectronics). |
 | LSM303 | Accelerometer | 3-axis accelerometer + magnetometer e-compass (STMicroelectronics). |
+| LSM6DSL | IMU | 6-axis inertial measurement unit (STMicroelectronics): 3-axis accelerometer |
 | LTC4151 | Power monitor | 7–80 V high-side current and voltage monitor (Linear Technology / Analog Devices). |
 | MAG3110 | Magnetometer | 3-axis magnetometer (Freescale / NXP Xtrinsic). |
 | MAX17048 | Power monitor | Lithium fuel gauge with ModelGauge (Maxim Integrated / Analog Devices). |
