@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (31):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (32):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -58,6 +58,8 @@ npm install node-red-contrib-periph-display
 | `ssd1312` | output | Draws on an SSD1312 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. External VCC keeps the internal charge pump off for boards that supply the OLED voltage themselves. |
 | `ssd1315-device` | config | I²C bus and address for a SSD1315 |
 | `ssd1315` | output | Draws on an SSD1315 monochrome OLED (128 x 64 RAM, typically a 0.96" 128 x 64 or 128 x 32 module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip cannot be read, so there is no status output. External VCC keeps the internal charge pump off for boards that supply the OLED voltage themselves. |
+| `ssd1327-device` | config | I²C bus and address for a SSD1327 |
+| `ssd1327` | input | Draws on an SSD1327 16-gray OLED (128 x 128, typically a 1.5" module) over I2C ( 0x3C / 0x3D ) or 4-wire SPI. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. The chip is write-only. |
 | `ssd1331-device` | config | SPI bus and device index for a SSD1331 |
 | `ssd1331` | input | Draws on an SSD1331 96 x 64 RGB OLED (e.g. Waveshare 0.95inch RGB OLED) over SPI. The chip has no BUSY line. Drawing messages change the framebuffer only; show sends it to the display. The hw* messages use the controller's own drawing engine on the display RAM. |
 | `ssd1351-device` | config | SPI bus and device index for a SSD1351 |

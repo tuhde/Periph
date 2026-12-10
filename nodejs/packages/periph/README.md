@@ -212,6 +212,7 @@ Each chip exposes two classes:
 | SSD1309 | Display driver | `periph/src/chips/display/ssd1309` |
 | SSD1312 | Display driver | `periph/src/chips/display/ssd1312` |
 | SSD1315 | Display driver | `periph/src/chips/display/ssd1315` |
+| SSD1327 | Display driver | `periph/src/chips/display/ssd1327` |
 | SSD1331 | Display driver | `periph/src/chips/display/ssd1331` |
 | SSD1351 | Display driver | `periph/src/chips/display/ssd1351` |
 | SSD1675A | Display driver | `periph/src/chips/display/ssd1675a` |
