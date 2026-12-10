@@ -19,7 +19,8 @@ open class SSD1306Full protected constructor(
     width: Int,
     height: Int,
     externalVcc: Boolean,
-) : SSD1306Minimal(bus, width, height, externalVcc) {
+    profile: Profile = PROFILE,
+) : SSD1306Minimal(bus, width, height, externalVcc, profile) {
 
     /** Construct on an I2C connection at 0x3C or 0x3D and run the initialisation sequence (about 100 ms). */
     constructor(
@@ -69,7 +70,7 @@ open class SSD1306Full protected constructor(
     // ---- display control ------------------------------------------------------------------
 
     /** Set the segment output current (contrast), 0..255 (reset 0x7F). */
-    fun setContrast(value: Int) = command(CMD_CONTRAST, value and 0xFF)
+    open fun setContrast(value: Int) = command(CMD_CONTRAST, value and 0xFF)
 
     /** Switch the display on or off (RAM and settings are kept). */
     fun setDisplay(on: Boolean) = command(CMD_DISPLAY or (if (on) 1 else 0))
@@ -109,25 +110,25 @@ open class SSD1306Full protected constructor(
     fun setClock(divide: Int, osc: Int) = command(CMD_CLOCK, ((osc and 0x0F) shl 4) or ((divide - 1) and 0x0F))
 
     /** Set the pre-charge phase 1 and phase 2 periods (1..15 display clocks each). */
-    fun setPrecharge(phase1: Int, phase2: Int) =
+    open fun setPrecharge(phase1: Int, phase2: Int) =
         command(CMD_PRECHARGE, ((phase2 and 0x0F) shl 4) or (phase1 and 0x0F))
 
     /** Select the COM pin configuration: alternative (true, reset) or sequential; [remap] enables the COM left / right remap. */
-    fun setComConfig(alternative: Boolean, remap: Boolean = false) =
+    open fun setComConfig(alternative: Boolean, remap: Boolean = false) =
         command(CMD_COM, 0x02 or (if (alternative) 0x10 else 0) or (if (remap) 0x20 else 0))
 
     /** Set the VCOMH deselect level (only bits 6:4 used; reset 0x20). */
-    fun setVcomh(value: Int) = command(CMD_VCOMH, value and 0x70)
+    open fun setVcomh(value: Int) = command(CMD_VCOMH, value and 0x70)
 
     /** Enable (0x14) or disable (0x10) the internal charge pump; takes effect with the display on. */
-    fun setChargePump(enabled: Boolean) = command(CMD_CHARGE_PUMP, if (enabled) 0x14 else 0x10)
+    open fun setChargePump(enabled: Boolean) = command(CMD_CHARGE_PUMP, if (enabled) 0x14 else 0x10)
 
     /**
      * Select how [show] writes the display RAM: [ADDR_PAGE] (reset default), [ADDR_HORIZONTAL] or [ADDR_VERTICAL].
      *
      * @throws IllegalArgumentException if the mode is not one of the three constants
      */
-    fun setAddressingMode(newMode: Int) {
+    open fun setAddressingMode(newMode: Int) {
         require(newMode in ADDR_HORIZONTAL..ADDR_PAGE) { "invalid addressing mode" }
         mode = newMode
         command(CMD_ADDR_MODE, newMode)
@@ -139,24 +140,24 @@ open class SSD1306Full protected constructor(
      * Set up a horizontal scroll, one column per step (start with [scrollStart]); [interval] is a table index 0..7 =
      * 5, 64, 128, 256, 3, 4, 25, 2 frames per step. Do not call while scrolling is active.
      */
-    fun setScrollHorizontal(right: Boolean, startPage: Int, endPage: Int, interval: Int) =
+    open fun setScrollHorizontal(right: Boolean, startPage: Int, endPage: Int, interval: Int) =
         command(if (right) 0x26 else 0x27, 0x00, startPage and 7, interval and 7, endPage and 7, 0x00, 0xFF)
 
     /** Set up a vertical + horizontal (diagonal) scroll ([rows] 1..63 per step). */
-    fun setScrollVertical(right: Boolean, startPage: Int, endPage: Int, interval: Int, rows: Int) =
+    open fun setScrollVertical(right: Boolean, startPage: Int, endPage: Int, interval: Int, rows: Int) =
         command(if (right) 0x29 else 0x2A, 0x00, startPage and 7, interval and 7, endPage and 7, rows and 0x3F)
 
     /** Set the vertical scroll area: [topFixed] rows (0..63) fixed, [scrollRows] (1..64) scrolling. */
-    fun setScrollArea(topFixed: Int, scrollRows: Int) = command(CMD_SCROLL_AREA, topFixed and 0x3F, scrollRows and 0x7F)
+    open fun setScrollArea(topFixed: Int, scrollRows: Int) = command(CMD_SCROLL_AREA, topFixed and 0x3F, scrollRows and 0x7F)
 
     /** Activate the configured scroll (0x2F); [show] and [showPage] are refused until [scrollStop]. */
-    fun scrollStart() {
+    open fun scrollStart() {
         command(0x2F)
         scrolling = true
     }
 
     /** Deactivate scrolling (0x2E) and rewrite the RAM from the framebuffer, as the datasheet requires. */
-    fun scrollStop() {
+    open fun scrollStop() {
         command(0x2E)
         scrolling = false
         showAll()

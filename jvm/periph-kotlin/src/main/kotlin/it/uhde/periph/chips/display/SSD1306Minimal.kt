@@ -29,6 +29,7 @@ open class SSD1306Minimal protected constructor(
     width: Int,
     height: Int,
     protected val externalVcc: Boolean,
+    protected val profile: Profile = PROFILE,
 ) {
 
     /** Construct on an I2C connection at 0x3C or 0x3D and run the initialisation sequence (about 100 ms). */
@@ -39,7 +40,30 @@ open class SSD1306Minimal protected constructor(
         externalVcc: Boolean = false,
     ) : this(MonoOledI2cBus(connection), width, height, externalVcc)
 
+    /**
+     * Initialization profile of an SSD1306-compatible chip: data, not behaviour, so a sibling chip driver passes its
+     * own profile to the protected constructors instead of copying the driver.
+     *
+     * [pumpOn] / [pumpOff] are the `0x8D` arguments (`-1`: the chip has no charge pump and `0x8D` is never sent);
+     * [clock], [precharge] and [vcomh] are bytes of the setup stream; [preResetMs] is a wait before the reset pulse;
+     * [extra] holds setup bytes appended before the display-mode commands (for example the `0xAD` IREF selection).
+     */
+    class Profile(
+        val pumpOn: Int,
+        val pumpOff: Int,
+        val clock: Int,
+        val precharge: Int,
+        val vcomh: Int,
+        val preResetMs: Int,
+        vararg extra: Int,
+    ) {
+        val extra: IntArray = extra
+    }
+
     companion object {
+        /** The SSD1306 profile. */
+        val PROFILE = Profile(0x14, 0x10, 0x80, 0x22, 0x20, 0)
+
         const val WIDTH = 128
         const val HEIGHT = 64
         /** Largest write in bytes including the control byte (the 32-byte limit of some I2C layers). */
@@ -138,7 +162,7 @@ open class SSD1306Minimal protected constructor(
 
     protected fun addressBytes(page: Int): ByteArray = byteArrayOf((CMD_PAGE or (page and 7)).toByte(), 0x00, 0x10)
 
-    protected fun checkRamAccess() {
+    protected open fun checkRamAccess() {
         check(!scrolling) { "RAM access while a scroll is active; call scrollStop() first" }
     }
 
@@ -160,25 +184,26 @@ open class SSD1306Minimal protected constructor(
 
     /** Datasheet power-on flow: reset, setup stream, RAM clear, display on. */
     private fun initSequence() {
+        if (profile.preResetMs > 0) sleepMs(profile.preResetMs.toLong())
         bus.hardwareReset()
         sleepMs(1)
-        command(
-            CMD_DISPLAY,
-            CMD_CLOCK, 0x80,
-            CMD_MULTIPLEX, canvas.height - 1,
-            CMD_OFFSET, 0x00,
-            CMD_START_LINE,
-            CMD_CHARGE_PUMP, if (externalVcc) 0x10 else 0x14,
+        val stream = ArrayList<Int>()
+        stream += listOf(CMD_DISPLAY, CMD_CLOCK, profile.clock, CMD_MULTIPLEX, canvas.height - 1, CMD_OFFSET, 0x00, CMD_START_LINE)
+        if (profile.pumpOn >= 0) {
+            stream += listOf(CMD_CHARGE_PUMP, if (externalVcc) profile.pumpOff else profile.pumpOn)
+        }
+        stream += listOf(
             CMD_ADDR_MODE, 0x02,
             CMD_SEG_REMAP or adc,
             CMD_SCAN or (scan shl 3),
             CMD_COM, if (canvas.height > 32) 0x12 else 0x02,
             CMD_CONTRAST, 0x7F,
-            CMD_PRECHARGE, 0x22,
-            CMD_VCOMH, 0x20,
-            CMD_ALL_ON,
-            CMD_INVERT,
+            CMD_PRECHARGE, profile.precharge,
+            CMD_VCOMH, profile.vcomh,
         )
+        stream += profile.extra.toList()
+        stream += listOf(CMD_ALL_ON, CMD_INVERT)
+        command(*stream.toIntArray())
         val blank = ByteArray(WIDTH)
         for (page in 0 until 8) {
             bus.writeCommands(addressBytes(page))
