@@ -90,7 +90,7 @@ public final class DiscoveryRegistry {
         new Chip("bno055", "bno055", false, false, new int[] {0x28, 0x29}, new IdProbe(0x00, 1, 1, false, 0xFFL, new long[] {0xA0L})),
         new Chip("icm20948", "icm20948", false, false, new int[] {0x68, 0x69}, new IdProbe(0x00, 1, 1, false, 0xFFL, new long[] {0xEAL})),
         new Chip("qmi8658a", "qmi8658a", false, false, new int[] {0x6A, 0x6B}, new IdProbe(0x00, 1, 1, false, 0xFFL, new long[] {0x05L})),
-        new Chip("lsm6dsl", null, false, false, new int[] {0x6A, 0x6B}, new IdProbe(0x0F, 1, 1, false, 0xFFL, new long[] {0x6AL})),
+        new Chip("lsm6dsl", "lsm6dsl", false, false, new int[] {0x6A, 0x6B}, new IdProbe(0x0F, 1, 1, false, 0xFFL, new long[] {0x6AL})),
         new Chip("mpu9250", "mpu9250", false, false, new int[] {0x68, 0x69}, new IdProbe(0x75, 1, 1, false, 0xFFL, new long[] {0x71L})),
         new Chip("mpu9255", "mpu9255", false, false, new int[] {0x68, 0x69}, new IdProbe(0x75, 1, 1, false, 0xFFL, new long[] {0x73L})),
         new Chip("mcp23008", "mcp23008", false, false, new int[] {0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27}, null),

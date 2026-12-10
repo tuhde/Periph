@@ -1,0 +1,1 @@
+_periph_lsm6dsl.enable_pedometer(bool(${_enabled}))

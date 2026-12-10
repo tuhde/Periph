@@ -1,0 +1,1 @@
+_periph_lsm6dsl.configure_accel(int(${_full_scale}), int(${_odr}))

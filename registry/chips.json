@@ -1130,7 +1130,7 @@
         ]
       },
       "probe_safety": "register_pointer",
-      "driver": null,
+      "driver": "lsm6dsl",
       "datasheet": "datasheets/imu/lsm6dsl.pdf"
     },
     {
