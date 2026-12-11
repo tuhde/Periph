@@ -55,14 +55,24 @@ fn to_humidity(raw: u16) -> f32 {
 }
 
 /// HDC1008 minimal driver — one sequence measurement (temperature then humidity) per `read()`.
-pub struct HDC1008Minimal<I2C> {
-    i2c: I2C,
-    addr: u8,
+pub type HDC1008Minimal<I2C> = HDC10xxMinimal<I2C, CHIP_HDC1008>;
+
+/// `CHIP` selector of [`HDC10xxMinimal`] / [`HDC10xxFull`] for the HDC1008.
+pub const CHIP_HDC1008: u16 = 1008;
+/// `CHIP` selector for the HDC1080, which reuses this driver (see [`crate::chips::humidity::hdc1080`]).
+pub const CHIP_HDC1080: u16 = 1080;
+
+/// Minimal driver shared by the HDC1008 and the HDC1080, which have the same register map and
+/// measurement sequence. Use the [`HDC1008Minimal`] or
+/// [`HDC1080Minimal`](crate::chips::humidity::hdc1080::HDC1080Minimal) alias.
+pub struct HDC10xxMinimal<I2C, const CHIP: u16> {
+    pub(crate) i2c: I2C,
+    pub(crate) addr: u8,
     config: u16,
     pending: Option<([u8; 4], usize)>,
 }
 
-impl<I2C: I2c> HDC1008Minimal<I2C> {
+impl<I2C: I2c, const CHIP: u16> HDC10xxMinimal<I2C, CHIP> {
     /// Create a new `HDC1008Minimal`; the constructor does no bus access.
     ///
     /// # Arguments
@@ -130,14 +140,18 @@ impl<I2C: I2c> HDC1008Minimal<I2C> {
 /// HDC1008 full driver — single values, resolution, heater, battery flag, serial ID and DRDYn poll.
 ///
 /// Owns a [`HDC1008Minimal`] and delegates `init` and `read`.
-pub struct HDC1008Full<I2C> {
-    inner: HDC1008Minimal<I2C>,
+pub type HDC1008Full<I2C> = HDC10xxFull<I2C, CHIP_HDC1008>;
+
+/// Full driver shared by the HDC1008 and the HDC1080; the chip-specific methods (DRDYn poll on the
+/// HDC1008, ID registers on the HDC1080) are in `CHIP`-specific `impl` blocks.
+pub struct HDC10xxFull<I2C, const CHIP: u16> {
+    pub(crate) inner: HDC10xxMinimal<I2C, CHIP>,
 }
 
-impl<I2C: I2c> HDC1008Full<I2C> {
-    /// Create a new `HDC1008Full`; same arguments as [`HDC1008Minimal::new`]. No bus access.
+impl<I2C: I2c, const CHIP: u16> HDC10xxFull<I2C, CHIP> {
+    /// Create a new full driver; same arguments as [`HDC10xxMinimal::new`]. No bus access.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { inner: HDC1008Minimal::new(i2c, addr) }
+        Self { inner: HDC10xxMinimal::new(i2c, addr) }
     }
 
     /// Release the underlying I²C bus.
@@ -249,7 +263,9 @@ impl<I2C: I2c> HDC1008Full<I2C> {
         };
         t + h
     }
+}
 
+impl<I2C: I2c> HDC1008Full<I2C> {
     /// Check whether a triggered measurement is ready: an ACKed read header means ready (the bytes
     /// are read and cached, see [`Self::pending_result`]), a NACK means not ready. The caller
     /// wires this into its ISR or polling loop (the DRDYn pin is active low).

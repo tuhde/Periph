@@ -45,6 +45,15 @@ public class HDC1008Minimal {
         this.connection = connection;
     }
 
+    /**
+     * Chip name used in error messages; overridden by the HDC1080 classes, which reuse this driver.
+     *
+     * @return {@code "HDC1008"}
+     */
+    protected String chipName() {
+        return "HDC1008";
+    }
+
     protected static void sleepMs(long ms) {
         try {
             Thread.sleep(ms);
@@ -78,7 +87,7 @@ public class HDC1008Minimal {
                 sleepMs(1);                       // read header NACKed: not ready yet
             }
         }
-        throw new IOException("HDC1008 measurement did not complete");
+        throw new IOException(chipName() + " measurement did not complete");
     }
 
     protected void setMode(boolean sequence) throws IOException {

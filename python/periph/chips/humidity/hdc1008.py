@@ -58,6 +58,9 @@ class HDC1008Minimal:
         connection: Plain I2C connection (0x40-0x43).
     """
 
+    # Overridden by the HDC1080, which reuses this driver.
+    _NAME = 'HDC1008'
+
     def __init__(self, connection):
         self._connection = connection
         self._config = _CONFIG_DEFAULT
@@ -77,7 +80,7 @@ class HDC1008Minimal:
                 return bytes(self._connection.read(n))
             except OSError:
                 time.sleep(0.001)      # read header NACKed: not ready yet
-        raise OSError('HDC1008 measurement did not complete')
+        raise OSError(self._NAME + ' measurement did not complete')
 
     def _trigger_read(self, pointer, n):
         self._pending = None
@@ -108,20 +111,11 @@ class HDC1008Minimal:
         return (_to_temperature(t), _to_humidity(h))
 
 
-class HDC1008Full(HDC1008Minimal):
-    """HDC1008 full interface: single values, resolution, heater, battery, serial ID, DRDYn.
-
-    Args:
-        connection: Plain I2C connection (0x40-0x43); an optional ``int_pin``
-            attribute (InputPin on DRDYn) is used by on_interrupt().
-    """
-
-    def __init__(self, connection):
-        HDC1008Minimal.__init__(self, connection)
-        self._callback = None
-        self._int_pin_used = None
-        self._poll_stop = False
-        self._pending = None
+class _HDC10xxFull(HDC1008Minimal):
+    """Full-interface methods shared by the HDC1008 and HDC1080: single values,
+    resolution, heater, battery, configuration, reset, serial ID and conversion
+    time. The chip-specific extras live in HDC1008Full (DRDYn) and HDC1080Full
+    (manufacturer and device ID)."""
 
     def read_raw(self):
         """Measure and return the raw 16-bit words.
@@ -227,6 +221,22 @@ class HDC1008Full(HDC1008Minimal):
         t = 0.00365 if self._config & _TRES else 0.00635
         h = {0x0000: 0.0065, 0x0100: 0.00385, 0x0200: 0.0025}.get(self._config & _HRES_MASK, 0.0065)
         return t + h
+
+
+class HDC1008Full(_HDC10xxFull):
+    """HDC1008 full interface: single values, resolution, heater, battery, serial ID, DRDYn.
+
+    Args:
+        connection: Plain I2C connection (0x40-0x43); an optional ``int_pin``
+            attribute (InputPin on DRDYn) is used by on_interrupt().
+    """
+
+    def __init__(self, connection):
+        HDC1008Minimal.__init__(self, connection)
+        self._callback = None
+        self._int_pin_used = None
+        self._poll_stop = False
+        self._pending = None
 
     def poll_interrupt(self):
         """Report whether a triggered measurement is ready.

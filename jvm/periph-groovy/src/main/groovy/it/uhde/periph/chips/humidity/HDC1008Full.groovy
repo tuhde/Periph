@@ -9,28 +9,14 @@ import java.io.IOException
 import java.util.function.Consumer
 
 /**
- * HDC1008 full driver — single values, resolution, heater, battery flag, serial ID and the DRDYn
- * data-ready interrupt. Extends {@link HDC1008Minimal}.
- *
- * <p>{@link #onInterrupt(Consumer)} uses {@code connection.intPin()} if wired (DRDYn falling
- * edge), otherwise a 5&nbsp;ms polling thread. The caller triggers the measurement; the callback
- * receives {temperature °C, humidity %RH} (humidity is NaN after a single-mode temperature trigger).
+ * Full-interface methods shared by {@link HDC1008Full} and {@link HDC1080Full} (the HDC1080 reuses
+ * this driver): single values, resolution, heater, battery flag, configuration, reset, serial ID and
+ * conversion time. The chip-specific extras live in the subclasses.
  */
 @CompileStatic
-class HDC1008Full extends HDC1008Minimal {
+abstract class HDC10xxFull extends HDC1008Minimal {
 
-    private volatile Consumer<double[]> callback
-    private InputPin intPin
-    private volatile boolean polling = false
-    private Thread pollThread
-    private final EdgeHandler edgeHandler = { -> handleEdge() } as EdgeHandler
-
-    /**
-     * Create the driver; does no bus access.
-     *
-     * @param connection plain I²C connection bound to 0x40–0x43
-     */
-    HDC1008Full(Connection connection) {
+    HDC10xxFull(Connection connection) {
         super(connection)
     }
 
@@ -166,6 +152,33 @@ class HDC1008Full extends HDC1008Minimal {
         double t = (cfg & CFG_TRES) != 0 ? 0.00365d : 0.00635d
         int h = cfg & CFG_HRES
         return t + (h == 0x0100 ? 0.00385d : (h == 0x0200 ? 0.0025d : 0.0065d))
+    }
+}
+
+/**
+ * HDC1008 full driver — single values, resolution, heater, battery flag, serial ID and the DRDYn
+ * data-ready interrupt. Extends {@link HDC1008Minimal}.
+ *
+ * <p>{@link #onInterrupt(Consumer)} uses {@code connection.intPin()} if wired (DRDYn falling
+ * edge), otherwise a 5&nbsp;ms polling thread. The caller triggers the measurement; the callback
+ * receives {temperature °C, humidity %RH} (humidity is NaN after a single-mode temperature trigger).
+ */
+@CompileStatic
+class HDC1008Full extends HDC10xxFull {
+
+    private volatile Consumer<double[]> callback
+    private InputPin intPin
+    private volatile boolean polling = false
+    private Thread pollThread
+    private final EdgeHandler edgeHandler = { -> handleEdge() } as EdgeHandler
+
+    /**
+     * Create the driver; does no bus access.
+     *
+     * @param connection plain I²C connection bound to 0x40–0x43
+     */
+    HDC1008Full(Connection connection) {
+        super(connection)
     }
 
     /**
