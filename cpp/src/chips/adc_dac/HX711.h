@@ -38,42 +38,30 @@ protected:
     Connection& _connection;
 };
 
-/** @brief HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
+/** @brief Shared full interface of the HX711, HX710A and HX710B.
  *
- * Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
- * averaging, tare offset capture, scale factor calibration, and power management.
+ * Holds the pulse count of the selected channel / gain / rate, multi-sample averaging,
+ * tare, scale calibration and power management. The chips differ only in what the pulse
+ * count selects (set_gain on the HX711, set_rate plus a 26-pulse auxiliary reading on the
+ * HX710A/B), which the subclasses add.
  *
  * @tparam Connection HX711 connection type.
  */
 template<typename Connection>
-class HX711Full : public HX711Minimal<Connection> {
+class HX711FullBase : public HX711Minimal<Connection> {
 public:
-    /** @brief Initialize with default gain 128, offset 0, and scale 1.0.
+    /** @brief Initialize with the default 25-pulse setting (gain 128 / 10 SPS), offset 0, scale 1.0.
      *  @param connection Reference to a configured HX711 connection.
      */
-    explicit HX711Full(Connection& connection)
+    explicit HX711FullBase(Connection& connection)
         : HX711Minimal<Connection>(connection), _pulses(25), _offset(0), _scale(1.0f)
     {}
 
     /** @brief Block until data is ready and return a signed 24-bit ADC value.
      *
-     *  Uses the currently selected channel and gain.
+     *  Uses the currently selected pulse count (channel / gain / rate).
      */
     int32_t read_raw() { return this->_connection.read_raw(_pulses); }
-
-    /** @brief Select the input channel and gain.
-     *
-     *  Issues one dummy read to apply the new gain before returning.
-     *
-     *  @param gain 128 (Channel A), 64 (Channel A), or 32 (Channel B).
-     */
-    void set_gain(uint8_t gain) {
-        if      (gain == 128) _pulses = 25;
-        else if (gain == 32)  _pulses = 26;
-        else if (gain == 64)  _pulses = 27;
-        else                  return;
-        this->_connection.read_raw(_pulses);
-    }
 
     /** @brief Return the average of multiple raw ADC readings.
      *  @param times Number of readings to average (default 10).
@@ -123,7 +111,8 @@ public:
 
     /** @brief Exit power-down, reset chip, discard settling conversion.
      *
-     *  Resets to Channel A, Gain 128 and discards the first post-reset conversion.
+     *  Resets to the default input (HX711: Channel A, Gain 128; HX710A/B: differential
+     *  input, 10 SPS) and discards the first post-reset conversion.
      */
     void power_up() {
         this->_connection.power_up();
@@ -131,8 +120,43 @@ public:
         this->_connection.read_raw(25);
     }
 
+protected:
+    /** @brief Store a pulse count and apply it with one dummy read. */
+    void _select(uint8_t pulses) {
+        _pulses = pulses;
+        this->_connection.read_raw(_pulses);
+    }
+
 private:
     uint8_t  _pulses;
     int32_t  _offset;
     float    _scale;
+};
+
+/** @brief HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
+ *
+ * Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
+ * averaging, tare offset capture, scale factor calibration, and power management.
+ *
+ * @tparam Connection HX711 connection type.
+ */
+template<typename Connection>
+class HX711Full : public HX711FullBase<Connection> {
+public:
+    /** @brief Initialize with default gain 128, offset 0, and scale 1.0.
+     *  @param connection Reference to a configured HX711 connection.
+     */
+    explicit HX711Full(Connection& connection) : HX711FullBase<Connection>(connection) {}
+
+    /** @brief Select the input channel and gain.
+     *
+     *  Issues one dummy read to apply the new gain before returning.
+     *
+     *  @param gain 128 (Channel A), 64 (Channel A), or 32 (Channel B).
+     */
+    void set_gain(uint8_t gain) {
+        if      (gain == 128) this->_select(25);
+        else if (gain == 32)  this->_select(26);
+        else if (gain == 64)  this->_select(27);
+    }
 };

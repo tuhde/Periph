@@ -40,53 +40,29 @@ func (e *HX710AError) Error() string {
 	}
 }
 
-// HX710AMinimal is the HX710A 24-bit ADC driver — minimal interface.
+// HX710AMinimal is the HX710A 24-bit ADC driver — minimal interface (alias of HX711Minimal).
 //
-// Reads signed 24-bit ADC values from the single differential input
-// (INN/INP) at Gain 128, 10 SPS. The first post-power-up conversion is
-// discarded during construction.
-//
-// The driver accepts a `*HX711Connection` that handles the underlying
-// 2-wire bit-bang protocol (the HX710A reuses the HX711 transport).
-type HX710AMinimal struct {
-	connection connection.HX711Conn
-}
+// Reads signed 24-bit ADC values from the single differential input at the chip's fixed Gain 128,
+// 10 SPS. The HX710A clocks like the HX711 (25 pulses = differential input), so the HX711 minimal
+// driver is reused; the first post-power-up conversion is discarded during construction.
+type HX710AMinimal = HX711Minimal
 
 // NewHX710AMinimal creates a new HX710AMinimal bound to the given HX711
 // connection. Discards the first post-power-up conversion so the next
 // read returns a valid result.
 func NewHX710AMinimal(t connection.HX711Conn) (*HX710AMinimal, error) {
-	d := &HX710AMinimal{connection: t}
-	if _, err := d.connection.ReadRaw(int(hx710aPulses10SPS)); err != nil {
-		return nil, err
-	}
-	return d, nil
-}
-
-// IsReady returns true if DOUT is LOW (a conversion result is available).
-//
-// Non-blocking.
-func (d *HX710AMinimal) IsReady() (bool, error) {
-	return d.connection.IsReady()
-}
-
-// ReadRaw blocks until data is ready and returns a signed 24-bit ADC
-// value from the differential input at Gain 128, 10 SPS.
-func (d *HX710AMinimal) ReadRaw() (int32, error) {
-	return d.connection.ReadRaw(int(hx710aPulses10SPS))
+	return NewHX711Minimal(t)
 }
 
 // HX710AFull is the HX710A 24-bit ADC driver — full interface. Extends
 // HX710AMinimal with output rate selection, multi-sample averaging, tare
 // offset, scale factor, temperature, and power management.
 //
-// Embeds HX710AMinimal to inherit IsReady and the constructor; exposes
-// HX710AFull-only methods below.
+// Embeds HX710AMinimal to inherit IsReady, and the full-interface logic it shares with the HX711
+// (averaging, tare, scale, power management).
 type HX710AFull struct {
 	*HX710AMinimal
-	pulses uint8
-	offset int32
-	scale  float32
+	hx711Core
 }
 
 // NewHX710AFull creates a new HX710AFull with default 10 SPS rate, offset
@@ -96,18 +72,13 @@ func NewHX710AFull(t connection.HX711Conn) (*HX710AFull, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &HX710AFull{
-		HX710AMinimal: m,
-		pulses:        hx710aPulses10SPS,
-		offset:        0,
-		scale:         1.0,
-	}, nil
+	return &HX710AFull{HX710AMinimal: m, hx711Core: newHX711Core(t, "hx710a")}, nil
 }
 
 // ReadRaw blocks until data is ready and returns a signed 24-bit ADC
 // value using the currently selected output rate.
 func (d *HX710AFull) ReadRaw() (int32, error) {
-	return d.connection.ReadRaw(int(d.pulses))
+	return d.readRaw()
 }
 
 // SetRate selects the differential-input output rate.
@@ -117,69 +88,11 @@ func (d *HX710AFull) ReadRaw() (int32, error) {
 func (d *HX710AFull) SetRate(rate uint8) error {
 	switch rate {
 	case HX710ARate10SPS:
-		d.pulses = hx710aPulses10SPS
+		return d.setPulses(hx710aPulses10SPS)
 	case HX710ARate40SPS:
-		d.pulses = hx710aPulses40SPS
-	default:
-		return &HX710AError{Op: "invalid_rate", Got: rate}
+		return d.setPulses(hx710aPulses40SPS)
 	}
-	if _, err := d.connection.ReadRaw(int(d.pulses)); err != nil {
-		return err
-	}
-	return nil
-}
-
-// ReadAverage returns the average of `times` raw differential-input readings.
-func (d *HX710AFull) ReadAverage(times uint8) (int32, error) {
-	if times == 0 {
-		return 0, fmt.Errorf("hx710a: times must be > 0")
-	}
-	var total int64
-	for i := uint8(0); i < times; i++ {
-		v, err := d.ReadRaw()
-		if err != nil {
-			return 0, err
-		}
-		total += int64(v)
-	}
-	return int32(total / int64(times)), nil
-}
-
-// Tare captures the current average reading as the zero offset.
-func (d *HX710AFull) Tare(times uint8) error {
-	avg, err := d.ReadAverage(times)
-	if err != nil {
-		return err
-	}
-	d.offset = avg
-	return nil
-}
-
-// GetOffset returns the current tare offset.
-func (d *HX710AFull) GetOffset() int32 {
-	return d.offset
-}
-
-// SetScale sets the calibration scale factor.
-//
-// Calibrate with a known weight: `factor = (read_average() - offset) / known_weight`.
-func (d *HX710AFull) SetScale(factor float32) {
-	d.scale = factor
-}
-
-// GetScale returns the current scale factor.
-func (d *HX710AFull) GetScale() float32 {
-	return d.scale
-}
-
-// ReadWeight returns the calibrated weight in the units defined by the
-// scale factor. Computes `(read_average(times) - offset) / scale`.
-func (d *HX710AFull) ReadWeight(times uint8) (float32, error) {
-	avg, err := d.ReadAverage(times)
-	if err != nil {
-		return 0, err
-	}
-	return float32(avg-d.offset) / d.scale, nil
+	return &HX710AError{Op: "invalid_rate", Got: rate}
 }
 
 // ReadTemperatureRaw blocks until data is ready and returns the raw
@@ -189,24 +102,5 @@ func (d *HX710AFull) ReadWeight(times uint8) (float32, error) {
 // chip-to-chip. Use for relative drift tracking, or calibrate against a
 // reference thermometer for absolute readings.
 func (d *HX710AFull) ReadTemperatureRaw() (int32, error) {
-	return d.connection.ReadRaw(int(hx710aPulsesTemp))
-}
-
-// PowerDown holds PD_SCK HIGH for >60 µs to put the chip into
-// power-down mode.
-func (d *HX710AFull) PowerDown() error {
-	return d.connection.PowerDown()
-}
-
-// PowerUp drives PD_SCK LOW to reset the chip to the differential input
-// at Gain 128, 10 SPS and discards the first post-reset conversion.
-func (d *HX710AFull) PowerUp() error {
-	if err := d.connection.PowerUp(); err != nil {
-		return err
-	}
-	d.pulses = hx710aPulses10SPS
-	if _, err := d.connection.ReadRaw(int(hx710aPulses10SPS)); err != nil {
-		return err
-	}
-	return nil
+	return d.conn.ReadRaw(int(hx710aPulsesTemp))
 }
