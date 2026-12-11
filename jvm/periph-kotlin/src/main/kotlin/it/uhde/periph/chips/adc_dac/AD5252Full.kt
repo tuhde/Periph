@@ -15,7 +15,7 @@ import kotlin.math.floor
  * @param rAb        end-to-end resistance RAB in Ω
  * @param rWiper     wiper resistance RW in Ω
  */
-class AD5252Full(
+open class AD5252Full(
     connection: RegisterConnection,
     rAb: Double = DEFAULT_RAB,
     rWiper: Double = DEFAULT_RW,
@@ -61,7 +61,7 @@ class AD5252Full(
                 Thread.sleep(2)
             }
         }
-        throw IOException("AD5252 busy: EEMEM write did not finish")
+        throw IOException("$chipName busy: EEMEM write did not finish")
     }
 
     /**
@@ -81,7 +81,7 @@ class AD5252Full(
      * @param ratio   0.0–1.0; the code is `round(ratio × 256)` clamped to 255
      */
     fun setRatio(channel: Int, ratio: Double) {
-        writeCode(channel, floor(ratio * 256.0 + 0.5).toInt())
+        writeCode(channel, floor(ratio * positions + 0.5).toInt())
     }
 
     /**
@@ -90,7 +90,7 @@ class AD5252Full(
      * @param channel 0 or 1
      * @return `code / 256`
      */
-    fun getRatio(channel: Int): Double = readCode(channel) / 256.0
+    fun getRatio(channel: Int): Double = readCode(channel) / positions.toDouble()
 
     /**
      * Set the W–A resistance (rheostat mode, B open) to the nearest code.
@@ -99,8 +99,8 @@ class AD5252Full(
      * @param ohms    target W–A resistance in Ω
      */
     fun setResistanceWa(channel: Int, ohms: Double) {
-        val steps = floor((ohms - rW) / rAb * 256.0 + 0.5).toInt()
-        writeCode(channel, 256 - steps)
+        val steps = floor((ohms - rW) / rAb * positions + 0.5).toInt()
+        writeCode(channel, positions - steps)
     }
 
     /**
@@ -109,7 +109,7 @@ class AD5252Full(
      * @param channel 0 or 1
      * @return resistance in Ω, `(256 − D)/256 · RAB + RW`
      */
-    fun getResistanceWa(channel: Int): Double = (256 - readCode(channel)) / 256.0 * rAb + rW
+    fun getResistanceWa(channel: Int): Double = (positions - readCode(channel)) / positions.toDouble() * rAb + rW
 
     /**
      * Increment the wiper by one step (quick command).

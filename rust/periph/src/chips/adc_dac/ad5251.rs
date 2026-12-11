@@ -8,341 +8,40 @@
 //!
 //! The chip has no register map: the instruction byte works as a one-byte
 //! register pointer (`0x01` RDAC1 = channel 0, `0x03` RDAC3 = channel 1) and
-//! is used as the "register" of [`register::write_register`] /
-//! [`register::read_register`]. Quick commands are single-byte writes. A write
+//! is used as the "register" of [`register::write_register`](crate::connection::register::write_register) /
+//! [`register::read_register`](crate::connection::register::read_register). Quick commands are single-byte writes. A write
 //! to EEMEM (store, user EEMEM write, reset) starts a ≈ 26 ms cycle during
-//! which the chip does not acknowledge; those methods take a [`DelayNs`] and
+//! which the chip does not acknowledge; those methods take a [`DelayNs`](embedded_hal::delay::DelayNs) and
 //! poll with the NOP quick command until the chip answers (timeout 100 ms).
 //!
 //! Resistances follow `R_WB = D/64 · RAB + RW` and
 //! `R_WA = (64 − D)/64 · RAB + RW` — see `specs/adc_dac/ad5251.md`.
+//!
+//! The AD5251 is the 64-position version of the AD5252 (same instruction set, quick commands and
+//! EEMEM), so this module reuses the AD5252 driver with `N` = 64.
 
-use embedded_hal::delay::DelayNs;
-use embedded_hal::i2c::I2c;
-
-use crate::connection::register;
-
-const RDAC: [u8; 2] = [0x01, 0x03];
-const EEMEM_FLAG: u8 = 0x20;
-const TOL_INT: [u8; 2] = [0x3A, 0x3E];
-
-const Q_NOP: u8 = 0x80;
-const Q_RESTORE: u8 = 0x88;
-const Q_STORE: u8 = 0x90;
-const Q_HALVE: u8 = 0x98;
-const Q_DEC_STEP: u8 = 0xA8;
-const Q_INC_6DB: u8 = 0xC0;
-const Q_INC_STEP: u8 = 0xD0;
-const Q_DEC_6DB_ALL: u8 = 0xA0;
-const Q_DEC_STEP_ALL: u8 = 0xB0;
-const Q_RESET: u8 = 0xB8;
-const Q_INC_6DB_ALL: u8 = 0xC8;
-const Q_INC_STEP_ALL: u8 = 0xD8;
-
-const POLL_STEP_MS: u32 = 2;
-const POLL_ATTEMPTS: u32 = 51;
+use super::ad5252::{AD5252Error, AD525xFull, AD525xMinimal};
 
 /// Default 7-bit I²C address (AD1 = AD0 = GND); `0x2C`–`0x2F` are possible.
 pub const AD5251_I2C_ADDRESS: u8 = 0x2C;
 
 /// Errors from the AD5251 drivers.
-#[derive(Debug)]
-pub enum AD5251Error<E> {
-    /// The underlying I²C bus returned an error.
-    Bus(E),
-    /// `channel` was not 0 or 1 (or `index` outside 4–15 for user EEMEM).
-    InvalidChannel,
-    /// The chip did not acknowledge again within 100 ms after an EEMEM write.
-    Timeout,
-}
-
-impl<E> From<E> for AD5251Error<E> {
-    fn from(e: E) -> Self {
-        AD5251Error::Bus(e)
-    }
-}
-
-fn check_channel<E>(channel: u8) -> Result<usize, AD5251Error<E>> {
-    if channel > 1 {
-        Err(AD5251Error::InvalidChannel)
-    } else {
-        Ok(channel as usize)
-    }
-}
-
-fn clamp_code(code: i32) -> u8 {
-    if code < 0 {
-        0
-    } else if code > 63 {
-        63
-    } else {
-        code as u8
-    }
-}
+pub type AD5251Error<E> = AD5252Error<E>;
 
 /// AD5251 — minimal interface: set and read back the wiper position or the
 /// wiper-to-B resistance of either channel.
-pub struct AD5251Minimal<I2C> {
-    i2c: I2C,
-    addr: u8,
-    r_ab: f32,
-    r_w: f32,
-}
-
-impl<I2C: I2c> AD5251Minimal<I2C> {
-    /// Construct the driver; performs no I²C traffic (the chip has no
-    /// identity register and needs no initialisation).
-    ///
-    /// `addr` is `0x2C`–`0x2F` ([`AD5251_I2C_ADDRESS`]); `r_ab` is the
-    /// end-to-end resistance in Ω (default part: 10 000.0) and `r_wiper` the
-    /// wiper resistance RW in Ω (typical 75.0).
-    pub fn new(i2c: I2C, addr: u8, r_ab: f32, r_wiper: f32) -> Self {
-        Self { i2c, addr, r_ab, r_w: r_wiper }
-    }
-
-    fn write_code(&mut self, channel: u8, code: i32) -> Result<(), AD5251Error<I2C::Error>> {
-        let ch = check_channel(channel)?;
-        let code = clamp_code(code);
-        register::write_register(&mut self.i2c, self.addr, RDAC[ch].into(), 1, &[code])?;
-        Ok(())
-    }
-
-    fn read_code(&mut self, channel: u8) -> Result<u8, AD5251Error<I2C::Error>> {
-        let ch = check_channel(channel)?;
-        let mut buf = [0u8; 1];
-        register::read_register(&mut self.i2c, self.addr, RDAC[ch].into(), 1, &mut buf)?;
-        Ok(buf[0])
-    }
-
-    /// Set the wiper position of `channel` (0 or 1); `code` is clamped to 0–63.
-    pub fn set_wiper(&mut self, channel: u8, code: i32) -> Result<(), AD5251Error<I2C::Error>> {
-        self.write_code(channel, code)
-    }
-
-    /// Read back the wiper position (0–63): sends the RDAC instruction byte
-    /// alone, then reads one byte.
-    pub fn get_wiper(&mut self, channel: u8) -> Result<u8, AD5251Error<I2C::Error>> {
-        self.read_code(channel)
-    }
-
-    /// Set the W–B resistance (Ω) to the nearest reachable code.
-    pub fn set_resistance(&mut self, channel: u8, ohms: f32) -> Result<(), AD5251Error<I2C::Error>> {
-        let code = ((ohms - self.r_w) / self.r_ab * 64.0 + 0.5) as i32;
-        self.write_code(channel, code)
-    }
-
-    /// W–B resistance (Ω) for the current wiper code: `D/64·RAB + RW`.
-    pub fn get_resistance(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        let d = self.read_code(channel)? as f32;
-        Ok(d / 64.0 * self.r_ab + self.r_w)
-    }
-
-    /// Consume the driver and return the underlying I²C bus.
-    pub fn release(self) -> I2C {
-        self.i2c
-    }
-}
+pub type AD5251Minimal<I2C> = AD525xMinimal<I2C, 64>;
 
 /// AD5251 — full interface: extends [`AD5251Minimal`] with ratio and W–A
 /// helpers, quick commands (±1 step, ±6 dB), EEMEM store/restore/reset, user
 /// EEMEM and the factory RAB tolerance. Channel arguments of the quick
 /// commands are `Option<u8>`: `None` addresses both channels.
-pub struct AD5251Full<I2C> {
-    inner: AD5251Minimal<I2C>,
-}
-
-impl<I2C: I2c> AD5251Full<I2C> {
-    /// Construct the driver; same parameters as [`AD5251Minimal::new`].
-    pub fn new(i2c: I2C, addr: u8, r_ab: f32, r_wiper: f32) -> Self {
-        Self { inner: AD5251Minimal::new(i2c, addr, r_ab, r_wiper) }
-    }
-
-    /// Set the wiper position. Delegates to [`AD5251Minimal::set_wiper`].
-    pub fn set_wiper(&mut self, channel: u8, code: i32) -> Result<(), AD5251Error<I2C::Error>> {
-        self.inner.set_wiper(channel, code)
-    }
-
-    /// Read back the wiper position. Delegates to [`AD5251Minimal::get_wiper`].
-    pub fn get_wiper(&mut self, channel: u8) -> Result<u8, AD5251Error<I2C::Error>> {
-        self.inner.get_wiper(channel)
-    }
-
-    /// Set the W–B resistance. Delegates to [`AD5251Minimal::set_resistance`].
-    pub fn set_resistance(&mut self, channel: u8, ohms: f32) -> Result<(), AD5251Error<I2C::Error>> {
-        self.inner.set_resistance(channel, ohms)
-    }
-
-    /// W–B resistance. Delegates to [`AD5251Minimal::get_resistance`].
-    pub fn get_resistance(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        self.inner.get_resistance(channel)
-    }
-
-    fn quick_byte(&mut self, byte: u8) -> Result<(), AD5251Error<I2C::Error>> {
-        self.inner.i2c.write(self.inner.addr, &[byte])?;
-        Ok(())
-    }
-
-    fn quick(&mut self, base: u8, base_all: u8, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        match channel {
-            None => self.quick_byte(base_all),
-            Some(c) => {
-                let ch = check_channel(c)?;
-                self.quick_byte(base | RDAC[ch])
-            }
-        }
-    }
-
-    fn wait_ready<D: DelayNs>(&mut self, delay: &mut D) -> Result<(), AD5251Error<I2C::Error>> {
-        for _ in 0..POLL_ATTEMPTS {
-            if self.inner.i2c.write(self.inner.addr, &[Q_NOP]).is_ok() {
-                return Ok(());
-            }
-            delay.delay_ms(POLL_STEP_MS);
-        }
-        Err(AD5251Error::Timeout)
-    }
-
-    /// Write both wipers in one consecutive-write transaction.
-    pub fn set_both(&mut self, code0: i32, code1: i32) -> Result<(), AD5251Error<I2C::Error>> {
-        let data = [clamp_code(code0), clamp_code(code1)];
-        register::write_register(&mut self.inner.i2c, self.inner.addr, RDAC[0].into(), 1, &data)?;
-        Ok(())
-    }
-
-    /// Set the wiper by divider ratio V(W−B)/V(A−B) (0.0–1.0): code is
-    /// `round(ratio × 64)` clamped to 63.
-    pub fn set_ratio(&mut self, channel: u8, ratio: f32) -> Result<(), AD5251Error<I2C::Error>> {
-        self.inner.write_code(channel, (ratio * 64.0 + 0.5) as i32)
-    }
-
-    /// Divider ratio `code / 64`.
-    pub fn get_ratio(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        Ok(self.inner.read_code(channel)? as f32 / 64.0)
-    }
-
-    /// Set the W–A resistance (rheostat mode, B open) to the nearest code.
-    pub fn set_resistance_wa(&mut self, channel: u8, ohms: f32) -> Result<(), AD5251Error<I2C::Error>> {
-        let steps = ((ohms - self.inner.r_w) / self.inner.r_ab * 64.0 + 0.5) as i32;
-        self.inner.write_code(channel, 64 - steps)
-    }
-
-    /// W–A resistance (Ω): `(64 − D)/64·RAB + RW`.
-    pub fn get_resistance_wa(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        let d = self.inner.read_code(channel)? as f32;
-        Ok((64.0 - d) / 64.0 * self.inner.r_ab + self.inner.r_w)
-    }
-
-    /// Increment the wiper by one step (quick command); `None` = both channels.
-    pub fn increment(&mut self, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick(Q_INC_STEP, Q_INC_STEP_ALL, channel)
-    }
-
-    /// Decrement the wiper by one step (quick command); `None` = both channels.
-    pub fn decrement(&mut self, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick(Q_DEC_STEP, Q_DEC_STEP_ALL, channel)
-    }
-
-    /// Increase by 6 dB — the code doubles (quick command); `None` = both.
-    pub fn double(&mut self, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick(Q_INC_6DB, Q_INC_6DB_ALL, channel)
-    }
-
-    /// Decrease by 6 dB — the code halves (quick command); `None` = both.
-    pub fn halve(&mut self, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick(Q_HALVE, Q_DEC_6DB_ALL, channel)
-    }
-
-    /// Store the wiper in EEMEM (restored at power-on) and wait for the
-    /// ≈ 26 ms write cycle by acknowledge polling; `None` = both channels.
-    pub fn store<D: DelayNs>(&mut self, channel: Option<u8>, delay: &mut D) -> Result<(), AD5251Error<I2C::Error>> {
-        match channel {
-            None => {
-                self.quick(Q_STORE, 0, Some(0))?;
-                self.wait_ready(delay)?;
-                self.quick(Q_STORE, 0, Some(1))?;
-            }
-            Some(c) => self.quick(Q_STORE, 0, Some(c))?,
-        }
-        self.wait_ready(delay)
-    }
-
-    /// Restore the wiper from EEMEM, then send a NOP; `None` = both channels.
-    pub fn restore(&mut self, channel: Option<u8>) -> Result<(), AD5251Error<I2C::Error>> {
-        match channel {
-            None => {
-                self.quick(Q_RESTORE, 0, Some(0))?;
-                self.quick(Q_RESTORE, 0, Some(1))?;
-            }
-            Some(c) => self.quick(Q_RESTORE, 0, Some(c))?,
-        }
-        self.nop()
-    }
-
-    /// Quick-command reset (`0xB8`): restore both wipers from EEMEM and wait
-    /// for the chip to acknowledge again.
-    pub fn reset<D: DelayNs>(&mut self, delay: &mut D) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick_byte(Q_RESET)?;
-        self.wait_ready(delay)
-    }
-
-    /// Read a user EEMEM byte (`index` 4–15).
-    pub fn read_eemem(&mut self, index: u8) -> Result<u8, AD5251Error<I2C::Error>> {
-        if !(4..=15).contains(&index) {
-            return Err(AD5251Error::InvalidChannel);
-        }
-        let mut buf = [0u8; 1];
-        register::read_register(&mut self.inner.i2c, self.inner.addr, (EEMEM_FLAG | index).into(), 1, &mut buf)?;
-        Ok(buf[0])
-    }
-
-    /// Write a user EEMEM byte (`index` 4–15) and wait for the write cycle.
-    pub fn write_eemem<D: DelayNs>(&mut self, index: u8, value: u8, delay: &mut D) -> Result<(), AD5251Error<I2C::Error>> {
-        if !(4..=15).contains(&index) {
-            return Err(AD5251Error::InvalidChannel);
-        }
-        register::write_register(&mut self.inner.i2c, self.inner.addr, (EEMEM_FLAG | index).into(), 1, &[value])?;
-        self.wait_ready(delay)
-    }
-
-    /// Factory-stored RAB tolerance of `channel` in percent (sign-magnitude
-    /// integer byte plus decimal byte in units of 1/256 %).
-    pub fn read_tolerance(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        let ch = check_channel(channel)?;
-        let mut raw = [0u8; 2];
-        register::read_register(&mut self.inner.i2c, self.inner.addr, TOL_INT[ch].into(), 1, &mut raw)?;
-        let value = (raw[0] & 0x7F) as f32 + raw[1] as f32 / 256.0;
-        Ok(if raw[0] & 0x80 != 0 { -value } else { value })
-    }
-
-    /// Actual RAB of `channel` (Ω): `r_ab × (1 + tolerance / 100)`.
-    pub fn rab_actual(&mut self, channel: u8) -> Result<f32, AD5251Error<I2C::Error>> {
-        let tol = self.read_tolerance(channel)?;
-        Ok(self.inner.r_ab * (1.0 + tol / 100.0))
-    }
-
-    /// Send the NOP quick command (`0x80`), returning the chip to idle.
-    pub fn nop(&mut self) -> Result<(), AD5251Error<I2C::Error>> {
-        self.quick_byte(Q_NOP)
-    }
-
-    /// Change the resistance parameters used by conversions (no I²C
-    /// traffic); `r_wiper` of `None` leaves RW unchanged.
-    pub fn set_rab(&mut self, r_ab: f32, r_wiper: Option<f32>) {
-        self.inner.r_ab = r_ab;
-        if let Some(rw) = r_wiper {
-            self.inner.r_w = rw;
-        }
-    }
-
-    /// Consume the driver and return the underlying I²C bus.
-    pub fn release(self) -> I2C {
-        self.inner.release()
-    }
-}
+pub type AD5251Full<I2C> = AD525xFull<I2C, 64>;
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::super::ad5252::POLL_ATTEMPTS;
     use embedded_hal::i2c::ErrorKind;
     use embedded_hal_mock::eh1::delay::NoopDelay;
     use embedded_hal_mock::eh1::i2c::{Mock as I2cMock, Transaction as I2cTransaction};

@@ -54,12 +54,22 @@ var ErrAD5252InvalidChannel = errors.New("AD5252: channel must be 0 or 1 (index 
 // 100 ms after an EEMEM write.
 var ErrAD5252Timeout = errors.New("AD5252: EEMEM write did not finish")
 
-func ad5252ClampCode(code int) uint8 {
+// ad525xParams holds what differs between the AD5252 and the AD5251, which reuses this driver:
+// the number of wiper positions and the per-chip error values.
+type ad525xParams struct {
+	positions  int
+	errChannel error
+	errTimeout error
+}
+
+var ad5252Params = &ad525xParams{256, ErrAD5252InvalidChannel, ErrAD5252Timeout}
+
+func (p *ad525xParams) clampCode(code int) uint8 {
 	if code < 0 {
 		return 0
 	}
-	if code > 255 {
-		return 255
+	if code >= p.positions {
+		return uint8(p.positions - 1)
 	}
 	return uint8(code)
 }
@@ -71,6 +81,7 @@ func ad5252ClampCode(code int) uint8 {
 // is stored).
 type AD5252Minimal struct {
 	conn connection.RegisterConnection
+	p    *ad525xParams
 	rAB  float32
 	rW   float32
 }
@@ -80,19 +91,19 @@ type AD5252Minimal struct {
 // Ω (AD5252DefaultRWiper). It performs no I²C traffic — the chip has no
 // identity register and needs no initialisation.
 func NewAD5252Minimal(conn connection.RegisterConnection, rAB, rWiper float32) (*AD5252Minimal, error) {
-	return &AD5252Minimal{conn: conn, rAB: rAB, rW: rWiper}, nil
+	return &AD5252Minimal{conn: conn, p: ad5252Params, rAB: rAB, rW: rWiper}, nil
 }
 
 func (d *AD5252Minimal) writeCode(ch uint8, code int) error {
 	if ch > 1 {
-		return ErrAD5252InvalidChannel
+		return d.p.errChannel
 	}
-	return d.conn.WriteReg(uint32(ad5252Rdac[ch]), []byte{ad5252ClampCode(code)})
+	return d.conn.WriteReg(uint32(ad5252Rdac[ch]), []byte{d.p.clampCode(code)})
 }
 
 func (d *AD5252Minimal) readCode(ch uint8) (uint8, error) {
 	if ch > 1 {
-		return 0, ErrAD5252InvalidChannel
+		return 0, d.p.errChannel
 	}
 	b, err := d.conn.ReadReg(uint32(ad5252Rdac[ch]), 1)
 	if err != nil {
@@ -114,7 +125,7 @@ func (d *AD5252Minimal) GetWiper(channel uint8) (uint8, error) {
 
 // SetResistance sets the W–B resistance (Ω) to the nearest reachable code.
 func (d *AD5252Minimal) SetResistance(channel uint8, ohms float32) error {
-	return d.writeCode(channel, int((ohms-d.rW)/d.rAB*256.0+0.5))
+	return d.writeCode(channel, int((ohms-d.rW)/d.rAB*float32(d.p.positions)+0.5))
 }
 
 // GetResistance returns the W–B resistance (Ω) for the current wiper code:
@@ -124,7 +135,7 @@ func (d *AD5252Minimal) GetResistance(channel uint8) (float32, error) {
 	if err != nil {
 		return 0, err
 	}
-	return float32(c)/256.0*d.rAB + d.rW, nil
+	return float32(c)/float32(d.p.positions)*d.rAB + d.rW, nil
 }
 
 // AD5252Full extends AD5252Minimal with ratio and W–A helpers, quick commands
@@ -132,98 +143,107 @@ func (d *AD5252Minimal) GetResistance(channel uint8) (float32, error) {
 // tolerance. Channel arguments of the quick commands accept AD5252Both.
 type AD5252Full struct {
 	AD5252Minimal
+	ad525xFull
+}
+
+// ad525xFull carries the full-interface methods shared by AD5252Full and AD5251Full; it points at
+// the embedding struct's minimal driver.
+type ad525xFull struct {
+	*AD5252Minimal
 }
 
 // NewAD5252Full creates an AD5252Full; the parameters match NewAD5252Minimal.
 func NewAD5252Full(conn connection.RegisterConnection, rAB, rWiper float32) (*AD5252Full, error) {
-	return &AD5252Full{AD5252Minimal{conn: conn, rAB: rAB, rW: rWiper}}, nil
+	f := &AD5252Full{AD5252Minimal: AD5252Minimal{conn: conn, p: ad5252Params, rAB: rAB, rW: rWiper}}
+	f.ad525xFull.AD5252Minimal = &f.AD5252Minimal
+	return f, nil
 }
 
-func (d *AD5252Full) quickByte(b uint8) error {
+func (d *ad525xFull) quickByte(b uint8) error {
 	return d.conn.Write([]byte{b})
 }
 
-func (d *AD5252Full) quick(base, baseAll, channel uint8) error {
+func (d *ad525xFull) quick(base, baseAll, channel uint8) error {
 	if channel == AD5252Both {
 		return d.quickByte(baseAll)
 	}
 	if channel > 1 {
-		return ErrAD5252InvalidChannel
+		return d.p.errChannel
 	}
 	return d.quickByte(base | ad5252Rdac[channel])
 }
 
 // waitReady polls with the NOP quick command until the chip acknowledges
 // (it NACKs during the ≈ 26 ms EEMEM write cycle), up to 100 ms.
-func (d *AD5252Full) waitReady() error {
+func (d *ad525xFull) waitReady() error {
 	for i := 0; i < 51; i++ {
 		if d.quickByte(ad5252QNop) == nil {
 			return nil
 		}
 		time.Sleep(2 * time.Millisecond)
 	}
-	return ErrAD5252Timeout
+	return d.p.errTimeout
 }
 
 // SetBoth writes both wipers in one consecutive-write transaction.
-func (d *AD5252Full) SetBoth(code0, code1 int) error {
-	return d.conn.WriteReg(uint32(ad5252Rdac[0]), []byte{ad5252ClampCode(code0), ad5252ClampCode(code1)})
+func (d *ad525xFull) SetBoth(code0, code1 int) error {
+	return d.conn.WriteReg(uint32(ad5252Rdac[0]), []byte{d.p.clampCode(code0), d.p.clampCode(code1)})
 }
 
 // SetRatio sets the wiper by divider ratio V(W−B)/V(A−B) (0.0–1.0): the code
 // is round(ratio × 256) clamped to 255.
-func (d *AD5252Full) SetRatio(channel uint8, ratio float32) error {
-	return d.writeCode(channel, int(ratio*256.0+0.5))
+func (d *ad525xFull) SetRatio(channel uint8, ratio float32) error {
+	return d.writeCode(channel, int(ratio*float32(d.p.positions)+0.5))
 }
 
 // GetRatio returns the divider ratio code/256.
-func (d *AD5252Full) GetRatio(channel uint8) (float32, error) {
+func (d *ad525xFull) GetRatio(channel uint8) (float32, error) {
 	c, err := d.readCode(channel)
 	if err != nil {
 		return 0, err
 	}
-	return float32(c) / 256.0, nil
+	return float32(c) / float32(d.p.positions), nil
 }
 
 // SetResistanceWA sets the W–A resistance (rheostat mode, B open) to the
 // nearest code.
-func (d *AD5252Full) SetResistanceWA(channel uint8, ohms float32) error {
-	steps := int((ohms-d.rW)/d.rAB*256.0 + 0.5)
-	return d.writeCode(channel, 256-steps)
+func (d *ad525xFull) SetResistanceWA(channel uint8, ohms float32) error {
+	steps := int((ohms-d.rW)/d.rAB*float32(d.p.positions) + 0.5)
+	return d.writeCode(channel, d.p.positions-steps)
 }
 
 // GetResistanceWA returns the W–A resistance (Ω): (256 − D)/256·RAB + RW.
-func (d *AD5252Full) GetResistanceWA(channel uint8) (float32, error) {
+func (d *ad525xFull) GetResistanceWA(channel uint8) (float32, error) {
 	c, err := d.readCode(channel)
 	if err != nil {
 		return 0, err
 	}
-	return float32(256-int(c))/256.0*d.rAB + d.rW, nil
+	return float32(d.p.positions-int(c))/float32(d.p.positions)*d.rAB + d.rW, nil
 }
 
 // Increment increments the wiper by one step (quick command); channel 0, 1 or AD5252Both.
-func (d *AD5252Full) Increment(channel uint8) error {
+func (d *ad525xFull) Increment(channel uint8) error {
 	return d.quick(ad5252QIncStep, ad5252QIncStepAll, channel)
 }
 
 // Decrement decrements the wiper by one step (quick command); channel 0, 1 or AD5252Both.
-func (d *AD5252Full) Decrement(channel uint8) error {
+func (d *ad525xFull) Decrement(channel uint8) error {
 	return d.quick(ad5252QDecStep, ad5252QDecStepAll, channel)
 }
 
 // Double increases the level by 6 dB — the code doubles (quick command).
-func (d *AD5252Full) Double(channel uint8) error {
+func (d *ad525xFull) Double(channel uint8) error {
 	return d.quick(ad5252QInc6dB, ad5252QInc6dBAll, channel)
 }
 
 // Halve decreases the level by 6 dB — the code halves (quick command).
-func (d *AD5252Full) Halve(channel uint8) error {
+func (d *ad525xFull) Halve(channel uint8) error {
 	return d.quick(ad5252QHalve, ad5252QDec6dBAll, channel)
 }
 
 // Store stores the wiper in EEMEM (restored at power-on) and waits for the
 // ≈ 26 ms write cycle by acknowledge polling; channel 0, 1 or AD5252Both.
-func (d *AD5252Full) Store(channel uint8) error {
+func (d *ad525xFull) Store(channel uint8) error {
 	if channel == AD5252Both {
 		if err := d.quick(ad5252QStore, 0, 0); err != nil {
 			return err
@@ -240,7 +260,7 @@ func (d *AD5252Full) Store(channel uint8) error {
 }
 
 // Restore restores the wiper from EEMEM, then sends a NOP; channel 0, 1 or AD5252Both.
-func (d *AD5252Full) Restore(channel uint8) error {
+func (d *ad525xFull) Restore(channel uint8) error {
 	if channel == AD5252Both {
 		if err := d.quick(ad5252QRestore, 0, 0); err != nil {
 			return err
@@ -255,7 +275,7 @@ func (d *AD5252Full) Restore(channel uint8) error {
 
 // Reset sends the reset quick command (0xB8): both wipers are restored from
 // EEMEM; it then waits for the chip to acknowledge again.
-func (d *AD5252Full) Reset() error {
+func (d *ad525xFull) Reset() error {
 	if err := d.quickByte(ad5252QReset); err != nil {
 		return err
 	}
@@ -263,9 +283,9 @@ func (d *AD5252Full) Reset() error {
 }
 
 // ReadEEMEM reads a user EEMEM byte (index 4–15).
-func (d *AD5252Full) ReadEEMEM(index uint8) (uint8, error) {
+func (d *ad525xFull) ReadEEMEM(index uint8) (uint8, error) {
 	if index < 4 || index > 15 {
-		return 0, ErrAD5252InvalidChannel
+		return 0, d.p.errChannel
 	}
 	b, err := d.conn.ReadReg(uint32(ad5252EEMEMFlag|index), 1)
 	if err != nil {
@@ -276,9 +296,9 @@ func (d *AD5252Full) ReadEEMEM(index uint8) (uint8, error) {
 
 // WriteEEMEM writes a user EEMEM byte (index 4–15) and waits for the write
 // cycle by acknowledge polling.
-func (d *AD5252Full) WriteEEMEM(index, value uint8) error {
+func (d *ad525xFull) WriteEEMEM(index, value uint8) error {
 	if index < 4 || index > 15 {
-		return ErrAD5252InvalidChannel
+		return d.p.errChannel
 	}
 	if err := d.conn.WriteReg(uint32(ad5252EEMEMFlag|index), []byte{value}); err != nil {
 		return err
@@ -288,9 +308,9 @@ func (d *AD5252Full) WriteEEMEM(index, value uint8) error {
 
 // ReadTolerance returns the factory-stored RAB tolerance of channel in percent
 // (sign-magnitude integer byte plus decimal byte in units of 1/256 %).
-func (d *AD5252Full) ReadTolerance(channel uint8) (float32, error) {
+func (d *ad525xFull) ReadTolerance(channel uint8) (float32, error) {
 	if channel > 1 {
-		return 0, ErrAD5252InvalidChannel
+		return 0, d.p.errChannel
 	}
 	raw, err := d.conn.ReadReg(uint32(ad5252TolInt[channel]), 2)
 	if err != nil {
@@ -304,7 +324,7 @@ func (d *AD5252Full) ReadTolerance(channel uint8) (float32, error) {
 }
 
 // RABActual returns the actual RAB of channel (Ω): rAB × (1 + tolerance/100).
-func (d *AD5252Full) RABActual(channel uint8) (float32, error) {
+func (d *ad525xFull) RABActual(channel uint8) (float32, error) {
 	tol, err := d.ReadTolerance(channel)
 	if err != nil {
 		return 0, err
@@ -313,13 +333,13 @@ func (d *AD5252Full) RABActual(channel uint8) (float32, error) {
 }
 
 // Nop sends the NOP quick command (0x80), returning the chip to idle.
-func (d *AD5252Full) Nop() error {
+func (d *ad525xFull) Nop() error {
 	return d.quickByte(ad5252QNop)
 }
 
 // SetRAB changes the resistance parameters used by conversions (no I²C
 // traffic); a negative rWiper leaves RW unchanged.
-func (d *AD5252Full) SetRAB(rAB, rWiper float32) {
+func (d *ad525xFull) SetRAB(rAB, rWiper float32) {
 	d.rAB = rAB
 	if rWiper >= 0 {
 		d.rW = rWiper

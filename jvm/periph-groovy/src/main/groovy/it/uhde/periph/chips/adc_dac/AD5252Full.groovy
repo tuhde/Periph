@@ -67,7 +67,7 @@ class AD5252Full extends AD5252Minimal {
                 Thread.sleep(2)
             }
         }
-        throw new IOException('AD5252 busy: EEMEM write did not finish')
+        throw new IOException(chipName() + ' busy: EEMEM write did not finish')
     }
 
     /**
@@ -87,7 +87,7 @@ class AD5252Full extends AD5252Minimal {
      * @param ratio   0.0–1.0; the code is {@code round(ratio × 256)} clamped to 255
      */
     void setRatio(int channel, double ratio) {
-        writeCode(channel, (int) Math.floor(ratio * 256.0d + 0.5d))
+        writeCode(channel, (int) Math.floor(ratio * positions() + 0.5d))
     }
 
     /**
@@ -97,7 +97,7 @@ class AD5252Full extends AD5252Minimal {
      * @return {@code code / 256}
      */
     double getRatio(int channel) {
-        return readCode(channel) / 256.0d
+        return readCode(channel) / (double) positions()
     }
 
     /**
@@ -107,8 +107,8 @@ class AD5252Full extends AD5252Minimal {
      * @param ohms    target W–A resistance in Ω
      */
     void setResistanceWa(int channel, double ohms) {
-        int steps = (int) Math.floor((ohms - rWOhms) / rAbOhms * 256.0d + 0.5d)
-        writeCode(channel, 256 - steps)
+        int steps = (int) Math.floor((ohms - rWOhms) / rAbOhms * positions() + 0.5d)
+        writeCode(channel, positions() - steps)
     }
 
     /**
@@ -118,7 +118,7 @@ class AD5252Full extends AD5252Minimal {
      * @return resistance in Ω, {@code (256 − D)/256 · RAB + RW}
      */
     double getResistanceWa(int channel) {
-        return (256 - readCode(channel)) / 256.0d * rAbOhms + rWOhms
+        return (positions() - readCode(channel)) / (double) positions() * rAbOhms + rWOhms
     }
 
     /**

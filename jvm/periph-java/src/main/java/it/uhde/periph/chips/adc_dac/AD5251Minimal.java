@@ -2,8 +2,6 @@ package it.uhde.periph.chips.adc_dac;
 
 import it.uhde.periph.connection.RegisterConnection;
 
-import java.io.IOException;
-
 /**
  * AD5251 — dual 64-position I²C digital potentiometer with EEMEM (Analog
  * Devices) — minimal interface.
@@ -17,23 +15,14 @@ import java.io.IOException;
  * value is stored).
  *
  * <p>Resistances follow {@code R_WB = D/64 · RAB + RW}.
+ *
+ * <p>The AD5251 is the 64-position version of the AD5252 (same instruction set,
+ * quick commands and EEMEM), so it reuses the AD5252 driver.
  */
-public class AD5251Minimal {
-
-    /** Default 7-bit I²C address (AD1 = AD0 = GND); 0x2C–0x2F are possible. */
-    public static final int DEFAULT_ADDRESS = 0x2C;
+public class AD5251Minimal extends AD5252Minimal {
 
     /** Default end-to-end resistance RAB in Ω (50 kΩ part). */
     public static final double DEFAULT_RAB = 50000.0;
-
-    /** Default wiper resistance RW in Ω (typical). */
-    public static final double DEFAULT_RW = 75.0;
-
-    protected static final int[] RDAC = {0x01, 0x03};
-
-    protected final RegisterConnection connection;
-    protected double rAb;
-    protected double rW;
 
     /**
      * Construct the driver with the default 50 kΩ / 75 Ω resistance model.
@@ -54,73 +43,16 @@ public class AD5251Minimal {
      * @param rWiper     wiper resistance RW in Ω
      */
     public AD5251Minimal(RegisterConnection connection, double rAb, double rWiper) {
-        this.connection = connection;
-        this.rAb = rAb;
-        this.rW = rWiper;
+        super(connection, rAb, rWiper);
     }
 
-    protected static void checkChannel(int channel) {
-        if (channel != 0 && channel != 1) {
-            throw new IllegalArgumentException("channel must be 0 or 1");
-        }
+    @Override
+    protected int positions() {
+        return 64;
     }
 
-    protected static int clampCode(int code) {
-        return Math.max(0, Math.min(63, code));
-    }
-
-    protected void writeCode(int channel, int value) throws IOException {
-        checkChannel(channel);
-        connection.write(RDAC[channel], new byte[]{(byte) clampCode(value)});
-    }
-
-    protected int readCode(int channel) throws IOException {
-        checkChannel(channel);
-        return connection.read(RDAC[channel], 1)[0] & 0xFF;
-    }
-
-    /**
-     * Set the wiper position of a channel.
-     *
-     * @param channel 0 or 1
-     * @param value   wiper position 0–63 (clamped)
-     * @throws IllegalArgumentException if channel is not 0 or 1
-     * @throws IOException              on bus error
-     */
-    public void setWiper(int channel, int value) throws IOException {
-        writeCode(channel, value);
-    }
-
-    /**
-     * Read back the wiper position (instruction byte alone, then one byte).
-     *
-     * @param channel 0 or 1
-     * @return wiper position 0–63
-     * @throws IOException on bus error
-     */
-    public int getWiper(int channel) throws IOException {
-        return readCode(channel);
-    }
-
-    /**
-     * Set the W–B resistance to the nearest reachable code.
-     *
-     * @param channel 0 or 1
-     * @param ohms    target W–B resistance in Ω (clamped to the reachable range)
-     * @throws IOException on bus error
-     */
-    public void setResistance(int channel, double ohms) throws IOException {
-        writeCode(channel, (int) Math.floor((ohms - rW) / rAb * 64.0 + 0.5));
-    }
-
-    /**
-     * Read the W–B resistance for the current wiper code.
-     *
-     * @param channel 0 or 1
-     * @return resistance in Ω, {@code D/64 · RAB + RW}
-     * @throws IOException on bus error
-     */
-    public double getResistance(int channel) throws IOException {
-        return readCode(channel) / 64.0 * rAb + rW;
+    @Override
+    protected String chipName() {
+        return "AD5251";
     }
 }

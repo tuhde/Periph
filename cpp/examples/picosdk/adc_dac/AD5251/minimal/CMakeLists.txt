@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 
 add_executable(ad5251_minimal_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/adc_dac/AD5251.cpp
+    ${CPP_DIR}/src/chips/adc_dac/AD5252.cpp
 )
 
 target_include_directories(ad5251_minimal_picosdk PRIVATE

@@ -68,11 +68,11 @@ public class AD5252Full extends AD5252Minimal {
                     Thread.sleep(2);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
-                    throw new IOException("AD5252: interrupted while waiting for EEMEM write", ie);
+                    throw new IOException(chipName() + ": interrupted while waiting for EEMEM write", ie);
                 }
             }
         }
-        throw new IOException("AD5252 busy: EEMEM write did not finish");
+        throw new IOException(chipName() + " busy: EEMEM write did not finish");
     }
 
     /**
@@ -94,7 +94,7 @@ public class AD5252Full extends AD5252Minimal {
      * @throws IOException on bus error
      */
     public void setRatio(int channel, double ratio) throws IOException {
-        writeCode(channel, (int) Math.floor(ratio * 256.0 + 0.5));
+        writeCode(channel, (int) Math.floor(ratio * positions() + 0.5));
     }
 
     /**
@@ -105,7 +105,7 @@ public class AD5252Full extends AD5252Minimal {
      * @throws IOException on bus error
      */
     public double getRatio(int channel) throws IOException {
-        return readCode(channel) / 256.0;
+        return readCode(channel) / (double) positions();
     }
 
     /**
@@ -116,8 +116,8 @@ public class AD5252Full extends AD5252Minimal {
      * @throws IOException on bus error
      */
     public void setResistanceWa(int channel, double ohms) throws IOException {
-        int steps = (int) Math.floor((ohms - rW) / rAb * 256.0 + 0.5);
-        writeCode(channel, 256 - steps);
+        int steps = (int) Math.floor((ohms - rW) / rAb * positions() + 0.5);
+        writeCode(channel, positions() - steps);
     }
 
     /**
@@ -128,7 +128,7 @@ public class AD5252Full extends AD5252Minimal {
      * @throws IOException on bus error
      */
     public double getResistanceWa(int channel) throws IOException {
-        return (256 - readCode(channel)) / 256.0 * rAb + rW;
+        return (positions() - readCode(channel)) / (double) positions() * rAb + rW;
     }
 
     /**

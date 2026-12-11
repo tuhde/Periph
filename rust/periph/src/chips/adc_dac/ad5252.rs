@@ -41,7 +41,7 @@ const Q_INC_6DB_ALL: u8 = 0xC8;
 const Q_INC_STEP_ALL: u8 = 0xD8;
 
 const POLL_STEP_MS: u32 = 2;
-const POLL_ATTEMPTS: u32 = 51;
+pub(crate) const POLL_ATTEMPTS: u32 = 51;
 
 /// Default 7-bit I²C address (AD1 = AD0 = GND); `0x2C`–`0x2F` are possible.
 pub const AD5252_I2C_ADDRESS: u8 = 0x2C;
@@ -71,11 +71,11 @@ fn check_channel<E>(channel: u8) -> Result<usize, AD5252Error<E>> {
     }
 }
 
-fn clamp_code(code: i32) -> u8 {
+fn clamp_code(code: i32, positions: u16) -> u8 {
     if code < 0 {
         0
-    } else if code > 255 {
-        255
+    } else if code >= positions as i32 {
+        (positions - 1) as u8
     } else {
         code as u8
     }
@@ -83,14 +83,19 @@ fn clamp_code(code: i32) -> u8 {
 
 /// AD5252 — minimal interface: set and read back the wiper position or the
 /// wiper-to-B resistance of either channel.
-pub struct AD5252Minimal<I2C> {
+pub type AD5252Minimal<I2C> = AD525xMinimal<I2C, 256>;
+
+/// Minimal driver shared by the AD5252 (`N` = 256 wiper positions) and the AD5251 (`N` = 64),
+/// which differ only in resolution. Use the [`AD5252Minimal`] or
+/// [`AD5251Minimal`](super::ad5251::AD5251Minimal) alias.
+pub struct AD525xMinimal<I2C, const N: u16> {
     i2c: I2C,
     addr: u8,
     r_ab: f32,
     r_w: f32,
 }
 
-impl<I2C: I2c> AD5252Minimal<I2C> {
+impl<I2C: I2c, const N: u16> AD525xMinimal<I2C, N> {
     /// Construct the driver; performs no I²C traffic (the chip has no
     /// identity register and needs no initialisation).
     ///
@@ -103,7 +108,7 @@ impl<I2C: I2c> AD5252Minimal<I2C> {
 
     fn write_code(&mut self, channel: u8, code: i32) -> Result<(), AD5252Error<I2C::Error>> {
         let ch = check_channel(channel)?;
-        let code = clamp_code(code);
+        let code = clamp_code(code, N);
         register::write_register(&mut self.i2c, self.addr, RDAC[ch].into(), 1, &[code])?;
         Ok(())
     }
@@ -128,14 +133,14 @@ impl<I2C: I2c> AD5252Minimal<I2C> {
 
     /// Set the W–B resistance (Ω) to the nearest reachable code.
     pub fn set_resistance(&mut self, channel: u8, ohms: f32) -> Result<(), AD5252Error<I2C::Error>> {
-        let code = ((ohms - self.r_w) / self.r_ab * 256.0 + 0.5) as i32;
+        let code = ((ohms - self.r_w) / self.r_ab * N as f32 + 0.5) as i32;
         self.write_code(channel, code)
     }
 
     /// W–B resistance (Ω) for the current wiper code: `D/256·RAB + RW`.
     pub fn get_resistance(&mut self, channel: u8) -> Result<f32, AD5252Error<I2C::Error>> {
         let d = self.read_code(channel)? as f32;
-        Ok(d / 256.0 * self.r_ab + self.r_w)
+        Ok(d / N as f32 * self.r_ab + self.r_w)
     }
 
     /// Consume the driver and return the underlying I²C bus.
@@ -148,14 +153,17 @@ impl<I2C: I2c> AD5252Minimal<I2C> {
 /// helpers, quick commands (±1 step, ±6 dB), EEMEM store/restore/reset, user
 /// EEMEM and the factory RAB tolerance. Channel arguments of the quick
 /// commands are `Option<u8>`: `None` addresses both channels.
-pub struct AD5252Full<I2C> {
-    inner: AD5252Minimal<I2C>,
+pub type AD5252Full<I2C> = AD525xFull<I2C, 256>;
+
+/// Full driver shared by the AD5252 and the AD5251; see [`AD525xMinimal`].
+pub struct AD525xFull<I2C, const N: u16> {
+    inner: AD525xMinimal<I2C, N>,
 }
 
-impl<I2C: I2c> AD5252Full<I2C> {
+impl<I2C: I2c, const N: u16> AD525xFull<I2C, N> {
     /// Construct the driver; same parameters as [`AD5252Minimal::new`].
     pub fn new(i2c: I2C, addr: u8, r_ab: f32, r_wiper: f32) -> Self {
-        Self { inner: AD5252Minimal::new(i2c, addr, r_ab, r_wiper) }
+        Self { inner: AD525xMinimal::new(i2c, addr, r_ab, r_wiper) }
     }
 
     /// Set the wiper position. Delegates to [`AD5252Minimal::set_wiper`].
@@ -205,7 +213,7 @@ impl<I2C: I2c> AD5252Full<I2C> {
 
     /// Write both wipers in one consecutive-write transaction.
     pub fn set_both(&mut self, code0: i32, code1: i32) -> Result<(), AD5252Error<I2C::Error>> {
-        let data = [clamp_code(code0), clamp_code(code1)];
+        let data = [clamp_code(code0, N), clamp_code(code1, N)];
         register::write_register(&mut self.inner.i2c, self.inner.addr, RDAC[0].into(), 1, &data)?;
         Ok(())
     }
@@ -213,24 +221,24 @@ impl<I2C: I2c> AD5252Full<I2C> {
     /// Set the wiper by divider ratio V(W−B)/V(A−B) (0.0–1.0): code is
     /// `round(ratio × 256)` clamped to 255.
     pub fn set_ratio(&mut self, channel: u8, ratio: f32) -> Result<(), AD5252Error<I2C::Error>> {
-        self.inner.write_code(channel, (ratio * 256.0 + 0.5) as i32)
+        self.inner.write_code(channel, (ratio * N as f32 + 0.5) as i32)
     }
 
     /// Divider ratio `code / 256`.
     pub fn get_ratio(&mut self, channel: u8) -> Result<f32, AD5252Error<I2C::Error>> {
-        Ok(self.inner.read_code(channel)? as f32 / 256.0)
+        Ok(self.inner.read_code(channel)? as f32 / N as f32)
     }
 
     /// Set the W–A resistance (rheostat mode, B open) to the nearest code.
     pub fn set_resistance_wa(&mut self, channel: u8, ohms: f32) -> Result<(), AD5252Error<I2C::Error>> {
-        let steps = ((ohms - self.inner.r_w) / self.inner.r_ab * 256.0 + 0.5) as i32;
-        self.inner.write_code(channel, 256 - steps)
+        let steps = ((ohms - self.inner.r_w) / self.inner.r_ab * N as f32 + 0.5) as i32;
+        self.inner.write_code(channel, N as i32 - steps)
     }
 
     /// W–A resistance (Ω): `(256 − D)/256·RAB + RW`.
     pub fn get_resistance_wa(&mut self, channel: u8) -> Result<f32, AD5252Error<I2C::Error>> {
         let d = self.inner.read_code(channel)? as f32;
-        Ok((256.0 - d) / 256.0 * self.inner.r_ab + self.inner.r_w)
+        Ok((N as f32 - d) / N as f32 * self.inner.r_ab + self.inner.r_w)
     }
 
     /// Increment the wiper by one step (quick command); `None` = both channels.

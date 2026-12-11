@@ -1,7 +1,6 @@
 package it.uhde.periph.chips.adc_dac
 
 import it.uhde.periph.connection.RegisterConnection
-import kotlin.math.floor
 
 /**
  * AD5251 — dual 64-position I²C digital potentiometer with EEMEM (Analog
@@ -17,82 +16,31 @@ import kotlin.math.floor
  *
  * Resistances follow `R_WB = D/64 · RAB + RW`.
  *
+ * The AD5251 is the 64-position version of the AD5252 (same instruction set,
+ * quick commands and EEMEM), so it reuses the AD5252 driver.
+ *
  * @param connection configured I²C connection bound to the device (0x2C–0x2F)
  * @param rAb        end-to-end resistance RAB in Ω (default 50 kΩ part)
  * @param rWiper     wiper resistance RW in Ω (default 75 Ω, typical)
  */
 open class AD5251Minimal(
-    protected val connection: RegisterConnection,
+    connection: RegisterConnection,
     rAb: Double = DEFAULT_RAB,
     rWiper: Double = DEFAULT_RW,
-) {
+) : AD5252Minimal(connection, rAb, rWiper) {
 
     companion object {
         /** Default 7-bit I²C address (AD1 = AD0 = GND); 0x2C–0x2F are possible. */
-        const val DEFAULT_ADDRESS = 0x2C
+        const val DEFAULT_ADDRESS = AD5252Minimal.DEFAULT_ADDRESS
 
         /** Default end-to-end resistance RAB in Ω (50 kΩ part). */
         const val DEFAULT_RAB = 50000.0
 
         /** Default wiper resistance RW in Ω (typical). */
-        const val DEFAULT_RW = 75.0
-
-        internal val RDAC = intArrayOf(0x01, 0x03)
-
-        internal fun checkChannel(channel: Int) {
-            require(channel == 0 || channel == 1) { "channel must be 0 or 1" }
-        }
-
-        internal fun clampCode(code: Int): Int = maxOf(0, minOf(63, code))
+        const val DEFAULT_RW = AD5252Minimal.DEFAULT_RW
     }
 
-    protected var rAb: Double = rAb
-    protected var rW: Double = rWiper
+    override val positions: Int get() = 64
 
-    protected fun writeCode(channel: Int, value: Int) {
-        checkChannel(channel)
-        connection.write(RDAC[channel], byteArrayOf(clampCode(value).toByte()))
-    }
-
-    protected fun readCode(channel: Int): Int {
-        checkChannel(channel)
-        return connection.read(RDAC[channel], 1)[0].toInt() and 0xFF
-    }
-
-    /**
-     * Set the wiper position of a channel.
-     *
-     * @param channel 0 or 1
-     * @param value   wiper position 0–63 (clamped)
-     * @throws IllegalArgumentException if channel is not 0 or 1
-     */
-    fun setWiper(channel: Int, value: Int) {
-        writeCode(channel, value)
-    }
-
-    /**
-     * Read back the wiper position (instruction byte alone, then one byte).
-     *
-     * @param channel 0 or 1
-     * @return wiper position 0–63
-     */
-    fun getWiper(channel: Int): Int = readCode(channel)
-
-    /**
-     * Set the W–B resistance to the nearest reachable code.
-     *
-     * @param channel 0 or 1
-     * @param ohms    target W–B resistance in Ω (clamped to the reachable range)
-     */
-    fun setResistance(channel: Int, ohms: Double) {
-        writeCode(channel, floor((ohms - rW) / rAb * 64.0 + 0.5).toInt())
-    }
-
-    /**
-     * Read the W–B resistance for the current wiper code.
-     *
-     * @param channel 0 or 1
-     * @return resistance in Ω, `D/64 · RAB + RW`
-     */
-    fun getResistance(channel: Int): Double = readCode(channel) / 64.0 * rAb + rW
+    override val chipName: String get() = "AD5251"
 }

@@ -16,24 +16,15 @@ import it.uhde.periph.connection.RegisterConnection
  * value is stored).
  *
  * <p>Resistances follow {@code R_WB = D/64 · RAB + RW}.
+ *
+ * <p>The AD5251 is the 64-position version of the AD5252 (same instruction set,
+ * quick commands and EEMEM), so it reuses the AD5252 driver.
  */
 @CompileStatic
-class AD5251Minimal {
-
-    /** Default 7-bit I²C address (AD1 = AD0 = GND); 0x2C–0x2F are possible. */
-    public static final int DEFAULT_ADDRESS = 0x2C
+class AD5251Minimal extends AD5252Minimal {
 
     /** Default end-to-end resistance RAB in Ω (50 kΩ part). */
     public static final double DEFAULT_RAB = 50000.0d
-
-    /** Default wiper resistance RW in Ω (typical). */
-    public static final double DEFAULT_RW = 75.0d
-
-    protected static final int[] RDAC = [0x01, 0x03] as int[]
-
-    protected final RegisterConnection connection
-    protected double rAbOhms
-    protected double rWOhms
 
     /**
      * Construct the driver with the default 50 kΩ / 75 Ω resistance model.
@@ -54,69 +45,16 @@ class AD5251Minimal {
      * @param rWiper     wiper resistance RW in Ω
      */
     AD5251Minimal(RegisterConnection connection, double rAb, double rWiper) {
-        this.connection = connection
-        this.rAbOhms = rAb
-        this.rWOhms = rWiper
+        super(connection, rAb, rWiper)
     }
 
-    protected static void checkChannel(int channel) {
-        if (channel != 0 && channel != 1) {
-            throw new IllegalArgumentException('channel must be 0 or 1')
-        }
+    @Override
+    protected int positions() {
+        return 64
     }
 
-    protected static int clampCode(int code) {
-        return Math.max(0, Math.min(63, code))
-    }
-
-    protected void writeCode(int channel, int value) {
-        checkChannel(channel)
-        connection.write(RDAC[channel], new byte[]{(byte) clampCode(value)})
-    }
-
-    protected int readCode(int channel) {
-        checkChannel(channel)
-        return connection.read(RDAC[channel], 1)[0] & 0xFF
-    }
-
-    /**
-     * Set the wiper position of a channel.
-     *
-     * @param channel 0 or 1
-     * @param value   wiper position 0–63 (clamped)
-     * @throws IllegalArgumentException if channel is not 0 or 1
-     */
-    void setWiper(int channel, int value) {
-        writeCode(channel, value)
-    }
-
-    /**
-     * Read back the wiper position (instruction byte alone, then one byte).
-     *
-     * @param channel 0 or 1
-     * @return wiper position 0–63
-     */
-    int getWiper(int channel) {
-        return readCode(channel)
-    }
-
-    /**
-     * Set the W–B resistance to the nearest reachable code.
-     *
-     * @param channel 0 or 1
-     * @param ohms    target W–B resistance in Ω (clamped to the reachable range)
-     */
-    void setResistance(int channel, double ohms) {
-        writeCode(channel, (int) Math.floor((ohms - rWOhms) / rAbOhms * 64.0d + 0.5d))
-    }
-
-    /**
-     * Read the W–B resistance for the current wiper code.
-     *
-     * @param channel 0 or 1
-     * @return resistance in Ω, {@code D/64 · RAB + RW}
-     */
-    double getResistance(int channel) {
-        return readCode(channel) / 64.0d * rAbOhms + rWOhms
+    @Override
+    protected String chipName() {
+        return 'AD5251'
     }
 }
