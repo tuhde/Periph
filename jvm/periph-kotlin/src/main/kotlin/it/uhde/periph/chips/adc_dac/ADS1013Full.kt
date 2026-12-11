@@ -28,17 +28,13 @@ class ADS1013Full(connection: RegisterConnection) : ADS1013Minimal(connection) {
         const val DR_2400 = 5
         /** Data rate 3300 SPS. */
         const val DR_3300 = 6
-
-        private const val CONFIG_RESET = 0x8583
     }
-
-    private fun writeConfig() = writeReg(REG_CONFIG, configWord(false, continuous))
 
     /** Fixed full-scale range: always 2.048 (±V). */
     fun fullScale(): Double = 2.048
 
     /** Size of one conversion code: always 0.001 V. */
-    fun lsb(): Double = LSB
+    fun lsb(): Double = 0.001
 
     /**
      * Select the conversion data rate.
@@ -46,23 +42,16 @@ class ADS1013Full(connection: RegisterConnection) : ADS1013Minimal(connection) {
      * @param dr [DR_128] … [DR_3300]
      * @throws IllegalArgumentException if [dr] is outside 0–6 (7 aliases 3300 SPS)
      */
-    fun setDataRate(dr: Int) {
-        require(dr in DR_128..DR_3300) { "dr must be 0-6" }
-        this.dr = dr
-        if (continuous) writeConfig()
-    }
+    fun setDataRate(dr: Int) = doSetDataRate(dr)
 
     /** Read the configured `DR` code (0–6). */
     fun getDataRate(): Int = dr
 
     /** Current data rate: 128, 250, 490, 920, 1600, 2400 or 3300 samples per second. */
-    fun dataRateSps(): Int = SPS[dr]
+    fun dataRateSps(): Int = rates[dr]
 
     /** Start continuous conversion (`MODE` = 0) at the current data rate. */
-    fun startContinuous() {
-        continuous = true
-        writeConfig()
-    }
+    fun startContinuous() = doStartContinuous(0)
 
     /**
      * Read the most recent completed result without touching Config (valid at
@@ -70,30 +59,23 @@ class ADS1013Full(connection: RegisterConnection) : ADS1013Minimal(connection) {
      *
      * @return 12-bit two's-complement code, −2048…2047
      */
-    fun readContinuousRaw(): Int = readConversion()
+    fun readContinuousRaw(): Int = doReadContinuousRaw()
 
     /** Read the most recent completed result in volts: `readContinuousRaw() × lsb()`. */
-    fun readContinuous(): Double = readConversion() * LSB
+    fun readContinuous(): Double = doReadContinuousRaw() * 0.001
 
     /** Stop continuous conversion (`MODE` = 1, single-shot / power-down). */
-    fun stopContinuous() {
-        continuous = false
-        writeConfig()
-    }
+    fun stopContinuous() = doStopContinuous()
 
     /**
      * Report whether a single-shot conversion is running (`OS` = 0; only
      * meaningful in single-shot mode).
      */
-    fun isConverting(): Boolean = readReg(REG_CONFIG) and CFG_OS == 0
+    fun isConverting(): Boolean = doIsConverting()
 
     /** Read the raw 16-bit CONFIG register. */
     fun readConfig(): Int = readReg(REG_CONFIG)
 
     /** Write `CONFIG` = 0x8583 back and clear the cached settings. Not an I²C general-call reset. */
-    fun reset() {
-        writeReg(REG_CONFIG, CONFIG_RESET)
-        dr = DR_1600
-        continuous = false
-    }
+    fun reset() = doReset(false)
 }

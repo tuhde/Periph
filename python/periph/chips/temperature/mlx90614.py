@@ -19,6 +19,7 @@ Args:
 """
 
 import time
+from periph.connection.crc import crc8_smbus as _crc8
 
 I2C_ADDRESS = 0x5A
 
@@ -50,17 +51,6 @@ _FIR_CODES = {128: 4, 256: 5, 512: 6, 1024: 7}
 _EEPROM_WAIT_S = 0.01
 _WAKE_LOW_S = 0.04
 _WAKE_VALID_S = 0.25
-
-
-def _crc8(data):
-    """SMBus PEC: CRC-8, polynomial x^8 + x^2 + x + 1, init 0."""
-    crc = 0
-    for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x07) if crc & 0x80 else (crc << 1)
-        crc &= 0xFF
-    return crc
 
 
 def _to_celsius(word):

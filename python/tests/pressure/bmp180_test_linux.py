@@ -34,11 +34,11 @@ else:
     print('FAIL temperature_compensation: expected 15.0, got {}'.format(t))
     failed += 1
 
-if abs(p - 699.64) < 0.1:
+if abs(p - 69964) < 10:
     print('PASS pressure_compensation')
     passed += 1
 else:
-    print('FAIL pressure_compensation: expected 699.64, got {}'.format(p))
+    print('FAIL pressure_compensation: expected 69964, got {}'.format(p))
     failed += 1
 
 bmp_full = BMP180Full(connection, oss=0)
@@ -57,7 +57,7 @@ else:
     print('FAIL set_oversampling: expected 2, got {}'.format(bmp_full.oversampling()))
     failed += 1
 
-alt = bmp_full.altitude(1013.25)
+alt = bmp_full.altitude(101325.0)
 if alt >= 0:
     print('PASS altitude')
     passed += 1
@@ -66,11 +66,11 @@ else:
     failed += 1
 
 slp = bmp_full.sea_level_pressure(0)
-if slp >= 900 and slp <= 1100:
+if slp >= 90000 and slp <= 110000:
     print('PASS sea_level_pressure')
     passed += 1
 else:
-    print('FAIL sea_level_pressure: expected ~1013, got {}'.format(slp))
+    print('FAIL sea_level_pressure: expected ~101325, got {}'.format(slp))
     failed += 1
 
 connection.close()

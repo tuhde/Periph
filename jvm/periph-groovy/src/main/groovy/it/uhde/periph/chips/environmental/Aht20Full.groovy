@@ -2,6 +2,7 @@ package it.uhde.periph.chips.environmental
 
 import groovy.transform.CompileStatic
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 
 /**
  * AHT20 — full driver. Extends {@link Aht20Minimal} with individual readings,
@@ -63,14 +64,7 @@ class Aht20Full extends Aht20Minimal {
 
     /** CRC-8 (polynomial 0x31, initial value 0xFF) over the first {@code length} bytes. */
     protected static int crc8(byte[] data, int length) {
-        int crc = 0xFF
-        for (int i = 0; i < length; i++) {
-            crc ^= data[i] & 0xFF
-            for (int b = 0; b < 8; b++) {
-                crc = ((crc & 0x80) != 0) ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF
-            }
-        }
-        crc
+        return Crc.crc8(data, 0, length, 0x31, 0xFF)
     }
 
     /**

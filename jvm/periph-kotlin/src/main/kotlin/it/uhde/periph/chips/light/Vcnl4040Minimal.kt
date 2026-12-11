@@ -13,18 +13,19 @@ import java.io.IOException
  * ID = 0x0186, powers on the ALS (80 ms, 0.1 lx/count) and the PS (16 bit, duty
  * 1/160, 1T, 50 mA, white channel off) and waits 100 ms for the first ALS result.
  *
+ * The VCNL4040 shares its register protocol with the VCNL4200 and reuses that driver
+ * ([Vcnl4200Minimal]) with its own register addresses, value tables and defaults.
+ *
  * @param connection I²C register connection bound to the device (0x60)
  * @throws IOException on bus error or an unexpected ID
  */
-open class Vcnl4040Minimal(protected val connection: RegisterConnection) {
+open class Vcnl4040Minimal(connection: RegisterConnection) : Vcnl4200Minimal(connection) {
 
     companion object {
         /** 7-bit I²C address (fixed). */
         const val DEFAULT_ADDRESS = 0x60
-
         /** Value of the ID register. */
         const val DEVICE_ID = 0x0186
-
         /** Interrupt source: PS dropped below PS_THDL (away). */
         const val SOURCE_PS_AWAY = 0x01
         /** Interrupt source: PS rose above PS_THDH (close). */
@@ -36,32 +37,25 @@ open class Vcnl4040Minimal(protected val connection: RegisterConnection) {
         /** INT_FLAG bit: the PS entered protection mode. */
         const val FLAG_PROTECTION = 0x40
 
-        /** Scale for every wait in percent (default 100; tests set 0 to skip the sleeps). */
-        @Volatile
+        /** Percentage applied to every wait (100 = real time); shared with [Vcnl4200Minimal.waitPercent]. */
         @JvmStatic
-        var waitPercent: Int = 100
+        var waitPercent: Int
+            get() = Vcnl4200Minimal.waitPercent
+            set(value) {
+                Vcnl4200Minimal.waitPercent = value
+            }
 
-        internal const val REG_ALS_CONF = 0x00
-        internal const val REG_ALS_THDH = 0x01
-        internal const val REG_ALS_THDL = 0x02
-        internal const val REG_PS_CONF12 = 0x03
-        internal const val REG_PS_CONF3_MS = 0x04
-        internal const val REG_PS_CANC = 0x05
-        internal const val REG_PS_THDL = 0x06
-        internal const val REG_PS_THDH = 0x07
-        internal const val REG_PS_DATA = 0x08
-        internal const val REG_ALS_DATA = 0x09
-        internal const val REG_WHITE_DATA = 0x0A
-        internal const val REG_INT_FLAG = 0x0B
-        internal const val REG_ID = 0x0C
-        private const val DEFAULT_ALS_CONF = 0x0000
-        private const val DEFAULT_PS_CONF12 = 0x0880
-        private const val DEFAULT_PS_CONF3_MS = 0x8000
-        private const val INIT_WAIT_MS = 100
-
-        /** ALS integration times in ms, indexed by ALS_IT. */
-        internal val ALS_IT_MS = intArrayOf(80, 160, 320, 640)
+        private val ALS_IT_MS = intArrayOf(80, 160, 320, 640)
         private val ALS_SENSITIVITY = doubleArrayOf(0.1, 0.05, 0.025, 0.0125)
+
+        /** VCNL4040 parameters: ALS 80 ms on; PS duty 1/160, 1T, on, 16 bit; white off, 50 mA. */
+        internal val CHIP = Vcnl4x00Chip(
+            "VCNL4040", 0x0B, 0x0C, DEVICE_ID, 0xFFFF, 0x0000, 0x0880, 0x8000,
+            ALS_IT_MS, ALS_SENSITIVITY, intArrayOf(40, 80, 160, 320), doubleArrayOf(1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 8.0),
+            0x4000, 100, 20,
+            "milliseconds must be 80, 160, 320 or 640", "ratio must be 40, 80, 160 or 320",
+            "t must be 1, 1.5, 2, 2.5, 3, 3.5, 4 or 8",
+        )
 
         /**
          * ALS resolution of an integration time.
@@ -86,50 +80,7 @@ open class Vcnl4040Minimal(protected val connection: RegisterConnection) {
          */
         @JvmStatic
         fun alsMaxRange(milliseconds: Int): Double = 65535 * alsSensitivity(milliseconds)
-
-        internal fun sleepMs(ms: Int) {
-            val scaled = ms.toLong() * waitPercent / 100
-            if (scaled <= 0) return
-            try {
-                Thread.sleep(scaled)
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-            }
-        }
     }
 
-    protected var alsItMs: Int = 80
-    protected var psBits: Int = 16
-
-    init {
-        if (readWord(REG_ID) != DEVICE_ID) throw IOException("VCNL4040: unexpected device ID")
-        writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF)
-        writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12)
-        writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS)
-        sleepMs(INIT_WAIT_MS)
-    }
-
-    protected fun readWord(cmd: Int): Int {
-        val b = connection.read(cmd, 2)
-        return (b[0].toInt() and 0xFF) or ((b[1].toInt() and 0xFF) shl 8)
-    }
-
-    protected fun writeWord(cmd: Int, value: Int) =
-        connection.write(cmd, byteArrayOf(value.toByte(), (value shr 8).toByte()))
-
-    /**
-     * Read the proximity output.
-     *
-     * @return PS_DATA counts (0–65535, 0–4095 at 12 bit); larger = closer
-     * @throws IOException on bus error
-     */
-    fun readProximity(): Int = readWord(REG_PS_DATA)
-
-    /**
-     * Read the ambient light.
-     *
-     * @return ALS_DATA × the sensitivity of the current integration time, in lx
-     * @throws IOException on bus error
-     */
-    fun readLux(): Double = readWord(REG_ALS_DATA) * alsSensitivity(alsItMs)
+    override val chip: Vcnl4x00Chip get() = CHIP
 }

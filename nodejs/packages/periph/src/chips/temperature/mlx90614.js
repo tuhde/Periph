@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8Smbus: crc8 } = require('../../connection/crc');
+
 // Command codes.
 const _CMD_RAM = 0x00;
 const _CMD_EEPROM = 0x20;
@@ -26,20 +28,6 @@ const _CONFIG_DUAL = 0x0040;
 const _FIR_CODES = { 128: 4, 256: 5, 512: 6, 1024: 7 };
 
 const _sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * SMBus PEC: CRC-8, polynomial x^8 + x^2 + x + 1, init 0.
- * @param {number[]} data - Bytes of the transfer.
- * @returns {number} PEC byte.
- */
-function crc8(data) {
-    let crc = 0;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 function _toCelsius(word) {
     return word * 0.02 - 273.15;

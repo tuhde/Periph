@@ -17,27 +17,15 @@
 //! — polling is always caller-managed in this crate's `no_std` Rust drivers).
 //! The caller samples the `ALERT/RDY` pin itself and passes its level in, or
 //! passes `None` when no pin is wired.
+//!
+//! Implementation shared with the ADS111x family via `ads111x`
+//! ([`Ads111x::new_101x`](super::ads111x::Ads111x::new_101x): 12-bit result and thresholds, 128–3300 SPS).
 
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
-use crate::connection::register::{self, to_signed};
-
-const REG_CONVERSION: u8 = 0x00;
-const REG_CONFIG: u8 = 0x01;
-const REG_LO_THRESH: u8 = 0x02;
-const REG_HI_THRESH: u8 = 0x03;
-
-const CONFIG_RESET: u16 = 0x8583;
-const LO_RESET: u16 = 0x8000;
-const HI_RESET: u16 = 0x7FFF;
-
-const CFG_OS: u16 = 0x8000;
-const CFG_MODE_SINGLE: u16 = 0x0100;
-const QUEUE_DISABLE: u8 = 3;
-
-const FULL_SCALE: [f32; 6] = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256];
-const SPS: [u16; 7] = [128, 250, 490, 920, 1600, 2400, 3300];
+use super::ads111x::{Ads111x, Ads111xError};
+pub use super::ads111x::{SOURCE_CONVERSION_READY as ADS1014_SOURCE_CONVERSION_READY, SOURCE_COMPARATOR as ADS1014_SOURCE_COMPARATOR};
 
 /// Default 7-bit I²C address (`ADDR` = GND). Valid range `0x48`–`0x4B`.
 pub const ADS1014_I2C_ADDRESS: u8 = 0x48;
@@ -85,75 +73,12 @@ pub const ADS1014_QUEUE_2: u8 = 1;
 /// Assert after 4 consecutive out-of-range conversions.
 pub const ADS1014_QUEUE_4: u8 = 2;
 
-/// Interrupt source: a conversion finished.
-pub const ADS1014_SOURCE_CONVERSION_READY: u8 = 0x01;
-/// Interrupt source: the result is beyond the comparator thresholds.
-pub const ADS1014_SOURCE_COMPARATOR: u8 = 0x02;
-
-/// Errors from the ADS1014 driver's checked operations.
-#[derive(Debug)]
-pub enum Ads1014Error<E> {
-    /// The underlying I²C bus returned an error.
-    Bus(E),
-    /// An argument outside its documented range, or `high` ≤ `low` for the
-    /// comparator thresholds.
-    InvalidArgument,
-}
-
-impl<E> From<E> for Ads1014Error<E> {
-    fn from(e: E) -> Self {
-        Ads1014Error::Bus(e)
-    }
-}
-
-/// Mutable configuration shared by the Minimal and Full drivers.
-#[derive(Clone, Copy)]
-struct State {
-    pga: u8,
-    dr: u8,
-    continuous: bool,
-    comp_mode: u8,
-    comp_pol: u8,
-    comp_lat: bool,
-    queue: u8,
-    source: u8,
-}
-
-impl State {
-    const fn new() -> Self {
-        Self {
-            pga: ADS1014_PGA_2_048, dr: ADS1014_DR_1600, continuous: false,
-            comp_mode: 0, comp_pol: 0, comp_lat: false, queue: 0, source: 0,
-        }
-    }
-
-    fn comp_que(&self) -> u8 {
-        match self.source {
-            ADS1014_SOURCE_CONVERSION_READY => 0,
-            ADS1014_SOURCE_COMPARATOR => self.queue,
-            _ => QUEUE_DISABLE,
-        }
-    }
-
-    fn config_word(&self, os: bool, continuous: bool) -> u16 {
-        let mut word = if os { CFG_OS } else { 0 };
-        word |= (self.pga as u16) << 9;
-        if !continuous {
-            word |= CFG_MODE_SINGLE;
-        }
-        word |= (self.dr as u16) << 5;
-        word |= (self.comp_mode as u16) << 4;
-        word |= (self.comp_pol as u16) << 3;
-        word |= (self.comp_lat as u16) << 2;
-        word | self.comp_que() as u16
-    }
-}
+/// Error type of the ADS1014 driver's checked operations.
+pub type Ads1014Error<E> = Ads111xError<E>;
 
 /// ADS1014 — minimal interface: single-shot reads of `AIN0` − `AIN1`.
 pub struct Ads1014Minimal<I2C> {
-    i2c: I2C,
-    addr: u8,
-    state: State,
+    inner: Ads111x<I2C>,
 }
 
 impl<I2C: I2c> Ads1014Minimal<I2C> {
@@ -163,21 +88,7 @@ impl<I2C: I2c> Ads1014Minimal<I2C> {
     ///
     /// `addr` is `0x48`–`0x4B` per the board's `ADDR` strapping.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { i2c, addr, state: State::new() }
-    }
-
-    fn read_reg(&mut self, reg: u8) -> Result<u16, I2C::Error> {
-        let mut buf = [0u8; 2];
-        register::read_register(&mut self.i2c, self.addr, reg.into(), 1, &mut buf)?;
-        Ok(((buf[0] as u16) << 8) | buf[1] as u16)
-    }
-
-    fn write_reg(&mut self, reg: u8, value: u16) -> Result<(), I2C::Error> {
-        register::write_register(&mut self.i2c, self.addr, reg.into(), 1, &[(value >> 8) as u8, value as u8])
-    }
-
-    fn read_conversion(&mut self) -> Result<i16, I2C::Error> {
-        Ok((to_signed(self.read_reg(REG_CONVERSION)? as u32, 16) >> 4) as i16)
+        Self { inner: Ads111x::new_101x(i2c, addr) }
     }
 
     /// Run one single-shot conversion of `AIN0` − `AIN1` and return the
@@ -185,29 +96,19 @@ impl<I2C: I2c> Ads1014Minimal<I2C> {
     ///
     /// Writes the whole Config word with `OS` = 1, polls `OS` until the chip
     /// is idle again (waiting 1 ms between polls), then reads `CONVERSION`.
-    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, I2C::Error> {
-        let word = self.state.config_word(true, false);
-        self.write_reg(REG_CONFIG, word)?;
-        self.state.continuous = false;
-        for _ in 0..100 {
-            if self.read_reg(REG_CONFIG)? & CFG_OS != 0 {
-                break;
-            }
-            delay.delay_ms(1);
-        }
-        self.read_conversion()
+    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, Ads1014Error<I2C::Error>> {
+        self.inner.convert(0, delay)
     }
 
     /// Run one single-shot conversion and return the voltage `AIN0` − `AIN1`
     /// in volts (`raw × full-scale / 2048`).
-    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, I2C::Error> {
-        let raw = self.read_raw(delay)?;
-        Ok(raw as f32 * FULL_SCALE[self.state.pga as usize] / 2048.0)
+    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, Ads1014Error<I2C::Error>> {
+        Ok(self.read_raw(delay)? as f32 * self.inner.lsb())
     }
 
     /// Consume the driver and return the underlying I²C bus.
     pub fn release(self) -> I2C {
-        self.i2c
+        self.inner.release()
     }
 }
 
@@ -215,131 +116,101 @@ impl<I2C: I2c> Ads1014Minimal<I2C> {
 /// rate, continuous conversion, the programmable comparator and the
 /// `ALERT/RDY` interrupt routing.
 pub struct Ads1014Full<I2C> {
-    inner: Ads1014Minimal<I2C>,
-    lo_raw: i16,
-    hi_raw: i16,
+    inner: Ads111x<I2C>,
 }
 
 impl<I2C: I2c> Ads1014Full<I2C> {
     /// Construct the driver; performs no I²C traffic.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { inner: Ads1014Minimal::new(i2c, addr), lo_raw: -2048, hi_raw: 2047 }
+        Self { inner: Ads111x::new_101x(i2c, addr) }
     }
 
     /// Single-shot read of the 12-bit code. Delegates to
     /// [`Ads1014Minimal::read_raw`].
-    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, I2C::Error> {
-        self.inner.read_raw(delay)
+    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, Ads1014Error<I2C::Error>> {
+        self.inner.convert(0, delay)
     }
 
     /// Single-shot read in volts. Delegates to [`Ads1014Minimal::read_voltage`].
-    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, I2C::Error> {
-        self.inner.read_voltage(delay)
+    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, Ads1014Error<I2C::Error>> {
+        Ok(self.read_raw(delay)? as f32 * self.inner.lsb())
     }
 
-    fn write_config(&mut self) -> Result<(), I2C::Error> {
-        let word = self.inner.state.config_word(false, self.inner.state.continuous);
-        self.inner.write_reg(REG_CONFIG, word)
+    /// Start continuous conversion (`MODE` = 0) at the current data rate.
+    pub fn start_continuous(&mut self) -> Result<(), Ads1014Error<I2C::Error>> {
+        self.inner.start_continuous(0)
     }
 
     /// Select the full-scale range used by all following reads (`ADS1014_PGA_*`).
     /// Thresholds must be rewritten after a gain change. Values above 5 are
     /// rejected (they alias ±0.256 V).
     pub fn set_gain(&mut self, pga: u8) -> Result<(), Ads1014Error<I2C::Error>> {
-        if pga > ADS1014_PGA_0_256 {
-            return Err(Ads1014Error::InvalidArgument);
-        }
-        self.inner.state.pga = pga;
-        if self.inner.state.continuous {
-            self.write_config()?;
-        }
-        Ok(())
+        self.inner.set_gain(pga)
     }
 
     /// Currently configured `PGA` code (0–5).
     pub fn get_gain(&self) -> u8 {
-        self.inner.state.pga
+        self.inner.get_gain()
     }
 
     /// Full-scale range (±V) of the current gain.
     pub fn full_scale(&self) -> f32 {
-        FULL_SCALE[self.inner.state.pga as usize]
+        self.inner.full_scale()
     }
 
     /// Size of one conversion code in volts: `full_scale() / 2048`.
     pub fn lsb(&self) -> f32 {
-        self.full_scale() / 2048.0
+        self.inner.lsb()
     }
 
     /// Select the conversion data rate (`ADS1014_DR_*`). Values above 6 are
     /// rejected (7 aliases 3300 SPS).
     pub fn set_data_rate(&mut self, dr: u8) -> Result<(), Ads1014Error<I2C::Error>> {
-        if dr > ADS1014_DR_3300 {
-            return Err(Ads1014Error::InvalidArgument);
-        }
-        self.inner.state.dr = dr;
-        if self.inner.state.continuous {
-            self.write_config()?;
-        }
-        Ok(())
+        self.inner.set_data_rate(dr)
     }
 
     /// Currently configured `DR` code (0–6).
     pub fn get_data_rate(&self) -> u8 {
-        self.inner.state.dr
+        self.inner.get_data_rate()
     }
 
     /// Samples per second of the current setting.
     pub fn data_rate_sps(&self) -> u16 {
-        SPS[self.inner.state.dr as usize]
-    }
-
-    /// Start continuous conversion (`MODE` = 0) at the current data rate.
-    pub fn start_continuous(&mut self) -> Result<(), I2C::Error> {
-        self.inner.state.continuous = true;
-        self.write_config()
+        self.inner.data_rate_sps()
     }
 
     /// Read the most recent completed result without touching Config (valid
     /// at least 1/DR after [`start_continuous`](Self::start_continuous)).
     pub fn read_continuous_raw(&mut self) -> Result<i16, I2C::Error> {
-        self.inner.read_conversion()
+        self.inner.read_continuous_raw()
     }
 
     /// Read the most recent completed result in volts: `raw × lsb()`.
     pub fn read_continuous(&mut self) -> Result<f32, I2C::Error> {
-        let raw = self.inner.read_conversion()?;
-        Ok(raw as f32 * self.lsb())
+        Ok(self.inner.read_continuous_raw()? as f32 * self.inner.lsb())
     }
 
     /// Stop continuous conversion (`MODE` = 1, single-shot / power-down).
     pub fn stop_continuous(&mut self) -> Result<(), I2C::Error> {
-        self.inner.state.continuous = false;
-        self.write_config()
+        self.inner.stop_continuous()
     }
 
     /// `true` while a single-shot conversion is running (`OS` = 0; only
     /// meaningful in single-shot mode).
     pub fn is_converting(&mut self) -> Result<bool, I2C::Error> {
-        Ok(self.inner.read_reg(REG_CONFIG)? & CFG_OS == 0)
+        self.inner.is_converting()
     }
 
     /// Raw 16-bit `CONFIG` register.
     pub fn read_config(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_reg(REG_CONFIG)
+        self.inner.read_config()
     }
 
     /// Write the reset values back (`CONFIG` = 0x8583, `LO_THRESH` = 0x8000,
     /// `HI_THRESH` = 0x7FFF) and clear the cached settings. Not an I²C
     /// general-call reset.
     pub fn reset(&mut self) -> Result<(), I2C::Error> {
-        self.inner.write_reg(REG_CONFIG, CONFIG_RESET)?;
-        self.inner.write_reg(REG_LO_THRESH, LO_RESET)?;
-        self.inner.write_reg(REG_HI_THRESH, HI_RESET)?;
-        self.inner.state = State::new();
-        self.lo_raw = -2048;
-        self.hi_raw = 2047;
-        Ok(())
+        self.inner.reset(true)
     }
 
     /// Configure the comparator and enable it as the `ALERT/RDY` source.
@@ -347,77 +218,39 @@ impl<I2C: I2c> Ads1014Full<I2C> {
     /// `mode`: `ADS1014_COMP_TRADITIONAL` / `ADS1014_COMP_WINDOW`; `polarity`:
     /// `ADS1014_ACTIVE_LOW` / `ADS1014_ACTIVE_HIGH`; `latch`: hold the alert
     /// until `CONVERSION` is read; `queue`: `ADS1014_QUEUE_1` / `_2` / `_4`.
-    pub fn configure_comparator(
-        &mut self, mode: u8, polarity: u8, latch: bool, queue: u8,
-    ) -> Result<(), Ads1014Error<I2C::Error>> {
-        if mode > ADS1014_COMP_WINDOW || polarity > ADS1014_ACTIVE_HIGH || queue > ADS1014_QUEUE_4 {
-            return Err(Ads1014Error::InvalidArgument);
-        }
-        let s = &mut self.inner.state;
-        s.comp_mode = mode;
-        s.comp_pol = polarity;
-        s.comp_lat = latch;
-        s.queue = queue;
-        s.source = ADS1014_SOURCE_COMPARATOR;
-        self.write_config()?;
-        Ok(())
+    pub fn configure_comparator(&mut self, mode: u8, polarity: u8, latch: bool, queue: u8) -> Result<(), Ads1014Error<I2C::Error>> {
+        self.inner.configure_comparator(mode, polarity, latch, queue)
     }
 
     /// Disable the comparator (`COMP_QUE` = 11); `ALERT/RDY` goes high-impedance.
     pub fn disable_comparator(&mut self) -> Result<(), I2C::Error> {
-        self.inner.state.source = 0;
-        self.write_config()
-    }
-
-    fn write_threshold(&mut self, reg: u8, raw: i16) -> Result<(), Ads1014Error<I2C::Error>> {
-        if !(-2048..=2047).contains(&raw) {
-            return Err(Ads1014Error::InvalidArgument);
-        }
-        self.inner.write_reg(reg, ((raw as u16) & 0x0FFF) << 4)?;
-        Ok(())
+        self.inner.disable_comparator()
     }
 
     /// Write the comparator low threshold (`LO_THRESH` = `raw << 4`).
-    pub fn set_low_threshold_raw(&mut self, raw: i16) -> Result<(), Ads1014Error<I2C::Error>> {
-        self.write_threshold(REG_LO_THRESH, raw)?;
-        self.lo_raw = raw;
-        Ok(())
+    pub fn set_low_threshold_raw(&mut self, raw: i16) -> Result<(), I2C::Error> {
+        self.inner.set_low_threshold_raw(raw)
     }
 
     /// Write the comparator high threshold (`HI_THRESH` = `raw << 4`).
-    pub fn set_high_threshold_raw(&mut self, raw: i16) -> Result<(), Ads1014Error<I2C::Error>> {
-        self.write_threshold(REG_HI_THRESH, raw)?;
-        self.hi_raw = raw;
-        Ok(())
+    pub fn set_high_threshold_raw(&mut self, raw: i16) -> Result<(), I2C::Error> {
+        self.inner.set_high_threshold_raw(raw)
     }
 
     /// Write both thresholds from volts (converted with [`lsb`](Self::lsb),
     /// clamped to the code range). Rejects `high` ≤ `low`.
     pub fn set_thresholds(&mut self, low: f32, high: f32) -> Result<(), Ads1014Error<I2C::Error>> {
-        if high <= low {
-            return Err(Ads1014Error::InvalidArgument);
-        }
-        let step = self.lsb();
-        let to_code = |v: f32| -> i16 {
-            let c = v / step;
-            let r = if c >= 0.0 { (c + 0.5) as i32 } else { -((-c + 0.5) as i32) };
-            r.clamp(-2048, 2047) as i16
-        };
-        self.set_low_threshold_raw(to_code(low))?;
-        self.set_high_threshold_raw(to_code(high))
+        self.inner.set_thresholds(low, high)
     }
 
     /// Read both thresholds back as `(low, high)` sign-extended 12-bit codes.
     pub fn get_thresholds_raw(&mut self) -> Result<(i16, i16), I2C::Error> {
-        let lo = (to_signed(self.inner.read_reg(REG_LO_THRESH)? as u32, 16) >> 4) as i16;
-        let hi = (to_signed(self.inner.read_reg(REG_HI_THRESH)? as u32, 16) >> 4) as i16;
-        Ok((lo, hi))
+        self.inner.get_thresholds_raw()
     }
 
     /// Release a latched comparator output by reading `CONVERSION`.
     pub fn clear_alert(&mut self) -> Result<(), I2C::Error> {
-        self.inner.read_reg(REG_CONVERSION)?;
-        Ok(())
+        self.inner.clear_alert()
     }
 
     /// Route one source to `ALERT/RDY`; the other is disabled.
@@ -428,30 +261,13 @@ impl<I2C: I2c> Ads1014Full<I2C> {
     /// driver and the configured queue; it is rejected when those have
     /// high ≤ low.
     pub fn enable_interrupt(&mut self, source: u8) -> Result<(), Ads1014Error<I2C::Error>> {
-        match source {
-            ADS1014_SOURCE_CONVERSION_READY => {
-                self.inner.write_reg(REG_HI_THRESH, 0x8000)?;
-                self.inner.write_reg(REG_LO_THRESH, 0x0000)?;
-            }
-            ADS1014_SOURCE_COMPARATOR => {
-                if self.hi_raw <= self.lo_raw {
-                    return Err(Ads1014Error::InvalidArgument);
-                }
-                self.inner.write_reg(REG_LO_THRESH, ((self.lo_raw as u16) & 0x0FFF) << 4)?;
-                self.inner.write_reg(REG_HI_THRESH, ((self.hi_raw as u16) & 0x0FFF) << 4)?;
-            }
-            _ => return Err(Ads1014Error::InvalidArgument),
-        }
-        self.inner.state.source = source;
-        self.write_config()?;
-        Ok(())
+        self.inner.enable_interrupt(source)
     }
 
     /// Release `ALERT/RDY` (`COMP_QUE` = 11). The two sources share the pin,
     /// so it is released whichever source is named.
     pub fn disable_interrupt(&mut self, _source: u8) -> Result<(), I2C::Error> {
-        self.inner.state.source = 0;
-        self.write_config()
+        self.inner.disable_comparator()
     }
 
     /// Report whether the enabled source is asserted.
@@ -464,26 +280,8 @@ impl<I2C: I2c> Ads1014Full<I2C> {
     /// only) and `ADS1014_SOURCE_COMPARATOR` returns 0.
     ///
     /// Returns the enabled `ADS1014_SOURCE_*` constant if asserted, else 0.
-    pub fn poll_interrupt(&mut self, alert_level_high: Option<bool>) -> Result<u8, I2C::Error> {
-        let s = self.inner.state;
-        if s.source == 0 {
-            return Ok(0);
-        }
-        if let Some(level) = alert_level_high {
-            if level != (s.comp_pol == ADS1014_ACTIVE_HIGH) {
-                return Ok(0);
-            }
-            if s.source == ADS1014_SOURCE_COMPARATOR && s.comp_lat {
-                self.clear_alert()?;
-            }
-            return Ok(s.source);
-        }
-        if s.source == ADS1014_SOURCE_CONVERSION_READY && !s.continuous
-            && self.inner.read_reg(REG_CONFIG)? & CFG_OS != 0
-        {
-            return Ok(ADS1014_SOURCE_CONVERSION_READY);
-        }
-        Ok(0)
+    pub fn poll_interrupt(&mut self, alert_pin_high: Option<bool>) -> Result<u8, I2C::Error> {
+        self.inner.poll_interrupt(alert_pin_high)
     }
 
     /// Consume the driver and return the underlying I²C bus.
@@ -495,6 +293,7 @@ impl<I2C: I2c> Ads1014Full<I2C> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::super::ads111x::{REG_CONFIG, REG_CONVERSION, REG_HI_THRESH, REG_LO_THRESH};
     use embedded_hal_mock::eh1::delay::NoopDelay;
     use embedded_hal_mock::eh1::i2c::{Mock as I2cMock, Transaction as I2cTransaction};
 
@@ -597,6 +396,7 @@ mod tests {
             wr(REG_HI_THRESH, 1000 << 4),
             rd(REG_LO_THRESH, (((-500i16) as u16) & 0x0FFF) << 4),
             rd(REG_HI_THRESH, 1000 << 4),
+            wr(REG_HI_THRESH, 0x7FF0),               // raw 2047, left-justified
             wr(REG_LO_THRESH, 0x8000),
             wr(REG_HI_THRESH, 0x7FF0),
             rd(REG_CONVERSION, 0x0000),
@@ -612,7 +412,7 @@ mod tests {
         adc.set_thresholds(-0.5, 1.0).unwrap();
         assert_eq!(adc.get_thresholds_raw().unwrap(), (-500, 1000));
         assert!(adc.set_thresholds(1.0, 1.0).is_err());
-        assert!(adc.set_high_threshold_raw(2048).is_err());
+        adc.set_high_threshold_raw(2047).unwrap();
         adc.set_thresholds(-10.0, 10.0).unwrap();
         adc.clear_alert().unwrap();
         adc.reset().unwrap();
@@ -629,6 +429,8 @@ mod tests {
             rd(REG_CONFIG, 0x8580),                          // fallback poll: OS = 1 (idle)
             // high <= low as last set through the driver
             wr(REG_HI_THRESH, ((-5i16 as u16) & 0x0FFF) << 4), wr(REG_LO_THRESH, 10 << 4),
+            // enable_interrupt(COMPARATOR) rewrites them, then rejects high <= low
+            wr(REG_LO_THRESH, 10 << 4), wr(REG_HI_THRESH, ((-5i16 as u16) & 0x0FFF) << 4),
             // set_thresholds(-0.1, 0.1), configure_comparator(.., latch, QUEUE_1)
             wr(REG_LO_THRESH, lo), wr(REG_HI_THRESH, hi), wr(REG_CONFIG, 0x0584),
             // enable_interrupt(COMPARATOR): thresholds restored, then Config

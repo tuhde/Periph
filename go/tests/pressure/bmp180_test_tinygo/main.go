@@ -52,13 +52,13 @@ func main() {
 	check("temperature_range", err == nil && t >= -40.0 && t <= 85.0)
 
 	p, err := chip.Pressure()
-	check("pressure_range", err == nil && p >= 300.0 && p <= 1100.0)
+	check("pressure_range", err == nil && p >= 30000.0 && p <= 110000.0)
 
 	check("default_oss", chip.Oversampling() == pressure.OssUlp)
 	chip.SetOversampling(pressure.OssHighRes)
 	check("set_oss", chip.Oversampling() == pressure.OssHighRes)
 
-	alt, err := chip.AltitudeAt(1013.25)
+	alt, err := chip.AltitudeAt(101325.0)
 	check("altitude_range", err == nil && alt >= -500.0 && alt <= 9000.0)
 
 	fmt.Printf("===DONE: %d passed, %d failed===\n", passed, failed)

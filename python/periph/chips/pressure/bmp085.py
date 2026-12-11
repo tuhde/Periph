@@ -16,6 +16,8 @@ class BMP085Minimal:
         connection: RegisterConnection (I²C or SMBus) pointing at the device.
     """
 
+    _NAME = 'BMP085'
+
     _REG_ID         = 0xD0
     _REG_CAL_START  = 0xAA
     _REG_CAL_END    = 0xBF
@@ -60,7 +62,7 @@ class BMP085Minimal:
         for i in range(0, 22, 2):
             raw16 = (data[i] << 8) | data[i + 1]
             if raw16 == 0x0000 or raw16 == 0xFFFF:
-                raise ValueError('BMP085 calibration data invalid')
+                raise ValueError('{} calibration data invalid'.format(self._NAME))
 
         self._ac1 = ac1
         self._ac2 = ac2

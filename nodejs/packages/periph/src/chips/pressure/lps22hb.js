@@ -45,6 +45,8 @@ function _signExtend16(v) { return toSigned(v, 16); }
  * @param {import('../../connection/register_connection').RegisterConnection} connection - I²C or SMBus register connection.
  */
 class LPS22HBMinimal {
+    static get NAME() { return 'LPS22HB'; }
+
     constructor(connection) {
         this._conn = connection;
         this._init();
@@ -57,7 +59,7 @@ class LPS22HBMinimal {
             chipId = buf[0];
         } catch (e) {}
         if (chipId !== _CHIP_ID) {
-            throw new Error('Unexpected LPS22HB chip ID 0x' + chipId.toString(16) + ', expected 0x' + _CHIP_ID.toString(16));
+            throw new Error('Unexpected ' + this.constructor.NAME + ' chip ID 0x' + chipId.toString(16) + ', expected 0x' + _CHIP_ID.toString(16));
         }
         await this._writeReg(_REG_CTRL_REG2, _CTRL_REG2_RESET);
         _delay(1);
@@ -79,7 +81,7 @@ class LPS22HBMinimal {
             if ((buf[0] & mask) === mask) return;
             _delay(5);
         }
-        throw new Error('LPS22HB data not ready');
+        throw new Error(this.constructor.NAME + ' data not ready');
     }
 
     async pressure() {
@@ -147,7 +149,7 @@ class LPS22HBFull extends LPS22HBMinimal {
             }
             _delay(5);
         }
-        throw new Error('LPS22HB one-shot timeout');
+        throw new Error(this.constructor.NAME + ' one-shot timeout');
     }
 
     async status() {

@@ -55,20 +55,7 @@ type SCD30Measurement struct {
 }
 
 // SCD30CRC8 is the Sensirion CRC-8 (polynomial 0x31, init 0xFF; CRC(0xBEEF) = 0x92).
-func SCD30CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SCD30CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 // SCD30Minimal starts the continuous measurement and reads CO₂, temperature and humidity.
 // Module defaults: interval 2 s, ASC off, no altitude or pressure compensation, temperature

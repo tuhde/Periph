@@ -1,24 +1,12 @@
 'use strict';
 
+const { crc16Modbus: crc16 } = require('../../connection/crc');
+
 const _FUNC_READ = 0x03;
 const _FUNC_WRITE = 0x10;
 const _MIN_INTERVAL_MS = 2000;
 
 const _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * CRC-16 (Modbus) used by the AM2315: init 0xFFFF, polynomial 0xA001 (reflected).
- * @param {Buffer|number[]} data
- * @returns {number}
- */
-function crc16(data) {
-    let crc = 0xFFFF;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) crc = (crc & 1) ? (crc >> 1) ^ 0xA001 : crc >> 1;
-    }
-    return crc;
-}
 
 /** The AM2315 answered with an error response (function code with bit 7 set); `code` is 0x80-0x84. */
 class AM2315Error extends Error {

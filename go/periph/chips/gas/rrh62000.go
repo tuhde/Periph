@@ -105,20 +105,7 @@ type RRH62000Data struct {
 
 // RRH62000CRC8 computes the CRC-8 of the measurement block (polynomial 0x31, init 0xFF;
 // RRH62000CRC8([]byte{0xBE, 0xEF}) == 0x92).
-func RRH62000CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func RRH62000CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 // RRH62000Decode decodes a 37-byte measurement block; it rejects an all-0xFF block and a CRC
 // mismatch.

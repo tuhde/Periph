@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 /*
  * SCD30 NDIR CO₂, temperature and humidity sensor module (Sensirion).
  *
@@ -25,20 +27,6 @@ const CMD_FIRMWARE = 0xD100;
 const CMD_SOFT_RESET = 0xD304;
 
 const _sleep = (ms) => (ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
-
-/**
- * Sensirion CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
- * @param {Buffer|number[]} data - Bytes to check (normally one 16-bit word).
- * @returns {number} The CRC (`crc8([0xBE, 0xEF]) === 0x92`).
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const b of data) {
-        crc ^= b;
-        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 /** SCD30 data error: CRC mismatch, short read or no new measurement within the timeout. */
 class SCD30Error extends Error {

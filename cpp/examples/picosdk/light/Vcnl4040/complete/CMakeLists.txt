@@ -13,6 +13,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 add_executable(vcnl4040_complete_picosdk
     src/main.cpp
     ${CPP_DIR}/src/chips/light/Vcnl4040.cpp
+    ${CPP_DIR}/src/chips/light/Vcnl4200.cpp
 )
 
 target_include_directories(vcnl4040_complete_picosdk PRIVATE

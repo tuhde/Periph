@@ -52,13 +52,7 @@ public class Vcnl4200Minimal {
     protected static final int REG_PS_DATA = 0x08;
     protected static final int REG_ALS_DATA = 0x09;
     protected static final int REG_WHITE_DATA = 0x0A;
-    protected static final int REG_INT_FLAG = 0x0D;
-    protected static final int REG_ID = 0x0E;
 
-    protected static final int DEFAULT_ALS_CONF = 0x0100;
-    protected static final int DEFAULT_PS_CONF12 = 0x0800;
-    protected static final int DEFAULT_PS_CONF3_MS = 0x0000;
-    protected static final int INIT_WAIT_MS = 60;
 
     /** ALS integration times in ms, indexed by ALS_IT. */
     protected static final int[] ALS_IT_MS = {50, 100, 200, 400};
@@ -67,8 +61,73 @@ public class Vcnl4200Minimal {
     /** ALS detection range in lx (datasheet), indexed by ALS_IT. */
     private static final double[] ALS_MAX_RANGE = {1573, 786, 393, 197};
 
+    /**
+     * Per-chip register addresses, value tables and defaults. The VCNL4040 classes, which
+     * reuse this driver, override {@link #chip()} with their own.
+     */
+    protected static final class Chip {
+        final String name;
+        final int regIntFlag, regId, deviceId, deviceIdMask;
+        final int defaultAlsConf, defaultPsConf12, defaultPsConf3Ms;
+        final int[] alsItMs;
+        final double[] alsSensitivity;
+        final int[] psDuty;
+        final double[] psIt;
+        final int psMs, initWaitMs, triggerWaitMs;
+        final String alsItMessage, psDutyMessage, psItMessage;
+
+        Chip(String name, int regIntFlag, int regId, int deviceId, int deviceIdMask,
+             int defaultAlsConf, int defaultPsConf12, int defaultPsConf3Ms,
+             int[] alsItMs, double[] alsSensitivity, int[] psDuty, double[] psIt,
+             int psMs, int initWaitMs, int triggerWaitMs,
+             String alsItMessage, String psDutyMessage, String psItMessage) {
+            this.name = name;
+            this.regIntFlag = regIntFlag;
+            this.regId = regId;
+            this.deviceId = deviceId;
+            this.deviceIdMask = deviceIdMask;
+            this.defaultAlsConf = defaultAlsConf;
+            this.defaultPsConf12 = defaultPsConf12;
+            this.defaultPsConf3Ms = defaultPsConf3Ms;
+            this.alsItMs = alsItMs;
+            this.alsSensitivity = alsSensitivity;
+            this.psDuty = psDuty;
+            this.psIt = psIt;
+            this.psMs = psMs;
+            this.initWaitMs = initWaitMs;
+            this.triggerWaitMs = triggerWaitMs;
+            this.alsItMessage = alsItMessage;
+            this.psDutyMessage = psDutyMessage;
+            this.psItMessage = psItMessage;
+        }
+
+        double sensitivity(int milliseconds) {
+            for (int i = 0; i < alsItMs.length; i++) {
+                if (alsItMs[i] == milliseconds) return alsSensitivity[i];
+            }
+            throw new IllegalArgumentException(alsItMessage);
+        }
+    }
+
+    /** VCNL4200 parameters: ALS 50 ms on (reserved high byte 0x01); PS duty 1/160, 1T, on, 16 bit; 50 mA. */
+    static final Chip CHIP = new Chip("VCNL4200", 0x0D, 0x0E, DEVICE_ID, DEVICE_ID_MASK,
+            0x0100, 0x0800, 0x0000,
+            ALS_IT_MS, ALS_SENSITIVITY, new int[] {160, 320, 640, 1280}, new double[] {1, 1.5, 2, 4, 8, 9},
+            0x2000, 60, 30,
+            "milliseconds must be 50, 100, 200 or 400", "ratio must be 160, 320, 640 or 1280",
+            "t must be 1, 1.5, 2, 4, 8 or 9");
+
+    /**
+     * The chip's parameters; called from the constructor, so overrides return a constant.
+     *
+     * @return the parameters of this chip
+     */
+    protected Chip chip() {
+        return CHIP;
+    }
+
     protected final RegisterConnection connection;
-    protected int alsItMs = 50;
+    protected int alsItMs;
     protected int psBits = 16;
 
     /**
@@ -80,13 +139,15 @@ public class Vcnl4200Minimal {
      */
     public Vcnl4200Minimal(RegisterConnection connection) throws IOException {
         this.connection = connection;
-        if ((readWord(REG_ID) & DEVICE_ID_MASK) != DEVICE_ID) {
-            throw new IOException("VCNL4200: unexpected device ID");
+        Chip c = chip();
+        this.alsItMs = c.alsItMs[0];
+        if ((readWord(c.regId) & c.deviceIdMask) != c.deviceId) {
+            throw new IOException(c.name + ": unexpected device ID");
         }
-        writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF);
-        writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12);
-        writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS);
-        sleepMs(INIT_WAIT_MS);
+        writeWord(REG_ALS_CONF, c.defaultAlsConf);
+        writeWord(REG_PS_CONF12, c.defaultPsConf12);
+        writeWord(REG_PS_CONF3_MS, c.defaultPsConf3Ms);
+        sleepMs(c.initWaitMs);
     }
 
     /**
@@ -153,6 +214,6 @@ public class Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public double readLux() throws IOException {
-        return readWord(REG_ALS_DATA) * alsSensitivity(alsItMs);
+        return readWord(REG_ALS_DATA) * chip().sensitivity(alsItMs);
     }
 }

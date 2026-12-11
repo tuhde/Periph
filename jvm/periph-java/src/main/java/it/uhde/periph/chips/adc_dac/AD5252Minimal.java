@@ -65,8 +65,27 @@ public class AD5252Minimal {
         }
     }
 
-    protected static int clampCode(int code) {
-        return Math.max(0, Math.min(255, code));
+    /**
+     * Number of wiper positions N; the AD5251 subclass, which reuses this
+     * driver, overrides it with 64.
+     *
+     * @return 256
+     */
+    protected int positions() {
+        return 256;
+    }
+
+    /**
+     * Chip name used in error messages; overridden by the AD5251 subclass.
+     *
+     * @return {@code "AD5252"}
+     */
+    protected String chipName() {
+        return "AD5252";
+    }
+
+    protected int clampCode(int code) {
+        return Math.max(0, Math.min(positions() - 1, code));
     }
 
     protected void writeCode(int channel, int value) throws IOException {
@@ -110,7 +129,7 @@ public class AD5252Minimal {
      * @throws IOException on bus error
      */
     public void setResistance(int channel, double ohms) throws IOException {
-        writeCode(channel, (int) Math.floor((ohms - rW) / rAb * 256.0 + 0.5));
+        writeCode(channel, (int) Math.floor((ohms - rW) / rAb * positions() + 0.5));
     }
 
     /**
@@ -121,6 +140,6 @@ public class AD5252Minimal {
      * @throws IOException on bus error
      */
     public double getResistance(int channel) throws IOException {
-        return readCode(channel) / 256.0 * rAb + rW;
+        return readCode(channel) / (double) positions() * rAb + rW;
     }
 }

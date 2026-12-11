@@ -53,7 +53,7 @@ class Bmp180Spec extends Specification {
         connection.setRegister(Bmp180Minimal.REG_OUT_MSB, 0x6C, 0xFA)
 
         then:
-        Math.abs(sensor.pressure() - 820.8d) < 1e-6
+        Math.abs(sensor.pressure() - 82080.0d) < 1e-6
 
         when: "chipId(): expect 0x55"
         connection.setRegister(Bmp180Minimal.REG_ID, 0x55)
@@ -83,7 +83,7 @@ class Bmp180Spec extends Specification {
         connection.setRegister(Bmp180Minimal.REG_OUT_MSB, 0x6C, 0xFA)
 
         then: "seaLevelPressure(altitudeM=100)"
-        Math.abs(sensor.seaLevelPressure(100.0d) - 830.599010429d) < 0.5d
+        Math.abs(sensor.seaLevelPressure(100.0d) - 83059.9010429d) < 0.5d
 
         when: "reset(): writes soft-reset command, then re-reads calibration coefficients"
         preloadCalibration(connection)

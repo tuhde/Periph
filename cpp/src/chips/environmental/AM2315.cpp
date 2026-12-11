@@ -1,4 +1,5 @@
 #include "AM2315.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #ifdef __linux__
@@ -39,12 +40,7 @@ AM2315Minimal::AM2315Minimal(Connection& connection)
     : _connection(connection), _last(periph_millis()) {}
 
 uint16_t AM2315Minimal::_crc16(const uint8_t* data, size_t len) {
-    uint16_t crc = 0xFFFF;
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t b = 0; b < 8; b++) crc = (crc & 1) ? (uint16_t)((crc >> 1) ^ 0xA001) : (uint16_t)(crc >> 1);
-    }
-    return crc;
+    return periphCrc16Modbus(data, len);
 }
 
 void AM2315Minimal::_wait_interval() {

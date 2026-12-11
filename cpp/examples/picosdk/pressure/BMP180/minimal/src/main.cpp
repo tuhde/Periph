@@ -22,11 +22,11 @@ int main(void) {
 
     for (int i = 0; i < 5; i++) {
         float t = bmp.temperature();                   // Read temperature, () → float C
-        float p = bmp.pressure();                     // Read pressure, () → float hPa
+        float p = bmp.pressure();                     // Read pressure, () → float Pa
         printf("%.1f", t);
         printf(" C, ");
         printf("%.1f", p);
-        printf(" hPa\n");
+        printf(" Pa\n");
         sleep_ms(1000);
     }
 

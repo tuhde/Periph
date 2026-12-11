@@ -53,12 +53,12 @@ def _check_channel(channel):
         raise ValueError('channel must be 0 or 1')
 
 
-def _clamp_code(code):
+def _clamp_code(code, top):
     code = int(code)
     if code < 0:
         return 0
-    if code > 255:
-        return 255
+    if code > top:
+        return top
     return code
 
 
@@ -75,6 +75,10 @@ class AD5252Minimal:
         r_wiper: Wiper resistance RW in ohms (default 75.0).
     """
 
+    # Overridden by the AD5251 (64 positions), which reuses this driver.
+    _NAME = 'AD5252'
+    _POSITIONS = 256
+
     def __init__(self, connection, r_ab=10000.0, r_wiper=75.0):
         """Initialize AD5252Minimal; performs no I²C traffic.
 
@@ -89,14 +93,15 @@ class AD5252Minimal:
 
     def _write_code(self, channel, code):
         _check_channel(channel)
-        self._connection.write_reg(_RDAC[channel], _clamp_code(code))
+        self._connection.write_reg(_RDAC[channel], _clamp_code(code, self._POSITIONS - 1))
 
     def _read_code(self, channel):
         _check_channel(channel)
         return self._connection.read_reg(_RDAC[channel], 1)[0]
 
     def _code_for_wb(self, ohms):
-        return _clamp_code(int((ohms - self._r_w) / self._r_ab * 256.0 + 0.5))
+        return _clamp_code(int((ohms - self._r_w) / self._r_ab * self._POSITIONS + 0.5),
+                           self._POSITIONS - 1)
 
     def set_wiper(self, channel, code):
         """Set the wiper position of a channel.
@@ -137,9 +142,9 @@ class AD5252Minimal:
             channel: 0 or 1.
 
         Returns:
-            float: Resistance in ohms, ``D / 256 * RAB + RW``.
+            float: Resistance in ohms, ``D / N * RAB + RW`` (N = 256 positions).
         """
-        return self._read_code(channel) / 256.0 * self._r_ab + self._r_w
+        return self._read_code(channel) / self._POSITIONS * self._r_ab + self._r_w
 
 
 class AD5252Full(AD5252Minimal):
@@ -170,7 +175,7 @@ class AD5252Full(AD5252Minimal):
                 return
             except OSError:
                 if time.monotonic() >= deadline:
-                    raise OSError('AD5252 busy: EEMEM write did not finish')
+                    raise OSError(self._NAME + ' busy: EEMEM write did not finish')
                 time.sleep(_POLL_S)
 
     def _each(self, channel, base, base_all):
@@ -186,7 +191,8 @@ class AD5252Full(AD5252Minimal):
             code0: Channel 0 wiper position 0–255.
             code1: Channel 1 wiper position 0–255.
         """
-        self._connection.write_reg(_RDAC[0], bytes([_clamp_code(code0), _clamp_code(code1)]))
+        self._connection.write_reg(_RDAC[0], bytes([_clamp_code(code0, self._POSITIONS - 1),
+                                                   _clamp_code(code1, self._POSITIONS - 1)]))
 
     def set_ratio(self, channel, ratio):
         """Set the wiper by divider ratio V(W−B)/V(A−B).
@@ -195,7 +201,7 @@ class AD5252Full(AD5252Minimal):
             channel: 0 or 1.
             ratio: 0.0–1.0; the code is ``round(ratio * 256)`` clamped to 255.
         """
-        self._write_code(channel, int(ratio * 256.0 + 0.5))
+        self._write_code(channel, int(ratio * self._POSITIONS + 0.5))
 
     def get_ratio(self, channel):
         """Read the divider ratio of a channel.
@@ -206,7 +212,7 @@ class AD5252Full(AD5252Minimal):
         Returns:
             float: ``code / 256``.
         """
-        return self._read_code(channel) / 256.0
+        return self._read_code(channel) / self._POSITIONS
 
     def set_resistance_wa(self, channel, ohms):
         """Set the W–A resistance (rheostat mode, B open) to the nearest code.
@@ -215,8 +221,8 @@ class AD5252Full(AD5252Minimal):
             channel: 0 or 1.
             ohms: Target W–A resistance in ohms (clamped to the reachable range).
         """
-        steps = int((ohms - self._r_w) / self._r_ab * 256.0 + 0.5)
-        self._write_code(channel, 256 - steps)
+        steps = int((ohms - self._r_w) / self._r_ab * self._POSITIONS + 0.5)
+        self._write_code(channel, self._POSITIONS - steps)
 
     def get_resistance_wa(self, channel):
         """Read the W–A resistance for the channel's current wiper code.
@@ -227,7 +233,7 @@ class AD5252Full(AD5252Minimal):
         Returns:
             float: Resistance in ohms, ``(256 - D) / 256 * RAB + RW``.
         """
-        return (256 - self._read_code(channel)) / 256.0 * self._r_ab + self._r_w
+        return (self._POSITIONS - self._read_code(channel)) / self._POSITIONS * self._r_ab + self._r_w
 
     def increment(self, channel=None):
         """Increment the wiper by one step (quick command).

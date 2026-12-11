@@ -51,6 +51,9 @@ var (
 	// ErrADS111xTimeout reports that OS never returned to 1 after a
 	// single-shot conversion.
 	ErrADS111xTimeout = errors.New("ADS111x: conversion timeout")
+
+	// ErrADS101xTimeout is the ADS1013/ADS1014 counterpart of ErrADS111xTimeout.
+	ErrADS101xTimeout = errors.New("ADS101x: conversion timeout")
 )
 
 // ads111xFSR is the full-scale range in volts, indexed by PGA[2:0].
@@ -59,8 +62,18 @@ var ads111xFSR = [6]float32{6.144, 4.096, 2.048, 1.024, 0.512, 0.256}
 // ads111xRates is the sample rate in SPS, indexed by DR[2:0].
 var ads111xRates = [8]uint16{8, 16, 32, 64, 128, 250, 475, 860}
 
+// ads101xRates holds the ADS101x samples per second, indexed by DR[2:0].
+var ads101xRates = [7]uint16{128, 250, 490, 920, 1600, 2400, 3300}
+
 type ads111xBase struct {
 	conn connection.RegisterConnection
+
+	// Family parameters: ADS101x results and thresholds are left-justified by
+	// shift = 4 bits and use a faster rate table.
+	shift      uint8
+	rates      []uint16
+	errInvalid error
+	errTimeout error
 
 	mux, pga, dr                        uint8
 	compMode, compPol, compLat, compQue uint8
@@ -77,7 +90,17 @@ type ads111xBase struct {
 }
 
 func newADS111xBase(conn connection.RegisterConnection) *ads111xBase {
-	b := &ads111xBase{conn: conn}
+	b := &ads111xBase{conn: conn, rates: ads111xRates[:],
+		errInvalid: ErrADS111xInvalidArgument, errTimeout: ErrADS111xTimeout}
+	b.resetState()
+	return b
+}
+
+// newADS101xBase returns the base for the 12-bit ADS101x; errInvalid is the
+// chip's invalid-argument sentinel.
+func newADS101xBase(conn connection.RegisterConnection, errInvalid error) *ads111xBase {
+	b := &ads111xBase{conn: conn, shift: 4, rates: ads101xRates[:],
+		errInvalid: errInvalid, errTimeout: ErrADS101xTimeout}
 	b.resetState()
 	return b
 }
@@ -87,7 +110,7 @@ func (b *ads111xBase) resetState() {
 	b.compMode, b.compPol, b.compLat, b.compQue = 0, 0, 0, ads111xQueDisabled
 	b.queue = 0
 	b.continuous = false
-	b.loRaw, b.hiRaw = -32768, 32767
+	b.loRaw, b.hiRaw = -32768>>b.shift, 32767>>b.shift
 	b.source = 0
 }
 
@@ -125,7 +148,7 @@ func (b *ads111xBase) convert(mux uint8) (int16, error) {
 	if err := b.writeReg(ads111xRegConfig, b.configWord(true, mux)); err != nil {
 		return 0, err
 	}
-	rate := time.Duration(ads111xRates[b.dr])
+	rate := time.Duration(b.rates[b.dr])
 	time.Sleep(time.Second/rate + time.Millisecond)
 	for i := 0; i < 200; i++ {
 		cfg, err := b.readReg(ads111xRegConfig)
@@ -134,16 +157,16 @@ func (b *ads111xBase) convert(mux uint8) (int16, error) {
 		}
 		if cfg&ads111xCfgOS != 0 {
 			raw, err := b.readReg(ads111xRegConversion)
-			return int16(raw), err
+			return int16(raw) >> b.shift, err
 		}
 		time.Sleep(time.Millisecond)
 	}
-	return 0, ErrADS111xTimeout
+	return 0, b.errTimeout
 }
 
 func (b *ads111xBase) setDataRate(dr uint8) error {
-	if dr > 7 {
-		return ErrADS111xInvalidArgument
+	if int(dr) >= len(b.rates) {
+		return b.errInvalid
 	}
 	b.dr = dr
 	if b.continuous {
@@ -154,7 +177,7 @@ func (b *ads111xBase) setDataRate(dr uint8) error {
 
 func (b *ads111xBase) setGain(pga uint8) error {
 	if pga > 5 {
-		return ErrADS111xInvalidArgument
+		return b.errInvalid
 	}
 	b.pga = pga
 	if b.continuous {
@@ -165,7 +188,7 @@ func (b *ads111xBase) setGain(pga uint8) error {
 
 func (b *ads111xBase) startContinuous(mux uint8) error {
 	if mux > 7 {
-		return ErrADS111xInvalidArgument
+		return b.errInvalid
 	}
 	b.mux = mux
 	b.continuous = true
@@ -174,7 +197,7 @@ func (b *ads111xBase) startContinuous(mux uint8) error {
 
 func (b *ads111xBase) readContinuousRaw() (int16, error) {
 	raw, err := b.readReg(ads111xRegConversion)
-	return int16(raw), err
+	return int16(raw) >> b.shift, err
 }
 
 func (b *ads111xBase) stopContinuous() error {
@@ -189,7 +212,7 @@ func (b *ads111xBase) isConverting() (bool, error) {
 
 func (b *ads111xBase) fullScale() float32 { return ads111xFSR[b.pga] }
 
-func (b *ads111xBase) lsb() float32 { return ads111xFSR[b.pga] / 32768 }
+func (b *ads111xBase) lsb() float32 { return ads111xFSR[b.pga] / float32(int32(32768)>>b.shift) }
 
 func (b *ads111xBase) reset(withThresholds bool) error {
 	if err := b.writeReg(ads111xRegConfig, ads111xConfigReset); err != nil {
@@ -209,7 +232,7 @@ func (b *ads111xBase) reset(withThresholds bool) error {
 
 func (b *ads111xBase) configureComparator(mode, polarity uint8, latch bool, queue uint8) error {
 	if mode > 1 || polarity > 1 || queue > 2 || b.hiRaw <= b.loRaw {
-		return ErrADS111xInvalidArgument
+		return b.errInvalid
 	}
 	b.compMode, b.compPol, b.queue, b.compQue = mode, polarity, queue, queue
 	b.compLat = 0
@@ -228,12 +251,12 @@ func (b *ads111xBase) disableComparator() error {
 
 func (b *ads111xBase) setLowThresholdRaw(raw int16) error {
 	b.loRaw = raw
-	return b.writeReg(ads111xRegLoThresh, uint16(raw))
+	return b.writeReg(ads111xRegLoThresh, uint16(raw)<<b.shift)
 }
 
 func (b *ads111xBase) setHighThresholdRaw(raw int16) error {
 	b.hiRaw = raw
-	return b.writeReg(ads111xRegHiThresh, uint16(raw))
+	return b.writeReg(ads111xRegHiThresh, uint16(raw)<<b.shift)
 }
 
 func (b *ads111xBase) voltsToCode(volts float32) int16 {
@@ -244,18 +267,18 @@ func (b *ads111xBase) voltsToCode(volts float32) int16 {
 	} else {
 		code = -int32(-steps + 0.5)
 	}
-	if code > 32767 {
-		code = 32767
+	if max := int32(32767) >> b.shift; code > max {
+		code = max
 	}
-	if code < -32768 {
-		code = -32768
+	if min := int32(-32768) >> b.shift; code < min {
+		code = min
 	}
 	return int16(code)
 }
 
 func (b *ads111xBase) setThresholds(low, high float32) error {
 	if high <= low {
-		return ErrADS111xInvalidArgument
+		return b.errInvalid
 	}
 	if err := b.setLowThresholdRaw(b.voltsToCode(low)); err != nil {
 		return err
@@ -269,7 +292,7 @@ func (b *ads111xBase) getThresholdsRaw() (int16, int16, error) {
 		return 0, 0, err
 	}
 	hi, err := b.readReg(ads111xRegHiThresh)
-	return int16(lo), int16(hi), err
+	return int16(lo) >> b.shift, int16(hi) >> b.shift, err
 }
 
 func (b *ads111xBase) clearAlert() error {
@@ -298,7 +321,7 @@ func (b *ads111xBase) enableInterrupt(source uint8) error {
 		}
 		return b.configureComparator(b.compMode, b.compPol, b.compLat == 1, b.queue)
 	}
-	return ErrADS111xInvalidArgument
+	return b.errInvalid
 }
 
 // pollInterrupt returns the enabled source if ALERT/RDY is asserted, else 0.

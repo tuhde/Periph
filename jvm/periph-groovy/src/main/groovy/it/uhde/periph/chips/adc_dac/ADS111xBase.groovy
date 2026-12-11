@@ -11,7 +11,8 @@ import java.io.IOException
 import java.util.function.IntConsumer
 
 /**
- * Shared implementation of the ADS1113 / ADS1114 / ADS1115 16-bit ΔΣ ADCs.
+ * Shared implementation of the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit) and ADS101x
+ * (ADS1013 / ADS1014, 12-bit, via the {@code ads101x} constructor) ΔΣ ADCs.
  *
  * <p>The three chips share one register map and one Config-register layout and differ only in
  * which Config fields the silicon honours (ADS1113: fixed ±2.048&nbsp;V, no comparator, no mux
@@ -49,8 +50,15 @@ abstract class ADS111xBase {
     protected static final double[] FSR = [6.144d, 4.096d, 2.048d, 1.024d, 0.512d, 0.256d] as double[]
     /** Samples per second, indexed by {@code DR[2:0]}. */
     protected static final int[] RATES = [8, 16, 32, 64, 128, 250, 475, 860] as int[]
+    /** ADS101x samples per second, indexed by DR[2:0]. */
+    protected static final int[] RATES_101X = [128, 250, 490, 920, 1600, 2400, 3300] as int[]
 
     protected final RegisterConnection connection
+    /** Bits the result and thresholds are left-justified by: 0 (ADS111x) or 4 (ADS101x). */
+    protected final int shift
+    /** Samples per second of this family, indexed by DR[2:0]. */
+    protected final int[] rates
+    private final String family
 
     protected int mux = 0
     protected int pga = 2
@@ -77,7 +85,21 @@ abstract class ADS111xBase {
      * @param connection I²C or SMBus register connection (0x48–0x4B)
      */
     protected ADS111xBase(RegisterConnection connection) {
+        this(connection, false)
+    }
+
+    /**
+     * @param connection RegisterConnection pointing at the device.
+     * @param ads101x    true for the 12-bit ADS101x (ADS1013 / ADS1014): result and
+     *                   thresholds left-justified by 4 bits, 128–3300 SPS.
+     */
+    protected ADS111xBase(RegisterConnection connection, boolean ads101x) {
         this.connection = connection
+        this.shift = ads101x ? 4 : 0
+        this.rates = ads101x ? RATES_101X : RATES
+        this.family = ads101x ? 'ADS101x' : 'ADS111x'
+        loRaw = -32768 >> shift
+        hiRaw = 32767 >> shift
     }
 
     /** Read a 16-bit big-endian register. */
@@ -110,14 +132,14 @@ abstract class ADS111xBase {
     protected int convert(int muxCode) throws IOException {
         continuous = false
         writeReg(REG_CONFIG, configWord(true, muxCode))
-        long wait = (long) (1000L.intdiv(RATES[dr])) + 1
+        long wait = (long) (1000L.intdiv(rates[dr])) + 1
         long deadline = System.currentTimeMillis() + 2 * wait + 50
         sleep(wait)
         while ((readReg(REG_CONFIG) & CFG_OS) == 0) {
-            if (System.currentTimeMillis() > deadline) throw new IOException("ADS111x conversion timeout")
+            if (System.currentTimeMillis() > deadline) throw new IOException(family + ' conversion timeout')
             sleep(1)
         }
-        return (int) (short) readReg(REG_CONVERSION)
+        return ((int) (short) readReg(REG_CONVERSION)) >> shift
     }
 
     private static void sleep(long ms) throws IOException {
@@ -131,7 +153,9 @@ abstract class ADS111xBase {
 
     /** Set the data rate ({@code DR[2:0]}, 0–7). */
     protected void doSetDataRate(int rate) throws IOException {
-        if (rate < 0 || rate > 7) throw new IllegalArgumentException("dr must be 0-7")
+        if (rate < 0 || rate >= rates.length) {
+            throw new IllegalArgumentException('dr must be 0-' + (rates.length - 1))
+        }
         dr = rate
         if (continuous) writeConfig(false)
     }
@@ -153,7 +177,7 @@ abstract class ADS111xBase {
 
     /** Read CONVERSION without touching Config. */
     protected int doReadContinuousRaw() throws IOException {
-        return (int) (short) readReg(REG_CONVERSION)
+        return ((int) (short) readReg(REG_CONVERSION)) >> shift
     }
 
     /** Return to single-shot / power-down mode. */
@@ -174,7 +198,7 @@ abstract class ADS111xBase {
 
     /** Size of one code in volts. */
     protected double doLsb() {
-        return FSR[pga] / 32768.0
+        return FSR[pga] / (double) (32768 >> shift)
     }
 
     /** Write the reset values back and clear the cached settings. */
@@ -186,7 +210,7 @@ abstract class ADS111xBase {
         }
         mux = 0; pga = 2; dr = 4
         compMode = 0; compPol = 0; compLat = 0; compQue = QUE_DISABLED
-        queue = 0; continuous = false; loRaw = -32768; hiRaw = 32767; source = 0
+        queue = 0; continuous = false; loRaw = -32768 >> shift; hiRaw = 32767 >> shift; source = 0
     }
 
     /** Configure the comparator and route it to {@code ALERT/RDY}. */
@@ -214,19 +238,19 @@ abstract class ADS111xBase {
     /** Write LO_THRESH. */
     protected void doSetLowThresholdRaw(int raw) throws IOException {
         loRaw = raw
-        writeReg(REG_LO_THRESH, raw & 0xFFFF)
+        writeReg(REG_LO_THRESH, (raw << shift) & 0xFFFF)
     }
 
     /** Write HI_THRESH. */
     protected void doSetHighThresholdRaw(int raw) throws IOException {
         hiRaw = raw
-        writeReg(REG_HI_THRESH, raw & 0xFFFF)
+        writeReg(REG_HI_THRESH, (raw << shift) & 0xFFFF)
     }
 
     private int voltsToCode(double volts) {
         double steps = volts / doLsb()
         long code = steps >= 0 ? (long) (steps + 0.5d) : -(long) (-steps + 0.5d)
-        return (int) Math.max(-32768L, Math.min(32767L, code))
+        return (int) Math.max((long) (-32768 >> shift), Math.min((long) (32767 >> shift), code))
     }
 
     /** Write both thresholds from volts at the current gain. */
@@ -238,7 +262,8 @@ abstract class ADS111xBase {
 
     /** Read both thresholds back, sign-extended. */
     protected int[] doGetThresholdsRaw() throws IOException {
-        return [(int) (short) readReg(REG_LO_THRESH), (int) (short) readReg(REG_HI_THRESH)] as int[]
+        return [((int) (short) readReg(REG_LO_THRESH)) >> shift,
+                ((int) (short) readReg(REG_HI_THRESH)) >> shift] as int[]
     }
 
     /** Read CONVERSION to release a latched comparator output. */

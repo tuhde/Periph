@@ -44,13 +44,18 @@ class Bmp085Minimal {
      * @param connection I²C connection bound to address 0x77
      * @throws IOException on I²C error, wrong chip ID, or invalid calibration
      */
+    /** Chip name used in error messages subclasses for register-compatible chips override it. */
+    protected String chipName() {
+        return "BMP085"
+    }
+
     Bmp085Minimal(RegisterConnection connection) {
         this.connection = connection
 
         byte[] id = connection.read(REG_ID, 1)
         if ((id[0] & 0xFF) != CHIP_ID) {
             throw new IOException(
-                "BMP085 not found: expected chip ID 0x55, got 0x" +
+                chipName() + " not found: expected chip ID 0x55, got 0x" +
                 Integer.toHexString(id[0] & 0xFF))
         }
 
@@ -96,7 +101,7 @@ class Bmp085Minimal {
         for (int i = 0; i < raw16.length; i++) {
             if (raw16[i] == 0x0000 || raw16[i] == 0xFFFF) {
                 throw new IOException(
-                    "BMP085 calibration invalid: ${names[i]} = 0x${Integer.toHexString(raw16[i])}")
+                    "${chipName()} calibration invalid: ${names[i]} = 0x${Integer.toHexString(raw16[i])}")
             }
         }
     }

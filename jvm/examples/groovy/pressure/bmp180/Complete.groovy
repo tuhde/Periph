@@ -26,21 +26,21 @@ try {
                                                                 // triggers a 5 ms ADC conversion, applies Bosch integer compensation
     printf("temperature: %.2f °C%n", t)
 
-    double p = sensor.pressure()                                // read pressure, () → double hPa
+    double p = sensor.pressure()                                // read pressure, () → double Pa
                                                                 // re-reads temperature to refresh B5, then triggers pressure ADC
-    printf("pressure: %.2f hPa%n", p)
+    printf("pressure: %.2f Pa%n", p)
 
-    double alt = sensor.altitude()                              // compute altitude using default sea-level pressure 1013.25 hPa, () → double m
-                                                                // applies barometric formula: 44330 × (1 − (p/1013.25)^(1/5.255))
+    double alt = sensor.altitude()                              // compute altitude using default sea-level pressure 101325 Pa, () → double m
+                                                                // applies barometric formula: 44330 × (1 − (p/101325.0)^(1/5.255))
     printf("altitude: %.1f m%n", alt)
 
-    double altRef = sensor.altitude(1013.00)                   // compute altitude with custom sea-level pressure, (seaLevelHpa=1013.25 hPa) → double m
+    double altRef = sensor.altitude(101300.0)                   // compute altitude with custom sea-level pressure, (seaLevelPa=101325 Pa) → double m
                                                                 // use local QNH for accurate terrain altitude
-    printf("altitude (QNH 1013.00): %.1f m%n", altRef)
+    printf("altitude (QNH 101300.0): %.1f m%n", altRef)
 
-    double slp = sensor.seaLevelPressure(50.0)                 // back-calculate sea-level pressure at known altitude, (altitudeM=0.0 m) → double hPa
+    double slp = sensor.seaLevelPressure(50.0)                 // back-calculate sea-level pressure at known altitude, (altitudeM=0.0 m) → double Pa
                                                                 // reduces station pressure to MSL using the barometric formula inverse
-    printf("sea-level pressure at 50 m: %.2f hPa%n", slp)
+    printf("sea-level pressure at 50 m: %.2f Pa%n", slp)
 
     sensor.reset()                                              // soft-reset the chip and reload calibration, () → void
                                                                 // writes 0xB6 to 0xE0, waits 15 ms, then re-reads calibration EEPROM

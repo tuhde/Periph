@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.motor
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import it.uhde.periph.connection.OutputPin
 import java.io.IOException
 import kotlin.math.abs
@@ -127,17 +128,7 @@ open class TMC5160Minimal protected constructor(
 
         /** CRC-8 (polynomial 0x07, init 0, LSB first) over the first [len] bytes. */
         @JvmStatic
-        fun crc8(data: ByteArray, len: Int): Int {
-            var crc = 0
-            for (i in 0 until len) {
-                var b = data[i].toInt() and 0xFF
-                repeat(8) {
-                    crc = if (((crc shr 7) xor b) and 1 != 0) ((crc shl 1) xor 0x07) and 0xFF else (crc shl 1) and 0xFF
-                    b = b shr 1
-                }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, len: Int): Int = Crc.crc8Tmc(data, len)
 
         internal fun bounded(v: Long, limit: Long): Long {
             require(v in 0..limit) { "value out of range" }

@@ -95,20 +95,20 @@ int main(void) {
     printf("set_oss=%d\r\n", (int)(bmp.oversampling()));
 
     float t = bmp.temperature();                      // Read temperature, () → float C
-    float p = bmp.pressure();                        // Read pressure, () → float hPa
-    float alt = bmp.altitude();                     // Compute altitude, (sea_level_hpa=1013.25) → float m
-    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float hPa
+    float p = bmp.pressure();                        // Read pressure, () → float Pa
+    float alt = bmp.altitude();                     // Compute altitude, (sea_level_pa=101325.0) → float m
+    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float Pa
     bmp.reset();                                     // Soft reset chip, () → None
 
     printf("T=");
     printf("%.1f", t);
     printf(" C, P=");
     printf("%.1f", p);
-    printf(" hPa, alt=");
+    printf(" Pa, alt=");
     printf("%.1f", alt);
     printf(" m, slp=");
     printf("%.1f", slp);
-    printf(" hPa\r\n");
+    printf(" Pa\r\n");
 
     while (true) {
     HAL_Delay(1000); 

@@ -155,18 +155,7 @@ fn decode(buf: &[u8]) -> (f32, f32) {
 }
 
 fn crc8(data: &[u8]) -> u8 {
-    let mut crc: u8 = 0xFF;
-    for &byte in data {
-        crc ^= byte;
-        for _ in 0..8 {
-            if crc & 0x80 != 0 {
-                crc = (crc << 1) ^ 0x31;
-            } else {
-                crc <<= 1;
-            }
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0xFF)
 }
 
 #[cfg(test)]

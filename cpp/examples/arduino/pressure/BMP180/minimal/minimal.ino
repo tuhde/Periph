@@ -30,11 +30,11 @@ void setup() {
 
     for (int i = 0; i < 5; i++) {
         float t = bmp.temperature();                   // Read temperature, () → float C
-        float p = bmp.pressure();                     // Read pressure, () → float hPa
+        float p = bmp.pressure();                     // Read pressure, () → float Pa
         Serial.print(t, 1);
         Serial.print(" C, ");
         Serial.print(p, 1);
-        Serial.println(" hPa");
+        Serial.println(" Pa");
         delay(1000);
     }
 

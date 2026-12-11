@@ -2,7 +2,6 @@ package it.uhde.periph.chips.adc_dac
 
 import groovy.transform.CompileStatic
 
-import it.uhde.periph.connection.Register
 import it.uhde.periph.connection.RegisterConnection
 
 import java.io.IOException
@@ -18,117 +17,37 @@ import java.io.IOException
  * performs no I²C traffic.
  *
  * <p>Defaults: 1600&nbsp;SPS, single-shot. The whole Config word is written for every conversion.
+ *
+ * <p>Implementation shared with the ADS111x family ({@link ADS111xBase}, 12-bit variant).
  */
 @CompileStatic
-class ADS1013Minimal {
-
-    /** Default 7-bit I²C address ({@code ADDR} = GND). Valid range 0x48–0x4B. */
-    public static final int DEFAULT_ADDRESS = 0x48
-
-    // Register pointers.
-    protected static final int REG_CONVERSION = 0x00
-    protected static final int REG_CONFIG     = 0x01
-
-    protected static final int CFG_OS          = 0x8000
-    protected static final int CFG_MODE_SINGLE = 0x0100
-    // Reserved bits written at their reset values: 000010 in 14:9, 00011 in 4:0.
-    protected static final int CFG_RESERVED    = 0x0403
-
-    protected static final int[] SPS = [128, 250, 490, 920, 1600, 2400, 3300] as int[]
-    protected static final double LSB = 0.001
-
-    protected final RegisterConnection connection
-
-    protected int dr = 4
-    protected boolean continuous = false
-
+class ADS1013Minimal extends ADS111xBase {
     /**
-     * Construct the driver. Performs no I²C traffic.
+     * Construct the driver; makes no bus traffic.
      *
-     * @param connection configured I²C connection pointing at the device (0x48–0x4B)
+     * @param connection I²C register connection pointing at the device (0x48–0x4B)
      */
-    ADS1013Minimal(RegisterConnection connection) {
-        this.connection = connection
+    public ADS1013Minimal(RegisterConnection connection) {
+        super(connection, true)
     }
 
     /**
-     * Read a 16-bit big-endian register.
+     * Run a single-shot conversion of AIN0 − AIN1.
      *
-     * @param reg register pointer
-     * @return unsigned register value
+     * @return signed 16-bit code (−32768…32767)
      * @throws IOException on bus error
      */
-    protected int readReg(int reg) {
-        byte[] b = connection.read(reg, 2)
-        return ((b[0] & 0xFF) << 8) | (b[1] & 0xFF)
+    public int readRaw() throws IOException {
+        return convert(0)
     }
 
     /**
-     * Write a 16-bit big-endian register.
+     * Run a single-shot conversion and return volts (raw × 62.5&nbsp;µV at the default range).
      *
-     * @param reg   register pointer
-     * @param value 16-bit value
+     * @return voltage AIN0 − AIN1 in V
      * @throws IOException on bus error
      */
-    protected void writeReg(int reg, int value) {
-        connection.write(reg, [(byte) (value >> 8), (byte) value] as byte[])
-    }
-
-    /**
-     * Build the whole 16-bit Config word from the cached settings.
-     *
-     * @param os         value of the {@code OS} bit (start a conversion)
-     * @param continuous {@code true} for continuous mode ({@code MODE} = 0)
-     * @return Config register value
-     */
-    protected int configWord(boolean os, boolean continuous) {
-        int word = CFG_RESERVED | (dr << 5)
-        if (os) word |= CFG_OS
-        if (!continuous) word |= CFG_MODE_SINGLE
-        return word
-    }
-
-    /**
-     * Read the CONVERSION register as a signed 12-bit code.
-     *
-     * @return code, −2048…2047
-     * @throws IOException on bus error
-     */
-    protected int readConversion() {
-        return Register.toSigned(readReg(REG_CONVERSION), 16) >> 4
-    }
-
-    /**
-     * Run one single-shot conversion of {@code AIN0} − {@code AIN1}.
-     *
-     * <p>Writes the whole Config word with {@code OS} = 1, polls {@code OS} until the chip is idle
-     * again, then reads {@code CONVERSION}.
-     *
-     * @return 12-bit two's-complement code, −2048…2047
-     * @throws IOException on bus error
-     */
-    int readRaw() {
-        writeReg(REG_CONFIG, configWord(true, false))
-        continuous = false
-        for (int i = 0; i < 100; i++) {
-            if ((readReg(REG_CONFIG) & CFG_OS) != 0) break
-            try {
-                Thread.sleep(1)
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt()
-                break
-            }
-        }
-        return readConversion()
-    }
-
-    /**
-     * Run one single-shot conversion and convert it to volts.
-     *
-     * @return voltage {@code AIN0} − {@code AIN1} in volts ({@code raw × 0.001})
-     * @throws IOException on bus error
-     */
-    double readVoltage() {
-        return readRaw() * LSB
+    public double readVoltage() throws IOException {
+        return readRaw() * 0.001
     }
 }

@@ -55,14 +55,7 @@ impl<E> From<E> for Error<E> {
 
 /// CRC-8 used by the Si7021: polynomial `0x31`, init `0x00`, no reflection, no final XOR.
 pub fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0x00u8;
-    for &byte in data {
-        crc ^= byte;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x31 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0x00)
 }
 
 fn to_humidity(code: u16) -> f32 {

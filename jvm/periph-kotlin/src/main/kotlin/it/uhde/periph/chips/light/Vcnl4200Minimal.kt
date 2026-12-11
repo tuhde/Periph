@@ -57,12 +57,6 @@ open class Vcnl4200Minimal(protected val connection: RegisterConnection) {
         internal const val REG_PS_DATA = 0x08
         internal const val REG_ALS_DATA = 0x09
         internal const val REG_WHITE_DATA = 0x0A
-        internal const val REG_INT_FLAG = 0x0D
-        internal const val REG_ID = 0x0E
-        private const val DEFAULT_ALS_CONF = 0x0100
-        private const val DEFAULT_PS_CONF12 = 0x0800
-        private const val DEFAULT_PS_CONF3_MS = 0x0000
-        private const val INIT_WAIT_MS = 60
 
         /** ALS integration times in ms, indexed by ALS_IT. */
         internal val ALS_IT_MS = intArrayOf(50, 100, 200, 400)
@@ -76,6 +70,15 @@ open class Vcnl4200Minimal(protected val connection: RegisterConnection) {
          * @return lx per count (0.024, 0.012, 0.006 or 0.003)
          * @throws IllegalArgumentException for an invalid integration time
          */
+        /** VCNL4200 parameters: ALS 50 ms on (reserved high byte 0x01); PS duty 1/160, 1T, on, 16 bit; 50 mA. */
+        internal val CHIP = Vcnl4x00Chip(
+            "VCNL4200", 0x0D, 0x0E, DEVICE_ID, DEVICE_ID_MASK, 0x0100, 0x0800, 0x0000,
+            ALS_IT_MS, ALS_SENSITIVITY, intArrayOf(160, 320, 640, 1280), doubleArrayOf(1.0, 1.5, 2.0, 4.0, 8.0, 9.0),
+            0x2000, 60, 30,
+            "milliseconds must be 50, 100, 200 or 400", "ratio must be 160, 320, 640 or 1280",
+            "t must be 1, 1.5, 2, 4, 8 or 9",
+        )
+
         @JvmStatic
         fun alsSensitivity(milliseconds: Int): Double {
             val i = ALS_IT_MS.indexOf(milliseconds)
@@ -108,15 +111,22 @@ open class Vcnl4200Minimal(protected val connection: RegisterConnection) {
         }
     }
 
-    protected var alsItMs: Int = 50
+    /**
+     * The chip's parameters; read during construction, so overrides return a constant.
+     * The VCNL4040 classes, which reuse this driver, override it.
+     */
+    protected open val chip: Vcnl4x00Chip get() = CHIP
+
+    protected var alsItMs: Int = chip.alsItMs[0]
     protected var psBits: Int = 16
 
     init {
-        if ((readWord(REG_ID) and DEVICE_ID_MASK) != DEVICE_ID) throw IOException("VCNL4200: unexpected device ID")
-        writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF)
-        writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12)
-        writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS)
-        sleepMs(INIT_WAIT_MS)
+        val c = chip
+        if ((readWord(c.regId) and c.deviceIdMask) != c.deviceId) throw IOException("${c.name}: unexpected device ID")
+        writeWord(REG_ALS_CONF, c.defaultAlsConf)
+        writeWord(REG_PS_CONF12, c.defaultPsConf12)
+        writeWord(REG_PS_CONF3_MS, c.defaultPsConf3Ms)
+        sleepMs(c.initWaitMs)
     }
 
     protected fun readWord(cmd: Int): Int {
@@ -141,5 +151,36 @@ open class Vcnl4200Minimal(protected val connection: RegisterConnection) {
      * @return ALS_DATA × the sensitivity of the current integration time, in lx
      * @throws IOException on bus error
      */
-    fun readLux(): Double = readWord(REG_ALS_DATA) * alsSensitivity(alsItMs)
+    fun readLux(): Double = readWord(REG_ALS_DATA) * chip.sensitivity(alsItMs)
+}
+
+/**
+ * Per-chip register addresses, value tables and defaults of the VCNL4200 and VCNL4040
+ * drivers, which otherwise share [Vcnl4200Minimal] and [Vcnl4x00Full]. Internal.
+ */
+class Vcnl4x00Chip internal constructor(
+    internal val name: String,
+    internal val regIntFlag: Int,
+    internal val regId: Int,
+    internal val deviceId: Int,
+    internal val deviceIdMask: Int,
+    internal val defaultAlsConf: Int,
+    internal val defaultPsConf12: Int,
+    internal val defaultPsConf3Ms: Int,
+    internal val alsItMs: IntArray,
+    internal val alsSensitivity: DoubleArray,
+    internal val psDuty: IntArray,
+    internal val psIt: DoubleArray,
+    internal val psMs: Int,
+    internal val initWaitMs: Int,
+    internal val triggerWaitMs: Int,
+    internal val alsItMessage: String,
+    internal val psDutyMessage: String,
+    internal val psItMessage: String,
+) {
+    internal fun sensitivity(milliseconds: Int): Double {
+        val i = alsItMs.indexOf(milliseconds)
+        require(i >= 0) { alsItMessage }
+        return alsSensitivity[i]
+    }
 }

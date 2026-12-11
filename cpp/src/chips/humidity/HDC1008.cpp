@@ -79,13 +79,13 @@ bool HDC1008Minimal::read(float& temperature_c, float& humidity_pct) {
 
 HDC1008Full* HDC1008Full::_activeInstance = nullptr;
 
-HDC1008Full::HDC1008Full(Connection& connection) : HDC1008Minimal(connection) {}
+HDC1008Full::HDC1008Full(Connection& connection) : HDC10xxFull(connection) {}
 
-bool HDC1008Full::read_raw(uint16_t& temperature_raw, uint16_t& humidity_raw) {
+bool HDC10xxFull::read_raw(uint16_t& temperature_raw, uint16_t& humidity_raw) {
     return _measure_pair(temperature_raw, humidity_raw);
 }
 
-float HDC1008Full::read_temperature() {
+float HDC10xxFull::read_temperature() {
     uint8_t d[2] = {0};
     _pendingLen = 0;
     _set_mode(false);
@@ -93,7 +93,7 @@ float HDC1008Full::read_temperature() {
     return _to_temperature((uint16_t)((d[0] << 8) | d[1]));
 }
 
-float HDC1008Full::read_humidity() {
+float HDC10xxFull::read_humidity() {
     uint8_t d[2] = {0};
     _pendingLen = 0;
     _set_mode(false);
@@ -101,7 +101,7 @@ float HDC1008Full::read_humidity() {
     return _to_humidity((uint16_t)((d[0] << 8) | d[1]));
 }
 
-bool HDC1008Full::set_resolution(uint8_t temperature_bits, uint8_t humidity_bits) {
+bool HDC10xxFull::set_resolution(uint8_t temperature_bits, uint8_t humidity_bits) {
     if (temperature_bits != 14 && temperature_bits != 11) return false;
     if (humidity_bits != 14 && humidity_bits != 11 && humidity_bits != 8) return false;
     uint16_t cfg = _config & ~(CFG_TRES | CFG_HRES);
@@ -113,12 +113,12 @@ bool HDC1008Full::set_resolution(uint8_t temperature_bits, uint8_t humidity_bits
     return true;
 }
 
-void HDC1008Full::set_heater(bool on) {
+void HDC10xxFull::set_heater(bool on) {
     _config = on ? (_config | CFG_HEAT) : (_config & ~CFG_HEAT);
     _write_config();
 }
 
-uint16_t HDC1008Full::read_config() {
+uint16_t HDC10xxFull::read_config() {
     uint8_t p = REG_CONFIG;
     uint8_t d[2] = {0};
     _connection.write(&p, 1);
@@ -126,17 +126,17 @@ uint16_t HDC1008Full::read_config() {
     return (uint16_t)((d[0] << 8) | d[1]);
 }
 
-bool HDC1008Full::is_heater_on() { return (read_config() & CFG_HEAT) != 0; }
-bool HDC1008Full::battery_low() { return (read_config() & CFG_BTST) != 0; }
+bool HDC10xxFull::is_heater_on() { return (read_config() & CFG_HEAT) != 0; }
+bool HDC10xxFull::battery_low() { return (read_config() & CFG_BTST) != 0; }
 
-void HDC1008Full::software_reset() {
+void HDC10xxFull::software_reset() {
     uint8_t b[3] = {REG_CONFIG, (uint8_t)(CFG_RST >> 8), 0x00};
     _connection.write(b, 3);
     periph_delay_ms(15);
     _write_config();
 }
 
-uint64_t HDC1008Full::serial_id() {
+uint64_t HDC10xxFull::serial_id() {
     uint16_t w[3];
     for (uint8_t i = 0; i < 3; i++) {
         uint8_t p = (uint8_t)(REG_SERIAL1 + i);
@@ -148,7 +148,7 @@ uint64_t HDC1008Full::serial_id() {
     return ((uint64_t)w[0] << 24) | ((uint64_t)w[1] << 8) | (uint64_t)(w[2] >> 7);
 }
 
-float HDC1008Full::conversion_time() {
+float HDC10xxFull::conversion_time() {
     float t = (_config & CFG_TRES) ? 0.00365f : 0.00635f;
     uint16_t h = _config & CFG_HRES;
     return t + (h == 0x0100 ? 0.00385f : (h == 0x0200 ? 0.0025f : 0.0065f));

@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8Tmc: crc8 } = require('../../connection/crc');
+
 const R = {
     GCONF: 0x00, GSTAT: 0x01, IFCNT: 0x02, SLAVECONF: 0x03, IOIN: 0x04, OUTPUT: 0x04,
     X_COMPARE: 0x05, OTP_READ: 0x07, SHORT_CONF: 0x09, DRV_CONF: 0x0A, GLOBALSCALER: 0x0B,
@@ -36,19 +38,6 @@ const signed = (v, bits) => {
     return (x & (1 << (bits - 1))) ? x - (1 << bits) : x;
 };
 const s32 = (v) => v | 0;
-
-/** CRC-8 (polynomial 0x07, init 0, LSB first) over a datagram body. */
-function crc8(data) {
-    let crc = 0;
-    for (let byte of data) {
-        for (let i = 0; i < 8; i++) {
-            if (((crc >> 7) ^ (byte & 1)) !== 0) crc = ((crc << 1) ^ 0x07) & 0xFF;
-            else crc = (crc << 1) & 0xFF;
-            byte >>= 1;
-        }
-    }
-    return crc;
-}
 
 /**
  * Trinamic TMC5160 stepper controller/driver over SPI or single-wire UART --

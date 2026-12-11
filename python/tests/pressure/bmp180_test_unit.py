@@ -56,7 +56,7 @@ ctrl_meas_writes = [w for w in connection.writes if len(w) == 2 and w[0] == BMP1
 check_true('temperature_writes_cmd_temp', ctrl_meas_writes[-1][1] == BMP180Full._CMD_TEMP)
 
 connection.set_register(BMP180Full._REG_OUT_MSB, 0x6C, 0xFA)
-check_true('pressure', abs(sensor.pressure() - 820.8) < 1e-6)
+check_true('pressure', abs(sensor.pressure() - 82080.0) < 1e-6)
 
 ctrl_meas_writes = [w for w in connection.writes if len(w) == 2 and w[0] == BMP180Full._REG_CTRL_MEAS]
 check_true('pressure_writes_cmd_pressure_oss0', ctrl_meas_writes[-1][1] == BMP180Full._CMD_PRESSURE[0])
@@ -71,7 +71,7 @@ sensor.set_oversampling(BMP180Full.OSS_STANDARD)
 check_true('set_oversampling', sensor.oversampling() == 1)
 sensor.set_oversampling(0)  # restore ULP for the rest of the test
 
-# altitude(sea_level_hpa=1013.25): pressure() re-reads UT/UP internally.
+# altitude(sea_level_pa=101325.0): pressure() re-reads UT/UP internally.
 connection.set_register(BMP180Full._REG_OUT_MSB, 0x6C, 0xFA)
 alt = sensor.altitude()
 check_true('altitude_default_sea_level', abs(alt - 1741.7604174) < 1e-3)
@@ -79,7 +79,7 @@ check_true('altitude_default_sea_level', abs(alt - 1741.7604174) < 1e-3)
 # sea_level_pressure(altitude_m=100)
 connection.set_register(BMP180Full._REG_OUT_MSB, 0x6C, 0xFA)
 slp = sensor.sea_level_pressure(100)
-check_true('sea_level_pressure', abs(slp - 830.599010429) < 1e-3)
+check_true('sea_level_pressure', abs(slp - 83059.9010429) < 1e-3)
 
 # reset(): writes soft-reset command, then re-reads calibration coefficients.
 preload_calibration(connection)

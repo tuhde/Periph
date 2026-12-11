@@ -30,7 +30,7 @@ void setup() {
     check_true(t >= -40.0f && t <= 85.0f, "temperature_range");
 
     float p = bmp.pressure();
-    check_true(p >= 300.0f && p <= 1100.0f, "pressure_range");
+    check_true(p >= 30000.0f && p <= 110000.0f, "pressure_range");
 
     BMP180Full bmp_full(connection, BMP180Full::OSS_ULP);
     check_true(bmp_full.oversampling() == BMP180Full::OSS_ULP, "default_oss");
@@ -41,7 +41,7 @@ void setup() {
     check_true(alt >= -500.0f && alt <= 9000.0f, "altitude_range");
 
     float slp = bmp_full.sea_level_pressure(0.0f);
-    check_true(slp >= 900.0f && slp <= 1100.0f, "sea_level_pressure");
+    check_true(slp >= 90000.0f && slp <= 110000.0f, "sea_level_pressure");
 
     check_true(bmp_full.chip_id() == 0x55, "chip_id");
 

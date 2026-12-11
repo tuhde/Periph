@@ -44,6 +44,8 @@ function _delay(ms) {
  * @param {import('../../connection/register_connection').RegisterConnection} connection - I²C or SMBus register connection.
  */
 class BMP085Minimal {
+    static get NAME() { return 'BMP085'; }
+
     constructor(connection) {
         this._conn = connection;
         this._oss = 0;
@@ -72,7 +74,7 @@ class BMP085Minimal {
         for (let i = 0; i < 22; i += 2) {
             const raw16 = data.readUInt16BE(i);
             if (raw16 === 0x0000 || raw16 === 0xFFFF) {
-                throw new Error('BMP085 calibration data invalid');
+                throw new Error(this.constructor.NAME + ' calibration data invalid');
             }
         }
     }

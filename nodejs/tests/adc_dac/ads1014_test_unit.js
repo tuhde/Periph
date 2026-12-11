@@ -134,7 +134,8 @@ async function main() {
         await adc.setThresholds(-10, 10);
         checkTrue('threshold_clamp', (await adc.getThresholdsRaw()).join() === '-2048,2047');
         await checkRejects('threshold_rejects_equal', () => adc.setThresholds(1, 1));
-        await checkRejects('threshold_raw_rejects_range', () => adc.setHighThresholdRaw(2048));
+        await adc.setHighThresholdRaw(2047);
+        checkEq('threshold_raw_left_justified', conn.words.get(3), 0x7FF0);
 
         conn.writes.length = 0;
         await adc.clearAlert();

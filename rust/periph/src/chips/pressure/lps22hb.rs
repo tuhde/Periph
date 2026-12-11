@@ -28,41 +28,41 @@ use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{self, to_signed};
 
-const REG_INTERRUPT_CFG: u8 = 0x0B;
-const REG_THS_P_L: u8      = 0x0C;
-const REG_THS_P_H: u8      = 0x0D;
-const REG_WHO_AM_I: u8     = 0x0F;
-const REG_CTRL_REG1: u8    = 0x10;
-const REG_CTRL_REG2: u8    = 0x11;
-const REG_CTRL_REG3: u8    = 0x12;
-const REG_FIFO_CTRL: u8    = 0x14;
-const REG_REF_P_XL: u8     = 0x15;
-const REG_REF_P_L: u8      = 0x16;
-const REG_REF_P_H: u8      = 0x17;
-const REG_RPDS_L: u8       = 0x18;
-const REG_RPDS_H: u8       = 0x19;
-const REG_RES_CONF: u8     = 0x1A;
-const REG_INT_SOURCE: u8   = 0x25;
-const REG_FIFO_STATUS: u8  = 0x26;
-const REG_STATUS: u8       = 0x27;
-const REG_PRESS_XL: u8     = 0x28;
-const REG_PRESS_L: u8      = 0x29;
-const REG_PRESS_H: u8      = 0x2A;
-const REG_TEMP_L: u8       = 0x2B;
-const REG_TEMP_H: u8       = 0x2C;
-const REG_LPFP_RES: u8     = 0x33;
+pub(crate) const REG_INTERRUPT_CFG: u8 = 0x0B;
+pub(crate) const REG_THS_P_L: u8      = 0x0C;
+pub(crate) const REG_THS_P_H: u8      = 0x0D;
+pub(crate) const REG_WHO_AM_I: u8     = 0x0F;
+pub(crate) const REG_CTRL_REG1: u8    = 0x10;
+pub(crate) const REG_CTRL_REG2: u8    = 0x11;
+pub(crate) const REG_CTRL_REG3: u8    = 0x12;
+pub(crate) const REG_FIFO_CTRL: u8    = 0x14;
+pub(crate) const REG_REF_P_XL: u8     = 0x15;
+pub(crate) const REG_REF_P_L: u8      = 0x16;
+pub(crate) const REG_REF_P_H: u8      = 0x17;
+pub(crate) const REG_RPDS_L: u8       = 0x18;
+pub(crate) const REG_RPDS_H: u8       = 0x19;
+pub(crate) const REG_RES_CONF: u8     = 0x1A;
+pub(crate) const REG_INT_SOURCE: u8   = 0x25;
+pub(crate) const REG_FIFO_STATUS: u8  = 0x26;
+pub(crate) const REG_STATUS: u8       = 0x27;
+pub(crate) const REG_PRESS_XL: u8     = 0x28;
+pub(crate) const REG_PRESS_L: u8      = 0x29;
+pub(crate) const REG_PRESS_H: u8      = 0x2A;
+pub(crate) const REG_TEMP_L: u8       = 0x2B;
+pub(crate) const REG_TEMP_H: u8       = 0x2C;
+pub(crate) const REG_LPFP_RES: u8     = 0x33;
 
-const CHIP_ID: u8 = 0xB1;
+pub(crate) const CHIP_ID: u8 = 0xB1;
 
-const CTRL_REG1_DEFAULT: u8 = 0x12;  // ODR=001 (1 Hz), BDU=1
-const CTRL_REG2_RESET: u8   = 0x04;  // SWRESET=1
-const CTRL_REG2_DEFAULT: u8 = 0x10;  // IF_ADD_INC=1
+pub(crate) const CTRL_REG1_DEFAULT: u8 = 0x12;  // ODR=001 (1 Hz), BDU=1
+pub(crate) const CTRL_REG2_RESET: u8   = 0x04;  // SWRESET=1
+pub(crate) const CTRL_REG2_DEFAULT: u8 = 0x10;  // IF_ADD_INC=1
 
-const STATUS_P_DA_BIT: u8 = 0x01;
-const STATUS_T_DA_BIT: u8 = 0x02;
+pub(crate) const STATUS_P_DA_BIT: u8 = 0x01;
+pub(crate) const STATUS_T_DA_BIT: u8 = 0x02;
 
-const STATUS_TIMEOUT_ITERATIONS: u32 = 50;
-const STATUS_POLL_INTERVAL_MS: u32 = 5;
+pub(crate) const STATUS_TIMEOUT_ITERATIONS: u32 = 50;
+pub(crate) const STATUS_POLL_INTERVAL_MS: u32 = 5;
 
 /// Output data rate: power-down / one-shot.
 pub const ODR_POWER_DOWN: u8 = 0;
@@ -156,7 +156,7 @@ impl<E> From<E> for Lps22hbError<E> {
 ///
 /// Default: ODR = 1 Hz, BDU = 1, EN_LPFP = 0, IF_ADD_INC = 1.
 pub struct Lps22hbMinimal<I2C> {
-    i2c: I2C,
+    pub(crate) i2c: I2C,
     addr: u8,
 }
 
@@ -234,7 +234,7 @@ impl<I2C: I2c> Lps22hbMinimal<I2C> {
 /// interrupt routing, AUTOZERO / AUTORIFP, soft reset, reboot, and pressure
 /// offset.
 pub struct Lps22hbFull<I2C> {
-    inner: Lps22hbMinimal<I2C>,
+    pub(crate) inner: Lps22hbMinimal<I2C>,
 }
 
 impl<I2C: I2c> Lps22hbFull<I2C> {

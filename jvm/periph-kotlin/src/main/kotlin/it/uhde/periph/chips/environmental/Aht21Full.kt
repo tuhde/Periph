@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.environmental
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 
 /**
  * AHT21 — full driver. Extends [Aht21Minimal] with CRC verification,
@@ -64,17 +65,5 @@ class Aht21Full(
      */
     fun isBusy(): Boolean = (readStatus() and STATUS_BUSY) != 0
 
-    private fun crc8(data: ByteArray, len: Int): Int {
-        var crc = 0xFF
-        for (i in 0 until len) {
-            crc = crc xor (data[i].toInt() and 0xFF)
-            for (j in 0 until 8) {
-                crc = if ((crc and 0x80) != 0)
-                    ((crc shl 1) xor 0x31) and 0xFF
-                else
-                    (crc shl 1) and 0xFF
-            }
-        }
-        return crc
-    }
+    private fun crc8(data: ByteArray, len: Int): Int = Crc.crc8(data, 0, len, 0x31, 0xFF)
 }

@@ -63,20 +63,7 @@ type SGP40Measurement struct {
 }
 
 // SGP40CRC8 is the Sensirion CRC-8 (polynomial 0x31, init 0xFF; CRC(0xBEEF) = 0x92).
-func SGP40CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SGP40CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 // Gas Index Algorithm constants (VOC variant, default tuning).
 const (

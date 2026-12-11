@@ -26,21 +26,21 @@ fun main() {
                                                                     // triggers a 5 ms ADC conversion, applies Bosch integer compensation
         println("temperature: %.2f °C".format(t))
 
-        val p = sensor.pressure()                                   // read pressure, () → Double hPa
+        val p = sensor.pressure()                                   // read pressure, () → Double Pa
                                                                     // re-reads temperature to refresh B5, then triggers pressure ADC
-        println("pressure: %.2f hPa".format(p))
+        println("pressure: %.2f Pa".format(p))
 
-        val alt = sensor.altitude()                                 // compute altitude using default sea-level pressure 1013.25 hPa, () → Double m
-                                                                    // applies barometric formula: 44330 × (1 − (p/1013.25)^(1/5.255))
+        val alt = sensor.altitude()                                 // compute altitude using default sea-level pressure 101325 Pa, () → Double m
+                                                                    // applies barometric formula: 44330 × (1 − (p/101325.0)^(1/5.255))
         println("altitude: %.1f m".format(alt))
 
-        val altRef = sensor.altitude(1013.00)                      // compute altitude with custom sea-level pressure, (seaLevelHpa=1013.25 hPa) → Double m
+        val altRef = sensor.altitude(101300.0)                      // compute altitude with custom sea-level pressure, (seaLevelPa=101325 Pa) → Double m
                                                                     // use local QNH for accurate terrain altitude
-        println("altitude (QNH 1013.00): %.1f m".format(altRef))
+        println("altitude (QNH 101300.0): %.1f m".format(altRef))
 
-        val slp = sensor.seaLevelPressure(50.0)                    // back-calculate sea-level pressure at known altitude, (altitudeM=0.0 m) → Double hPa
+        val slp = sensor.seaLevelPressure(50.0)                    // back-calculate sea-level pressure at known altitude, (altitudeM=0.0 m) → Double Pa
                                                                     // reduces station pressure to MSL using the barometric formula inverse
-        println("sea-level pressure at 50 m: %.2f hPa".format(slp))
+        println("sea-level pressure at 50 m: %.2f Pa".format(slp))
 
         sensor.reset()                                              // soft-reset the chip and reload calibration, () → Unit
                                                                     // writes 0xB6 to 0xE0, waits 15 ms, then re-reads calibration EEPROM

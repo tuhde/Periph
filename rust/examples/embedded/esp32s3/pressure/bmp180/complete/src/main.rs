@@ -30,12 +30,12 @@ fn main() -> ! {
     bmp.set_oversampling(OSS_STANDARD);                                // Set OSS, (oss 0–3) → ()
                                                                      // changes conversion time vs resolution trade-off
     let t = bmp.temperature().expect("read temperature");             // Read temperature, () → f32 C
-    let p = bmp.pressure().expect("read pressure");                   // Read pressure, () → f32 hPa
-    let alt = bmp.altitude(1013.25).expect("compute altitude");       // Compute altitude, (sea_level_hpa=1013.25) → f32 m
+    let p = bmp.pressure().expect("read pressure");                   // Read pressure, () → f32 Pa
+    let alt = bmp.altitude(101325.0).expect("compute altitude");       // Compute altitude, (sea_level_pa=101325.0) → f32 m
                                                                      // uses barometric formula to convert pressure to metres
-    let slp = bmp.sea_level_pressure(alt).expect("compute slp");       // Compute sea-level pressure, (altitude_m) → f32 hPa
+    let slp = bmp.sea_level_pressure(alt).expect("compute slp");       // Compute sea-level pressure, (altitude_m) → f32 Pa
     bmp.reset().expect("soft reset");                                  // Soft reset chip, () → ()
                                                                      // re-reads calibration after reset
-    println!("T={:.1} C, P={:.1} hPa, alt={:.1} m, slp={:.1} hPa", t, p, alt, slp);
+    println!("T={:.1} C, P={:.1} Pa, alt={:.1} m, slp={:.1} Pa", t, p, alt, slp);
     loop {}
 }

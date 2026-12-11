@@ -76,15 +76,9 @@ const POLL_INTERVAL_MS = 100;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function _wait(ms) {
-    const scaled = ms * VCNL4200Minimal.waitFactor;
-    if (scaled > 0) await sleep(scaled);
-}
-
-function _code(table, value, message) {
-    const code = table.indexOf(value);
-    if (code < 0) throw new RangeError(`VCNL4200: ${message}`);
-    return code;
+/** `<name> must be a, b, c or d` for a value table. */
+function mustBe(name, table) {
+    return `${name} must be ${table.slice(0, -1).join(', ')} or ${table[table.length - 1]}`;
 }
 
 /**
@@ -110,21 +104,33 @@ function alsMaxRange(milliseconds) {
 }
 
 /**
- * VCNL4200 long-distance proximity and ambient light sensor (Vishay) — minimal interface.
- *
- * Combines a long-distance proximity sensor (12- or 16-bit output, external
- * 940 nm IRED on the 50–200 mA current sink), a 16-bit ambient-light sensor
- * (0.003–0.024 lx/count) and a white channel. The I²C address is fixed at
- * 0x51; every command code selects a 16-bit register transferred low byte
- * first.
+ * Minimal interface shared by the VCNL4200 and the VCNL4040 (vcnl4040.js), which
+ * differ only in register addresses, value tables and defaults (`static _CHIP`).
+ * Use VCNL4200Minimal or VCNL4040Minimal.
  */
-class VCNL4200Minimal {
+class VCNL4x00Minimal {
+    /** Per-chip parameters (`static _CHIP` of the concrete class). */
+    get _chip() {
+        return this.constructor._CHIP;
+    }
+
+    async _wait(ms) {
+        const scaled = ms * this.constructor.waitFactor;
+        if (scaled > 0) await sleep(scaled);
+    }
+
+    _code(table, value, message) {
+        const code = table.indexOf(value);
+        if (code < 0) throw new RangeError(`${this._chip.NAME}: ${message}`);
+        return code;
+    }
+
     /**
      * @param {import('../../connection/register_connection').RegisterConnection} connection - I²C register connection (1-byte command code).
      */
     constructor(connection) {
         this._conn = connection;
-        this._alsItMs = 50;
+        this._alsItMs = this._chip.ALS_IT_MS[0];
         this._psBits = 16;
     }
 
@@ -145,15 +151,15 @@ class VCNL4200Minimal {
      * @throws {Error} If the ID register does not read 0x1058 (mask 0xF0FF).
      */
     async init() {
-        if (((await this._readWord(REG_ID)) & VCNL4200Minimal.DEVICE_ID_MASK) !== VCNL4200Minimal.DEVICE_ID) {
-            throw new Error('VCNL4200: unexpected device ID');
+        if (((await this._readWord(this._chip.REG_ID)) & this._chip.DEVICE_ID_MASK) !== this._chip.DEVICE_ID) {
+            throw new Error(`${this._chip.NAME}: unexpected device ID`);
         }
-        this._alsItMs = 50;
+        this._alsItMs = this._chip.ALS_IT_MS[0];
         this._psBits = 16;
-        await this._writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF);
-        await this._writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12);
-        await this._writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS);
-        await _wait(INIT_WAIT_MS);
+        await this._writeWord(REG_ALS_CONF, this._chip.DEFAULT_ALS_CONF);
+        await this._writeWord(REG_PS_CONF12, this._chip.DEFAULT_PS_CONF12);
+        await this._writeWord(REG_PS_CONF3_MS, this._chip.DEFAULT_PS_CONF3_MS);
+        await this._wait(this._chip.INIT_WAIT_MS);
     }
 
     /**
@@ -169,10 +175,38 @@ class VCNL4200Minimal {
      * @returns {Promise<number>} ALS_DATA × the sensitivity of the current integration time, in lx.
      */
     async readLux() {
-        return (await this._readWord(REG_ALS_DATA)) * ALS_SENSITIVITY[this._alsItMs];
+        return (await this._readWord(REG_ALS_DATA)) * this._chip.ALS_SENSITIVITY[this._alsItMs];
     }
 }
 
+/**
+ * VCNL4200 long-distance proximity and ambient light sensor (Vishay) — minimal interface.
+ *
+ * Combines a long-distance proximity sensor (12- or 16-bit output, external
+ * 940 nm IRED on the 50–200 mA current sink), a 16-bit ambient-light sensor
+ * (0.003–0.024 lx/count) and a white channel. The I²C address is fixed at
+ * 0x51; every command code selects a 16-bit register transferred low byte
+ * first.
+ */
+class VCNL4200Minimal extends VCNL4x00Minimal {}
+
+VCNL4200Minimal._CHIP = {
+    NAME: 'VCNL4200',
+    DEVICE_ID: 0x1058,
+    DEVICE_ID_MASK: 0xF0FF,
+    REG_INT_FLAG,
+    REG_ID,
+    DEFAULT_ALS_CONF,
+    DEFAULT_PS_CONF12,
+    DEFAULT_PS_CONF3_MS,
+    ALS_IT_MS,
+    ALS_SENSITIVITY,
+    PS_DUTY,
+    PS_IT,
+    PS_MS,
+    INIT_WAIT_MS,
+    TRIGGER_WAIT_MS,
+};
 VCNL4200Minimal.I2C_ADDRESS = 0x51;
 VCNL4200Minimal.DEVICE_ID = 0x1058;
 VCNL4200Minimal.DEVICE_ID_MASK = 0xF0FF;
@@ -186,12 +220,11 @@ VCNL4200Minimal.FLAG_PS_SATURATED = FLAG_PS_SATURATED;
 VCNL4200Minimal.waitFactor = 1;
 
 /**
- * VCNL4200 full interface — extends Minimal with the raw ALS and white
- * channels, ALS and PS configuration, thresholds, cancellation, active-force
- * and logic-output modes, power control and interrupt delivery. Fields that
- * share a word (0x00, 0x03, 0x04) are changed by read-modify-write.
+ * Full interface shared by the VCNL4200 and the VCNL4040, applied to either chip's
+ * Minimal class. Use VCNL4200Full or VCNL4040Full.
+ * @param {typeof VCNL4x00Minimal} Base - VCNL4200Minimal or VCNL4040Minimal.
  */
-class VCNL4200Full extends VCNL4200Minimal {
+const VCNL4x00Full = (Base) => class extends Base {
     /**
      * @param {import('../../connection/register_connection').RegisterConnection} connection - I²C register connection (1-byte command code).
      */
@@ -238,7 +271,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `milliseconds` is not valid.
      */
     async setAlsIntegrationTime(milliseconds) {
-        const code = _code(ALS_IT_MS, milliseconds, 'milliseconds must be 50, 100, 200 or 400');
+        const code = this._code(this._chip.ALS_IT_MS, milliseconds, mustBe('milliseconds', this._chip.ALS_IT_MS));
         await this._update(REG_ALS_CONF, ALS_IT_MASK, code << 6);
         this._alsItMs = milliseconds;
     }
@@ -248,7 +281,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @returns {Promise<number>} 50, 100, 200 or 400 ms.
      */
     async getAlsIntegrationTime() {
-        this._alsItMs = ALS_IT_MS[((await this._readWord(REG_ALS_CONF)) & ALS_IT_MASK) >> 6];
+        this._alsItMs = this._chip.ALS_IT_MS[((await this._readWord(REG_ALS_CONF)) & ALS_IT_MASK) >> 6];
         return this._alsItMs;
     }
 
@@ -259,17 +292,8 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `count` is not valid.
      */
     async setAlsPersistence(count) {
-        const code = _code(ALS_PERS, count, 'count must be 1, 2, 4 or 8');
+        const code = this._code(ALS_PERS, count, 'count must be 1, 2, 4 or 8');
         await this._update(REG_ALS_CONF, ALS_PERS_MASK, code << 2);
-    }
-
-    /**
-     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
-     * @param {boolean} white - true compares the white channel with the ALS thresholds, false the ALS channel.
-     * @returns {Promise<void>}
-     */
-    async setAlsInterruptChannel(white) {
-        await this._setBit(REG_ALS_CONF, ALS_INT_SWITCH, white);
     }
 
     /**
@@ -297,7 +321,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      */
     async setAlsThresholds(low, high) {
         for (const v of [low, high]) {
-            if (!Number.isInteger(v) || v < 0 || v > 0xFFFF) throw new RangeError('VCNL4200: thresholds must be 0-65535');
+            if (!Number.isInteger(v) || v < 0 || v > 0xFFFF) throw new RangeError(`${this._chip.NAME}: thresholds must be 0-65535`);
         }
         await this._writeWord(REG_ALS_THDL, low);
         await this._writeWord(REG_ALS_THDH, high);
@@ -334,30 +358,30 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `bits` is not 12 or 16.
      */
     async setPsResolution(bits) {
-        if (bits !== 12 && bits !== 16) throw new RangeError('VCNL4200: bits must be 12 or 16');
+        if (bits !== 12 && bits !== 16) throw new RangeError(`${this._chip.NAME}: bits must be 12 or 16`);
         await this._setBit(REG_PS_CONF12, PS_HD, bits === 16);
         this._psBits = bits;
     }
 
     /**
-     * Set the IRED on/off duty ratio to 1/ratio (PS_DUTY).
+     * Set the IRED on/off duty ratio to 1/ratio (this._chip.PS_DUTY).
      * @param {number} ratio - 160, 320, 640 or 1280.
      * @returns {Promise<void>}
      * @throws {RangeError} If `ratio` is not valid.
      */
     async setPsDuty(ratio) {
-        const code = _code(PS_DUTY, ratio, 'ratio must be 160, 320, 640 or 1280');
+        const code = this._code(this._chip.PS_DUTY, ratio, mustBe('ratio', this._chip.PS_DUTY));
         await this._update(REG_PS_CONF12, PS_DUTY_MASK, code << 6);
     }
 
     /**
-     * Set the PS integration time in units of T (PS_IT).
+     * Set the PS integration time in units of T (this._chip.PS_IT).
      * @param {number} t - 1, 1.5, 2, 4, 8 or 9.
      * @returns {Promise<void>}
      * @throws {RangeError} If `t` is not valid.
      */
     async setPsIntegrationTime(t) {
-        const code = _code(PS_IT, t, 't must be 1, 1.5, 2, 4, 8 or 9');
+        const code = this._code(this._chip.PS_IT, t, mustBe('t', this._chip.PS_IT));
         await this._update(REG_PS_CONF12, PS_IT_MASK, code << 1);
     }
 
@@ -368,7 +392,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `count` is out of range.
      */
     async setPsPersistence(count) {
-        if (!Number.isInteger(count) || count < 1 || count > 4) throw new RangeError('VCNL4200: count must be 1-4');
+        if (!Number.isInteger(count) || count < 1 || count > 4) throw new RangeError(`${this._chip.NAME}: count must be 1-4`);
         await this._update(REG_PS_CONF12, PS_PERS_MASK, (count - 1) << 4);
     }
 
@@ -379,7 +403,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `count` is not valid.
      */
     async setPsMultiPulse(count) {
-        const code = _code(PS_MPS, count, 'count must be 1, 2, 4 or 8');
+        const code = this._code(PS_MPS, count, 'count must be 1, 2, 4 or 8');
         await this._update(REG_PS_CONF3_MS, PS_MPS_MASK, code << 5);
     }
 
@@ -390,7 +414,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `milliamperes` is not valid.
      */
     async setLedCurrent(milliamperes) {
-        const code = _code(LED_MA, milliamperes, 'milliamperes must be 50, 75, 100, 120, 140, 160, 180 or 200');
+        const code = this._code(LED_MA, milliamperes, 'milliamperes must be 50, 75, 100, 120, 140, 160, 180 or 200');
         await this._update(REG_PS_CONF3_MS, LED_I_MASK, code << 8);
     }
 
@@ -404,7 +428,7 @@ class VCNL4200Full extends VCNL4200Minimal {
     async setPsThresholds(low, high) {
         const limit = (1 << this._psBits) - 1;
         for (const v of [low, high]) {
-            if (!Number.isInteger(v) || v < 0 || v > limit) throw new RangeError(`VCNL4200: thresholds must be 0-${limit}`);
+            if (!Number.isInteger(v) || v < 0 || v > limit) throw new RangeError(`${this._chip.NAME}: thresholds must be 0-${limit}`);
         }
         await this._writeWord(REG_PS_THDL, low);
         await this._writeWord(REG_PS_THDH, high);
@@ -426,22 +450,8 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @throws {RangeError} If `level` is out of range.
      */
     async setPsCancellation(level) {
-        if (!Number.isInteger(level) || level < 0 || level > 0xFFFF) throw new RangeError('VCNL4200: level must be 0-65535');
+        if (!Number.isInteger(level) || level < 0 || level > 0xFFFF) throw new RangeError(`${this._chip.NAME}: level must be 0-65535`);
         await this._writeWord(REG_PS_CANC, level);
-    }
-
-    /**
-     * Configure sunlight cancellation and protection in one write.
-     * @param {boolean} cancel - PS_SC_EN, enable sunlight cancellation.
-     * @param {boolean} [doubleImmunity=false] - PS_SC_ADV, 2 × typical sunlight immunity.
-     * @param {boolean} [capability1_5x=false] - PS_SP, 1.5 × typical sunlight capability.
-     * @param {boolean} [outputFF=false] - PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection.
-     * @returns {Promise<void>}
-     */
-    async setPsSunlight(cancel, doubleImmunity = false, capability1_5x = false, outputFF = false) {
-        const bits = (cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0) |
-            (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0);
-        await this._update(REG_PS_CONF3_MS, PS_SUNLIGHT_MASK, bits);
     }
 
     /**
@@ -469,19 +479,19 @@ class VCNL4200Full extends VCNL4200Minimal {
      */
     async triggerPs() {
         await this._setBit(REG_PS_CONF3_MS, PS_TRIG, true);
-        await _wait(TRIGGER_WAIT_MS);
+        await this._wait(this._chip.TRIGGER_WAIT_MS);
         return this._readWord(REG_PS_DATA);
     }
 
     /**
-     * Switch INT between interrupt and proximity logic output (PS_MS). In
+     * Switch INT between interrupt and proximity logic output (this._chip.PS_MS). In
      * logic-output mode INT is low while a target is close and high once it is
      * away; it cannot signal ALS interrupts then.
      * @param {boolean} on - true selects the logic-output mode.
      * @returns {Promise<void>}
      */
     async setPsLogicOutput(on) {
-        await this._setBit(REG_PS_CONF3_MS, PS_MS, on);
+        await this._setBit(REG_PS_CONF3_MS, this._chip.PS_MS, on);
         this._logicOutput = Boolean(on);
     }
 
@@ -490,7 +500,7 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @returns {Promise<number>} ID word (0x1058; bits 11:8 hold the version code).
      */
     async deviceId() {
-        return this._readWord(REG_ID);
+        return this._readWord(this._chip.REG_ID);
     }
 
     /**
@@ -498,15 +508,15 @@ class VCNL4200Full extends VCNL4200Minimal {
      * @returns {Promise<number>} INT_FLAG high byte (SOURCE_* and FLAG_* bits).
      */
     async status() {
-        return (await this._readWord(REG_INT_FLAG)) >> 8;
+        return (await this._readWord(this._chip.REG_INT_FLAG)) >> 8;
     }
 
     async _setSources(source, on) {
         if (!Number.isInteger(source) || source === 0 || (source & ~(SOURCES_ALS | SOURCES_PS))) {
-            throw new RangeError('VCNL4200: source must be an OR of SOURCE_* constants');
+            throw new RangeError(`${this._chip.NAME}: source must be an OR of SOURCE_* constants`);
         }
         if (on && (source & SOURCES_ALS) && this._logicOutput) {
-            throw new Error('VCNL4200: ALS interrupts are unavailable in logic-output mode');
+            throw new Error(`${this._chip.NAME}: ALS interrupts are unavailable in logic-output mode`);
         }
         if (source & SOURCES_ALS) await this._setBit(REG_ALS_CONF, ALS_INT_EN, on);
         let bits = 0;
@@ -587,6 +597,37 @@ class VCNL4200Full extends VCNL4200Minimal {
             this._polling = false;
         }
     }
+};
+
+/**
+ * VCNL4200 full interface — extends Minimal with the raw ALS and white
+ * channels, ALS and PS configuration, thresholds, cancellation, active-force
+ * and logic-output modes, power control and interrupt delivery. Fields that
+ * share a word (0x00, 0x03, 0x04) are changed by read-modify-write.
+ */
+class VCNL4200Full extends VCNL4x00Full(VCNL4200Minimal) {
+    /**
+     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
+     * @param {boolean} white - true compares the white channel with the ALS thresholds, false the ALS channel.
+     * @returns {Promise<void>}
+     */
+    async setAlsInterruptChannel(white) {
+        await this._setBit(REG_ALS_CONF, ALS_INT_SWITCH, white);
+    }
+
+    /**
+     * Configure sunlight cancellation and protection in one write.
+     * @param {boolean} cancel - PS_SC_EN, enable sunlight cancellation.
+     * @param {boolean} [doubleImmunity=false] - PS_SC_ADV, 2 × typical sunlight immunity.
+     * @param {boolean} [capability1_5x=false] - PS_SP, 1.5 × typical sunlight capability.
+     * @param {boolean} [outputFF=false] - PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection.
+     * @returns {Promise<void>}
+     */
+    async setPsSunlight(cancel, doubleImmunity = false, capability1_5x = false, outputFF = false) {
+        const bits = (cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0) |
+            (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0);
+        await this._update(REG_PS_CONF3_MS, PS_SUNLIGHT_MASK, bits);
+    }
 }
 
-module.exports = { VCNL4200Minimal, VCNL4200Full, alsSensitivity, alsMaxRange };
+module.exports = { VCNL4200Minimal, VCNL4200Full, VCNL4x00Minimal, VCNL4x00Full, alsSensitivity, alsMaxRange };

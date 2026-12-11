@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8: _crc8 } = require('../../connection/crc');
+
 const _CMD_STATUS     = Buffer.from([0x71]);
 const _CMD_TRIGGER    = Buffer.from([0xAC, 0x33, 0x00]);
 const _CMD_SOFT_RESET = Buffer.from([0xBA]);
@@ -16,17 +18,6 @@ const _STATUS_READY = 0x18;
 function _sleep(ms) {
     const end = Date.now() + ms;
     while (Date.now() < end) {}
-}
-
-function _crc8(data) {
-    let crc = 0xFF;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) {
-            crc = (crc & 0x80) ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-        }
-    }
-    return crc;
 }
 
 function _decodeRaw(data) {

@@ -45,20 +45,7 @@ var ErrHTU31DCRC = errors.New("htu31d: CRC mismatch")
 var ErrHTU31DResolution = errors.New("htu31d: osr must be 0-3")
 
 // HTU31DCRC8 computes the HTU31D CRC-8 (polynomial 0x31, init 0x00, no final XOR).
-func HTU31DCRC8(data []byte) byte {
-	crc := byte(0x00)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func HTU31DCRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0x00) }
 
 func htu31dHumidity(code uint16) float32 {
 	rh := 100.0 * float32(code) / 65535.0

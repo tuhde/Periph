@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/adc_dac/_ads111x_base.py",
+      "github:tuhde/Periph/python/periph/chips/adc_dac/_ads111x_base.py"
+    ],
+    [
       "periph/chips/adc_dac/ads1013.py",
       "github:tuhde/Periph/python/periph/chips/adc_dac/ads1013.py"
     ],

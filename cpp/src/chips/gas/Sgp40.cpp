@@ -1,4 +1,5 @@
 #include "Sgp40.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #if defined(__linux__)
@@ -193,12 +194,7 @@ int32_t GasIndexAlgorithm::process(int32_t sraw) {
 void SGP40Minimal::_delay(uint32_t ms) { DELAY_MS(ms); }
 
 uint8_t SGP40Minimal::crc8(const uint8_t* data, size_t len) {
-    uint8_t crc = 0xFF;
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (int b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8(data, len, 0x31, 0xFF);
 }
 
 void SGP40Minimal::compensation_ticks(float humidityRh, float temperatureC, uint16_t& rhTicks, uint16_t& tTicks) {

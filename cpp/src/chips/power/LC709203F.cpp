@@ -1,4 +1,5 @@
 #include "LC709203F.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members (AVR builds as C++11).
@@ -40,12 +41,7 @@ static void periph_delay_ms(unsigned ms) {
 }
 
 uint8_t lc709203f_crc8(const uint8_t* data, size_t length) {
-    uint8_t crc = 0;
-    for (size_t i = 0; i < length; i++) {
-        crc ^= data[i];
-        for (int b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8Smbus(data, length);
 }
 
 LC709203FMinimal::LC709203FMinimal(RegisterConnection& connection, uint16_t capacityMah, uint8_t profile)

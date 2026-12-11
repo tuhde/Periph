@@ -124,20 +124,7 @@ func tmc5160Writable(r uint8) bool {
 }
 
 // TMC5160CRC8 is the CRC-8 (polynomial 0x07, init 0, LSB first) over a UART datagram body.
-func TMC5160CRC8(data []byte) uint8 {
-	var crc uint8
-	for _, b := range data {
-		for i := 0; i < 8; i++ {
-			if (crc>>7)^(b&1) != 0 {
-				crc = (crc << 1) ^ 0x07
-			} else {
-				crc <<= 1
-			}
-			b >>= 1
-		}
-	}
-	return crc
-}
+func TMC5160CRC8(data []byte) uint8 { return connection.CRC8TMC(data) }
 
 func tmc5160SignExtend(v uint32, bits uint) int32 {
 	v &= (1 << bits) - 1

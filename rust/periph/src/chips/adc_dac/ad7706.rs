@@ -91,11 +91,12 @@ const DRDY_MASK:  u8 = 0x80;
 const FS_RATES_1MHZ:   [u16; 4] = [20, 25, 100, 200];
 const FS_RATES_2_4MHZ: [u16; 4] = [50, 60, 250, 500];
 
-fn channel_const(c: u8) -> Option<u8> {
+/// Channel number (1..=`channels`) → Communication Register code.
+fn channel_const(c: u8, channels: u8) -> Option<u8> {
     match c {
         1 => Some(CH1),
         2 => Some(CH2),
-        3 => Some(CH3),
+        3 if channels == 3 => Some(CH3),
         _ => None,
     }
 }
@@ -175,8 +176,13 @@ fn code_to_voltage(code: u16, gain: u8, bipolar: bool, vref: f32) -> f32 {
 }
 
 /// AD7706 minimal driver — Channel 1 voltage read with sensible defaults.
-pub struct AD7706Minimal<SPI: SpiDevice> {
-    spi: SPI,
+pub type AD7706Minimal<SPI> = AD770xMinimal<SPI, 3>;
+
+/// Minimal driver shared by the AD7706 (`CHANNELS` = 3) and the AD7705 (`CHANNELS` = 2), which
+/// differ only in the channel count. Use the [`AD7706Minimal`] or
+/// [`AD7705Minimal`](super::ad7705::AD7705Minimal) alias.
+pub struct AD770xMinimal<SPI: SpiDevice, const CHANNELS: u8> {
+    pub(crate) spi: SPI,
     vref: f32,
     mclk_hz: u32,
     gain: u8,
@@ -190,7 +196,7 @@ pub struct AD7706Minimal<SPI: SpiDevice> {
     buffered3: bool,
 }
 
-impl<SPI: SpiDevice> AD7706Minimal<SPI> {
+impl<SPI: SpiDevice, const CHANNELS: u8> AD770xMinimal<SPI, CHANNELS> {
     /// Construct and initialise the AD7706.
     ///
     /// # Arguments
@@ -248,21 +254,26 @@ impl<SPI: SpiDevice> AD7706Minimal<SPI> {
 ///
 /// Wraps [`AD7706Minimal`] via composition (Rust has no inheritance); one-line
 /// forwards expose the inherited API. No register-level logic is duplicated.
-pub struct AD7706Full<SPI: SpiDevice> {
-    inner: AD7706Minimal<SPI>,
+pub type AD7706Full<SPI> = AD770xFull<SPI, 3>;
+
+/// Full driver shared by the AD7706 and the AD7705; see [`AD770xMinimal`].
+pub struct AD770xFull<SPI: SpiDevice, const CHANNELS: u8> {
+    pub(crate) inner: AD770xMinimal<SPI, CHANNELS>,
 }
 
 impl<SPI: SpiDevice> AD7706Full<SPI> {
-    /// Construct and initialise the AD7706.
-    pub fn new(spi: SPI, vref: f32, mclk_hz: u32) -> Result<Self, SPI::Error> {
-        Ok(Self { inner: AD7706Minimal::new(spi, vref, mclk_hz)? })
-    }
-
     /// Block until DRDY, then read the raw 16-bit code on Channel 1.
     pub fn read_raw(&mut self) -> Result<u16, SPI::Error> { self.inner.read_raw() }
 
     /// Block until DRDY, then return the input voltage on Channel 1 in V.
     pub fn read_voltage(&mut self) -> Result<f32, SPI::Error> { self.inner.read_voltage() }
+}
+
+impl<SPI: SpiDevice, const CHANNELS: u8> AD770xFull<SPI, CHANNELS> {
+    /// Construct and initialise the chip.
+    pub fn new(spi: SPI, vref: f32, mclk_hz: u32) -> Result<Self, SPI::Error> {
+        Ok(Self { inner: AD770xMinimal::new(spi, vref, mclk_hz)? })
+    }
 
     /// Gain/bipolar/buffered last set by [`Self::configure`] for the given channel.
     fn channel_state(&self, channel: u8) -> (u8, bool, bool) {
@@ -278,7 +289,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
     /// Does not calibrate — call [`Self::self_calibrate`] (or one of the
     /// system-calibration methods) afterward.
     pub fn configure(&mut self, channel: u8, gain: u8, bipolar: bool, buffered: bool, output_rate_hz: u16) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };
@@ -309,7 +320,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Block until DRDY, then read the raw 16-bit code for the channel.
     pub fn read_raw_channel(&mut self, channel: u8) -> Result<u16, SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(0),
         };
@@ -326,7 +337,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Run an internal self-calibration on the channel.
     pub fn self_calibrate(&mut self, channel: u8) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };
@@ -339,7 +350,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Run a zero-scale system calibration. The caller must present the zero-scale voltage at AIN first.
     pub fn system_calibrate_zero(&mut self, channel: u8) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };
@@ -352,7 +363,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Run a full-scale system calibration. The caller must present the full-scale voltage at AIN first.
     pub fn system_calibrate_full(&mut self, channel: u8) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };
@@ -365,7 +376,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Read the 24-bit Zero-Scale Calibration Register for the channel.
     pub fn get_offset_calibration(&mut self, channel: u8) -> Result<u32, SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(0),
         };
@@ -374,7 +385,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Write a 24-bit Zero-Scale Calibration Register for the channel.
     pub fn set_offset_calibration(&mut self, value: u32, channel: u8) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };
@@ -383,7 +394,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Read the 24-bit Full-Scale Calibration Register for the channel.
     pub fn get_gain_calibration(&mut self, channel: u8) -> Result<u32, SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(0),
         };
@@ -392,7 +403,7 @@ impl<SPI: SpiDevice> AD7706Full<SPI> {
 
     /// Write a 24-bit Full-Scale Calibration Register for the channel.
     pub fn set_gain_calibration(&mut self, value: u32, channel: u8) -> Result<(), SPI::Error> {
-        let ch = match channel_const(channel) {
+        let ch = match channel_const(channel, CHANNELS) {
             Some(c) => c,
             None => return Ok(()),
         };

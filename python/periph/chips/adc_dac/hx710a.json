@@ -9,6 +9,10 @@
       "github:tuhde/Periph/python/periph/chips/adc_dac/hx710a.py"
     ],
     [
+      "periph/chips/adc_dac/hx711.py",
+      "github:tuhde/Periph/python/periph/chips/adc_dac/hx711.py"
+    ],
+    [
       "periph/connection/__init__.py",
       "github:tuhde/Periph/python/periph/connection/__init__.py"
     ],

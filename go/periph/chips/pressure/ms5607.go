@@ -41,6 +41,20 @@ var ErrMS5607NotReady = errors.New("ms5607: ADC returned 0")
 // 512, 1024, 2048 or 4096.
 var ErrMS5607InvalidOSR = errors.New("ms5607: invalid oversampling ratio")
 
+// ms56xxParams holds what differs between the register-compatible MS56xx chips: the first-order shifts, the
+// second-order terms (numerator, denominator; truncating division) and the error values.
+type ms56xxParams struct {
+	offShift, sensShift                uint
+	off2, sens2, off2Low, sens2Low     [2]int64
+	errCRC, errNotReady, errInvalidOSR error
+}
+
+var ms5607Params = &ms56xxParams{
+	offShift: 17, sensShift: 16,
+	off2: [2]int64{61, 16}, sens2: [2]int64{2, 1}, off2Low: [2]int64{15, 1}, sens2Low: [2]int64{8, 1},
+	errCRC: ErrMS5607CRC, errNotReady: ErrMS5607NotReady, errInvalidOSR: ErrMS5607InvalidOSR,
+}
+
 // MS5607CRC4 computes the CRC-4 of the PROM (application note AN520):
 // polynomial x⁴ + x³ + 1 over the 16 bytes of the eight words, MSB first;
 // the low byte of word 7 (including the CRC nibble) counts as zero.
@@ -75,22 +89,22 @@ func ms5607OSRIndex(osr uint16) int {
 
 // ms5607Compensate applies the datasheet integer algorithm (truncating
 // division, like C) and returns °C and Pa.
-func ms5607Compensate(prom *[8]uint16, d1, d2 uint32, secondOrder bool) (float32, float32) {
+func ms5607Compensate(k *ms56xxParams, prom *[8]uint16, d1, d2 uint32, secondOrder bool) (float32, float32) {
 	c1, c2, c3 := int64(prom[1]), int64(prom[2]), int64(prom[3])
 	c4, c5, c6 := int64(prom[4]), int64(prom[5]), int64(prom[6])
 	dt := int64(d2) - c5*256
 	temp := 2000 + dt*c6/(1<<23)
-	off := c2*(1<<17) + c4*dt/(1<<6)
-	sens := c1*(1<<16) + c3*dt/(1<<7)
+	off := c2*(1<<k.offShift) + c4*dt/(1<<(23-k.offShift))
+	sens := c1*(1<<k.sensShift) + c3*dt/(1<<(23-k.sensShift))
 	if secondOrder && temp < 2000 {
 		d := temp - 2000
 		t2 := dt * dt / (1 << 31)
-		off2 := 61 * d * d / 16
-		sens2 := 2 * d * d
+		off2 := k.off2[0] * d * d / k.off2[1]
+		sens2 := k.sens2[0] * d * d / k.sens2[1]
 		if temp < -1500 {
 			e := temp + 1500
-			off2 += 15 * e * e
-			sens2 += 8 * e * e
+			off2 += k.off2Low[0] * e * e / k.off2Low[1]
+			sens2 += k.sens2Low[0] * e * e / k.sens2Low[1]
 		}
 		temp -= t2
 		off -= off2
@@ -113,12 +127,13 @@ type MS5607Minimal struct {
 	conn     connection.Connection
 	osrIndex int
 	prom     [8]uint16
+	params   *ms56xxParams
 }
 
 // NewMS5607Minimal creates the driver. conn must be a configured I²C
 // connection bound to 0x77 (or 0x76 with CSB high).
 func NewMS5607Minimal(conn connection.Connection) *MS5607Minimal {
-	return &MS5607Minimal{conn: conn, osrIndex: 4}
+	return &MS5607Minimal{conn: conn, osrIndex: 4, params: ms5607Params}
 }
 
 func (d *MS5607Minimal) readPROMWords() ([8]uint16, error) {
@@ -146,7 +161,7 @@ func (d *MS5607Minimal) readADC() (uint32, error) {
 	}
 	v := uint32(b[0])<<16 | uint32(b[1])<<8 | uint32(b[2])
 	if v == 0 {
-		return 0, ErrMS5607NotReady
+		return 0, d.params.errNotReady
 	}
 	return v, nil
 }
@@ -179,7 +194,7 @@ func (d *MS5607Minimal) Init() error {
 		return err
 	}
 	if MS5607CRC4(words) != uint8(words[7]&0x0F) {
-		return ErrMS5607CRC
+		return d.params.errCRC
 	}
 	d.prom = words
 	return nil
@@ -196,7 +211,7 @@ func (d *MS5607Minimal) Read() (float32, float32, error) {
 	if err != nil {
 		return 0, 0, err
 	}
-	t, p := ms5607Compensate(&d.prom, d1, d2, true)
+	t, p := ms5607Compensate(d.params, &d.prom, d1, d2, true)
 	return t, p, nil
 }
 
@@ -209,7 +224,7 @@ type MS5607Full struct {
 
 // NewMS5607Full creates the full driver; same argument as NewMS5607Minimal.
 func NewMS5607Full(conn connection.Connection) *MS5607Full {
-	return &MS5607Full{MS5607Minimal{conn: conn, osrIndex: 4}}
+	return &MS5607Full{MS5607Minimal{conn: conn, osrIndex: 4, params: ms5607Params}}
 }
 
 // ReadRaw converts D2 and D1 at the current OSR and returns the raw 24-bit
@@ -236,7 +251,7 @@ func (d *MS5607Full) ReadTemperature() (float32, error) {
 	if err != nil {
 		return 0, err
 	}
-	t, _ := ms5607Compensate(&d.prom, 0, d2, true)
+	t, _ := ms5607Compensate(d.params, &d.prom, 0, d2, true)
 	return t, nil
 }
 
@@ -245,7 +260,7 @@ func (d *MS5607Full) ReadTemperature() (float32, error) {
 func (d *MS5607Full) SetOversampling(osr uint16) error {
 	i := ms5607OSRIndex(osr)
 	if i < 0 {
-		return ErrMS5607InvalidOSR
+		return d.params.errInvalidOSR
 	}
 	d.osrIndex = i
 	return nil
@@ -261,7 +276,7 @@ func (d *MS5607Full) ConversionTime(osr uint16) (time.Duration, error) {
 	if osr != 0 {
 		i = ms5607OSRIndex(osr)
 		if i < 0 {
-			return 0, ErrMS5607InvalidOSR
+			return 0, d.params.errInvalidOSR
 		}
 	}
 	return time.Duration(ms5607ConvUS[i]) * time.Microsecond, nil
@@ -275,7 +290,7 @@ func (d *MS5607Full) StartConversion(kind int, osr uint16) error {
 	if osr != 0 {
 		i = ms5607OSRIndex(osr)
 		if i < 0 {
-			return ErrMS5607InvalidOSR
+			return d.params.errInvalidOSR
 		}
 	}
 	return d.start(kind, i)
@@ -288,7 +303,7 @@ func (d *MS5607Full) ReadADC() (uint32, error) { return d.readADC() }
 // Compensate is a pure computation with the stored coefficients (no bus
 // access); it returns °C and Pa.
 func (d *MS5607Full) Compensate(d1, d2 uint32, secondOrder bool) (float32, float32) {
-	return ms5607Compensate(&d.prom, d1, d2, secondOrder)
+	return ms5607Compensate(d.params, &d.prom, d1, d2, secondOrder)
 }
 
 // Reset resets the chip (0x1E), waits 3 ms and reloads and verifies the PROM.

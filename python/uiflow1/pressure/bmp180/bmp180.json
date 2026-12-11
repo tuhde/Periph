@@ -23,14 +23,14 @@
     {
       "name": "bmp180_read_pressure",
       "type": "value",
-      "params": [{ "name": "BMP180 pressure (hPa)", "type": "label" }]
+      "params": [{ "name": "BMP180 pressure (Pa)", "type": "label" }]
     },
     {
       "name": "bmp180_read_altitude",
       "type": "value",
       "params": [
-        { "name": "BMP180 altitude (m), sea-level pressure (hPa)", "type": "label" },
-        { "name": "_sea_level_hpa", "type": "number" }
+        { "name": "BMP180 altitude (m), sea-level pressure (Pa)", "type": "label" },
+        { "name": "_sea_level_pa", "type": "number" }
       ]
     }
   ]

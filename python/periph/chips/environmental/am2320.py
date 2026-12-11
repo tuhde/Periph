@@ -1,17 +1,5 @@
 import time
-
-
-def _crc16(data):
-    """CRC-16 (Modbus) used by the AM2320: init 0xFFFF, polynomial 0xA001 (reflected)."""
-    crc = 0xFFFF
-    for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            if crc & 1:
-                crc = (crc >> 1) ^ 0xA001
-            else:
-                crc >>= 1
-    return crc
+from periph.connection.crc import crc16_modbus as _crc16
 
 
 def _now_ms():

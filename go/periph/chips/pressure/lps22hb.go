@@ -150,12 +150,18 @@ type LPS22HBMinimal struct {
 // t must be a configured I²C connection bound to the chip (I²C address
 // 0x5C or 0x5D).
 func NewLPS22HBMinimal(t connection.RegisterConnection, addr uint8) (*LPS22HBMinimal, error) {
+	return newLPS22HBMinimal(t, addr, "LPS22HB")
+}
+
+// newLPS22HBMinimal is the shared constructor; name is the chip name used in
+// the chip-ID error (the LPS33HW reuses this driver).
+func newLPS22HBMinimal(t connection.RegisterConnection, addr uint8, name string) (*LPS22HBMinimal, error) {
 	id, err := lps22hbReadReg8(t, lps22hbRegWhoAmI)
 	if err != nil {
 		return nil, err
 	}
 	if id != lps22hbChipID {
-		return nil, &lps22hbChipIDError{expected: lps22hbChipID, got: id}
+		return nil, &lps22hbChipIDError{name: name, expected: lps22hbChipID, got: id}
 	}
 	d := &LPS22HBMinimal{connection: t, addr: addr}
 	if err := lps22hbWriteReg(t, lps22hbRegCtrlReg2, lps22hbCtrlReg2Reset); err != nil {
@@ -174,15 +180,16 @@ func NewLPS22HBMinimal(t connection.RegisterConnection, addr uint8) (*LPS22HBMin
 // lps22hbChipIDError is returned by NewLPS22HBMinimal when the chip responds
 // with an unexpected WHO_AM_I byte.
 type lps22hbChipIDError struct {
+	name     string
 	expected uint8
 	got      uint8
 }
 
 func (e *lps22hbChipIDError) Error() string {
-	return "LPS22HB not found: expected 0xB1, got 0x" + lps22hbUint8Hex(e.got)
+	return e.name + " not found: expected 0xB1, got 0x" + uint8Hex(e.got)
 }
 
-func lps22hbUint8Hex(v uint8) string {
+func uint8Hex(v uint8) string {
 	const hex = "0123456789ABCDEF"
 	return string([]byte{hex[v>>4], hex[v&0x0F]})
 }
@@ -242,7 +249,11 @@ type LPS22HBFull struct {
 // NewLPS22HBFull creates an LPS22HBFull and applies the default
 // configuration.
 func NewLPS22HBFull(t connection.RegisterConnection, addr uint8) (*LPS22HBFull, error) {
-	m, err := NewLPS22HBMinimal(t, addr)
+	return newLPS22HBFull(t, addr, "LPS22HB")
+}
+
+func newLPS22HBFull(t connection.RegisterConnection, addr uint8, name string) (*LPS22HBFull, error) {
+	m, err := newLPS22HBMinimal(t, addr, name)
 	if err != nil {
 		return nil, err
 	}

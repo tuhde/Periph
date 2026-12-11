@@ -6,7 +6,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
 
 target_sources(app PRIVATE
     src/main.cpp
-    ${CPP_DIR}/src/chips/pressure/Lps33hw.cpp
+    ${CPP_DIR}/src/chips/pressure/Lps22hb.cpp
 )
 
 target_include_directories(app PRIVATE

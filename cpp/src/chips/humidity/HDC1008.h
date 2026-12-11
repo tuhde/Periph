@@ -48,16 +48,13 @@ protected:
     static float _to_humidity(uint16_t raw);
 };
 
-/** @brief HDC1008 full interface — single values, resolution, heater, battery, serial ID, DRDYn.
- *
- * Extends HDC1008Minimal.
- *
- * @param connection Connection (I²C) pointing at the device (0x40-0x43); an optional intPin()
- *        on DRDYn is used by on_interrupt().
+/** @brief Full-interface methods shared by the HDC1008 and the HDC1080 (which reuses this driver):
+ *  single values, resolution, heater, battery, configuration, reset, serial ID and conversion time.
+ *  The chip-specific extras live in HDC1008Full (DRDYn) and HDC1080Full (manufacturer/device ID).
  */
-class HDC1008Full : public HDC1008Minimal {
+class HDC10xxFull : public HDC1008Minimal {
 public:
-    HDC1008Full(Connection& connection);
+    HDC10xxFull(Connection& connection) : HDC1008Minimal(connection) {}
 
     /** @brief Measure temperature only (single mode); °C, NAN on failure. */
     float read_temperature();
@@ -96,6 +93,22 @@ public:
     /** @brief Typical conversion time in seconds for the current resolutions (T + RH). */
     float conversion_time();
 
+protected:
+    uint8_t _pending[4] = {0};  ///< DRDYn result cached by HDC1008Full::poll_interrupt().
+    uint8_t _pendingLen = 0;    ///< Cleared by each new single-value measurement.
+};
+
+/** @brief HDC1008 full interface — single values, resolution, heater, battery, serial ID, DRDYn.
+ *
+ * Extends HDC1008Minimal.
+ *
+ * @param connection Connection (I²C) pointing at the device (0x40-0x43); an optional intPin()
+ *        on DRDYn is used by on_interrupt().
+ */
+class HDC1008Full : public HDC10xxFull {
+public:
+    HDC1008Full(Connection& connection);
+
     /** @brief True when a triggered measurement is ready (read header ACKed; the bytes are cached for the next callback). */
     bool poll_interrupt();
 
@@ -110,8 +123,6 @@ public:
 private:
     void (*_callback)(float, float) = nullptr;
     InputPin* _intPinUsed = nullptr;
-    uint8_t _pending[4] = {0};
-    uint8_t _pendingLen = 0;
     static HDC1008Full* _activeInstance;
     static void _edgeTrampoline();
     void _handleEdge();

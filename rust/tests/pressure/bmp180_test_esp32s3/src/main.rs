@@ -52,10 +52,10 @@ fn main() -> ! {
     chip.set_oversampling(2);
     check_true!(chip.oversampling() == 2, "set_oss", passed, failed);
 
-    let alt_ok = chip.altitude(1013.25).map(|a| a >= 0.0).unwrap_or(false);
+    let alt_ok = chip.altitude(101325.0).map(|a| a >= 0.0).unwrap_or(false);
     check_true!(alt_ok, "altitude", passed, failed);
 
-    let slp_ok = chip.sea_level_pressure(0.0).map(|s| s >= 900.0 && s <= 1100.0).unwrap_or(false);
+    let slp_ok = chip.sea_level_pressure(0.0).map(|s| s >= 90000.0 && s <= 110000.0).unwrap_or(false);
     check_true!(slp_ok, "sea_level_pressure", passed, failed);
 
     let reset_ok = chip.reset().is_ok();

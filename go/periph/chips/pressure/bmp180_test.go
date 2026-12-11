@@ -90,7 +90,7 @@ func preloadCalibration(conn *mockConnection) {
 	// Datasheet worked example (Figure 4, page 15): AC1=408, AC2=-72,
 	// AC3=-14383, AC4=32741, AC5=32757, AC6=23153, B1=6190, B2=4,
 	// MB=-32768, MC=-8711, MD=2868.
-	conn.setRegister(bmp180RegCalStart,
+	conn.setRegister(bmp085RegCalStart,
 		0x01, 0x98, // AC1 = 408
 		0xFF, 0xB8, // AC2 = -72
 		0xC7, 0xD1, // AC3 = -14383
@@ -110,7 +110,7 @@ func TestBMP180FullAPI(t *testing.T) {
 	preloadCalibration(conn)
 	// Unlike Python/C++/JS/Rust, the Go constructor verifies the chip ID
 	// register before reading calibration.
-	conn.setRegister(bmp180RegID, 0x55)
+	conn.setRegister(bmp085RegID, 0x55)
 
 	sensor, err := NewBmp180Full(conn)
 	if err != nil {
@@ -124,24 +124,24 @@ func TestBMP180FullAPI(t *testing.T) {
 	// bits of UP are necessarily the same value here (0x6CFA = 27898); the
 	// expected T/p below are computed from the real compensation formula
 	// with UT=UP=27898, not the datasheet's mismatched worked example.
-	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
+	conn.setRegister(bmp085RegOutMsb, 0x6C, 0xFA)
 	if v, err := sensor.Temperature(); err != nil || v != 15.0 {
 		t.Errorf("Temperature() = %v, %v, want 15.0, nil", v, err)
 	}
-	if w := lastWriteTo(conn.writes, bmp180RegCtrlMeas); w == nil || w[1] != bmp180CmdTemp {
+	if w := lastWriteTo(conn.writes, bmp085RegCtrlMeas); w == nil || w[1] != bmp085CmdTemp {
 		t.Errorf("Temperature: expected CTRL_MEAS=CMD_TEMP, got %v", w)
 	}
 
-	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
-	if v, err := sensor.Pressure(); err != nil || math.Abs(v-820.8) > 1e-6 {
-		t.Errorf("Pressure() = %v, %v, want 820.8, nil", v, err)
+	conn.setRegister(bmp085RegOutMsb, 0x6C, 0xFA)
+	if v, err := sensor.Pressure(); err != nil || math.Abs(v-82080.0) > 1e-6 {
+		t.Errorf("Pressure() = %v, %v, want 82080.0, nil", v, err)
 	}
-	if w := lastWriteTo(conn.writes, bmp180RegCtrlMeas); w == nil || w[1] != bmp180CmdPressOss0 {
+	if w := lastWriteTo(conn.writes, bmp085RegCtrlMeas); w == nil || w[1] != bmp085CmdPressOss0 {
 		t.Errorf("Pressure: expected CTRL_MEAS=CMD_PRESS_OSS0, got %v", w)
 	}
 
 	// ChipID(): expect 0x55.
-	conn.setRegister(bmp180RegID, 0x55)
+	conn.setRegister(bmp085RegID, 0x55)
 	if v, err := sensor.ChipID(); err != nil || v != 0x55 {
 		t.Errorf("ChipID() = %v, %v, want 0x55, nil", v, err)
 	}
@@ -157,15 +157,15 @@ func TestBMP180FullAPI(t *testing.T) {
 	sensor.SetOversampling(0) // restore ULP
 
 	// Altitude(): Pressure() re-reads UT/UP internally.
-	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
+	conn.setRegister(bmp085RegOutMsb, 0x6C, 0xFA)
 	if v, err := sensor.Altitude(); err != nil || math.Abs(v-1741.7604174) > 0.5 {
 		t.Errorf("Altitude() = %v, %v, want ~1741.76, nil", v, err)
 	}
 
 	// SeaLevelPressure(altitudeM=100)
-	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
-	if v, err := sensor.SeaLevelPressure(100); err != nil || math.Abs(v-830.599010429) > 0.5 {
-		t.Errorf("SeaLevelPressure(100) = %v, %v, want ~830.60, nil", v, err)
+	conn.setRegister(bmp085RegOutMsb, 0x6C, 0xFA)
+	if v, err := sensor.SeaLevelPressure(100); err != nil || math.Abs(v-83059.9010429) > 0.5 {
+		t.Errorf("SeaLevelPressure(100) = %v, %v, want ~83059.90, nil", v, err)
 	}
 
 	// Reset(): writes soft-reset command, then re-reads calibration coefficients.
@@ -173,12 +173,12 @@ func TestBMP180FullAPI(t *testing.T) {
 	if err := sensor.Reset(); err != nil {
 		t.Fatalf("Reset: %v", err)
 	}
-	if w := lastWriteTo(conn.writes, bmp180RegSoftReset); w == nil || w[1] != bmp180SoftResetCmd {
+	if w := lastWriteTo(conn.writes, bmp085RegSoftReset); w == nil || w[1] != bmp085SoftResetCmd {
 		t.Errorf("Reset: expected soft-reset write, got %v", w)
 	}
 	calReads := 0
 	for _, w := range conn.writes {
-		if len(w) == 1 && w[0] == bmp180RegCalStart {
+		if len(w) == 1 && w[0] == bmp085RegCalStart {
 			calReads++
 		}
 	}
@@ -189,8 +189,8 @@ func TestBMP180FullAPI(t *testing.T) {
 	// Invalid calibration data (a coefficient of 0x0000) is rejected at
 	// construction time.
 	badConn := newMockConnection()
-	badConn.setRegister(bmp180RegID, 0x55)
-	badConn.setRegister(bmp180RegCalStart,
+	badConn.setRegister(bmp085RegID, 0x55)
+	badConn.setRegister(bmp085RegCalStart,
 		0x00, 0x00, // AC1 = 0 (invalid)
 		0xFF, 0xB8, 0xC7, 0xD1, 0x7F, 0xE5, 0x7F, 0xF5, 0x5A, 0x71,
 		0x18, 0x2E, 0x00, 0x04, 0x80, 0x00, 0xDD, 0xF9, 0x0B, 0x34,

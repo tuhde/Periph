@@ -1,5 +1,6 @@
 import math
 import time
+from periph.connection.crc import crc8_tmc as _crc8
 
 _R = {
     'GCONF': 0x00, 'GSTAT': 0x01, 'IFCNT': 0x02, 'SLAVECONF': 0x03, 'IOIN': 0x04, 'OUTPUT': 0x04,
@@ -34,18 +35,6 @@ _GCONF_STOP_ENABLE = 1 << 15
 _GCONF_DIRECT_MODE = 1 << 16
 _SW_SG_STOP = 1 << 10
 _SW_SOFTSTOP = 1 << 11
-
-
-def _crc8(data):
-    crc = 0
-    for byte in data:
-        for _ in range(8):
-            if ((crc >> 7) ^ (byte & 1)):
-                crc = ((crc << 1) ^ 0x07) & 0xFF
-            else:
-                crc = (crc << 1) & 0xFF
-            byte >>= 1
-    return crc
 
 
 def _sleep_ms(ms):

@@ -28,39 +28,31 @@ constexpr uint8_t Vcnl4200Minimal::REG_PS_THDH;
 constexpr uint8_t Vcnl4200Minimal::REG_PS_DATA;
 constexpr uint8_t Vcnl4200Minimal::REG_ALS_DATA;
 constexpr uint8_t Vcnl4200Minimal::REG_WHITE_DATA;
-constexpr uint8_t Vcnl4200Minimal::REG_INT_FLAG;
-constexpr uint8_t Vcnl4200Minimal::REG_ID;
-constexpr uint16_t Vcnl4200Minimal::DEFAULT_ALS_CONF;
-constexpr uint16_t Vcnl4200Minimal::DEFAULT_PS_CONF12;
-constexpr uint16_t Vcnl4200Minimal::DEFAULT_PS_CONF3_MS;
-constexpr unsigned Vcnl4200Minimal::INIT_WAIT_MS;
 
-constexpr uint16_t Vcnl4200Full::ALS_IT_MASK;
+constexpr uint16_t Vcnl4x00Full::ALS_IT_MASK;
 constexpr uint16_t Vcnl4200Full::ALS_INT_SWITCH;
-constexpr uint16_t Vcnl4200Full::ALS_PERS_MASK;
-constexpr uint16_t Vcnl4200Full::ALS_INT_EN;
-constexpr uint16_t Vcnl4200Full::ALS_SD;
-constexpr uint16_t Vcnl4200Full::PS_DUTY_MASK;
-constexpr uint16_t Vcnl4200Full::PS_PERS_MASK;
-constexpr uint16_t Vcnl4200Full::PS_IT_MASK;
-constexpr uint16_t Vcnl4200Full::PS_SD;
-constexpr uint16_t Vcnl4200Full::PS_HD;
-constexpr uint16_t Vcnl4200Full::PS_INT_CLOSE;
-constexpr uint16_t Vcnl4200Full::PS_INT_AWAY;
-constexpr uint16_t Vcnl4200Full::PS_MPS_MASK;
-constexpr uint16_t Vcnl4200Full::PS_SMART_PERS;
-constexpr uint16_t Vcnl4200Full::PS_AF;
-constexpr uint16_t Vcnl4200Full::PS_TRIG;
+constexpr uint16_t Vcnl4x00Full::ALS_PERS_MASK;
+constexpr uint16_t Vcnl4x00Full::ALS_INT_EN;
+constexpr uint16_t Vcnl4x00Full::ALS_SD;
+constexpr uint16_t Vcnl4x00Full::PS_DUTY_MASK;
+constexpr uint16_t Vcnl4x00Full::PS_PERS_MASK;
+constexpr uint16_t Vcnl4x00Full::PS_IT_MASK;
+constexpr uint16_t Vcnl4x00Full::PS_SD;
+constexpr uint16_t Vcnl4x00Full::PS_HD;
+constexpr uint16_t Vcnl4x00Full::PS_INT_CLOSE;
+constexpr uint16_t Vcnl4x00Full::PS_INT_AWAY;
+constexpr uint16_t Vcnl4x00Full::PS_MPS_MASK;
+constexpr uint16_t Vcnl4x00Full::PS_SMART_PERS;
+constexpr uint16_t Vcnl4x00Full::PS_AF;
+constexpr uint16_t Vcnl4x00Full::PS_TRIG;
 constexpr uint16_t Vcnl4200Full::PS_SC_ADV;
-constexpr uint16_t Vcnl4200Full::PS_SC_EN;
+constexpr uint16_t Vcnl4x00Full::PS_SC_EN;
 constexpr uint16_t Vcnl4200Full::PS_SP;
 constexpr uint16_t Vcnl4200Full::PS_SPO;
-constexpr uint16_t Vcnl4200Full::PS_MS;
-constexpr uint16_t Vcnl4200Full::LED_I_MASK;
-constexpr unsigned Vcnl4200Full::TRIGGER_WAIT_MS;
+constexpr uint16_t Vcnl4x00Full::LED_I_MASK;
 
 unsigned Vcnl4200Minimal::waitPercent = 100;
-Vcnl4200Full* Vcnl4200Full::_activeInstance = nullptr;
+Vcnl4x00Full* Vcnl4x00Full::_activeInstance = nullptr;
 
 #ifdef __linux__
 #include <unistd.h>
@@ -90,6 +82,17 @@ static const uint16_t VCNL4200_PS_DUTY[4] = { 160, 320, 640, 1280 };
 static const float VCNL4200_PS_IT[6] = { 1.0f, 1.5f, 2.0f, 4.0f, 8.0f, 9.0f };
 static const uint8_t VCNL4200_PS_MPS[4] = { 1, 2, 4, 8 };
 static const uint8_t VCNL4200_LED_MA[8] = { 50, 75, 100, 120, 140, 160, 180, 200 };
+
+const Vcnl4200Minimal::Chip Vcnl4200Minimal::CHIP = {
+    0x0D, 0x0E,                  // INT_FLAG, ID
+    DEVICE_ID, DEVICE_ID_MASK,
+    0x0100, 0x0800, 0x0000,      // ALS 50 ms on (reserved high byte 0x01); PS duty 1/160, 1T, on, 16 bit; 50 mA
+    VCNL4200_ALS_IT_MS, VCNL4200_PS_DUTY, VCNL4200_PS_IT, 6,
+    0x2000,                      // PS_MS
+    60,                          // first ALS result after power-on (50 ms + margin)
+    30,                          // active-force cycle; no datasheet bound, 30 ms covers 9T x 8 pulses
+    &Vcnl4200Minimal::alsSensitivity,
+};
 
 // Vcnl4200Minimal
 
@@ -136,15 +139,15 @@ float Vcnl4200Minimal::alsMaxRange(uint16_t milliseconds) {
 
 bool Vcnl4200Minimal::init() {
     _error = ERR_NONE;
-    _alsItMs = 50;
+    _alsItMs = _chip.alsItMs[0];
     _psBits = 16;
     uint16_t id = 0;
-    if (!_readWord(REG_ID, id)) return false;
-    if ((id & DEVICE_ID_MASK) != DEVICE_ID) return _fail(ERR_ID);
-    if (!_writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF)) return false;
-    if (!_writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12)) return false;
-    if (!_writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS)) return false;
-    _wait(INIT_WAIT_MS);
+    if (!_readWord(_chip.regId, id)) return false;
+    if ((id & _chip.deviceIdMask) != _chip.deviceId) return _fail(ERR_ID);
+    if (!_writeWord(REG_ALS_CONF, _chip.defaultAlsConf)) return false;
+    if (!_writeWord(REG_PS_CONF12, _chip.defaultPsConf12)) return false;
+    if (!_writeWord(REG_PS_CONF3_MS, _chip.defaultPsConf3Ms)) return false;
+    _wait(_chip.initWaitMs);
     return true;
 }
 
@@ -156,30 +159,30 @@ uint16_t Vcnl4200Minimal::readProximity() {
 float Vcnl4200Minimal::readLux() {
     uint16_t value = 0;
     if (!_readWord(REG_ALS_DATA, value)) return NAN;
-    return (float)value * alsSensitivity(_alsItMs);
+    return (float)value * _chip.alsSensitivity(_alsItMs);
 }
 
-// Vcnl4200Full
+// Vcnl4x00Full
 
-bool Vcnl4200Full::_update(uint8_t cmd, uint16_t mask, uint16_t value) {
+bool Vcnl4x00Full::_update(uint8_t cmd, uint16_t mask, uint16_t value) {
     uint16_t word = 0;
     if (!_readWord(cmd, word)) return false;
     return _writeWord(cmd, (uint16_t)((word & ~mask) | (value & mask)));
 }
 
-uint16_t Vcnl4200Full::readAls() {
+uint16_t Vcnl4x00Full::readAls() {
     uint16_t value = 0;
     return _readWord(REG_ALS_DATA, value) ? value : 0;
 }
 
-uint16_t Vcnl4200Full::readWhite() {
+uint16_t Vcnl4x00Full::readWhite() {
     uint16_t value = 0;
     return _readWord(REG_WHITE_DATA, value) ? value : 0;
 }
 
-bool Vcnl4200Full::setAlsIntegrationTime(uint16_t milliseconds) {
+bool Vcnl4x00Full::setAlsIntegrationTime(uint16_t milliseconds) {
     for (uint8_t code = 0; code < 4; code++) {
-        if (VCNL4200_ALS_IT_MS[code] == milliseconds) {
+        if (_chip.alsItMs[code] == milliseconds) {
             if (!_update(REG_ALS_CONF, ALS_IT_MASK, (uint16_t)(code << 6))) return false;
             _alsItMs = milliseconds;
             return true;
@@ -188,118 +191,110 @@ bool Vcnl4200Full::setAlsIntegrationTime(uint16_t milliseconds) {
     return _fail(ERR_ARG);
 }
 
-uint16_t Vcnl4200Full::getAlsIntegrationTime() {
+uint16_t Vcnl4x00Full::getAlsIntegrationTime() {
     uint16_t word = 0;
     if (!_readWord(REG_ALS_CONF, word)) return 0;
-    _alsItMs = VCNL4200_ALS_IT_MS[(word & ALS_IT_MASK) >> 6];
+    _alsItMs = _chip.alsItMs[(word & ALS_IT_MASK) >> 6];
     return _alsItMs;
 }
 
-bool Vcnl4200Full::setAlsPersistence(uint8_t count) {
+bool Vcnl4x00Full::setAlsPersistence(uint8_t count) {
     for (uint8_t code = 0; code < 4; code++)
         if (VCNL4200_ALS_PERS[code] == count) return _update(REG_ALS_CONF, ALS_PERS_MASK, (uint16_t)(code << 2));
     return _fail(ERR_ARG);
 }
 
-bool Vcnl4200Full::setAlsInterruptChannel(bool white) { return _setBit(REG_ALS_CONF, ALS_INT_SWITCH, white); }
+bool Vcnl4x00Full::alsEnable() { return _setBit(REG_ALS_CONF, ALS_SD, false); }
 
-bool Vcnl4200Full::alsEnable() { return _setBit(REG_ALS_CONF, ALS_SD, false); }
+bool Vcnl4x00Full::alsDisable() { return _setBit(REG_ALS_CONF, ALS_SD, true); }
 
-bool Vcnl4200Full::alsDisable() { return _setBit(REG_ALS_CONF, ALS_SD, true); }
-
-bool Vcnl4200Full::setAlsThresholds(uint16_t low, uint16_t high) {
+bool Vcnl4x00Full::setAlsThresholds(uint16_t low, uint16_t high) {
     return _writeWord(REG_ALS_THDL, low) && _writeWord(REG_ALS_THDH, high);
 }
 
-bool Vcnl4200Full::getAlsThresholds(uint16_t& low, uint16_t& high) {
+bool Vcnl4x00Full::getAlsThresholds(uint16_t& low, uint16_t& high) {
     return _readWord(REG_ALS_THDL, low) && _readWord(REG_ALS_THDH, high);
 }
 
-bool Vcnl4200Full::psEnable() { return _setBit(REG_PS_CONF12, PS_SD, false); }
+bool Vcnl4x00Full::psEnable() { return _setBit(REG_PS_CONF12, PS_SD, false); }
 
-bool Vcnl4200Full::psDisable() { return _setBit(REG_PS_CONF12, PS_SD, true); }
+bool Vcnl4x00Full::psDisable() { return _setBit(REG_PS_CONF12, PS_SD, true); }
 
-bool Vcnl4200Full::setPsResolution(uint8_t bits) {
+bool Vcnl4x00Full::setPsResolution(uint8_t bits) {
     if (bits != 12 && bits != 16) return _fail(ERR_ARG);
     if (!_setBit(REG_PS_CONF12, PS_HD, bits == 16)) return false;
     _psBits = bits;
     return true;
 }
 
-bool Vcnl4200Full::setPsDuty(uint16_t ratio) {
+bool Vcnl4x00Full::setPsDuty(uint16_t ratio) {
     for (uint8_t code = 0; code < 4; code++)
-        if (VCNL4200_PS_DUTY[code] == ratio) return _update(REG_PS_CONF12, PS_DUTY_MASK, (uint16_t)(code << 6));
+        if (_chip.psDuty[code] == ratio) return _update(REG_PS_CONF12, PS_DUTY_MASK, (uint16_t)(code << 6));
     return _fail(ERR_ARG);
 }
 
-bool Vcnl4200Full::setPsIntegrationTime(float t) {
-    for (uint8_t code = 0; code < 6; code++)
-        if (VCNL4200_PS_IT[code] == t) return _update(REG_PS_CONF12, PS_IT_MASK, (uint16_t)(code << 1));
+bool Vcnl4x00Full::setPsIntegrationTime(float t) {
+    for (uint8_t code = 0; code < _chip.psItCount; code++)
+        if (_chip.psIt[code] == t) return _update(REG_PS_CONF12, PS_IT_MASK, (uint16_t)(code << 1));
     return _fail(ERR_ARG);
 }
 
-bool Vcnl4200Full::setPsPersistence(uint8_t count) {
+bool Vcnl4x00Full::setPsPersistence(uint8_t count) {
     if (count < 1 || count > 4) return _fail(ERR_ARG);
     return _update(REG_PS_CONF12, PS_PERS_MASK, (uint16_t)((count - 1) << 4));
 }
 
-bool Vcnl4200Full::setPsMultiPulse(uint8_t count) {
+bool Vcnl4x00Full::setPsMultiPulse(uint8_t count) {
     for (uint8_t code = 0; code < 4; code++)
         if (VCNL4200_PS_MPS[code] == count) return _update(REG_PS_CONF3_MS, PS_MPS_MASK, (uint16_t)(code << 5));
     return _fail(ERR_ARG);
 }
 
-bool Vcnl4200Full::setLedCurrent(uint8_t milliamperes) {
+bool Vcnl4x00Full::setLedCurrent(uint8_t milliamperes) {
     for (uint8_t code = 0; code < 8; code++)
         if (VCNL4200_LED_MA[code] == milliamperes) return _update(REG_PS_CONF3_MS, LED_I_MASK, (uint16_t)(code << 8));
     return _fail(ERR_ARG);
 }
 
-bool Vcnl4200Full::setPsThresholds(uint16_t low, uint16_t high) {
+bool Vcnl4x00Full::setPsThresholds(uint16_t low, uint16_t high) {
     uint16_t limit = _psBits == 12 ? 4095 : 65535;
     if (low > limit || high > limit) return _fail(ERR_ARG);
     return _writeWord(REG_PS_THDL, low) && _writeWord(REG_PS_THDH, high);
 }
 
-bool Vcnl4200Full::getPsThresholds(uint16_t& low, uint16_t& high) {
+bool Vcnl4x00Full::getPsThresholds(uint16_t& low, uint16_t& high) {
     return _readWord(REG_PS_THDL, low) && _readWord(REG_PS_THDH, high);
 }
 
-bool Vcnl4200Full::setPsCancellation(uint16_t level) { return _writeWord(REG_PS_CANC, level); }
+bool Vcnl4x00Full::setPsCancellation(uint16_t level) { return _writeWord(REG_PS_CANC, level); }
 
-bool Vcnl4200Full::setPsSunlight(bool cancel, bool doubleImmunity, bool capability1_5x, bool outputFF) {
-    uint16_t bits = (uint16_t)((cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0) |
-                               (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0));
-    return _update(REG_PS_CONF3_MS, (uint16_t)(PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO), bits);
-}
+bool Vcnl4x00Full::setPsSmartPersistence(bool on) { return _setBit(REG_PS_CONF3_MS, PS_SMART_PERS, on); }
 
-bool Vcnl4200Full::setPsSmartPersistence(bool on) { return _setBit(REG_PS_CONF3_MS, PS_SMART_PERS, on); }
+bool Vcnl4x00Full::setPsActiveForce(bool on) { return _setBit(REG_PS_CONF3_MS, PS_AF, on); }
 
-bool Vcnl4200Full::setPsActiveForce(bool on) { return _setBit(REG_PS_CONF3_MS, PS_AF, on); }
-
-uint16_t Vcnl4200Full::triggerPs() {
+uint16_t Vcnl4x00Full::triggerPs() {
     if (!_setBit(REG_PS_CONF3_MS, PS_TRIG, true)) return 0;
-    _wait(TRIGGER_WAIT_MS);
+    _wait(_chip.triggerWaitMs);
     return readProximity();
 }
 
-bool Vcnl4200Full::setPsLogicOutput(bool on) {
-    if (!_setBit(REG_PS_CONF3_MS, PS_MS, on)) return false;
+bool Vcnl4x00Full::setPsLogicOutput(bool on) {
+    if (!_setBit(REG_PS_CONF3_MS, _chip.psMs, on)) return false;
     _logicOutput = on;
     return true;
 }
 
-uint16_t Vcnl4200Full::deviceId() {
+uint16_t Vcnl4x00Full::deviceId() {
     uint16_t value = 0;
-    return _readWord(REG_ID, value) ? value : 0;
+    return _readWord(_chip.regId, value) ? value : 0;
 }
 
-uint8_t Vcnl4200Full::status() {
+uint8_t Vcnl4x00Full::status() {
     uint16_t value = 0;
-    return _readWord(REG_INT_FLAG, value) ? (uint8_t)(value >> 8) : 0;
+    return _readWord(_chip.regIntFlag, value) ? (uint8_t)(value >> 8) : 0;
 }
 
-bool Vcnl4200Full::_setSources(uint8_t source, bool on) {
+bool Vcnl4x00Full::_setSources(uint8_t source, bool on) {
     const uint8_t als = SOURCE_ALS_HIGH | SOURCE_ALS_LOW;
     const uint8_t ps = SOURCE_PS_AWAY | SOURCE_PS_CLOSE;
     if (source == 0 || (source & (uint8_t)~(als | ps))) return _fail(ERR_ARG);
@@ -312,38 +307,48 @@ bool Vcnl4200Full::_setSources(uint8_t source, bool on) {
     return true;
 }
 
-bool Vcnl4200Full::enableInterrupt(uint8_t source) { return _setSources(source, true); }
+bool Vcnl4x00Full::enableInterrupt(uint8_t source) { return _setSources(source, true); }
 
-bool Vcnl4200Full::disableInterrupt(uint8_t source) { return _setSources(source, false); }
+bool Vcnl4x00Full::disableInterrupt(uint8_t source) { return _setSources(source, false); }
 
-void Vcnl4200Full::onInterrupt(void (*callback)(uint8_t), InputPin* intPin) {
+void Vcnl4x00Full::onInterrupt(void (*callback)(uint8_t), InputPin* intPin) {
     _callback = callback;
     InputPin* pin = intPin ? intPin : _connection.intPin();
     _intPinUsed = pin;
     if (!pin) return;
     _activeInstance = this;
-    pin->onEdge(&Vcnl4200Full::_edgeTrampoline, InputPin::kFalling);
+    pin->onEdge(&Vcnl4x00Full::_edgeTrampoline, InputPin::kFalling);
 }
 
-void Vcnl4200Full::offInterrupt() {
+void Vcnl4x00Full::offInterrupt() {
     if (_intPinUsed) {
-        _intPinUsed->offEdge(&Vcnl4200Full::_edgeTrampoline);
+        _intPinUsed->offEdge(&Vcnl4x00Full::_edgeTrampoline);
         _intPinUsed = nullptr;
     }
     _callback = nullptr;
 }
 
-void Vcnl4200Full::_edgeTrampoline() {
+void Vcnl4x00Full::_edgeTrampoline() {
     if (_activeInstance) _activeInstance->_handleEdge();
 }
 
-void Vcnl4200Full::_handleEdge() {
+void Vcnl4x00Full::_handleEdge() {
     uint8_t flags = pollInterrupt();
     if (flags && _callback) _callback(flags);
 }
 
-void Vcnl4200Full::service() {
+void Vcnl4x00Full::service() {
     if (!_callback) return;
     uint8_t flags = pollInterrupt();
     if (flags) _callback(flags);
+}
+
+// Vcnl4200Full
+
+bool Vcnl4200Full::setAlsInterruptChannel(bool white) { return _setBit(REG_ALS_CONF, ALS_INT_SWITCH, white); }
+
+bool Vcnl4200Full::setPsSunlight(bool cancel, bool doubleImmunity, bool capability1_5x, bool outputFF) {
+    uint16_t bits = (uint16_t)((cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0) |
+                               (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0));
+    return _update(REG_PS_CONF3_MS, (uint16_t)(PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO), bits);
 }

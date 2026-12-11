@@ -144,7 +144,8 @@ class ADS1014Test {
         adc.setThresholds(-10, 10);
         assertArrayEquals(new int[]{-2048, 2047}, adc.getThresholdsRaw());
         assertThrows(IllegalArgumentException.class, () -> adc.setThresholds(1.0, 1.0));
-        assertThrows(IllegalArgumentException.class, () -> adc.setHighThresholdRaw(2048));
+        adc.setHighThresholdRaw(2047);
+        assertEquals(0x7FF0, (int) mock.words.get(3), "raw threshold is left-justified");
 
         mock.log.clear();
         adc.clearAlert();

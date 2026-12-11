@@ -11,13 +11,18 @@
 //! the low and high byte of 0x03 and 0x04 hold unrelated settings, so every
 //! field change reads the whole word, modifies the field and writes it back.
 //!
+//! The VCNL4040 shares its register protocol with the VCNL4200 and reuses that
+//! driver ([`super::vcnl4200`]) with its own register addresses, value tables
+//! and defaults; only sunlight cancellation and the white-channel switch are
+//! VCNL4040-specific.
+//!
 //! Interrupt delivery is left to the application (an INT pin edge or a timer):
 //! [`Vcnl4040Full::poll_interrupt`] reads and clears the pending flags.
 
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
-use crate::connection::register;
+use super::vcnl4200::{Chip, Vcnl4200Error, Vcnl4x00Full, Vcnl4x00Minimal, CHIP_VCNL4040};
 
 /// 7-bit I²C address (fixed).
 pub const VCNL4040_I2C_ADDRESS: u8 = 0x60;
@@ -35,81 +40,36 @@ pub const VCNL4040_SOURCE_ALS_LOW: u8 = 0x20;
 /// INT_FLAG bit: the PS entered protection mode.
 pub const VCNL4040_FLAG_PROTECTION: u8 = 0x40;
 
-const SOURCES_ALS: u8 = VCNL4040_SOURCE_ALS_HIGH | VCNL4040_SOURCE_ALS_LOW;
-const SOURCES_PS: u8 = VCNL4040_SOURCE_PS_AWAY | VCNL4040_SOURCE_PS_CLOSE;
-
-const REG_ALS_CONF: u8 = 0x00;
-const REG_ALS_THDH: u8 = 0x01;
-const REG_ALS_THDL: u8 = 0x02;
-const REG_PS_CONF12: u8 = 0x03;
 const REG_PS_CONF3_MS: u8 = 0x04;
-const REG_PS_CANC: u8 = 0x05;
-const REG_PS_THDL: u8 = 0x06;
-const REG_PS_THDH: u8 = 0x07;
-const REG_PS_DATA: u8 = 0x08;
-const REG_ALS_DATA: u8 = 0x09;
-const REG_WHITE_DATA: u8 = 0x0A;
-const REG_INT_FLAG: u8 = 0x0B;
-const REG_ID: u8 = 0x0C;
-
-const ALS_IT_MASK: u16 = 0x00C0;
-const ALS_PERS_MASK: u16 = 0x000C;
-const ALS_INT_EN: u16 = 0x0002;
-const ALS_SD: u16 = 0x0001;
-const PS_DUTY_MASK: u16 = 0x00C0;
-const PS_PERS_MASK: u16 = 0x0030;
-const PS_IT_MASK: u16 = 0x000E;
-const PS_SD: u16 = 0x0001;
-const PS_HD: u16 = 0x0800;
-const PS_INT_CLOSE: u16 = 0x0100;
-const PS_INT_AWAY: u16 = 0x0200;
-const PS_MPS_MASK: u16 = 0x0060;
-const PS_SMART_PERS: u16 = 0x0010;
-const PS_AF: u16 = 0x0008;
-const PS_TRIG: u16 = 0x0004;
 const PS_SC_EN: u16 = 0x0001;
 const WHITE_EN: u16 = 0x8000; // active low: 0 = white channel enabled
-const PS_MS: u16 = 0x4000;
-const LED_I_MASK: u16 = 0x0700;
-
-// Minimal defaults: ALS 80 ms on; PS duty 1/160, 1T, on, 16 bit; white off, 50 mA.
-const DEFAULT_ALS_CONF: u16 = 0x0000;
-const DEFAULT_PS_CONF12: u16 = 0x0880;
-const DEFAULT_PS_CONF3_MS: u16 = 0x8000;
 
 const ALS_IT_MS: [u16; 4] = [80, 160, 320, 640];
 // Read from a static table: the Xtensa LLVM backend cannot lower a select between float constants.
 static ALS_SENSITIVITY: [f32; 4] = [0.1, 0.05, 0.025, 0.0125];
-const ALS_PERS: [u8; 4] = [1, 2, 4, 8];
-const PS_DUTY: [u16; 4] = [40, 80, 160, 320];
 // PS_IT in half units of T: 1, 1.5, 2, 2.5, 3, 3.5, 4, 8 T.
 const PS_IT_HALF_T: [u8; 8] = [2, 3, 4, 5, 6, 7, 8, 16];
-const PS_MPS: [u8; 4] = [1, 2, 4, 8];
-const LED_MA: [u8; 8] = [50, 75, 100, 120, 140, 160, 180, 200];
 
-// First ALS result after power-on (80 ms integration + margin).
-const INIT_WAIT_MS: u32 = 100;
-// One active-force PS cycle; the datasheet gives no bound, 20 ms covers 8T x 8 pulses.
-const TRIGGER_WAIT_MS: u32 = 20;
+pub(crate) static VCNL4040: Chip = Chip {
+    device_id: VCNL4040_DEVICE_ID,
+    device_id_mask: 0xFFFF,
+    reg_int_flag: 0x0B,
+    reg_id: 0x0C,
+    // Minimal defaults: ALS 80 ms on; PS duty 1/160, 1T, on, 16 bit; white off, 50 mA.
+    defaults: [0x0000, 0x0880, 0x8000],
+    als_it_ms: ALS_IT_MS,
+    als_sensitivity: [0.1, 0.05, 0.025, 0.0125],
+    ps_duty: [40, 80, 160, 320],
+    ps_it_half_t: &PS_IT_HALF_T,
+    ps_ms: 0x4000,
+    // First ALS result after power-on (80 ms integration + margin).
+    init_wait_ms: 100,
+    // One active-force PS cycle; the datasheet gives no bound, 20 ms covers 8T x 8 pulses.
+    trigger_wait_ms: 20,
+};
 
-/// Errors of the VCNL4040 driver.
-#[derive(Debug)]
-pub enum Vcnl4040Error<E> {
-    /// Bus error.
-    I2c(E),
-    /// The ID register did not read 0x0186 during `init` (the value read).
-    DeviceId(u16),
-    /// An argument was out of range.
-    InvalidArgument,
-    /// ALS interrupts were requested while the logic-output mode is on.
-    LogicOutputMode,
-}
-
-impl<E> From<E> for Vcnl4040Error<E> {
-    fn from(e: E) -> Self {
-        Vcnl4040Error::I2c(e)
-    }
-}
+/// Errors of the VCNL4040 driver (shared with the VCNL4200).
+pub type Vcnl4040Error<E> = Vcnl4200Error<E>;
 
 fn index_of<T: PartialEq>(table: &[T], value: T) -> Option<u16> {
     table.iter().position(|v| *v == value).map(|i| i as u16)
@@ -132,245 +92,14 @@ pub fn als_max_range(milliseconds: u16) -> Option<f32> {
 /// Verifies the device ID, powers on the ALS (80 ms, 0.1 lx/count) and the
 /// PS (16 bit, duty 1/160, 1T, 50 mA, white channel off) and waits for the
 /// first ALS result.
-pub struct Vcnl4040Minimal<I2C, D> {
-    i2c: I2C,
-    delay: D,
-    addr: u8,
-    als_it_ms: u16,
-    ps_bits: u8,
-}
-
-impl<I2C: I2c, D: DelayNs> Vcnl4040Minimal<I2C, D> {
-    /// Create the driver; no bus traffic until [`init`](Self::init).
-    ///
-    /// * `delay` — Delay provider for the power-on and trigger waits.
-    pub fn new(i2c: I2C, delay: D, addr: u8) -> Self {
-        Self { i2c, delay, addr, als_it_ms: 80, ps_bits: 16 }
-    }
-
-    /// Release the I²C bus and the delay provider.
-    pub fn release(self) -> (I2C, D) {
-        (self.i2c, self.delay)
-    }
-
-    fn read_word(&mut self, cmd: u8) -> Result<u16, I2C::Error> {
-        let mut buf = [0u8; 2];
-        register::read_register(&mut self.i2c, self.addr, cmd.into(), 1, &mut buf)?;
-        Ok(u16::from_le_bytes(buf))
-    }
-
-    fn write_word(&mut self, cmd: u8, value: u16) -> Result<(), I2C::Error> {
-        register::write_register(&mut self.i2c, self.addr, cmd.into(), 1, &value.to_le_bytes())
-    }
-
-    /// Check ID = 0x0186, write ALS_CONF ← 0x0000, PS_CONF1/2 ← 0x0880 and
-    /// PS_CONF3/PS_MS ← 0x8000, then wait 100 ms for the first ALS result.
-    ///
-    /// Returns [`Vcnl4040Error::DeviceId`] for another ID.
-    pub fn init(&mut self) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let id = self.read_word(REG_ID)?;
-        if id != VCNL4040_DEVICE_ID {
-            return Err(Vcnl4040Error::DeviceId(id));
-        }
-        self.als_it_ms = 80;
-        self.ps_bits = 16;
-        self.write_word(REG_ALS_CONF, DEFAULT_ALS_CONF)?;
-        self.write_word(REG_PS_CONF12, DEFAULT_PS_CONF12)?;
-        self.write_word(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS)?;
-        self.delay.delay_ms(INIT_WAIT_MS);
-        Ok(())
-    }
-
-    /// Read PS_DATA: proximity counts (0–65535, 0–4095 at 12 bit); larger = closer.
-    pub fn read_proximity(&mut self) -> Result<u16, I2C::Error> {
-        self.read_word(REG_PS_DATA)
-    }
-
-    /// Read the ambient light in lx: ALS_DATA × the sensitivity of the current
-    /// integration time (0.1 lx/count at the 80 ms default).
-    pub fn read_lux(&mut self) -> Result<f32, I2C::Error> {
-        let counts = self.read_word(REG_ALS_DATA)?;
-        Ok(counts as f32 * als_sensitivity(self.als_it_ms).unwrap_or(0.1))
-    }
-}
+pub type Vcnl4040Minimal<I2C, D> = Vcnl4x00Minimal<I2C, D, CHIP_VCNL4040>;
 
 /// VCNL4040 full interface — extends Minimal with the raw ALS and white
 /// channels, ALS and PS configuration, thresholds, cancellation, active-force
 /// and logic-output modes, power control, status and interrupt control.
-pub struct Vcnl4040Full<I2C, D> {
-    inner: Vcnl4040Minimal<I2C, D>,
-    logic_output: bool,
-}
+pub type Vcnl4040Full<I2C, D> = Vcnl4x00Full<I2C, D, CHIP_VCNL4040>;
 
 impl<I2C: I2c, D: DelayNs> Vcnl4040Full<I2C, D> {
-    /// Create the driver; no bus traffic until [`init`](Self::init).
-    pub fn new(i2c: I2C, delay: D, addr: u8) -> Self {
-        Self { inner: Vcnl4040Minimal::new(i2c, delay, addr), logic_output: false }
-    }
-
-    /// Release the I²C bus and the delay provider.
-    pub fn release(self) -> (I2C, D) {
-        self.inner.release()
-    }
-
-    /// Run the initialization sequence (see [`Vcnl4040Minimal::init`]).
-    pub fn init(&mut self) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        self.logic_output = false;
-        self.inner.init()
-    }
-
-    /// Read the proximity counts (see [`Vcnl4040Minimal::read_proximity`]).
-    pub fn read_proximity(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_proximity()
-    }
-
-    /// Read the ambient light in lx (see [`Vcnl4040Minimal::read_lux`]).
-    pub fn read_lux(&mut self) -> Result<f32, I2C::Error> {
-        self.inner.read_lux()
-    }
-
-    fn update(&mut self, cmd: u8, mask: u16, value: u16) -> Result<(), I2C::Error> {
-        let word = self.inner.read_word(cmd)?;
-        self.inner.write_word(cmd, (word & !mask) | (value & mask))
-    }
-
-    fn set_bit(&mut self, cmd: u8, bit: u16, on: bool) -> Result<(), I2C::Error> {
-        self.update(cmd, bit, if on { bit } else { 0 })
-    }
-
-    /// Read the raw ALS output (ALS_DATA, 0–65535 counts).
-    pub fn read_als(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_word(REG_ALS_DATA)
-    }
-
-    /// Read the raw white-channel output (WHITE_DATA); enable it with
-    /// [`set_white_channel`](Self::set_white_channel).
-    pub fn read_white(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_word(REG_WHITE_DATA)
-    }
-
-    /// Set the ALS integration time (ALS_IT): 80, 160, 320 or 640 ms.
-    pub fn set_als_integration_time(&mut self, milliseconds: u16) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let code = index_of(&ALS_IT_MS, milliseconds).ok_or(Vcnl4040Error::InvalidArgument)?;
-        self.update(REG_ALS_CONF, ALS_IT_MASK, code << 6)?;
-        self.inner.als_it_ms = milliseconds;
-        Ok(())
-    }
-
-    /// Read the ALS integration time in ms (80, 160, 320 or 640).
-    pub fn get_als_integration_time(&mut self) -> Result<u16, I2C::Error> {
-        let word = self.inner.read_word(REG_ALS_CONF)?;
-        self.inner.als_it_ms = ALS_IT_MS[((word & ALS_IT_MASK) >> 6) as usize];
-        Ok(self.inner.als_it_ms)
-    }
-
-    /// Set how many consecutive out-of-window ALS results raise the interrupt
-    /// (ALS_PERS): 1, 2, 4 or 8.
-    pub fn set_als_persistence(&mut self, count: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let code = index_of(&ALS_PERS, count).ok_or(Vcnl4040Error::InvalidArgument)?;
-        Ok(self.update(REG_ALS_CONF, ALS_PERS_MASK, code << 2)?)
-    }
-
-    /// Power on the ALS (ALS_SD = 0).
-    pub fn als_enable(&mut self) -> Result<(), I2C::Error> {
-        self.set_bit(REG_ALS_CONF, ALS_SD, false)
-    }
-
-    /// Shut down the ALS (ALS_SD = 1).
-    pub fn als_disable(&mut self) -> Result<(), I2C::Error> {
-        self.set_bit(REG_ALS_CONF, ALS_SD, true)
-    }
-
-    /// Set the ALS interrupt window in counts (counts = lux / sensitivity).
-    pub fn set_als_thresholds(&mut self, low: u16, high: u16) -> Result<(), I2C::Error> {
-        self.inner.write_word(REG_ALS_THDL, low)?;
-        self.inner.write_word(REG_ALS_THDH, high)
-    }
-
-    /// Read the ALS interrupt window: `(low, high)` counts.
-    pub fn get_als_thresholds(&mut self) -> Result<(u16, u16), I2C::Error> {
-        Ok((self.inner.read_word(REG_ALS_THDL)?, self.inner.read_word(REG_ALS_THDH)?))
-    }
-
-    /// Power on the PS (PS_SD = 0).
-    pub fn ps_enable(&mut self) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF12, PS_SD, false)
-    }
-
-    /// Shut down the PS (PS_SD = 1).
-    pub fn ps_disable(&mut self) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF12, PS_SD, true)
-    }
-
-    /// Select a 12- or 16-bit PS output (PS_HD); set it before the thresholds.
-    pub fn set_ps_resolution(&mut self, bits: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        if bits != 12 && bits != 16 {
-            return Err(Vcnl4040Error::InvalidArgument);
-        }
-        self.set_bit(REG_PS_CONF12, PS_HD, bits == 16)?;
-        self.inner.ps_bits = bits;
-        Ok(())
-    }
-
-    /// Set the IRED on/off duty ratio to 1/`ratio` (PS_DUTY): 40, 80, 160 or 320.
-    pub fn set_ps_duty(&mut self, ratio: u16) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let code = index_of(&PS_DUTY, ratio).ok_or(Vcnl4040Error::InvalidArgument)?;
-        Ok(self.update(REG_PS_CONF12, PS_DUTY_MASK, code << 6)?)
-    }
-
-    /// Set the PS integration time in units of T (PS_IT): 1, 1.5, 2, 2.5, 3,
-    /// 3.5, 4 or 8.
-    pub fn set_ps_integration_time(&mut self, t: f32) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let half = t * 2.0;
-        if half != (half as u8) as f32 {
-            return Err(Vcnl4040Error::InvalidArgument);
-        }
-        let code = index_of(&PS_IT_HALF_T, half as u8).ok_or(Vcnl4040Error::InvalidArgument)?;
-        Ok(self.update(REG_PS_CONF12, PS_IT_MASK, code << 1)?)
-    }
-
-    /// Set how many consecutive PS hits raise the interrupt (PS_PERS): 1–4.
-    pub fn set_ps_persistence(&mut self, count: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        if !(1..=4).contains(&count) {
-            return Err(Vcnl4040Error::InvalidArgument);
-        }
-        Ok(self.update(REG_PS_CONF12, PS_PERS_MASK, ((count - 1) as u16) << 4)?)
-    }
-
-    /// Set the IRED pulses per PS measurement (PS_MPS): 1, 2, 4 or 8.
-    pub fn set_ps_multi_pulse(&mut self, count: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let code = index_of(&PS_MPS, count).ok_or(Vcnl4040Error::InvalidArgument)?;
-        Ok(self.update(REG_PS_CONF3_MS, PS_MPS_MASK, code << 5)?)
-    }
-
-    /// Set the IRED pulse current (LED_I): 50, 75, 100, 120, 140, 160, 180 or 200 mA.
-    pub fn set_led_current(&mut self, milliamperes: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let code = index_of(&LED_MA, milliamperes).ok_or(Vcnl4040Error::InvalidArgument)?;
-        Ok(self.update(REG_PS_CONF3_MS, LED_I_MASK, code << 8)?)
-    }
-
-    /// Set the PS interrupt window in counts: `low` = PS_THDL (away), `high` =
-    /// PS_THDH (close). Values above 4095 are rejected at 12 bit.
-    pub fn set_ps_thresholds(&mut self, low: u16, high: u16) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        let limit: u16 = if self.inner.ps_bits == 12 { 4095 } else { 65535 };
-        if low > limit || high > limit {
-            return Err(Vcnl4040Error::InvalidArgument);
-        }
-        self.inner.write_word(REG_PS_THDL, low)?;
-        Ok(self.inner.write_word(REG_PS_THDH, high)?)
-    }
-
-    /// Read the PS interrupt window: `(low, high)` counts.
-    pub fn get_ps_thresholds(&mut self) -> Result<(u16, u16), I2C::Error> {
-        Ok((self.inner.read_word(REG_PS_THDL)?, self.inner.read_word(REG_PS_THDH)?))
-    }
-
-    /// Set the PS cancellation level subtracted from every result (PS_CANC);
-    /// calibrate it with no target in front of the sensor.
-    pub fn set_ps_cancellation(&mut self, level: u16) -> Result<(), I2C::Error> {
-        self.inner.write_word(REG_PS_CANC, level)
-    }
-
     /// Enable or disable sunlight cancellation (PS_SC_EN).
     pub fn set_ps_sunlight_cancel(&mut self, on: bool) -> Result<(), I2C::Error> {
         self.set_bit(REG_PS_CONF3_MS, PS_SC_EN, on)
@@ -379,87 +108,6 @@ impl<I2C: I2c, D: DelayNs> Vcnl4040Full<I2C, D> {
     /// Enable or disable the white channel (WHITE_EN is active low: `true` writes 0).
     pub fn set_white_channel(&mut self, on: bool) -> Result<(), I2C::Error> {
         self.set_bit(REG_PS_CONF3_MS, WHITE_EN, !on)
-    }
-
-    /// Enable or disable smart persistence (PS_SMART_PERS).
-    pub fn set_ps_smart_persistence(&mut self, on: bool) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF3_MS, PS_SMART_PERS, on)
-    }
-
-    /// Enable or disable active-force mode (PS_AF); the PS then measures only
-    /// on [`trigger_ps`](Self::trigger_ps).
-    pub fn set_ps_active_force(&mut self, on: bool) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF3_MS, PS_AF, on)
-    }
-
-    /// Trigger one PS measurement in active-force mode: writes PS_TRIG
-    /// (self-clearing), waits 20 ms and reads PS_DATA.
-    pub fn trigger_ps(&mut self) -> Result<u16, I2C::Error> {
-        self.set_bit(REG_PS_CONF3_MS, PS_TRIG, true)?;
-        self.inner.delay.delay_ms(TRIGGER_WAIT_MS);
-        self.inner.read_word(REG_PS_DATA)
-    }
-
-    /// Switch INT between interrupt and proximity logic output (PS_MS). In
-    /// logic-output mode INT is low while a target is close and high once it
-    /// is away; it cannot signal ALS interrupts then.
-    pub fn set_ps_logic_output(&mut self, on: bool) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF3_MS, PS_MS, on)?;
-        self.logic_output = on;
-        Ok(())
-    }
-
-    /// Read the ID register (0x0186).
-    pub fn device_id(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_word(REG_ID)
-    }
-
-    /// Read and clear the interrupt flags: INT_FLAG high byte (`SOURCE_*`
-    /// bits and [`VCNL4040_FLAG_PROTECTION`]).
-    pub fn status(&mut self) -> Result<u8, I2C::Error> {
-        Ok((self.inner.read_word(REG_INT_FLAG)? >> 8) as u8)
-    }
-
-    fn set_sources(&mut self, source: u8, on: bool) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        if source == 0 || source & !(SOURCES_ALS | SOURCES_PS) != 0 {
-            return Err(Vcnl4040Error::InvalidArgument);
-        }
-        if on && source & SOURCES_ALS != 0 && self.logic_output {
-            return Err(Vcnl4040Error::LogicOutputMode);
-        }
-        if source & SOURCES_ALS != 0 {
-            self.set_bit(REG_ALS_CONF, ALS_INT_EN, on)?;
-        }
-        let mut bits = 0u16;
-        if source & VCNL4040_SOURCE_PS_CLOSE != 0 {
-            bits |= PS_INT_CLOSE;
-        }
-        if source & VCNL4040_SOURCE_PS_AWAY != 0 {
-            bits |= PS_INT_AWAY;
-        }
-        if bits != 0 {
-            self.update(REG_PS_CONF12, bits, if on { bits } else { 0 })?;
-        }
-        Ok(())
-    }
-
-    /// Enable interrupt sources (OR of `VCNL4040_SOURCE_*`). Either ALS
-    /// source sets ALS_INT_EN (both); the PS sources set the PS_INT bits.
-    /// Returns [`Vcnl4040Error::LogicOutputMode`] for ALS sources while the
-    /// logic-output mode is on.
-    pub fn enable_interrupt(&mut self, source: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        self.set_sources(source, true)
-    }
-
-    /// Disable interrupt sources (OR of `VCNL4040_SOURCE_*`); either ALS
-    /// source clears ALS_INT_EN (both).
-    pub fn disable_interrupt(&mut self, source: u8) -> Result<(), Vcnl4040Error<I2C::Error>> {
-        self.set_sources(source, false)
-    }
-
-    /// Read and clear INT_FLAG: the pending `SOURCE_*` / protection bits (0 if none).
-    pub fn poll_interrupt(&mut self) -> Result<u8, I2C::Error> {
-        self.status()
     }
 }
 

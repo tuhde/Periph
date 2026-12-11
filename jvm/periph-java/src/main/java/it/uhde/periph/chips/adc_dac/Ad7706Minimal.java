@@ -82,6 +82,30 @@ public class Ad7706Minimal {
     protected boolean buffered;
 
     /**
+     * Number of input channels; {@link Ad7705Minimal} and {@link Ad7705Full}, which reuse this
+     * driver, override it with 2.
+     *
+     * @return 3
+     */
+    protected int channels() {
+        return 3;
+    }
+
+    /**
+     * Map a channel number (1 .. {@link #channels()}) to its Communication Register code.
+     *
+     * @param channel channel number
+     * @return CH1, CH2 or CH3
+     * @throws IllegalArgumentException for any other channel
+     */
+    protected int channelConst(int channel) {
+        if (channel == 1) return CH1;
+        if (channel == 2) return CH2;
+        if (channel == 3 && channels() == 3) return CH3;
+        throw new IllegalArgumentException(channels() == 3 ? "channel must be 1, 2, or 3" : "channel must be 1 or 2");
+    }
+
+    /**
      * Construct the driver and run the Initialization Sequence (Clock Register,
      * self-calibrate Channel 1).
      *

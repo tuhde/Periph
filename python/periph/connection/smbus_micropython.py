@@ -1,14 +1,5 @@
 from .register_connection import RegisterConnection
-
-
-def _crc8(data):
-    crc = 0
-    for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            crc = (crc << 1) ^ 0x07 if crc & 0x80 else crc << 1
-        crc &= 0xFF
-    return crc
+from .crc import crc8_smbus as _crc8
 
 
 class SMBusConnection(RegisterConnection):

@@ -37,6 +37,9 @@ open class HDC1008Minimal(protected val connection: Connection) {
     }
 
     protected var config = CONFIG_DEFAULT
+
+    /** Chip name used in error messages; overridden by the HDC1080 classes, which reuse this driver. */
+    protected open val chipName: String get() = "HDC1008"
     protected var pending: ByteArray? = null
 
     protected fun sleepMs(ms: Long) {
@@ -67,7 +70,7 @@ open class HDC1008Minimal(protected val connection: Connection) {
                 sleepMs(1)                          // read header NACKed: not ready yet
             }
         }
-        throw IOException("HDC1008 measurement did not complete")
+        throw IOException("$chipName measurement did not complete")
     }
 
     protected fun setMode(sequence: Boolean) {

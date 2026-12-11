@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
 
 add_executable(ms5611_test_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/pressure/Ms5611.cpp
+    ${CPP_DIR}/src/chips/pressure/Ms5607.cpp
 )
 
 target_include_directories(ms5611_test_picosdk PRIVATE

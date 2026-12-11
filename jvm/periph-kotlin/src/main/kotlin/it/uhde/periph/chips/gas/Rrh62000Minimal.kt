@@ -1,5 +1,6 @@
 package it.uhde.periph.chips.gas
 
+import it.uhde.periph.connection.Crc
 import it.uhde.periph.connection.RegisterConnection
 import java.io.IOException
 
@@ -148,14 +149,7 @@ open class Rrh62000Minimal @JvmOverloads constructor(
          * @return the CRC
          */
         @JvmStatic
-        fun crc8(data: ByteArray, length: Int = data.size): Int {
-            var crc = 0xFF
-            for (i in 0 until length) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) { crc = if (crc and 0x80 != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, length: Int = data.size): Int = Crc.crc8(data, 0, length, 0x31, 0xFF)
 
         /**
          * Decodes a 37-byte measurement block.

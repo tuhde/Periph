@@ -7,20 +7,13 @@ import it.uhde.periph.connection.RegisterConnection
 import java.io.IOException
 
 /**
- * VCNL4200 full interface — extends [Vcnl4200Minimal] with the raw ALS and white
- * channels, ALS and PS configuration, thresholds, cancellation, active-force and
- * logic-output modes, power control, status and interrupt delivery. Fields that
- * share a word (0x00, 0x03, 0x04) are changed by read-modify-write; the reserved
- * high byte of 0x00 stays at 0x01.
- *
- * @param connection I²C register connection bound to the device (0x51)
- * @throws IOException on bus error or an unexpected ID
+ * Full interface shared by [Vcnl4200Full] and [Vcnl4040Full], which differ only in the
+ * parameters [chip] returns and in a few chip-only settings.
  */
-class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection) {
+abstract class Vcnl4x00Full(connection: RegisterConnection) : Vcnl4200Minimal(connection) {
 
     companion object {
         private const val ALS_IT_MASK = 0x00C0
-        private const val ALS_INT_SWITCH = 0x0020
         private const val ALS_PERS_MASK = 0x000C
         private const val ALS_INT_EN = 0x0002
         private const val ALS_SD = 0x0001
@@ -35,20 +28,13 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
         private const val PS_SMART_PERS = 0x0010
         private const val PS_AF = 0x0008
         private const val PS_TRIG = 0x0004
-        private const val PS_SC_ADV = 0x0002
-        private const val PS_SC_EN = 0x0001
-        private const val PS_MS = 0x2000
-        private const val PS_SP = 0x1000
-        private const val PS_SPO = 0x0800
+        internal const val PS_SC_EN = 0x0001
         private const val LED_I_MASK = 0x0700
-        private const val TRIGGER_WAIT_MS = 30
         private const val POLL_PERIOD_MS = 100L
         private const val SOURCES_ALS = SOURCE_ALS_HIGH or SOURCE_ALS_LOW
         private const val SOURCES_PS = SOURCE_PS_AWAY or SOURCE_PS_CLOSE
 
         private val ALS_PERS = intArrayOf(1, 2, 4, 8)
-        private val PS_DUTY = intArrayOf(160, 320, 640, 1280)
-        private val PS_IT = doubleArrayOf(1.0, 1.5, 2.0, 4.0, 8.0, 9.0)
         private val PS_MPS = intArrayOf(1, 2, 4, 8)
         private val LED_MA = intArrayOf(50, 75, 100, 120, 140, 160, 180, 200)
 
@@ -72,12 +58,12 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
     /** Fixed edge handler so offEdge() can remove the exact instance that was registered. */
     private val edgeHandler = EdgeHandler { handleInterrupt() }
 
-    private fun update(cmd: Int, mask: Int, value: Int) {
+    protected fun update(cmd: Int, mask: Int, value: Int) {
         val word = readWord(cmd)
         writeWord(cmd, (word and mask.inv() and 0xFFFF) or (value and mask))
     }
 
-    private fun setBit(cmd: Int, bit: Int, on: Boolean) = update(cmd, bit, if (on) bit else 0)
+    protected fun setBit(cmd: Int, bit: Int, on: Boolean) = update(cmd, bit, if (on) bit else 0)
 
     /**
      * Read the raw ALS output.
@@ -103,7 +89,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @throws IOException on bus error
      */
     fun setAlsIntegrationTime(milliseconds: Int) {
-        val c = code(ALS_IT_MS, milliseconds, "milliseconds must be 50, 100, 200 or 400")
+        val c = code(chip.alsItMs, milliseconds, chip.alsItMessage)
         update(REG_ALS_CONF, ALS_IT_MASK, c shl 6)
         alsItMs = milliseconds
     }
@@ -115,7 +101,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @throws IOException on bus error
      */
     fun getAlsIntegrationTime(): Int {
-        alsItMs = ALS_IT_MS[(readWord(REG_ALS_CONF) and ALS_IT_MASK) shr 6]
+        alsItMs = chip.alsItMs[(readWord(REG_ALS_CONF) and ALS_IT_MASK) shr 6]
         return alsItMs
     }
 
@@ -128,14 +114,6 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      */
     fun setAlsPersistence(count: Int) =
         update(REG_ALS_CONF, ALS_PERS_MASK, code(ALS_PERS, count, "count must be 1, 2, 4 or 8") shl 2)
-
-    /**
-     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
-     *
-     * @param white true compares the white channel with the ALS thresholds, false the ALS channel
-     * @throws IOException on bus error
-     */
-    fun setAlsInterruptChannel(white: Boolean) = setBit(REG_ALS_CONF, ALS_INT_SWITCH, white)
 
     /**
      * Power on the ALS (ALS_SD = 0).
@@ -208,7 +186,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @throws IOException on bus error
      */
     fun setPsDuty(ratio: Int) =
-        update(REG_PS_CONF12, PS_DUTY_MASK, code(PS_DUTY, ratio, "ratio must be 160, 320, 640 or 1280") shl 6)
+        update(REG_PS_CONF12, PS_DUTY_MASK, code(chip.psDuty, ratio, chip.psDutyMessage) shl 6)
 
     /**
      * Set the PS integration time in units of T (PS_IT).
@@ -218,8 +196,8 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @throws IOException on bus error
      */
     fun setPsIntegrationTime(t: Double) {
-        val i = PS_IT.indexOfFirst { it == t }
-        require(i >= 0) { "t must be 1, 1.5, 2, 4, 8 or 9" }
+        val i = chip.psIt.indexOfFirst { it == t }
+        require(i >= 0) { chip.psItMessage }
         update(REG_PS_CONF12, PS_IT_MASK, i shl 1)
     }
 
@@ -292,27 +270,6 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
     }
 
     /**
-     * Configure sunlight cancellation and protection in one write.
-     *
-     * @param cancel PS_SC_EN, enable sunlight cancellation
-     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity
-     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability
-     * @param outputFF PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection
-     * @throws IOException on bus error
-     */
-    @JvmOverloads
-    fun setPsSunlight(
-        cancel: Boolean,
-        doubleImmunity: Boolean = false,
-        capability1_5x: Boolean = false,
-        outputFF: Boolean = false,
-    ) {
-        val bits = (if (cancel) PS_SC_EN else 0) or (if (doubleImmunity) PS_SC_ADV else 0) or
-            (if (capability1_5x) PS_SP else 0) or (if (outputFF) PS_SPO else 0)
-        update(REG_PS_CONF3_MS, PS_SC_EN or PS_SC_ADV or PS_SP or PS_SPO, bits)
-    }
-
-    /**
      * Enable or disable smart persistence (PS_SMART_PERS).
      *
      * @param on true enables it
@@ -337,7 +294,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      */
     fun triggerPs(): Int {
         setBit(REG_PS_CONF3_MS, PS_TRIG, true)
-        sleepMs(TRIGGER_WAIT_MS)
+        sleepMs(chip.triggerWaitMs)
         return readWord(REG_PS_DATA)
     }
 
@@ -350,7 +307,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @throws IOException on bus error
      */
     fun setPsLogicOutput(on: Boolean) {
-        setBit(REG_PS_CONF3_MS, PS_MS, on)
+        setBit(REG_PS_CONF3_MS, chip.psMs, on)
         logicOutput = on
     }
 
@@ -360,7 +317,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @return ID word (0x1058; bits 11:8 hold the version code)
      * @throws IOException on bus error
      */
-    fun deviceId(): Int = readWord(REG_ID)
+    fun deviceId(): Int = readWord(chip.regId)
 
     /**
      * Read and clear the interrupt flags.
@@ -368,7 +325,7 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
      * @return INT_FLAG high byte (SOURCE_* and FLAG_* bits)
      * @throws IOException on bus error
      */
-    fun status(): Int = readWord(REG_INT_FLAG) shr 8
+    fun status(): Int = readWord(chip.regIntFlag) shr 8
 
     private fun setSources(source: Int, on: Boolean) {
         require(source != 0 && (source and (SOURCES_ALS or SOURCES_PS).inv()) == 0) {
@@ -472,5 +429,54 @@ class Vcnl4200Full(connection: RegisterConnection) : Vcnl4200Minimal(connection)
         } catch (ignored: IOException) {
             // bus error; wait for the next edge or tick rather than propagating
         }
+    }
+}
+
+/**
+ * VCNL4200 full interface — extends [Vcnl4200Minimal] with the raw ALS and white
+ * channels, ALS and PS configuration, thresholds, cancellation, active-force and
+ * logic-output modes, power control, status and interrupt delivery. Fields that
+ * share a word (0x00, 0x03, 0x04) are changed by read-modify-write; the reserved
+ * high byte of 0x00 stays at 0x01.
+ *
+ * @param connection I²C register connection bound to the device (0x51)
+ * @throws IOException on bus error or an unexpected ID
+ */
+class Vcnl4200Full(connection: RegisterConnection) : Vcnl4x00Full(connection) {
+
+    private companion object {
+        const val ALS_INT_SWITCH = 0x0020
+        const val PS_SC_ADV = 0x0002
+        const val PS_SP = 0x1000
+        const val PS_SPO = 0x0800
+    }
+
+    /**
+     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
+     *
+     * @param white true compares the white channel with the ALS thresholds, false the ALS channel
+     * @throws IOException on bus error
+     */
+    fun setAlsInterruptChannel(white: Boolean) = setBit(REG_ALS_CONF, ALS_INT_SWITCH, white)
+
+    /**
+     * Configure sunlight cancellation and protection in one write.
+     *
+     * @param cancel PS_SC_EN, enable sunlight cancellation
+     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity
+     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability
+     * @param outputFF PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection
+     * @throws IOException on bus error
+     */
+    @JvmOverloads
+    fun setPsSunlight(
+        cancel: Boolean,
+        doubleImmunity: Boolean = false,
+        capability1_5x: Boolean = false,
+        outputFF: Boolean = false,
+    ) {
+        val bits = (if (cancel) PS_SC_EN else 0) or (if (doubleImmunity) PS_SC_ADV else 0) or
+            (if (capability1_5x) PS_SP else 0) or (if (outputFF) PS_SPO else 0)
+        update(REG_PS_CONF3_MS, PS_SC_EN or PS_SC_ADV or PS_SP or PS_SPO, bits)
     }
 }

@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.gas
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 import kotlin.math.abs
 import kotlin.math.exp
@@ -282,14 +283,7 @@ open class Sgp40Minimal(protected val connection: Connection) {
          */
         @JvmStatic
         @JvmOverloads
-        fun crc8(data: ByteArray, offset: Int = 0, length: Int = data.size - offset): Int {
-            var crc = 0xFF
-            for (i in offset until offset + length) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) { crc = if (crc and 0x80 != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, offset: Int = 0, length: Int = data.size - offset): Int = Crc.crc8(data, offset, length, 0x31, 0xFF)
 
         /**
          * Converts relative humidity and temperature to the two 16-bit compensation ticks.

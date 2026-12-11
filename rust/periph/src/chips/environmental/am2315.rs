@@ -43,14 +43,7 @@ impl<E> From<E> for Error<E> {
 
 /// CRC-16 (Modbus) used by the AM2315: init `0xFFFF`, polynomial `0xA001` (reflected).
 pub fn crc16(data: &[u8]) -> u16 {
-    let mut crc = 0xFFFFu16;
-    for &byte in data {
-        crc ^= byte as u16;
-        for _ in 0..8 {
-            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xA001 } else { crc >> 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc16_modbus(data)
 }
 
 fn to_humidity(raw: u16) -> f32 {

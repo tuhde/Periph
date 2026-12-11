@@ -39,20 +39,17 @@ class HX711Minimal:
         return self._connection.read_raw(25)
 
 
-class HX711Full(HX711Minimal):
-    """HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
+class _HX711FullBase(HX711Minimal):
+    """Shared full interface of the HX711, HX710A and HX710B.
 
-    Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
-    averaging, tare offset capture, scale factor calibration, and power management.
-
-    Args:
-        connection: Configured HX711 connection (HX711Connection for the target platform).
+    Holds the pulse count of the selected channel / gain / rate, multi-sample
+    averaging, tare, scale calibration and power management. The chips differ
+    only in what the pulse count selects (set_gain on the HX711, set_rate plus
+    a 26-pulse auxiliary reading on the HX710A/B), which the subclasses add.
     """
 
-    _GAIN_TO_PULSES = {128: 25, 32: 26, 64: 27}
-
     def __init__(self, connection):
-        """Initialize HX711Full with default gain 128, offset 0, and scale 1.0.
+        """Initialize with the default 25-pulse setting (gain 128 / 10 SPS), offset 0, and scale 1.0.
 
         Args:
             connection: Configured HX711 connection.
@@ -65,28 +62,18 @@ class HX711Full(HX711Minimal):
     def read_raw(self):
         """Block until data is ready and return a signed 24-bit ADC value.
 
-        Uses the currently selected channel and gain.
+        Uses the currently selected pulse count (channel / gain / rate).
 
         Returns:
             int: Signed 24-bit ADC value (-8 388 608 to +8 388 607).
         """
         return self._connection.read_raw(self._pulses)
 
-    def set_gain(self, gain):
-        """Select the input channel and gain.
-
-        The new setting takes effect after the next conversion. This method
-        issues one dummy read to apply the new gain before returning.
-
-        Args:
-            gain: 128 (Channel A), 64 (Channel A), or 32 (Channel B).
-
-        Raises:
-            ValueError: If gain is not 128, 64, or 32.
-        """
-        if gain not in self._GAIN_TO_PULSES:
-            raise ValueError("gain must be 128, 64, or 32")
-        self._pulses = self._GAIN_TO_PULSES[gain]
+    def _select(self, table, key, message):
+        """Look key up in table, store its pulse count and apply it with one dummy read."""
+        if key not in table:
+            raise ValueError(message)
+        self._pulses = table[key]
         self._connection.read_raw(self._pulses)
 
     def read_average(self, times=10):
@@ -161,10 +148,38 @@ class HX711Full(HX711Minimal):
     def power_up(self):
         """Exit power-down mode, reset the chip, and discard the settling conversion.
 
-        Resets the chip to Channel A, Gain 128 and discards the first post-reset
+        Resets the chip to its default input (HX711: Channel A, Gain 128;
+        HX710A/B: differential input, 10 SPS) and discards the first post-reset
         conversion. Resets the internal pulse count to 25 regardless of the
-        previously selected gain.
+        previously selected gain or rate.
         """
         self._connection.power_up()
         self._pulses = 25
         self._connection.read_raw(25)
+
+
+class HX711Full(_HX711FullBase):
+    """HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
+
+    Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
+    averaging, tare offset capture, scale factor calibration, and power management.
+
+    Args:
+        connection: Configured HX711 connection (HX711Connection for the target platform).
+    """
+
+    _GAIN_TO_PULSES = {128: 25, 32: 26, 64: 27}
+
+    def set_gain(self, gain):
+        """Select the input channel and gain.
+
+        The new setting takes effect after the next conversion. This method
+        issues one dummy read to apply the new gain before returning.
+
+        Args:
+            gain: 128 (Channel A), 64 (Channel A), or 32 (Channel B).
+
+        Raises:
+            ValueError: If gain is not 128, 64, or 32.
+        """
+        self._select(self._GAIN_TO_PULSES, gain, "gain must be 128, 64, or 32")

@@ -86,6 +86,17 @@ open class Ad7706Minimal(
     var buffered: Boolean = false
         protected set
 
+    /** Number of input channels; [Ad7705Minimal] and [Ad7705Full], which reuse this driver, override it with 2. */
+    protected open val channels: Int get() = 3
+
+    /** Map a channel number (1 .. [channels]) to its Communication Register code. */
+    protected fun channelConst(channel: Int): Int = when {
+        channel == 1 -> CH1
+        channel == 2 -> CH2
+        channel == 3 && channels == 3 -> CH3
+        else -> throw IllegalArgumentException(if (channels == 3) "channel must be 1, 2, or 3" else "channel must be 1 or 2")
+    }
+
     init {
         require(mclkHz == MCLK_1MHZ || mclkHz == MCLK_2MHZ || mclkHz == MCLK_2_4576MHZ || mclkHz == MCLK_4_9152MHZ) {
             "mclkHz must be 1000000, 2000000, 2457600, or 4915200"

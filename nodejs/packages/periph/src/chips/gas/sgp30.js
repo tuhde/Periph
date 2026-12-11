@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 /*
  * SGP30 MOx gas sensor (Sensirion) — TVOC and CO₂eq.
  *
@@ -35,20 +37,6 @@ const FEATURE_MS = 10;
 const SERIAL_MS = 1;
 const RESET_MS = 1;
 const CMD_MS = 10;
-
-/**
- * Sensirion CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
- * @param {Buffer|number[]} data - Bytes to check (normally one 16-bit word).
- * @returns {number} The CRC (`crc8([0xBE, 0xEF]) === 0x92`).
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const b of data) {
-        crc ^= b;
-        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 /**
  * Absolute humidity from relative humidity and temperature.

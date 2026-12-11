@@ -24,21 +24,21 @@ void setup() {
     BMP180Full bmp(connection, BMP180Full::OSS_ULP);  // Create BMP180 driver, (connection, oss=0 ULP)
 
     float t0 = bmp.temperature();                     // Read temperature, () → float C
-    float p0 = bmp.pressure();                       // Read pressure, () → float hPa
-    float alt_ref = bmp.altitude();                  // Compute altitude, (sea_level_hpa=1013.25) → float m
+    float p0 = bmp.pressure();                       // Read pressure, () → float Pa
+    float alt_ref = bmp.altitude();                  // Compute altitude, (sea_level_pa=101325.0) → float m
     Serial.print("Reference: ");
     Serial.print(t0, 1);
     Serial.print(" C, ");
     Serial.print(p0, 1);
-    Serial.print(" hPa, alt=");
+    Serial.print(" Pa, alt=");
     Serial.print(alt_ref, 1);
     Serial.println(" m");
 
     float prev_alt = 0.0f;
     for (int n = 0; n < 60; n++) {
         float t = bmp.temperature();                 // Read temperature, () → float C
-        float p = bmp.pressure();                  // Read pressure, () → float hPa
-        float a = bmp.altitude();                 // Compute altitude, (sea_level_hpa=1013.25) → float m
+        float p = bmp.pressure();                  // Read pressure, () → float Pa
+        float a = bmp.altitude();                 // Compute altitude, (sea_level_pa=101325.0) → float m
         float da = (a - prev_alt) * 100.0f;
 
         if (n > 0) {
@@ -47,7 +47,7 @@ void setup() {
             Serial.print(t, 1);
             Serial.print(" C, ");
             Serial.print(p, 1);
-            Serial.print(" hPa, alt=");
+            Serial.print(" Pa, alt=");
             Serial.print(a, 1);
             Serial.print(" m (delta=");
             Serial.print(da, 0);
@@ -58,7 +58,7 @@ void setup() {
             Serial.print(t, 1);
             Serial.print(" C, ");
             Serial.print(p, 1);
-            Serial.print(" hPa, alt=");
+            Serial.print(" Pa, alt=");
             Serial.print(a, 1);
             Serial.println(" m");
         }

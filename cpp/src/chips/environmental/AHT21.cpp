@@ -1,4 +1,5 @@
 #include "AHT21.h"
+#include "../../connection/Crc.h"
 
 // Out-of-class definitions for ODR-used static constexpr members; required
 // before C++17 (AVR Arduino builds as C++11), redundant but valid after.
@@ -113,15 +114,5 @@ bool AHT21Full::is_busy() {
 }
 
 uint8_t AHT21Full::_crc8(const uint8_t* data, uint8_t len) {
-    uint8_t crc = 0xFF;
-    for (uint8_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t j = 0; j < 8; j++) {
-            if (crc & 0x80)
-                crc = (crc << 1) ^ 0x31;
-            else
-                crc = crc << 1;
-        }
-    }
-    return crc;
+    return periphCrc8(data, len, 0x31, 0xFF);
 }

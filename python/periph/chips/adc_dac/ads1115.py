@@ -18,7 +18,7 @@ Args:
 """
 
 from ._ads111x_base import (
-    _ADS111xBase, _RateMixin, _GainMixin, _ComparatorMixin, I2C_ADDRESS,
+    _ADS111xBase, _RateMixin, _ADS111xRates, _GainMixin, _ComparatorMixin, I2C_ADDRESS,
     SOURCE_CONVERSION_READY, SOURCE_COMPARATOR, _reset_registers)
 
 
@@ -54,7 +54,7 @@ class ADS1115Minimal(_ADS111xBase):
         return self.read_raw(channel) * 0.0000625
 
 
-class ADS1115Full(_GainMixin, _RateMixin, _ComparatorMixin, ADS1115Minimal):
+class ADS1115Full(_GainMixin, _RateMixin, _ADS111xRates, _ComparatorMixin, ADS1115Minimal):
     """ADS1115 full interface — adds gain, data rate, differential reads,
     continuous conversion, comparator, thresholds, reset and the ALERT/RDY
     interrupt API.

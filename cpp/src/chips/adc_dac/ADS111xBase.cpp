@@ -25,12 +25,18 @@ namespace {
 // Full-scale range in volts, indexed by PGA[2:0] (codes 6 and 7 alias ±0.256 V).
 const float FSR[6] = { 6.144f, 4.096f, 2.048f, 1.024f, 0.512f, 0.256f };
 // Conversion time in ms (rounded up), indexed by DR[2:0].
-const uint8_t WAIT_MS[8] = { 125, 63, 32, 16, 8, 4, 3, 2 };
+const uint16_t RATES_111X[8] = { 8, 16, 32, 64, 128, 250, 475, 860 };
+const uint16_t RATES_101X[7] = { 128, 250, 490, 920, 1600, 2400, 3300 };
 }  // namespace
 
 ADS111xBase* ADS111xBase::_activeInstance = nullptr;
 
-ADS111xBase::ADS111xBase(RegisterConnection& connection) : _connection(connection) {}
+ADS111xBase::ADS111xBase(RegisterConnection& connection, bool ads101x)
+    : _connection(connection), _shift(ads101x ? 4 : 0),
+      _rates(ads101x ? RATES_101X : RATES_111X), _rateCount(ads101x ? 7 : 8) {
+    _loRaw = (int16_t)(-32768 >> _shift);
+    _hiRaw = (int16_t)(32767 >> _shift);
+}
 
 uint16_t ADS111xBase::_readReg(uint8_t reg) {
     uint8_t buf[2] = {0, 0};
@@ -56,21 +62,23 @@ void ADS111xBase::_writeConfig(bool osBit) {
 int16_t ADS111xBase::_convert(uint8_t mux) {
     _continuous = false;
     _writeReg(REG_CONFIG, _configWord(true, mux));
-    periph_delay_ms(WAIT_MS[_dr]);
+    periph_delay_ms((1000u + _rates[_dr] - 1) / _rates[_dr]);
     for (int i = 0; i < 200 && !(_readReg(REG_CONFIG) & CFG_OS); i++) periph_delay_ms(1);
-    return (int16_t)_readReg(REG_CONVERSION);
+    return (int16_t)((int16_t)_readReg(REG_CONVERSION) >> _shift);
 }
 
-void ADS111xBase::_setDataRate(uint8_t dr) {
-    if (dr > 7) return;
+bool ADS111xBase::_setDataRate(uint8_t dr) {
+    if (dr >= _rateCount) return false;
     _dr = dr;
     if (_continuous) _writeConfig();
+    return true;
 }
 
-void ADS111xBase::_setGain(uint8_t pga) {
-    if (pga > 5) return;
+bool ADS111xBase::_setGain(uint8_t pga) {
+    if (pga > 5) return false;
     _pga = pga;
     if (_continuous) _writeConfig();
+    return true;
 }
 
 void ADS111xBase::_startContinuous(uint8_t mux) {
@@ -79,7 +87,7 @@ void ADS111xBase::_startContinuous(uint8_t mux) {
     _writeConfig();
 }
 
-int16_t ADS111xBase::_readContinuousRaw() { return (int16_t)_readReg(REG_CONVERSION); }
+int16_t ADS111xBase::_readContinuousRaw() { return (int16_t)((int16_t)_readReg(REG_CONVERSION) >> _shift); }
 
 void ADS111xBase::_stopContinuous() {
     _continuous = false;
@@ -90,7 +98,7 @@ bool ADS111xBase::_isConverting() { return !(_readReg(REG_CONFIG) & CFG_OS); }
 
 float ADS111xBase::_fullScale() const { return FSR[_pga]; }
 
-float ADS111xBase::_lsb() const { return FSR[_pga] / 32768.0f; }
+float ADS111xBase::_lsb() const { return FSR[_pga] / (float)(32768 >> _shift); }
 
 void ADS111xBase::_resetRegisters(bool withThresholds) {
     _writeReg(REG_CONFIG, CFG_RESET_VALUE);
@@ -100,11 +108,11 @@ void ADS111xBase::_resetRegisters(bool withThresholds) {
     }
     _mux = 0; _pga = 2; _dr = 4;
     _compMode = 0; _compPol = 0; _compLat = 0; _compQue = QUE_DISABLED;
-    _queue = 0; _continuous = false; _loRaw = -32768; _hiRaw = 32767; _source = 0;
+    _queue = 0; _continuous = false; _loRaw = (int16_t)(-32768 >> _shift); _hiRaw = (int16_t)(32767 >> _shift); _source = 0;
 }
 
-void ADS111xBase::_configureComparator(uint8_t mode, uint8_t polarity, bool latch, uint8_t queue) {
-    if (mode > 1 || polarity > 1 || queue > 2 || _hiRaw <= _loRaw) return;
+bool ADS111xBase::_configureComparator(uint8_t mode, uint8_t polarity, bool latch, uint8_t queue) {
+    if (mode > 1 || polarity > 1 || queue > 2 || _hiRaw <= _loRaw) return false;
     _compMode = mode;
     _compPol = polarity;
     _compLat = latch ? 1 : 0;
@@ -112,6 +120,7 @@ void ADS111xBase::_configureComparator(uint8_t mode, uint8_t polarity, bool latc
     _compQue = queue;
     _source = SOURCE_COMPARATOR;
     _writeConfig();
+    return true;
 }
 
 void ADS111xBase::_disableComparator() {
@@ -122,47 +131,51 @@ void ADS111xBase::_disableComparator() {
 
 void ADS111xBase::_setLowThresholdRaw(int16_t raw) {
     _loRaw = raw;
-    _writeReg(REG_LO_THRESH, (uint16_t)raw);
+    _writeReg(REG_LO_THRESH, (uint16_t)((uint16_t)raw << _shift));
 }
 
 void ADS111xBase::_setHighThresholdRaw(int16_t raw) {
     _hiRaw = raw;
-    _writeReg(REG_HI_THRESH, (uint16_t)raw);
+    _writeReg(REG_HI_THRESH, (uint16_t)((uint16_t)raw << _shift));
 }
 
 int16_t ADS111xBase::_voltsToCode(float volts) const {
     float steps = volts / _lsb();
     long code = steps >= 0 ? (long)(steps + 0.5f) : -(long)(-steps + 0.5f);
-    if (code > 32767) code = 32767;
-    if (code < -32768) code = -32768;
+    if (code > (32767 >> _shift)) code = 32767 >> _shift;
+    if (code < (-32768 >> _shift)) code = -32768 >> _shift;
     return (int16_t)code;
 }
 
-void ADS111xBase::_setThresholds(float low, float high) {
-    if (high <= low) return;
+bool ADS111xBase::_setThresholds(float low, float high) {
+    if (high <= low) return false;
     _setLowThresholdRaw(_voltsToCode(low));
     _setHighThresholdRaw(_voltsToCode(high));
+    return true;
 }
 
 void ADS111xBase::_getThresholdsRaw(int16_t* low, int16_t* high) {
-    *low = (int16_t)_readReg(REG_LO_THRESH);
-    *high = (int16_t)_readReg(REG_HI_THRESH);
+    *low = (int16_t)((int16_t)_readReg(REG_LO_THRESH) >> _shift);
+    *high = (int16_t)((int16_t)_readReg(REG_HI_THRESH) >> _shift);
 }
 
 void ADS111xBase::_clearAlert() { _readReg(REG_CONVERSION); }
 
-void ADS111xBase::_enableInterrupt(uint8_t source) {
+bool ADS111xBase::_enableInterrupt(uint8_t source) {
     if (source == SOURCE_CONVERSION_READY) {
         _writeReg(REG_HI_THRESH, 0x8000);
         _writeReg(REG_LO_THRESH, 0x0000);
         _compQue = 0;
         _source = SOURCE_CONVERSION_READY;
         _writeConfig();
-    } else if (source == SOURCE_COMPARATOR) {
+        return true;
+    }
+    if (source == SOURCE_COMPARATOR) {
         _setLowThresholdRaw(_loRaw);
         _setHighThresholdRaw(_hiRaw);
-        _configureComparator(_compMode, _compPol, _compLat != 0, _queue);
+        return _configureComparator(_compMode, _compPol, _compLat != 0, _queue);
     }
+    return false;
 }
 
 void ADS111xBase::_disableInterrupt() { _disableComparator(); }

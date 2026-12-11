@@ -1,5 +1,6 @@
 package it.uhde.periph.chips.power
 
+import it.uhde.periph.connection.Crc
 import it.uhde.periph.connection.RegisterConnection
 import java.io.IOException
 
@@ -53,16 +54,7 @@ open class LC709203FMinimal(
          * @return CRC byte (0–255)
          */
         @JvmStatic
-        fun crc8(vararg data: Int): Int {
-            var crc = 0
-            for (b in data) {
-                crc = crc xor (b and 0xFF)
-                repeat(8) {
-                    crc = if (crc and 0x80 != 0) ((crc shl 1) xor 0x07) and 0xFF else (crc shl 1) and 0xFF
-                }
-            }
-            return crc
-        }
+        fun crc8(vararg data: Int): Int = Crc.crc8Smbus(*data)
 
         /**
          * APA value interpolated from the datasheet table (Type-01/03) for a design capacity.

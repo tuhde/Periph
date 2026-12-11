@@ -28,6 +28,9 @@ const _toHumidity = (raw) => raw / 65536.0 * 100.0;
  * touch the bus.
  */
 class HDC1008Minimal {
+    /** Chip name used in error messages; the HDC1080 classes override it. */
+    static get NAME() { return 'HDC1008'; }
+
     /**
      * @param {import('../../connection/connection').Connection} connection - Plain I²C connection (0x40-0x43).
      */
@@ -58,7 +61,7 @@ class HDC1008Minimal {
                 await _sleep(1);       // read header NACKed: not ready yet
             }
         }
-        throw new Error('HDC1008 measurement did not complete');
+        throw new Error(`${this.constructor.NAME} measurement did not complete`);
     }
 
     async _setMode(sequence) {
@@ -86,18 +89,11 @@ class HDC1008Minimal {
 }
 
 /**
- * HDC1008 full interface — single values, resolution, heater, battery flag, serial ID and DRDYn.
- *
- * Extends HDC1008Minimal.
+ * Full-interface methods shared by the HDC1008 and the HDC1080 (which reuses this driver): single
+ * values, resolution, heater, battery flag, configuration, reset, serial ID and conversion time.
+ * The chip-specific extras live in HDC1008Full (DRDYn) and HDC1080Full (ID registers).
  */
-class HDC1008Full extends HDC1008Minimal {
-    constructor(connection) {
-        super(connection);
-        this._callback = null;
-        this._edgeHandler = null;
-        this._pollTimer = null;
-    }
-
+class HDC10xxFull extends HDC1008Minimal {
     /**
      * Measure and return the raw 16-bit words.
      * @returns {Promise<[number, number]>} [raw temperature, raw humidity], bits 1:0 zero
@@ -192,6 +188,20 @@ class HDC1008Full extends HDC1008Minimal {
         const h = { 0x0000: 0.0065, 0x0100: 0.00385, 0x0200: 0.0025 }[this._config & _HRES_MASK] ?? 0.0065;
         return t + h;
     }
+}
+
+/**
+ * HDC1008 full interface — single values, resolution, heater, battery flag, serial ID and DRDYn.
+ *
+ * Extends HDC1008Minimal.
+ */
+class HDC1008Full extends HDC10xxFull {
+    constructor(connection) {
+        super(connection);
+        this._callback = null;
+        this._edgeHandler = null;
+        this._pollTimer = null;
+    }
 
     /**
      * Report whether a triggered measurement is ready: a read header that is ACKed means ready
@@ -259,4 +269,4 @@ class HDC1008Full extends HDC1008Minimal {
 /** Default 7-bit I²C address (ADR1 = ADR0 = GND). Valid range 0x40–0x43. */
 HDC1008Minimal.I2C_ADDRESS = 0x40;
 
-module.exports = { HDC1008Minimal, HDC1008Full };
+module.exports = { HDC1008Minimal, HDC1008Full, HDC10xxFull };

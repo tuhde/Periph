@@ -14,16 +14,16 @@ int main() {
     BMP180Full bmp(connection, BMP180Full::OSS_ULTRA_HIGH_RES);             // Create BMP180 driver, (connection, oss=3)
 
     // --- Weather station with trend detection ---
-    // Ultra-high-resolution oversampling (0.03 hPa RMS noise); logs pressure
-    // every 60 s and labels a change of more than 0.5 hPa as a trend.
-    float prev = bmp.pressure();                                           // Read pressure, () → float hPa
-    printf("%.2f hPa  (baseline)\n", (double)prev);
+    // Ultra-high-resolution oversampling (3 Pa RMS noise); logs pressure
+    // every 60 s and labels a change of more than 50 Pa as a trend.
+    float prev = bmp.pressure();                                           // Read pressure, () → float Pa
+    printf("%.2f Pa  (baseline)\n", (double)prev);
     while (true) {
         usleep(60000000);
-        float curr = bmp.pressure();                                       // Read pressure, () → float hPa
+        float curr = bmp.pressure();                                       // Read pressure, () → float Pa
         float delta = curr - prev;
-        const char* trend = delta > 0.5f ? "RISING" : delta < -0.5f ? "FALLING" : "STEADY";
-        printf("%.2f hPa  %s  (delta %.2f hPa)\n", (double)curr, trend, (double)delta);
+        const char* trend = delta > 50.0f ? "RISING" : delta < -50.0f ? "FALLING" : "STEADY";
+        printf("%.2f Pa  %s  (delta %.2f Pa)\n", (double)curr, trend, (double)delta);
         prev = curr;
     }
     return 0;

@@ -81,14 +81,7 @@ impl<E> From<E> for Mlx90614Error<E> {
 
 /// SMBus PEC: CRC-8, polynomial x^8 + x^2 + x + 1, init 0.
 pub fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0u8;
-    for &b in data {
-        crc ^= b;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x07 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8_smbus(data)
 }
 
 fn to_celsius(word: u16) -> f32 {

@@ -2,6 +2,7 @@ package it.uhde.periph.chips.motor
 
 import it.uhde.periph.connection.AvailableConnection
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import it.uhde.periph.connection.OutputPin
 import java.io.IOException
 import kotlin.math.max
@@ -99,17 +100,7 @@ open class TMC2209Minimal protected constructor(
         private const val PWMCONF_DEFAULT = 0xC10D0024L
 
         /** CRC-8 (polynomial 0x07, init 0, LSB first) over the first [len] bytes. */
-        fun crc8(data: ByteArray, len: Int): Int {
-            var crc = 0
-            for (i in 0 until len) {
-                var b = data[i].toInt() and 0xFF
-                repeat(8) {
-                    crc = if ((((crc shr 7) xor b) and 1) != 0) ((crc shl 1) xor 0x07) and 0xFF else (crc shl 1) and 0xFF
-                    b = b shr 1
-                }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, len: Int): Int = Crc.crc8Tmc(data, len)
     }
 
     protected var gconf = 0L

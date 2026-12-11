@@ -31,6 +31,13 @@ var ErrHDC1008Timeout = errors.New("hdc1008: measurement did not complete")
 // ErrHDC1008Resolution is returned by SetResolution for unsupported bit counts.
 var ErrHDC1008Resolution = errors.New("hdc1008: temperature bits must be 14 or 11, humidity bits 14, 11 or 8")
 
+// hdc10xxErrors holds the per-chip error values; the HDC1080 reuses this driver with its own.
+type hdc10xxErrors struct {
+	timeout, resolution error
+}
+
+var hdc1008Errors = &hdc10xxErrors{ErrHDC1008Timeout, ErrHDC1008Resolution}
+
 func hdc1008Temperature(raw uint16) float32 { return float32(raw)/65536.0*165.0 - 40.0 }
 func hdc1008Humidity(raw uint16) float32    { return float32(raw) / 65536.0 * 100.0 }
 
@@ -43,6 +50,7 @@ func hdc1008Humidity(raw uint16) float32    { return float32(raw) / 65536.0 * 10
 // The constructor does no bus access.
 type HDC1008Minimal struct {
 	conn    connection.Connection
+	errs    *hdc10xxErrors
 	config  uint16
 	pending []byte
 }
@@ -50,7 +58,7 @@ type HDC1008Minimal struct {
 // NewHDC1008Minimal creates the driver. conn must be a configured plain I²C
 // connection bound to 0x40–0x43.
 func NewHDC1008Minimal(conn connection.Connection) *HDC1008Minimal {
-	return &HDC1008Minimal{conn: conn, config: hdc1008ConfigDefault}
+	return &HDC1008Minimal{conn: conn, errs: hdc1008Errors, config: hdc1008ConfigDefault}
 }
 
 func (d *HDC1008Minimal) writeConfig() error {
@@ -76,7 +84,7 @@ func (d *HDC1008Minimal) triggerRead(pointer byte, n int) ([]byte, error) {
 		}
 		time.Sleep(time.Millisecond) // read header NACKed: not ready yet
 	}
-	return nil, ErrHDC1008Timeout
+	return nil, d.errs.timeout
 }
 
 func (d *HDC1008Minimal) setMode(sequence bool) error {
@@ -112,28 +120,17 @@ func (d *HDC1008Minimal) Read() (float32, float32, error) {
 	return hdc1008Temperature(t), hdc1008Humidity(h), nil
 }
 
-// HDC1008Full is the full HDC1008 driver: single values, resolution, heater,
-// battery flag, serial ID and the DRDYn data-ready interrupt. It extends
-// HDC1008Minimal.
-type HDC1008Full struct {
+// hdc10xxFull carries the full-interface methods shared by HDC1008Full and HDC1080Full: single
+// values, resolution, heater, battery flag, configuration, reset, serial ID and conversion time.
+type hdc10xxFull struct {
 	*HDC1008Minimal
-
-	mu          sync.Mutex
-	callback    func(temperatureC, humidityPct float32)
-	unsubscribe func()
-	pollPin     *connection.PollingInputPin
-}
-
-// NewHDC1008Full creates the full driver; see NewHDC1008Minimal.
-func NewHDC1008Full(conn connection.Connection) *HDC1008Full {
-	return &HDC1008Full{HDC1008Minimal: NewHDC1008Minimal(conn)}
 }
 
 // ReadRaw measures and returns the raw 16-bit words (bits 1:0 zero).
-func (d *HDC1008Full) ReadRaw() (uint16, uint16, error) { return d.measurePair() }
+func (d *hdc10xxFull) ReadRaw() (uint16, uint16, error) { return d.measurePair() }
 
 // ReadTemperature measures temperature only (single mode) in °C.
-func (d *HDC1008Full) ReadTemperature() (float32, error) {
+func (d *hdc10xxFull) ReadTemperature() (float32, error) {
 	if err := d.setMode(false); err != nil {
 		return 0, err
 	}
@@ -145,7 +142,7 @@ func (d *HDC1008Full) ReadTemperature() (float32, error) {
 }
 
 // ReadHumidity measures humidity only (single mode) in %RH.
-func (d *HDC1008Full) ReadHumidity() (float32, error) {
+func (d *hdc10xxFull) ReadHumidity() (float32, error) {
 	if err := d.setMode(false); err != nil {
 		return 0, err
 	}
@@ -158,14 +155,14 @@ func (d *HDC1008Full) ReadHumidity() (float32, error) {
 
 // SetResolution selects the conversion resolutions: temperature 14 or 11 bit,
 // humidity 14, 11 or 8 bit. ErrHDC1008Resolution for other values.
-func (d *HDC1008Full) SetResolution(temperatureBits, humidityBits int) error {
+func (d *hdc10xxFull) SetResolution(temperatureBits, humidityBits int) error {
 	var t, h uint16
 	switch temperatureBits {
 	case 14:
 	case 11:
 		t = hdc1008CfgTRES
 	default:
-		return ErrHDC1008Resolution
+		return d.errs.resolution
 	}
 	switch humidityBits {
 	case 14:
@@ -174,14 +171,14 @@ func (d *HDC1008Full) SetResolution(temperatureBits, humidityBits int) error {
 	case 8:
 		h = 0x0200
 	default:
-		return ErrHDC1008Resolution
+		return d.errs.resolution
 	}
 	d.config = d.config&^(hdc1008CfgTRES|hdc1008CfgHRES) | t | h
 	return d.writeConfig()
 }
 
 // SetHeater enables or disables the heater.
-func (d *HDC1008Full) SetHeater(on bool) error {
+func (d *hdc10xxFull) SetHeater(on bool) error {
 	if on {
 		d.config |= hdc1008CfgHeat
 	} else {
@@ -191,7 +188,7 @@ func (d *HDC1008Full) SetHeater(on bool) error {
 }
 
 // ReadConfig reads the 16-bit configuration register.
-func (d *HDC1008Full) ReadConfig() (uint16, error) {
+func (d *hdc10xxFull) ReadConfig() (uint16, error) {
 	if err := d.conn.Write([]byte{hdc1008RegConfig}); err != nil {
 		return 0, err
 	}
@@ -203,19 +200,19 @@ func (d *HDC1008Full) ReadConfig() (uint16, error) {
 }
 
 // IsHeaterOn reports whether the heater bit is set in the configuration register.
-func (d *HDC1008Full) IsHeaterOn() (bool, error) {
+func (d *hdc10xxFull) IsHeaterOn() (bool, error) {
 	c, err := d.ReadConfig()
 	return c&hdc1008CfgHeat != 0, err
 }
 
 // BatteryLow reports whether VDD is below 2.8 V (BTST).
-func (d *HDC1008Full) BatteryLow() (bool, error) {
+func (d *hdc10xxFull) BatteryLow() (bool, error) {
 	c, err := d.ReadConfig()
 	return c&hdc1008CfgBTST != 0, err
 }
 
 // SoftwareReset sets RST, waits 15 ms and rewrites the stored configuration.
-func (d *HDC1008Full) SoftwareReset() error {
+func (d *hdc10xxFull) SoftwareReset() error {
 	if err := d.conn.Write([]byte{hdc1008RegConfig, byte(hdc1008CfgRST >> 8), 0x00}); err != nil {
 		return err
 	}
@@ -224,7 +221,7 @@ func (d *HDC1008Full) SoftwareReset() error {
 }
 
 // SerialID reads the 40-bit serial number from registers 0xFB–0xFD.
-func (d *HDC1008Full) SerialID() (uint64, error) {
+func (d *hdc10xxFull) SerialID() (uint64, error) {
 	var w [3]uint64
 	for i := range w {
 		if err := d.conn.Write([]byte{byte(hdc1008RegSerial1 + i)}); err != nil {
@@ -241,7 +238,7 @@ func (d *HDC1008Full) SerialID() (uint64, error) {
 
 // ConversionTime returns the typical conversion time in seconds for the
 // current resolutions (temperature + humidity).
-func (d *HDC1008Full) ConversionTime() float32 {
+func (d *hdc10xxFull) ConversionTime() float32 {
 	t := float32(0.00635)
 	if d.config&hdc1008CfgTRES != 0 {
 		t = 0.00365
@@ -253,6 +250,25 @@ func (d *HDC1008Full) ConversionTime() float32 {
 		return t + 0.0025
 	}
 	return t + 0.0065
+}
+
+// HDC1008Full is the full HDC1008 driver: single values, resolution, heater,
+// battery flag, serial ID and the DRDYn data-ready interrupt. It extends
+// HDC1008Minimal.
+type HDC1008Full struct {
+	*HDC1008Minimal
+	hdc10xxFull
+
+	mu          sync.Mutex
+	callback    func(temperatureC, humidityPct float32)
+	unsubscribe func()
+	pollPin     *connection.PollingInputPin
+}
+
+// NewHDC1008Full creates the full driver; see NewHDC1008Minimal.
+func NewHDC1008Full(conn connection.Connection) *HDC1008Full {
+	m := NewHDC1008Minimal(conn)
+	return &HDC1008Full{HDC1008Minimal: m, hdc10xxFull: hdc10xxFull{m}}
 }
 
 // PollInterrupt reports whether a triggered measurement is ready: an ACKed

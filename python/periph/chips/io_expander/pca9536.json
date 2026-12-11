@@ -17,6 +17,10 @@
       "github:tuhde/Periph/python/periph/connection/base.py"
     ],
     [
+      "periph/connection/crc.py",
+      "github:tuhde/Periph/python/periph/connection/crc.py"
+    ],
+    [
       "periph/connection/i2c_auto.py",
       "github:tuhde/Periph/python/periph/connection/i2c_auto.py"
     ],

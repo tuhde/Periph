@@ -41,7 +41,7 @@ async function main() {
     else          { console.log('FAIL altitude'); failed++; }
 
     const slp = await bmpFull.seaLevelPressure(0);
-    if (slp >= 900 && slp <= 1100) { console.log('PASS sea_level_pressure'); passed++; }
+    if (slp >= 90000 && slp <= 110000) { console.log('PASS sea_level_pressure'); passed++; }
     else                            { console.log('FAIL sea_level_pressure'); failed++; }
 
     await connection.close();

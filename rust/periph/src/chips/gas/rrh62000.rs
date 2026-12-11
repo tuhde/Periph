@@ -146,14 +146,7 @@ pub struct Data {
 
 /// CRC-8 of the measurement block (polynomial `0x31`, init `0xFF`; `crc8(&[0xBE, 0xEF]) == 0x92`).
 pub fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0xFFu8;
-    for &b in data {
-        crc ^= b;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x31 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0xFF)
 }
 
 /// Decode a 37-byte measurement block; rejects an all-`0xFF` block and a CRC mismatch.

@@ -89,7 +89,7 @@ public class Ms5607Minimal {
         connection.write(new byte[]{(byte) CMD_ADC_READ});
         byte[] b = connection.read(3);
         int v = ((b[0] & 0xFF) << 16) | ((b[1] & 0xFF) << 8) | (b[2] & 0xFF);
-        if (v == 0) throw new IOException("MS5607 ADC returned 0 (conversion not finished or not started)");
+        if (v == 0) throw new IOException(chipName() + " ADC returned 0 (conversion not finished or not started)");
         return v;
     }
 
@@ -104,22 +104,36 @@ public class Ms5607Minimal {
         return readAdcValue();
     }
 
+    /** Chip name used in error messages; subclasses for register-compatible chips override it. */
+    protected String chipName() {
+        return "MS5607";
+    }
+
+    /**
+     * Chip-specific compensation constants: {offShift, sensShift, then (numerator, denominator) pairs of off2,
+     * sens2, off2 below -15 °C, sens2 below -15 °C}. OFF = C2 &lt;&lt; offShift + C4 * dT &gt;&gt; (23 - offShift), SENS likewise.
+     */
+    protected long[] params() {
+        return new long[]{17, 16, 61, 16, 2, 1, 15, 1, 8, 1};
+    }
+
     /** Datasheet integer algorithm (64-bit, truncating division); returns {°C, Pa}. */
     protected double[] compute(int d1, int d2, boolean secondOrder) {
         long c1 = prom[1], c2 = prom[2], c3 = prom[3], c4 = prom[4], c5 = prom[5], c6 = prom[6];
         long dt = (long) d2 - c5 * 256;
         long temp = 2000 + dt * c6 / (1L << 23);
-        long off = c2 * (1L << 17) + c4 * dt / (1L << 6);
-        long sens = c1 * (1L << 16) + c3 * dt / (1L << 7);
+        long[] k = params();
+        long off = c2 * (1L << k[0]) + c4 * dt / (1L << (23 - k[0]));
+        long sens = c1 * (1L << k[1]) + c3 * dt / (1L << (23 - k[1]));
         if (secondOrder && temp < 2000) {
             long d = temp - 2000;
             long t2 = dt * dt / (1L << 31);
-            long off2 = 61 * d * d / 16;
-            long sens2 = 2 * d * d;
+            long off2 = k[2] * d * d / k[3];
+            long sens2 = k[4] * d * d / k[5];
             if (temp < -1500) {
                 long e = temp + 1500;
-                off2 += 15 * e * e;
-                sens2 += 8 * e * e;
+                off2 += k[6] * e * e / k[7];
+                sens2 += k[8] * e * e / k[9];
             }
             temp -= t2;
             off -= off2;
@@ -138,7 +152,7 @@ public class Ms5607Minimal {
         connection.write(new byte[]{(byte) CMD_RESET});
         sleepMs(3);
         int[] words = readPromWords();
-        if (crc4(words) != (words[7] & 0x0F)) throw new IOException("MS5607 PROM CRC mismatch");
+        if (crc4(words) != (words[7] & 0x0F)) throw new IOException(chipName() + " PROM CRC mismatch");
         prom = words;
     }
 

@@ -26,10 +26,10 @@ function _checkChannel(channel) {
     if (channel !== 0 && channel !== 1) throw new RangeError('channel must be 0 or 1');
 }
 
-function _clampCode(code) {
+function _clampCode(code, top) {
     code = Math.trunc(code);
     if (code < 0) return 0;
-    if (code > 255) return 255;
+    if (code > top) return top;
     return code;
 }
 
@@ -50,6 +50,12 @@ class AD5252Minimal {
      * @param {number} [rAb=10000] - End-to-end resistance RAB in ohms.
      * @param {number} [rWiper=75] - Wiper resistance RW in ohms.
      */
+    /** Chip name used in error messages; the AD5251 subclass overrides it. */
+    static get NAME() { return 'AD5252'; }
+
+    /** Number of wiper positions N; the AD5251 subclass overrides it with 64. */
+    static get POSITIONS() { return 256; }
+
     constructor(connection, rAb = 10000.0, rWiper = 75.0) {
         this._conn = connection;
         this._rAb = rAb;
@@ -58,7 +64,7 @@ class AD5252Minimal {
 
     async _writeCode(channel, code) {
         _checkChannel(channel);
-        await this._conn.writeReg(_RDAC[channel], _clampCode(code));
+        await this._conn.writeReg(_RDAC[channel], _clampCode(code, this.constructor.POSITIONS - 1));
     }
 
     async _readCode(channel) {
@@ -101,7 +107,7 @@ class AD5252Minimal {
      * @returns {Promise<void>}
      */
     async setResistance(channel, ohms) {
-        await this._writeCode(channel, Math.floor((ohms - this._rW) / this._rAb * 256 + 0.5));
+        await this._writeCode(channel, Math.floor((ohms - this._rW) / this._rAb * this.constructor.POSITIONS + 0.5));
     }
 
     /**
@@ -110,7 +116,7 @@ class AD5252Minimal {
      * @returns {Promise<number>} Resistance in ohms, `D / 256 * RAB + RW`.
      */
     async getResistance(channel) {
-        return (await this._readCode(channel)) / 256 * this._rAb + this._rW;
+        return (await this._readCode(channel)) / this.constructor.POSITIONS * this._rAb + this._rW;
     }
 }
 
@@ -142,7 +148,7 @@ class AD5252Full extends AD5252Minimal {
                 return;
             } catch (e) {
                 if (Date.now() - start >= _POLL_TIMEOUT_MS) {
-                    throw new Error('AD5252 busy: EEMEM write did not finish');
+                    throw new Error(`${this.constructor.NAME} busy: EEMEM write did not finish`);
                 }
                 await _sleep(_POLL_MS);
             }
@@ -156,7 +162,8 @@ class AD5252Full extends AD5252Minimal {
      * @returns {Promise<void>}
      */
     async setBoth(code0, code1) {
-        await this._conn.writeReg(_RDAC[0], Buffer.from([_clampCode(code0), _clampCode(code1)]));
+        await this._conn.writeReg(_RDAC[0], Buffer.from([
+            _clampCode(code0, this.constructor.POSITIONS - 1), _clampCode(code1, this.constructor.POSITIONS - 1)]));
     }
 
     /**
@@ -166,7 +173,7 @@ class AD5252Full extends AD5252Minimal {
      * @returns {Promise<void>}
      */
     async setRatio(channel, ratio) {
-        await this._writeCode(channel, Math.floor(ratio * 256 + 0.5));
+        await this._writeCode(channel, Math.floor(ratio * this.constructor.POSITIONS + 0.5));
     }
 
     /**
@@ -175,7 +182,7 @@ class AD5252Full extends AD5252Minimal {
      * @returns {Promise<number>} `code / 256`.
      */
     async getRatio(channel) {
-        return (await this._readCode(channel)) / 256;
+        return (await this._readCode(channel)) / this.constructor.POSITIONS;
     }
 
     /**
@@ -185,8 +192,9 @@ class AD5252Full extends AD5252Minimal {
      * @returns {Promise<void>}
      */
     async setResistanceWa(channel, ohms) {
-        const steps = Math.floor((ohms - this._rW) / this._rAb * 256 + 0.5);
-        await this._writeCode(channel, 256 - steps);
+        const n = this.constructor.POSITIONS;
+        const steps = Math.floor((ohms - this._rW) / this._rAb * n + 0.5);
+        await this._writeCode(channel, n - steps);
     }
 
     /**
@@ -195,7 +203,8 @@ class AD5252Full extends AD5252Minimal {
      * @returns {Promise<number>} Resistance in ohms, `(256 - D) / 256 * RAB + RW`.
      */
     async getResistanceWa(channel) {
-        return (256 - (await this._readCode(channel))) / 256 * this._rAb + this._rW;
+        const n = this.constructor.POSITIONS;
+        return (n - (await this._readCode(channel))) / n * this._rAb + this._rW;
     }
 
     /**

@@ -36,7 +36,7 @@ int main(void) {
     float alt = bmp_full.altitude();
     check_true(alt >= 0.0f, "altitude");
     float slp = bmp_full.sea_level_pressure(0.0f);
-    check_true(slp >= 900.0f && slp <= 1100.0f, "sea_level_pressure");
+    check_true(slp >= 90000.0f && slp <= 110000.0f, "sea_level_pressure");
 
     printk("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;

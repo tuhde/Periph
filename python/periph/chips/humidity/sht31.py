@@ -1,18 +1,6 @@
 import math
 import time
-
-
-def _crc8(data):
-    """CRC-8 used by the SHT3x: polynomial 0x31, init 0xFF, no reflection, no final XOR."""
-    crc = 0xFF
-    for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            if crc & 0x80:
-                crc = ((crc << 1) ^ 0x31) & 0xFF
-            else:
-                crc = (crc << 1) & 0xFF
-    return crc
+from periph.connection.crc import crc8 as _crc8
 
 
 class SHT31Minimal:

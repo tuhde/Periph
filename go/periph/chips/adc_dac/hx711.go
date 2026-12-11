@@ -78,69 +78,40 @@ func (d *HX711Minimal) ReadRaw() (int32, error) {
 	return d.connection.ReadRaw(int(hx711Pulses128))
 }
 
-// HX711Full is the HX711 24-bit ADC driver — full interface. Extends
-// HX711Minimal with gain, multi-sample averaging, tare offset, scale
-// factor, and power management.
-//
-// Embeds HX711Minimal to inherit IsReady and the constructor; exposes
-// HX711Full-only methods below.
-type HX711Full struct {
-	*HX711Minimal
+// hx711Core is the state and logic shared by HX711Full, HX710AFull and HX710BFull: the pulse count of the
+// selected channel / gain / rate, multi-sample averaging, tare, scale calibration and power management. The
+// chips differ only in what the pulse count selects; name prefixes the error messages ("hx711", "hx710a", …).
+type hx711Core struct {
+	conn   connection.HX711Conn
+	name   string
 	pulses uint8
 	offset int32
 	scale  float32
 }
 
-// NewHX711Full creates a new HX711Full with default gain 128, offset 0,
-// and scale 1.0. Discards the first post-power-up conversion.
-func NewHX711Full(t connection.HX711Conn) (*HX711Full, error) {
-	m, err := NewHX711Minimal(t)
-	if err != nil {
-		return nil, err
-	}
-	return &HX711Full{
-		HX711Minimal: m,
-		pulses:       hx711Pulses128,
-		offset:       0,
-		scale:        1.0,
-	}, nil
+func newHX711Core(t connection.HX711Conn, name string) hx711Core {
+	return hx711Core{conn: t, name: name, pulses: hx711Pulses128, scale: 1.0}
 }
 
-// ReadRaw blocks until data is ready and returns a signed 24-bit ADC
-// value using the currently selected channel and gain.
-func (d *HX711Full) ReadRaw() (int32, error) {
-	return d.connection.ReadRaw(int(d.pulses))
+func (c *hx711Core) readRaw() (int32, error) {
+	return c.conn.ReadRaw(int(c.pulses))
 }
 
-// SetGain selects the input channel and gain.
-//
-// Gain 128 and 64 use Channel A; gain 32 uses Channel B. Issues one
-// dummy read to apply the new gain before returning.
-func (d *HX711Full) SetGain(gain uint8) error {
-	switch gain {
-	case HX711Gain128:
-		d.pulses = hx711Pulses128
-	case HX711Gain64:
-		d.pulses = hx711Pulses64
-	case HX711Gain32:
-		d.pulses = hx711Pulses32
-	default:
-		return &HX711Error{Op: "invalid_gain", Got: gain}
-	}
-	if _, err := d.connection.ReadRaw(int(d.pulses)); err != nil {
-		return err
-	}
-	return nil
+// setPulses stores a pulse count and applies it with one dummy read.
+func (c *hx711Core) setPulses(p uint8) error {
+	c.pulses = p
+	_, err := c.conn.ReadRaw(int(p))
+	return err
 }
 
 // ReadAverage returns the average of `times` raw ADC readings.
-func (d *HX711Full) ReadAverage(times uint8) (int32, error) {
+func (c *hx711Core) ReadAverage(times uint8) (int32, error) {
 	if times == 0 {
-		return 0, fmt.Errorf("hx711: times must be > 0")
+		return 0, fmt.Errorf("%s: times must be > 0", c.name)
 	}
 	var total int64
 	for i := uint8(0); i < times; i++ {
-		v, err := d.ReadRaw()
+		v, err := c.readRaw()
 		if err != nil {
 			return 0, err
 		}
@@ -150,57 +121,96 @@ func (d *HX711Full) ReadAverage(times uint8) (int32, error) {
 }
 
 // Tare captures the current average reading as the zero offset.
-func (d *HX711Full) Tare(times uint8) error {
-	avg, err := d.ReadAverage(times)
+func (c *hx711Core) Tare(times uint8) error {
+	avg, err := c.ReadAverage(times)
 	if err != nil {
 		return err
 	}
-	d.offset = avg
+	c.offset = avg
 	return nil
 }
 
 // GetOffset returns the current tare offset.
-func (d *HX711Full) GetOffset() int32 {
-	return d.offset
+func (c *hx711Core) GetOffset() int32 {
+	return c.offset
 }
 
 // SetScale sets the calibration scale factor.
 //
 // Calibrate with a known weight: `factor = (read_average() - offset) / known_weight`.
-func (d *HX711Full) SetScale(factor float32) {
-	d.scale = factor
+func (c *hx711Core) SetScale(factor float32) {
+	c.scale = factor
 }
 
 // GetScale returns the current scale factor.
-func (d *HX711Full) GetScale() float32 {
-	return d.scale
+func (c *hx711Core) GetScale() float32 {
+	return c.scale
 }
 
 // ReadWeight returns the calibrated weight in the units defined by the
 // scale factor. Computes `(read_average(times) - offset) / scale`.
-func (d *HX711Full) ReadWeight(times uint8) (float32, error) {
-	avg, err := d.ReadAverage(times)
+func (c *hx711Core) ReadWeight(times uint8) (float32, error) {
+	avg, err := c.ReadAverage(times)
 	if err != nil {
 		return 0, err
 	}
-	return float32(avg-d.offset) / d.scale, nil
+	return float32(avg-c.offset) / c.scale, nil
 }
 
 // PowerDown holds PD_SCK HIGH for >60 µs to put the chip into
 // power-down mode.
-func (d *HX711Full) PowerDown() error {
-	return d.connection.PowerDown()
+func (c *hx711Core) PowerDown() error {
+	return c.conn.PowerDown()
 }
 
-// PowerUp drives PD_SCK LOW to reset the chip to Channel A, Gain 128
-// and discards the first post-reset conversion.
-func (d *HX711Full) PowerUp() error {
-	if err := d.connection.PowerUp(); err != nil {
+// PowerUp drives PD_SCK LOW to reset the chip to its default input (HX711: Channel A, Gain 128;
+// HX710A/B: differential input, 10 SPS) and discards the first post-reset conversion.
+func (c *hx711Core) PowerUp() error {
+	if err := c.conn.PowerUp(); err != nil {
 		return err
 	}
-	d.pulses = hx711Pulses128
-	if _, err := d.connection.ReadRaw(int(hx711Pulses128)); err != nil {
-		return err
+	return c.setPulses(hx711Pulses128)
+}
+
+// HX711Full is the HX711 24-bit ADC driver — full interface. Extends
+// HX711Minimal with gain, multi-sample averaging, tare offset, scale
+// factor, and power management.
+//
+// Embeds HX711Minimal to inherit IsReady and the constructor, and the shared
+// full-interface logic (averaging, tare, scale, power management).
+type HX711Full struct {
+	*HX711Minimal
+	hx711Core
+}
+
+// NewHX711Full creates a new HX711Full with default gain 128, offset 0,
+// and scale 1.0. Discards the first post-power-up conversion.
+func NewHX711Full(t connection.HX711Conn) (*HX711Full, error) {
+	m, err := NewHX711Minimal(t)
+	if err != nil {
+		return nil, err
 	}
-	return nil
+	return &HX711Full{HX711Minimal: m, hx711Core: newHX711Core(t, "hx711")}, nil
+}
+
+// ReadRaw blocks until data is ready and returns a signed 24-bit ADC
+// value using the currently selected channel and gain.
+func (d *HX711Full) ReadRaw() (int32, error) {
+	return d.readRaw()
+}
+
+// SetGain selects the input channel and gain.
+//
+// Gain 128 and 64 use Channel A; gain 32 uses Channel B. Issues one
+// dummy read to apply the new gain before returning.
+func (d *HX711Full) SetGain(gain uint8) error {
+	switch gain {
+	case HX711Gain128:
+		return d.setPulses(hx711Pulses128)
+	case HX711Gain64:
+		return d.setPulses(hx711Pulses64)
+	case HX711Gain32:
+		return d.setPulses(hx711Pulses32)
+	}
+	return &HX711Error{Op: "invalid_gain", Got: gain}
 }

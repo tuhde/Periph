@@ -1,6 +1,5 @@
 package it.uhde.periph.chips.adc_dac;
 
-import it.uhde.periph.connection.Register;
 import it.uhde.periph.connection.RegisterConnection;
 
 import java.io.IOException;
@@ -16,83 +15,17 @@ import java.io.IOException;
  * performs no I²C traffic.
  *
  * <p>Defaults: 1600&nbsp;SPS, single-shot. The whole Config word is written for every conversion.
+ *
+ * <p>Implementation shared with the ADS111x family ({@link ADS111xBase}, 12-bit variant).
  */
-public class ADS1013Minimal {
-
-    /** Default 7-bit I²C address ({@code ADDR} = GND). Valid range 0x48–0x4B. */
-    public static final int DEFAULT_ADDRESS = 0x48;
-
-    // Register pointers.
-    protected static final int REG_CONVERSION = 0x00;
-    protected static final int REG_CONFIG     = 0x01;
-
-    protected static final int CFG_OS          = 0x8000;
-    protected static final int CFG_MODE_SINGLE = 0x0100;
-    // Reserved bits written at their reset values: 000010 in 14:9, 00011 in 4:0.
-    protected static final int CFG_RESERVED    = 0x0403;
-
-    protected static final int[] SPS = {128, 250, 490, 920, 1600, 2400, 3300};
-    protected static final double LSB = 0.001;
-
-    protected final RegisterConnection connection;
-
-    protected int dr = 4;
-    protected boolean continuous = false;
-
+public class ADS1013Minimal extends ADS111xBase {
     /**
      * Construct the driver. Performs no I²C traffic.
      *
      * @param connection configured I²C connection pointing at the device (0x48–0x4B)
      */
     public ADS1013Minimal(RegisterConnection connection) {
-        this.connection = connection;
-    }
-
-    /**
-     * Read a 16-bit big-endian register.
-     *
-     * @param reg register pointer
-     * @return unsigned register value
-     * @throws IOException on bus error
-     */
-    protected int readReg(int reg) throws IOException {
-        byte[] b = connection.read(reg, 2);
-        return ((b[0] & 0xFF) << 8) | (b[1] & 0xFF);
-    }
-
-    /**
-     * Write a 16-bit big-endian register.
-     *
-     * @param reg   register pointer
-     * @param value 16-bit value
-     * @throws IOException on bus error
-     */
-    protected void writeReg(int reg, int value) throws IOException {
-        connection.write(reg, new byte[]{(byte) (value >> 8), (byte) value});
-    }
-
-    /**
-     * Build the whole 16-bit Config word from the cached settings.
-     *
-     * @param os         value of the {@code OS} bit (start a conversion)
-     * @param continuous {@code true} for continuous mode ({@code MODE} = 0)
-     * @return Config register value
-     */
-    protected int configWord(boolean os, boolean continuous) {
-        int word = CFG_RESERVED | (dr << 5);
-        if (os) word |= CFG_OS;
-        if (!continuous) word |= CFG_MODE_SINGLE;
-        return word;
-    }
-
-    /**
-     * Read the CONVERSION register as a signed 12-bit code.
-     *
-     * @return code, −2048…2047
-     * @throws IOException on bus error
-     */
-    protected int readConversion() throws IOException {
-        return Register.toSigned(readReg(REG_CONVERSION), 16) >> 4;
+        super(connection, true);
     }
 
     /**
@@ -105,18 +38,7 @@ public class ADS1013Minimal {
      * @throws IOException on bus error
      */
     public int readRaw() throws IOException {
-        writeReg(REG_CONFIG, configWord(true, false));
-        continuous = false;
-        for (int i = 0; i < 100; i++) {
-            if ((readReg(REG_CONFIG) & CFG_OS) != 0) break;
-            try {
-                Thread.sleep(1);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-        }
-        return readConversion();
+        return convert(0);
     }
 
     /**
@@ -126,6 +48,6 @@ public class ADS1013Minimal {
      * @throws IOException on bus error
      */
     public double readVoltage() throws IOException {
-        return readRaw() * LSB;
+        return readRaw() * 0.001;
     }
 }

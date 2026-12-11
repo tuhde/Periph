@@ -20,7 +20,7 @@ import it.uhde.periph.connection.RegisterConnection
  * [INT_S_DATA_SIGNALS], [INT_S_PRESSURE_HIGH], [INT_S_PRESSURE_LOW],
  * [INT_S_PRESSURE_BOTH]
  */
-class Lps22hbFull(connection: RegisterConnection) : Lps22hbMinimal(connection) {
+open class Lps22hbFull(connection: RegisterConnection) : Lps22hbMinimal(connection) {
 
     companion object {
         /** Output data rate: power-down / one-shot. */

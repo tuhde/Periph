@@ -64,13 +64,16 @@ open class Lps22hbMinimal(
         const val CTRL_REG2_DEFAULT = 0x10
     }
 
+    /** Chip name used in error messages; subclasses for register-compatible chips override it. */
+    protected open val chipName: String get() = "LPS22HB"
+
     init {
         // Verify chip ID.
         val id = connection.read(REG_WHO_AM_I, 1)
         val chipId = id[0].toInt() and 0xFF
         if (chipId != CHIP_ID) {
             throw IOException(
-                "LPS22HB not found: expected 0xB1, got 0x${chipId.toString(16)}"
+                "$chipName not found: expected 0xB1, got 0x${chipId.toString(16)}"
             )
         }
 

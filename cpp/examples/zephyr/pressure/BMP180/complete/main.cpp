@@ -32,12 +32,12 @@ int main(void) {
     check_true(bmp.oversampling() == 1, "set_oss");
 
     float t = bmp.temperature();                      // Read temperature, () → float C
-    float p = bmp.pressure();                        // Read pressure, () → float hPa
-    float alt = bmp.altitude();                     // Compute altitude, (sea_level_hpa=1013.25) → float m
-    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float hPa
+    float p = bmp.pressure();                        // Read pressure, () → float Pa
+    float alt = bmp.altitude();                     // Compute altitude, (sea_level_pa=101325.0) → float m
+    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float Pa
     bmp.reset();                                     // Soft reset chip, () → None
 
-    printk("T=%.1f C, P=%.1f hPa, alt=%.1f m, slp=%.1f hPa\n", t, p, alt, slp);
+    printk("T=%.1f C, P=%.1f Pa, alt=%.1f m, slp=%.1f Pa\n", t, p, alt, slp);
     printk("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;
 }

@@ -52,6 +52,6 @@ extern "C" void app_main(void) {
     float t = inst.temperature();
     check_near(t, -40.0f, 85.0f, "temperature range");
     float p = inst.pressure();
-    check_near(p, 300.0f, 1100.0f, "pressure range");
+    check_near(p, 30000.0f, 110000.0f, "pressure range");
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
 }

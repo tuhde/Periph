@@ -1,5 +1,6 @@
 #ifdef __linux__
 #include "SMBusConnectionLinux.h"
+#include "Crc.h"
 #include <linux/i2c-dev.h>
 #include <linux/i2c.h>
 #include <sys/ioctl.h>
@@ -36,12 +37,7 @@ SMBusConnectionLinux::~SMBusConnectionLinux() {
 }
 
 uint8_t SMBusConnectionLinux::_crc8(const uint8_t* data, size_t len, uint8_t crc) {
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t b = 0; b < 8; b++)
-            crc = (crc & 0x80) ? (crc << 1) ^ 0x07 : crc << 1;
-    }
-    return crc;
+    return periphCrc8Smbus(data, len, crc);
 }
 
 void SMBusConnectionLinux::_write(const uint8_t* data, size_t len) {

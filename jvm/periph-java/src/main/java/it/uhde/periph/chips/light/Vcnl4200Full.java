@@ -9,17 +9,12 @@ import java.io.IOException;
 import java.util.function.IntConsumer;
 
 /**
- * VCNL4200 full interface — extends {@link Vcnl4200Minimal} with the raw ALS and white
- * channels, ALS and PS configuration, thresholds, cancellation, active-force and
- * logic-output modes, power control, status and interrupt delivery.
- *
- * <p>Fields that share a word (0x00, 0x03, 0x04) are changed by read-modify-write; the
- * reserved high byte of 0x00 stays at 0x01.
+ * Full interface shared by {@link Vcnl4200Full} and {@link Vcnl4040Full}, which differ only in
+ * the parameters {@link #chip()} returns and in a few chip-only settings.
  */
-public class Vcnl4200Full extends Vcnl4200Minimal {
+abstract class Vcnl4x00Full extends Vcnl4200Minimal {
 
     private static final int ALS_IT_MASK = 0x00C0;
-    private static final int ALS_INT_SWITCH = 0x0020;
     private static final int ALS_PERS_MASK = 0x000C;
     private static final int ALS_INT_EN = 0x0002;
     private static final int ALS_SD = 0x0001;
@@ -34,20 +29,13 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
     private static final int PS_SMART_PERS = 0x0010;
     private static final int PS_AF = 0x0008;
     private static final int PS_TRIG = 0x0004;
-    private static final int PS_SC_ADV = 0x0002;
-    private static final int PS_SC_EN = 0x0001;
-    private static final int PS_MS = 0x2000;
-    private static final int PS_SP = 0x1000;
-    private static final int PS_SPO = 0x0800;
+    static final int PS_SC_EN = 0x0001;
     private static final int LED_I_MASK = 0x0700;
-    private static final int TRIGGER_WAIT_MS = 30;
     private static final long POLL_PERIOD_MS = 100;
     private static final int SOURCES_ALS = SOURCE_ALS_HIGH | SOURCE_ALS_LOW;
     private static final int SOURCES_PS = SOURCE_PS_AWAY | SOURCE_PS_CLOSE;
 
     private static final int[] ALS_PERS = {1, 2, 4, 8};
-    private static final int[] PS_DUTY = {160, 320, 640, 1280};
-    private static final double[] PS_IT = {1, 1.5, 2, 4, 8, 9};
     private static final int[] PS_MPS = {1, 2, 4, 8};
     private static final int[] LED_MA = {50, 75, 100, 120, 140, 160, 180, 200};
 
@@ -66,7 +54,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @param connection I²C register connection bound to the device (0x51)
      * @throws IOException on bus error or an unexpected ID
      */
-    public Vcnl4200Full(RegisterConnection connection) throws IOException {
+    Vcnl4x00Full(RegisterConnection connection) throws IOException {
         super(connection);
     }
 
@@ -77,12 +65,12 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
         throw new IllegalArgumentException(message);
     }
 
-    private void update(int cmd, int mask, int value) throws IOException {
+    protected void update(int cmd, int mask, int value) throws IOException {
         int word = readWord(cmd);
         writeWord(cmd, (word & ~mask & 0xFFFF) | (value & mask));
     }
 
-    private void setBit(int cmd, int bit, boolean on) throws IOException {
+    protected void setBit(int cmd, int bit, boolean on) throws IOException {
         update(cmd, bit, on ? bit : 0);
     }
 
@@ -114,7 +102,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public void setAlsIntegrationTime(int milliseconds) throws IOException {
-        int c = code(ALS_IT_MS, milliseconds, "milliseconds must be 50, 100, 200 or 400");
+        int c = code(chip().alsItMs, milliseconds, chip().alsItMessage);
         update(REG_ALS_CONF, ALS_IT_MASK, c << 6);
         alsItMs = milliseconds;
     }
@@ -126,7 +114,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public int getAlsIntegrationTime() throws IOException {
-        alsItMs = ALS_IT_MS[(readWord(REG_ALS_CONF) & ALS_IT_MASK) >> 6];
+        alsItMs = chip().alsItMs[(readWord(REG_ALS_CONF) & ALS_IT_MASK) >> 6];
         return alsItMs;
     }
 
@@ -139,16 +127,6 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      */
     public void setAlsPersistence(int count) throws IOException {
         update(REG_ALS_CONF, ALS_PERS_MASK, code(ALS_PERS, count, "count must be 1, 2, 4 or 8") << 2);
-    }
-
-    /**
-     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
-     *
-     * @param white true compares the white channel with the ALS thresholds, false the ALS channel
-     * @throws IOException on bus error
-     */
-    public void setAlsInterruptChannel(boolean white) throws IOException {
-        setBit(REG_ALS_CONF, ALS_INT_SWITCH, white);
     }
 
     /**
@@ -233,7 +211,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public void setPsDuty(int ratio) throws IOException {
-        update(REG_PS_CONF12, PS_DUTY_MASK, code(PS_DUTY, ratio, "ratio must be 160, 320, 640 or 1280") << 6);
+        update(REG_PS_CONF12, PS_DUTY_MASK, code(chip().psDuty, ratio, chip().psDutyMessage) << 6);
     }
 
     /**
@@ -244,13 +222,14 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public void setPsIntegrationTime(double t) throws IOException {
-        for (int i = 0; i < PS_IT.length; i++) {
-            if (PS_IT[i] == t) {
+        double[] table = chip().psIt;
+        for (int i = 0; i < table.length; i++) {
+            if (table[i] == t) {
                 update(REG_PS_CONF12, PS_IT_MASK, i << 1);
                 return;
             }
         }
-        throw new IllegalArgumentException("t must be 1, 1.5, 2, 4, 8 or 9");
+        throw new IllegalArgumentException(chip().psItMessage);
     }
 
     /**
@@ -328,32 +307,6 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
     }
 
     /**
-     * Configure sunlight cancellation and protection in one write.
-     *
-     * @param cancel         PS_SC_EN, enable sunlight cancellation
-     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity
-     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability
-     * @param outputFF       PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection
-     * @throws IOException on bus error
-     */
-    public void setPsSunlight(boolean cancel, boolean doubleImmunity, boolean capability1_5x,
-                              boolean outputFF) throws IOException {
-        int bits = (cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0)
-                | (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0);
-        update(REG_PS_CONF3_MS, PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO, bits);
-    }
-
-    /**
-     * Enable or disable sunlight cancellation only (PS_SC_EN); clears PS_SC_ADV, PS_SP and PS_SPO.
-     *
-     * @param cancel true enables it
-     * @throws IOException on bus error
-     */
-    public void setPsSunlight(boolean cancel) throws IOException {
-        setPsSunlight(cancel, false, false, false);
-    }
-
-    /**
      * Enable or disable smart persistence (PS_SMART_PERS).
      *
      * @param on true enables it
@@ -382,7 +335,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      */
     public int triggerPs() throws IOException {
         setBit(REG_PS_CONF3_MS, PS_TRIG, true);
-        sleepMs(TRIGGER_WAIT_MS);
+        sleepMs(chip().triggerWaitMs);
         return readWord(REG_PS_DATA);
     }
 
@@ -394,7 +347,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public void setPsLogicOutput(boolean on) throws IOException {
-        setBit(REG_PS_CONF3_MS, PS_MS, on);
+        setBit(REG_PS_CONF3_MS, chip().psMs, on);
         logicOutput = on;
     }
 
@@ -405,7 +358,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public int deviceId() throws IOException {
-        return readWord(REG_ID);
+        return readWord(chip().regId);
     }
 
     /**
@@ -415,7 +368,7 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
      * @throws IOException on bus error
      */
     public int status() throws IOException {
-        return readWord(REG_INT_FLAG) >> 8;
+        return readWord(chip().regIntFlag) >> 8;
     }
 
     private static void checkRange(int value, int max, String message) {
@@ -541,5 +494,69 @@ public class Vcnl4200Full extends Vcnl4200Minimal {
         } catch (IOException ignored) {
             // bus error; wait for the next edge or tick rather than propagating
         }
+    }
+}
+
+/**
+ * VCNL4200 full interface — extends {@link Vcnl4200Minimal} with the raw ALS and white
+ * channels, ALS and PS configuration, thresholds, cancellation, active-force and
+ * logic-output modes, power control, status and interrupt delivery.
+ *
+ * <p>Fields that share a word (0x00, 0x03, 0x04) are changed by read-modify-write; the
+ * reserved high byte of 0x00 stays at 0x01.
+ */
+public class Vcnl4200Full extends Vcnl4x00Full {
+
+    private static final int ALS_INT_SWITCH = 0x0020;
+    private static final int PS_SC_ADV = 0x0002;
+    private static final int PS_SP = 0x1000;
+    private static final int PS_SPO = 0x0800;
+
+    /**
+     * Construct the driver and run the initialization sequence (see {@link Vcnl4200Minimal}).
+     *
+     * @param connection I²C register connection bound to the device (0x51)
+     * @throws IOException on bus error or an unexpected ID
+     */
+    public Vcnl4200Full(RegisterConnection connection) throws IOException {
+        super(connection);
+    }
+
+    /**
+     * Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
+     *
+     * @param white true compares the white channel with the ALS thresholds, false the ALS channel
+     * @throws IOException on bus error
+     */
+    public void setAlsInterruptChannel(boolean white) throws IOException {
+        setBit(REG_ALS_CONF, ALS_INT_SWITCH, white);
+    }
+
+
+    /**
+     * Configure sunlight cancellation and protection in one write.
+     *
+     * @param cancel         PS_SC_EN, enable sunlight cancellation
+     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity
+     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability
+     * @param outputFF       PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection
+     * @throws IOException on bus error
+     */
+    public void setPsSunlight(boolean cancel, boolean doubleImmunity, boolean capability1_5x,
+                              boolean outputFF) throws IOException {
+        int bits = (cancel ? PS_SC_EN : 0) | (doubleImmunity ? PS_SC_ADV : 0)
+                | (capability1_5x ? PS_SP : 0) | (outputFF ? PS_SPO : 0);
+        update(REG_PS_CONF3_MS, PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO, bits);
+    }
+
+
+    /**
+     * Enable or disable sunlight cancellation only (PS_SC_EN); clears PS_SC_ADV, PS_SP and PS_SPO.
+     *
+     * @param cancel true enables it
+     * @throws IOException on bus error
+     */
+    public void setPsSunlight(boolean cancel) throws IOException {
+        setPsSunlight(cancel, false, false, false);
     }
 }

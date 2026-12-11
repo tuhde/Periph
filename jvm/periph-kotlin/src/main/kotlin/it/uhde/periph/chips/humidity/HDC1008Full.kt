@@ -7,22 +7,13 @@ import it.uhde.periph.connection.InputPin
 import java.io.IOException
 
 /**
- * HDC1008 full driver — single values, resolution, heater, battery flag, serial ID and the DRDYn
- * data-ready interrupt. Extends [HDC1008Minimal].
+ * Full-interface methods shared by [HDC1008Full] and [HDC1080Full] (the HDC1080 reuses this
+ * driver): single values, resolution, heater, battery flag, configuration, reset, serial ID and
+ * conversion time. The chip-specific extras live in the subclasses.
  *
- * [onInterrupt] uses `connection.intPin()` if wired (DRDYn falling edge), otherwise a 5 ms polling
- * thread. The caller triggers the measurement; the callback receives {temperature °C, humidity %RH}
- * (humidity is NaN after a single-mode temperature trigger).
- *
- * @param connection plain I²C connection bound to 0x40–0x43
+ * @param connection plain I²C connection
  */
-open class HDC1008Full(connection: Connection) : HDC1008Minimal(connection) {
-
-    private var callback: ((DoubleArray) -> Unit)? = null
-    private var intPin: InputPin? = null
-    @Volatile private var polling = false
-    private var pollThread: Thread? = null
-    private val edgeHandler = EdgeHandler { handleEdge() }
+abstract class HDC10xxFull(connection: Connection) : HDC1008Minimal(connection) {
 
     /**
      * Measure and return the raw 16-bit words.
@@ -108,6 +99,25 @@ open class HDC1008Full(connection: Connection) : HDC1008Minimal(connection) {
             else -> 0.0065
         }
     }
+}
+
+/**
+ * HDC1008 full driver — single values, resolution, heater, battery flag, serial ID and the DRDYn
+ * data-ready interrupt. Extends [HDC1008Minimal].
+ *
+ * [onInterrupt] uses `connection.intPin()` if wired (DRDYn falling edge), otherwise a 5 ms polling
+ * thread. The caller triggers the measurement; the callback receives {temperature °C, humidity %RH}
+ * (humidity is NaN after a single-mode temperature trigger).
+ *
+ * @param connection plain I²C connection bound to 0x40–0x43
+ */
+open class HDC1008Full(connection: Connection) : HDC10xxFull(connection) {
+
+    private var callback: ((DoubleArray) -> Unit)? = null
+    private var intPin: InputPin? = null
+    @Volatile private var polling = false
+    private var pollThread: Thread? = null
+    private val edgeHandler = EdgeHandler { handleEdge() }
 
     /**
      * Whether a triggered measurement is ready: an ACKed read header means ready (the bytes are

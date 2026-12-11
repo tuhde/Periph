@@ -6,35 +6,35 @@
 //! ## OSS constants
 //!
 //! Pass one of [`OSS_ULP`], [`OSS_STANDARD`], [`OSS_HIGH_RES`], or [`OSS_ULTRA_HIGH_RES`]
-//! to [`Bmp085Full::new`] or [`Bmp085Full::set_oversampling`].
+//! to [`Bmp085FamilyFull::new`] or [`Bmp085FamilyFull::set_oversampling`].
 
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
 
-const REG_ID: u8 = 0xD0;
-const REG_CAL_START: u8 = 0xAA;
-const REG_CAL_END: u8 = 0xBF;
-const REG_CTRL_MEAS: u8 = 0xF4;
-const REG_OUT_MSB: u8 = 0xF6;
-const REG_OUT_LSB: u8 = 0xF7;
-const REG_OUT_XLSB: u8 = 0xF8;
-const REG_SOFT_RESET: u8 = 0xE0;
+pub(crate) const REG_ID: u8 = 0xD0;
+pub(crate) const REG_CAL_START: u8 = 0xAA;
+pub(crate) const REG_CAL_END: u8 = 0xBF;
+pub(crate) const REG_CTRL_MEAS: u8 = 0xF4;
+pub(crate) const REG_OUT_MSB: u8 = 0xF6;
+pub(crate) const REG_OUT_LSB: u8 = 0xF7;
+pub(crate) const REG_OUT_XLSB: u8 = 0xF8;
+pub(crate) const REG_SOFT_RESET: u8 = 0xE0;
 
-const CMD_TEMP: u8 = 0x2E;
-const CMD_PRESSURE_OSS0: u8 = 0x34;
-const CMD_PRESSURE_OSS1: u8 = 0x74;
-const CMD_PRESSURE_OSS2: u8 = 0xB4;
-const CMD_PRESSURE_OSS3: u8 = 0xF4;
+pub(crate) const CMD_TEMP: u8 = 0x2E;
+pub(crate) const CMD_PRESSURE_OSS0: u8 = 0x34;
+pub(crate) const CMD_PRESSURE_OSS1: u8 = 0x74;
+pub(crate) const CMD_PRESSURE_OSS2: u8 = 0xB4;
+pub(crate) const CMD_PRESSURE_OSS3: u8 = 0xF4;
 
-const CHIP_ID: u8 = 0x55;
-const SOFT_RESET_CMD: u8 = 0xB6;
+pub(crate) const CHIP_ID: u8 = 0x55;
+pub(crate) const SOFT_RESET_CMD: u8 = 0xB6;
 
-const CONV_TIME_TEMP_MS: u32 = 4500;
-const CONV_TIME_OSS0_MS: u32 = 4500;
-const CONV_TIME_OSS1_MS: u32 = 7500;
-const CONV_TIME_OSS2_MS: u32 = 13500;
-const CONV_TIME_OSS3_MS: u32 = 25500;
+pub(crate) const CONV_TIME_TEMP_MS: u32 = 4500;
+pub(crate) const CONV_TIME_OSS0_MS: u32 = 4500;
+pub(crate) const CONV_TIME_OSS1_MS: u32 = 7500;
+pub(crate) const CONV_TIME_OSS2_MS: u32 = 13500;
+pub(crate) const CONV_TIME_OSS3_MS: u32 = 25500;
 
 fn delay_ms(ms: u32) {
     #[cfg(feature = "std")]
@@ -51,6 +51,16 @@ pub const OSS_STANDARD: u8 = 1;
 pub const OSS_HIGH_RES: u8 = 2;
 /// Oversampling mode constant: Ultra High Resolution (25.5 ms, oss=3).
 pub const OSS_ULTRA_HIGH_RES: u8 = 3;
+
+/// `CHIP` selector of [`Bmp085FamilyMinimal`] / [`Bmp085FamilyFull`] for the BMP085.
+pub const CHIP_BMP085: u8 = 85;
+/// `CHIP` selector of [`Bmp085FamilyMinimal`] / [`Bmp085FamilyFull`] for the BMP180.
+pub const CHIP_BMP180: u8 = 180;
+
+/// Chip name used in the calibration panic message.
+const fn chip_name(chip: u8) -> &'static str {
+    if chip == CHIP_BMP180 { "BMP180" } else { "BMP085" }
+}
 
 fn read_reg<I2C: I2c>(i2c: &mut I2C, addr: u8, reg: u8) -> Result<u16, I2C::Error> {
     let mut buf = [0u8; 2];
@@ -72,7 +82,7 @@ fn write_reg_u8<I2C: I2c>(i2c: &mut I2C, addr: u8, reg: u8, value: u8) -> Result
     register::write_register(i2c, addr, reg.into(), 1, &[value])
 }
 
-fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8) -> Result<(i32,i32,i32,i32,i32,i32,i32,i32,i32,i32,i32), I2C::Error> {
+fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8, name: &str) -> Result<(i32,i32,i32,i32,i32,i32,i32,i32,i32,i32,i32), I2C::Error> {
     let mut buf = [0u8; 22];
     register::read_register(i2c, addr, REG_CAL_START.into(), 1, &mut buf)?;
 
@@ -96,7 +106,7 @@ fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8) -> Result<(i32,i32,i32,i3
         || ac4 == 0 || ac4 == 0xFFFF || ac5 == 0 || ac5 == 0xFFFF || ac6 == 0 || ac6 == 0xFFFF
         || b1 == 0 || b1 == -1 || b2 == 0 || b2 == -1
         || mb == 0 || mb == -1 || mc == 0 || mc == -1 || md == 0 || md == -1 {
-        panic!("BMP085 calibration invalid");
+        panic!("{} calibration invalid", name);
     }
 
     Ok((ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md))
@@ -139,8 +149,8 @@ fn compensate_pressure(up: i32, oss: i32, ac1: i32, ac2: i32, ac3: i32, ac4: i32
 /// BMP085 minimal driver — temperature (°C) and pressure (Pa).
 ///
 /// Default OSS = 0 (Ultra Low Power, 4.5 ms conversion).
-pub struct Bmp085Minimal<I2C> {
-    i2c: I2C,
+pub struct Bmp085FamilyMinimal<I2C, const CHIP: u8> {
+    pub(crate) i2c: I2C,
     addr: u8,
     oss: u8,
     ac1: i32, ac2: i32, ac3: i32, ac4: i32, ac5: i32, ac6: i32,
@@ -148,13 +158,13 @@ pub struct Bmp085Minimal<I2C> {
     b5: i32,
 }
 
-impl<I2C: I2c> Bmp085Minimal<I2C> {
+impl<I2C: I2c, const CHIP: u8> Bmp085FamilyMinimal<I2C, CHIP> {
     /// Create a new `Bmp085Minimal` and read calibration coefficients.
     ///
     /// # Arguments
     /// * `i2c` — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
     pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
-        let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut i2c, addr)?;
+        let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut i2c, addr, chip_name(CHIP))?;
         Ok(Self {
             i2c, addr, oss: 0,
             ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md, b5: 0
@@ -214,18 +224,18 @@ impl<I2C: I2c> Bmp085Minimal<I2C> {
 }
 
 /// BMP085 full driver — extends minimal with OSS control and altitude helpers.
-pub struct Bmp085Full<I2C> {
-    inner: Bmp085Minimal<I2C>,
+pub struct Bmp085FamilyFull<I2C, const CHIP: u8> {
+    pub(crate) inner: Bmp085FamilyMinimal<I2C, CHIP>,
 }
 
-impl<I2C: I2c> Bmp085Full<I2C> {
+impl<I2C: I2c, const CHIP: u8> Bmp085FamilyFull<I2C, CHIP> {
     /// Create a new `Bmp085Full`.
     ///
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `oss` — Oversampling mode 0–3 (default 0 = ULP).
     pub fn new(i2c: I2C, addr: u8, oss: u8) -> Result<Self, I2C::Error> {
-        let mut inner = Bmp085Minimal::new(i2c, addr)?;
+        let mut inner = Bmp085FamilyMinimal::new(i2c, addr)?;
         inner.oss = oss & 0x03;
         Ok(Self { inner })
     }
@@ -278,7 +288,7 @@ impl<I2C: I2c> Bmp085Full<I2C> {
     pub fn reset(&mut self) -> Result<(), I2C::Error> {
         write_reg_u8(&mut self.inner.i2c, self.inner.addr, REG_SOFT_RESET, SOFT_RESET_CMD)?;
         delay_ms(10);
-        let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut self.inner.i2c, self.inner.addr)?;
+        let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut self.inner.i2c, self.inner.addr, chip_name(CHIP))?;
         self.inner.ac1 = ac1;
         self.inner.ac2 = ac2;
         self.inner.ac3 = ac3;
@@ -303,6 +313,11 @@ impl<I2C: I2c> Bmp085Full<I2C> {
         self.inner.pressure()
     }
 }
+
+/// BMP085 minimal driver (see [`Bmp085FamilyMinimal`]).
+pub type Bmp085Minimal<I2C> = Bmp085FamilyMinimal<I2C, CHIP_BMP085>;
+/// BMP085 full driver (see [`Bmp085FamilyFull`]).
+pub type Bmp085Full<I2C> = Bmp085FamilyFull<I2C, CHIP_BMP085>;
 
 #[cfg(test)]
 mod tests {

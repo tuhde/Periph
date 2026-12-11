@@ -1,5 +1,6 @@
 package it.uhde.periph.chips.power;
 
+import it.uhde.periph.connection.Crc;
 import it.uhde.periph.connection.RegisterConnection;
 
 import java.io.IOException;
@@ -77,14 +78,7 @@ public class LC709203FMinimal {
      * @return CRC byte (0–255)
      */
     public static int crc8(int... data) {
-        int crc = 0;
-        for (int b : data) {
-            crc ^= b & 0xFF;
-            for (int i = 0; i < 8; i++) {
-                crc = (crc & 0x80) != 0 ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
-            }
-        }
-        return crc;
+        return Crc.crc8Smbus(data);
     }
 
     /**

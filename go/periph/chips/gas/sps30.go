@@ -82,20 +82,7 @@ type SPS30Measurement struct {
 }
 
 // SPS30CRC8 is the Sensirion CRC-8 (polynomial 0x31, init 0xFF; CRC(0xBEEF) = 0x92).
-func SPS30CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SPS30CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 // SPS30Minimal reads the four mass concentrations. Init reads the article code (presence
 // check) and starts the measurement; the auto-cleaning interval is left at the stored value

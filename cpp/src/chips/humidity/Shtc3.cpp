@@ -1,4 +1,5 @@
 #include "Shtc3.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #ifdef __linux__
@@ -30,12 +31,7 @@ SHTC3Minimal::SHTC3Minimal(Connection& connection)
     : _connection(connection) {}
 
 uint8_t SHTC3Minimal::_crc8(const uint8_t* data, uint8_t len) {
-    uint8_t crc = 0xFF;
-    for (uint8_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8(data, len, 0x31, 0xFF);
 }
 
 void SHTC3Minimal::_command(uint16_t code) {

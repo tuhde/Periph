@@ -74,7 +74,7 @@ open class Ms5607Minimal(protected val connection: Connection) {
         connection.write(byteArrayOf(CMD_ADC_READ.toByte()))
         val b = connection.read(3)
         val v = ((b[0].toInt() and 0xFF) shl 16) or ((b[1].toInt() and 0xFF) shl 8) or (b[2].toInt() and 0xFF)
-        if (v == 0) throw IOException("MS5607 ADC returned 0 (conversion not finished or not started)")
+        if (v == 0) throw IOException("$chipName ADC returned 0 (conversion not finished or not started)")
         return v
     }
 
@@ -89,23 +89,33 @@ open class Ms5607Minimal(protected val connection: Connection) {
         return readAdcValue()
     }
 
+    /** Chip name used in error messages; subclasses for register-compatible chips override it. */
+    protected open val chipName: String get() = "MS5607"
+
+    /**
+     * Chip-specific compensation constants: offShift, sensShift, then (numerator, denominator) pairs of off2,
+     * sens2, off2 below -15 °C, sens2 below -15 °C.
+     */
+    protected open val params: LongArray get() = longArrayOf(17, 16, 61, 16, 2, 1, 15, 1, 8, 1)
+
     /** Datasheet integer algorithm (64-bit, truncating division); returns {°C, Pa}. */
     protected fun compute(d1: Int, d2: Int, secondOrder: Boolean): DoubleArray {
         val c1 = prom[1].toLong(); val c2 = prom[2].toLong(); val c3 = prom[3].toLong()
         val c4 = prom[4].toLong(); val c5 = prom[5].toLong(); val c6 = prom[6].toLong()
         val dt = d2.toLong() - c5 * 256
         var temp = 2000 + dt * c6 / (1L shl 23)
-        var off = c2 * (1L shl 17) + c4 * dt / (1L shl 6)
-        var sens = c1 * (1L shl 16) + c3 * dt / (1L shl 7)
+        val k = params
+        var off = c2 * (1L shl k[0].toInt()) + c4 * dt / (1L shl (23 - k[0].toInt()))
+        var sens = c1 * (1L shl k[1].toInt()) + c3 * dt / (1L shl (23 - k[1].toInt()))
         if (secondOrder && temp < 2000) {
             val d = temp - 2000
             val t2 = dt * dt / (1L shl 31)
-            var off2 = 61 * d * d / 16
-            var sens2 = 2 * d * d
+            var off2 = k[2] * d * d / k[3]
+            var sens2 = k[4] * d * d / k[5]
             if (temp < -1500) {
                 val e = temp + 1500
-                off2 += 15 * e * e
-                sens2 += 8 * e * e
+                off2 += k[6] * e * e / k[7]
+                sens2 += k[8] * e * e / k[9]
             }
             temp -= t2
             off -= off2
@@ -124,7 +134,7 @@ open class Ms5607Minimal(protected val connection: Connection) {
         connection.write(byteArrayOf(CMD_RESET.toByte()))
         sleepMs(3)
         val words = readPromWords()
-        if (crc4(words) != (words[7] and 0x0F)) throw IOException("MS5607 PROM CRC mismatch")
+        if (crc4(words) != (words[7] and 0x0F)) throw IOException("$chipName PROM CRC mismatch")
         prom = words
     }
 

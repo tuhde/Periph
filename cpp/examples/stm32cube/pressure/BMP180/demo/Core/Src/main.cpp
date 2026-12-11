@@ -87,21 +87,21 @@ int main(void) {
     HAL_Delay(2000);
 
     float t0 = bmp.temperature();                     // Read temperature, () → float C
-    float p0 = bmp.pressure();                       // Read pressure, () → float hPa
-    float alt_ref = bmp.altitude();                  // Compute altitude, (sea_level_hpa=1013.25) → float m
+    float p0 = bmp.pressure();                       // Read pressure, () → float Pa
+    float alt_ref = bmp.altitude();                  // Compute altitude, (sea_level_pa=101325.0) → float m
     printf("Reference: ");
     printf("%.1f", t0);
     printf(" C, ");
     printf("%.1f", p0);
-    printf(" hPa, alt=");
+    printf(" Pa, alt=");
     printf("%.1f", alt_ref);
     printf(" m\r\n");
 
     float prev_alt = 0.0f;
     for (int n = 0; n < 60; n++) {
         float t = bmp.temperature();                 // Read temperature, () → float C
-        float p = bmp.pressure();                  // Read pressure, () → float hPa
-        float a = bmp.altitude();                 // Compute altitude, (sea_level_hpa=1013.25) → float m
+        float p = bmp.pressure();                  // Read pressure, () → float Pa
+        float a = bmp.altitude();                 // Compute altitude, (sea_level_pa=101325.0) → float m
         float da = (a - prev_alt) * 100.0f;
 
         if (n > 0) {
@@ -110,7 +110,7 @@ int main(void) {
             printf("%.1f", t);
             printf(" C, ");
             printf("%.1f", p);
-            printf(" hPa, alt=");
+            printf(" Pa, alt=");
             printf("%.1f", a);
             printf(" m (delta=");
             printf("%.0f", da);
@@ -121,7 +121,7 @@ int main(void) {
             printf("%.1f", t);
             printf(" C, ");
             printf("%.1f", p);
-            printf(" hPa, alt=");
+            printf(" Pa, alt=");
             printf("%.1f", a);
             printf(" m\r\n");
         }

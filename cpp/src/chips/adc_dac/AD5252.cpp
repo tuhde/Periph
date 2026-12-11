@@ -47,11 +47,14 @@ static const uint8_t Q_INC_STEP_ALL = 0xD8;
 // AD5252Minimal
 
 AD5252Minimal::AD5252Minimal(RegisterConnection& connection, float rAb, float rWiper)
-    : _connection(connection), _rAb(rAb), _rW(rWiper) {}
+    : AD5252Minimal(connection, rAb, rWiper, 256) {}
 
-uint8_t AD5252Minimal::_clampCode(int code) {
+AD5252Minimal::AD5252Minimal(RegisterConnection& connection, float rAb, float rWiper, uint16_t positions)
+    : _connection(connection), _rAb(rAb), _rW(rWiper), _positions(positions) {}
+
+uint8_t AD5252Minimal::_clampCode(int code) const {
     if (code < 0) return 0;
-    if (code > 255) return 255;
+    if (code >= _positions) return (uint8_t)(_positions - 1);
     return (uint8_t)code;
 }
 
@@ -74,17 +77,20 @@ bool AD5252Minimal::setWiper(uint8_t channel, int code) { return _writeCode(chan
 uint8_t AD5252Minimal::getWiper(uint8_t channel) { return _readCode(channel); }
 
 bool AD5252Minimal::setResistance(uint8_t channel, float ohms) {
-    return _writeCode(channel, (int)((ohms - _rW) / _rAb * 256.0f + 0.5f));
+    return _writeCode(channel, (int)((ohms - _rW) / _rAb * _positions + 0.5f));
 }
 
 float AD5252Minimal::getResistance(uint8_t channel) {
-    return (float)_readCode(channel) / 256.0f * _rAb + _rW;
+    return (float)_readCode(channel) / _positions * _rAb + _rW;
 }
 
 // AD5252Full
 
 AD5252Full::AD5252Full(RegisterConnection& connection, float rAb, float rWiper)
     : AD5252Minimal(connection, rAb, rWiper) {}
+
+AD5252Full::AD5252Full(RegisterConnection& connection, float rAb, float rWiper, uint16_t positions)
+    : AD5252Minimal(connection, rAb, rWiper, positions) {}
 
 void AD5252Full::_delayMs(unsigned ms) { periph_delay_ms(ms); }
 
@@ -115,18 +121,18 @@ void AD5252Full::setBoth(int code0, int code1) {
 }
 
 bool AD5252Full::setRatio(uint8_t channel, float ratio) {
-    return _writeCode(channel, (int)(ratio * 256.0f + 0.5f));
+    return _writeCode(channel, (int)(ratio * _positions + 0.5f));
 }
 
-float AD5252Full::getRatio(uint8_t channel) { return (float)_readCode(channel) / 256.0f; }
+float AD5252Full::getRatio(uint8_t channel) { return (float)_readCode(channel) / _positions; }
 
 bool AD5252Full::setResistanceWa(uint8_t channel, float ohms) {
-    int steps = (int)((ohms - _rW) / _rAb * 256.0f + 0.5f);
-    return _writeCode(channel, 256 - steps);
+    int steps = (int)((ohms - _rW) / _rAb * _positions + 0.5f);
+    return _writeCode(channel, _positions - steps);
 }
 
 float AD5252Full::getResistanceWa(uint8_t channel) {
-    return (float)(256 - _readCode(channel)) / 256.0f * _rAb + _rW;
+    return (float)(_positions - _readCode(channel)) / _positions * _rAb + _rW;
 }
 
 bool AD5252Full::increment(uint8_t channel) { return _quick(Q_INC_STEP, Q_INC_STEP_ALL, channel); }

@@ -103,13 +103,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public void configure(int channel, int gain, boolean bipolar, boolean buffered, int outputRateHz) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         if (gain != 1 && gain != 2 && gain != 4 && gain != 8 && gain != 16 && gain != 32 && gain != 64 && gain != 128) {
             throw new IllegalArgumentException("gain must be one of 1, 2, 4, 8, 16, 32, 64, 128");
         }
@@ -156,13 +150,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public int readRaw(int channel) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         waitDrdy();
         return readRegChannel(REG_DATA, ch, 2);
     }
@@ -215,13 +203,7 @@ public class Ad7706Full extends Ad7706Minimal {
     }
 
     private void runCalibration(int channel, int mode) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         ChannelState state = channelState(channel);
         int buBit = state.bipolar ? BIPOLAR : UNIPOLAR;
         int bufBit = state.buffered ? BUFFERED : UNBUFFERED;
@@ -250,13 +232,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public int getOffsetCalibration(int channel) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         return readRegChannel(REG_OFFSET, ch, 3);
     }
 
@@ -268,13 +244,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public void setOffsetCalibration(int value, int channel) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         writeRegChannel(REG_OFFSET, value & 0xFFFFFF, ch, 3);
     }
 
@@ -286,13 +256,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public int getGainCalibration(int channel) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         return readRegChannel(REG_GAIN, ch, 3);
     }
 
@@ -304,13 +268,7 @@ public class Ad7706Full extends Ad7706Minimal {
      * @throws IOException on SPI error.
      */
     public void setGainCalibration(int value, int channel) throws IOException {
-        int ch;
-        switch (channel) {
-            case 1: ch = CH1; break;
-            case 2: ch = CH2; break;
-            case 3: ch = CH3; break;
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3");
-        }
+        int ch = channelConst(channel);
         writeRegChannel(REG_GAIN, value & 0xFFFFFF, ch, 3);
     }
 

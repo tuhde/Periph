@@ -42,12 +42,18 @@ open class AD5252Minimal(
         internal fun checkChannel(channel: Int) {
             require(channel == 0 || channel == 1) { "channel must be 0 or 1" }
         }
-
-        internal fun clampCode(code: Int): Int = maxOf(0, minOf(255, code))
     }
 
     protected var rAb: Double = rAb
     protected var rW: Double = rWiper
+
+    /** Number of wiper positions N; the AD5251 subclass, which reuses this driver, overrides it with 64. */
+    protected open val positions: Int get() = 256
+
+    /** Chip name used in error messages; overridden by the AD5251 subclass. */
+    protected open val chipName: String get() = "AD5252"
+
+    protected fun clampCode(code: Int): Int = maxOf(0, minOf(positions - 1, code))
 
     protected fun writeCode(channel: Int, value: Int) {
         checkChannel(channel)
@@ -85,7 +91,7 @@ open class AD5252Minimal(
      * @param ohms    target W–B resistance in Ω (clamped to the reachable range)
      */
     fun setResistance(channel: Int, ohms: Double) {
-        writeCode(channel, floor((ohms - rW) / rAb * 256.0 + 0.5).toInt())
+        writeCode(channel, floor((ohms - rW) / rAb * positions + 0.5).toInt())
     }
 
     /**
@@ -94,5 +100,5 @@ open class AD5252Minimal(
      * @param channel 0 or 1
      * @return resistance in Ω, `D/256 · RAB + RW`
      */
-    fun getResistance(channel: Int): Double = readCode(channel) / 256.0 * rAb + rW
+    fun getResistance(channel: Int): Double = readCode(channel) / positions.toDouble() * rAb + rW
 }

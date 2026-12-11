@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 
 add_executable(si7021_minimal_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/humidity/HDC1080.cpp
+    ${CPP_DIR}/src/chips/humidity/HDC1008.cpp
 )
 
 target_include_directories(si7021_minimal_picosdk PRIVATE

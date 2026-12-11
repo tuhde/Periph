@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 
 add_executable(ad7705_demo_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/adc_dac/AD7705.cpp
+    ${CPP_DIR}/src/chips/adc_dac/AD7706.cpp
 )
 
 target_include_directories(ad7705_demo_picosdk PRIVATE

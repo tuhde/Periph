@@ -1,4 +1,5 @@
 #include "AHT20.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members; required
@@ -124,14 +125,7 @@ bool AHT20Full::read_raw(uint32_t& raw_humidity, uint32_t& raw_temperature) {
 }
 
 uint8_t AHT20Full::crc8(const uint8_t* data, uint8_t length) {
-    uint8_t crc = 0xFF;
-    for (uint8_t i = 0; i < length; i++) {
-        crc ^= data[i];
-        for (uint8_t b = 0; b < 8; b++) {
-            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
-        }
-    }
-    return crc;
+    return periphCrc8(data, length, 0x31, 0xFF);
 }
 
 bool AHT20Full::read_with_crc(float& temperature_c, float& humidity_pct, bool& crc_ok) {

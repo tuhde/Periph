@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.gas
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 
 /** SCD41 error: CRC mismatch, short read, no new measurement within the timeout, failed FRC. */
@@ -92,14 +93,7 @@ open class Scd41Minimal(protected val connection: Connection) {
          */
         @JvmStatic
         @JvmOverloads
-        fun crc8(data: ByteArray, offset: Int = 0, length: Int = data.size - offset): Int {
-            var crc = 0xFF
-            for (i in offset until offset + length) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) { crc = if (crc and 0x80 != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, offset: Int = 0, length: Int = data.size - offset): Int = Crc.crc8(data, offset, length, 0x31, 0xFF)
     }
 
     internal var mode = MODE_IDLE

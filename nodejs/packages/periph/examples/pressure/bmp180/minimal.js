@@ -11,8 +11,8 @@ const bmp = new BMP180Minimal(connection);              // Create BMP180 driver,
 (async () => {
     for (let i = 0; i < 5; i++) {
         const t = await bmp.temperature();             // Read temperature, () → float C
-        const p = await bmp.pressure();                // Read pressure, () → float hPa
-        console.log(`${t.toFixed(1)} C, ${p.toFixed(1)} hPa`);
+        const p = await bmp.pressure();                // Read pressure, () → float Pa
+        console.log(`${t.toFixed(1)} C, ${p.toFixed(1)} Pa`);
     }
     await connection.close();
     console.log('===DONE: 0 passed, 0 failed===');

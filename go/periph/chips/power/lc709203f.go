@@ -54,20 +54,7 @@ var ErrLC709203FInvalidArgument = errors.New("lc709203f: invalid argument")
 
 // LC709203FCRC8 computes the CRC-8 (ATM): polynomial 0x07, init 0x00, MSB first,
 // no reflection, no final XOR.
-func LC709203FCRC8(data []byte) byte {
-	var crc byte
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x07
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func LC709203FCRC8(data []byte) byte { return connection.CRC8SMBus(data) }
 
 var lc709203fAPATable = [6][2]int{{100, 0x08}, {200, 0x0B}, {500, 0x10}, {1000, 0x19}, {2000, 0x2D}, {3000, 0x36}}
 

@@ -25,7 +25,7 @@ fun interface Ad7706ResetPin {
  * access to the 24-bit calibration coefficients, standby/wakeup power control,
  * and an optional hardware reset pin.
  */
-class Ad7706Full @JvmOverloads constructor(
+open class Ad7706Full @JvmOverloads constructor(
     connection: Connection,
     vref: Float,
     mclkHz: Int,
@@ -69,12 +69,7 @@ class Ad7706Full @JvmOverloads constructor(
      */
     @Throws(IOException::class)
     fun configure(channel: Int, gain: Int, bipolar: Boolean, buffered: Boolean, outputRateHz: Int) {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         require(gain == 1 || gain == 2 || gain == 4 || gain == 8 || gain == 16 || gain == 32 || gain == 64 || gain == 128) {
             "gain must be one of 1, 2, 4, 8, 16, 32, 64, 128"
         }
@@ -102,12 +97,7 @@ class Ad7706Full @JvmOverloads constructor(
     /** Block until DRDY, then read the raw 16-bit code for the channel. */
     @Throws(IOException::class)
     fun readRaw(channel: Int): Int {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         waitDrdy()
         return readRegChannel(REG_DATA, ch, 2)
     }
@@ -133,12 +123,7 @@ class Ad7706Full @JvmOverloads constructor(
     fun systemCalibrateFull(channel: Int) = runCalibration(channel, MODE_FULL_SYS)
 
     private fun runCalibration(channel: Int, mode: Int) {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         val state = channelState(channel)
         val buBit = if (state.bipolar) BIPOLAR else UNIPOLAR
         val bufBit = if (state.buffered) BUFFERED else UNBUFFERED
@@ -154,48 +139,28 @@ class Ad7706Full @JvmOverloads constructor(
     /** Read the 24-bit Zero-Scale Calibration Register for the channel. */
     @Throws(IOException::class)
     fun getOffsetCalibration(channel: Int): Int {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         return readRegChannel(REG_OFFSET, ch, 3)
     }
 
     /** Write a 24-bit Zero-Scale Calibration Register for the channel. */
     @Throws(IOException::class)
     fun setOffsetCalibration(value: Int, channel: Int) {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         writeRegChannel(REG_OFFSET, value and 0xFFFFFF, ch, 3)
     }
 
     /** Read the 24-bit Full-Scale Calibration Register for the channel. */
     @Throws(IOException::class)
     fun getGainCalibration(channel: Int): Int {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         return readRegChannel(REG_GAIN, ch, 3)
     }
 
     /** Write a 24-bit Full-Scale Calibration Register for the channel. */
     @Throws(IOException::class)
     fun setGainCalibration(value: Int, channel: Int) {
-        val ch = when (channel) {
-            1 -> CH1
-            2 -> CH2
-            3 -> CH3
-            else -> throw IllegalArgumentException("channel must be 1, 2, or 3")
-        }
+        val ch = channelConst(channel)
         writeRegChannel(REG_GAIN, value and 0xFFFFFF, ch, 3)
     }
 

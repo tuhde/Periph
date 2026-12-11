@@ -186,17 +186,4 @@ func (d *AHT21Full) IsBusy() (bool, error) {
 }
 
 // crc8 computes the AHT21 CRC-8 over the given data.
-func crc8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = (crc << 1) ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func crc8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }

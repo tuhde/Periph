@@ -42,12 +42,12 @@ class HX711Minimal {
 }
 
 /**
- * HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
- *
- * Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
- * averaging, tare offset capture, scale factor calibration, and power management.
+ * Shared full interface of the HX711, HX710A and HX710B: pulse count of the
+ * selected channel / gain / rate, averaging, tare, scale calibration and power
+ * management. The chips differ only in what the pulse count selects, which the
+ * subclasses add.
  */
-class HX711Full extends HX711Minimal {
+class HX711FullBase extends HX711Minimal {
     /**
      * @param {import('../../connection/hx711').HX711Connection} connection - Configured HX711 connection.
      */
@@ -61,7 +61,7 @@ class HX711Full extends HX711Minimal {
     /**
      * Block until data is ready and return a signed 24-bit ADC value.
      *
-     * Uses the currently selected channel and gain.
+     * Uses the currently selected pulse count (channel / gain / rate).
      *
      * @returns {number} Signed 24-bit ADC value.
      */
@@ -70,17 +70,13 @@ class HX711Full extends HX711Minimal {
     }
 
     /**
-     * Select the input channel and gain.
-     *
-     * Issues one dummy read to apply the new gain before returning.
-     *
-     * @param {number} gain - 128 (Channel A), 64 (Channel A), or 32 (Channel B).
-     * @throws {Error} If gain is not 128, 64, or 32.
+     * Look key up in table, store its pulse count and apply it with one dummy read.
+     * @protected
      */
-    setGain(gain) {
-        if (!(gain in GAIN_TO_PULSES))
-            throw new Error('gain must be 128, 64, or 32');
-        this._pulses = GAIN_TO_PULSES[gain];
+    _select(table, key, message) {
+        if (!(key in table))
+            throw new Error(message);
+        this._pulses = table[key];
         this._conn.readRaw(this._pulses);
     }
 
@@ -153,7 +149,8 @@ class HX711Full extends HX711Minimal {
     /**
      * Exit power-down, reset chip, discard settling conversion.
      *
-     * Resets to Channel A, Gain 128 and discards the first post-reset conversion.
+     * Resets to the default input (HX711: Channel A, Gain 128; HX710A/B:
+     * differential input, 10 SPS) and discards the first post-reset conversion.
      */
     powerUp() {
         this._conn.powerUp();
@@ -162,4 +159,24 @@ class HX711Full extends HX711Minimal {
     }
 }
 
-module.exports = { HX711Minimal, HX711Full };
+/**
+ * HX711 full interface — extends HX711Minimal with gain, tare, and calibration.
+ *
+ * Adds gain selection (Channel A Gain 128/64, Channel B Gain 32), multi-sample
+ * averaging, tare offset capture, scale factor calibration, and power management.
+ */
+class HX711Full extends HX711FullBase {
+    /**
+     * Select the input channel and gain.
+     *
+     * Issues one dummy read to apply the new gain before returning.
+     *
+     * @param {number} gain - 128 (Channel A), 64 (Channel A), or 32 (Channel B).
+     * @throws {Error} If gain is not 128, 64, or 32.
+     */
+    setGain(gain) {
+        this._select(GAIN_TO_PULSES, gain, 'gain must be 128, 64, or 32');
+    }
+}
+
+module.exports = { HX711Minimal, HX711FullBase, HX711Full };

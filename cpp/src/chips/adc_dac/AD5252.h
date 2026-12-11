@@ -50,11 +50,16 @@ public:
     float getResistance(uint8_t channel);
 
 protected:
+    /** @brief Constructor for a chip variant with a different number of wiper
+     *  positions (the AD5251 uses 64). */
+    AD5252Minimal(RegisterConnection& connection, float rAb, float rWiper, uint16_t positions);
+
     RegisterConnection& _connection;
     float _rAb;
     float _rW;
+    uint16_t _positions;  ///< Wiper positions N (256; 64 on the AD5251).
 
-    static uint8_t _clampCode(int code);
+    uint8_t _clampCode(int code) const;
     bool _writeCode(uint8_t channel, int code);
     uint8_t _readCode(uint8_t channel);
 };
@@ -76,6 +81,12 @@ public:
     static constexpr uint8_t BOTH = 0xFF;
 
     explicit AD5252Full(RegisterConnection& connection, float rAb = 10000.0f, float rWiper = 75.0f);
+
+protected:
+    /** @brief Constructor for a chip variant with a different number of wiper positions. */
+    AD5252Full(RegisterConnection& connection, float rAb, float rWiper, uint16_t positions);
+
+public:
 
     /** @brief Write both wipers in one consecutive-write transaction.
      *  @param code0 Channel 0 wiper position 0–255.

@@ -38,20 +38,20 @@ void setup() {
     check_true(bmp.oversampling() == 1, "set_oss");
 
     float t = bmp.temperature();                      // Read temperature, () → float C
-    float p = bmp.pressure();                        // Read pressure, () → float hPa
-    float alt = bmp.altitude();                     // Compute altitude, (sea_level_hpa=1013.25) → float m
-    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float hPa
+    float p = bmp.pressure();                        // Read pressure, () → float Pa
+    float alt = bmp.altitude();                     // Compute altitude, (sea_level_pa=101325.0) → float m
+    float slp = bmp.sea_level_pressure(alt);         // Compute sea-level pressure, (altitude_m) → float Pa
     bmp.reset();                                     // Soft reset chip, () → None
 
     Serial.print("T=");
     Serial.print(t, 1);
     Serial.print(" C, P=");
     Serial.print(p, 1);
-    Serial.print(" hPa, alt=");
+    Serial.print(" Pa, alt=");
     Serial.print(alt, 1);
     Serial.print(" m, slp=");
     Serial.print(slp, 1);
-    Serial.println(" hPa");
+    Serial.println(" Pa");
 
     Serial.print("===DONE: ");
     Serial.print(passed);

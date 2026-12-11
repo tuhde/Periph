@@ -69,19 +69,23 @@ where
 ///
 /// Adds gain selection, multi-sample averaging, tare offset capture, scale factor
 /// calibration, and power management.
-pub struct Hx711Full<DI, CK> {
+///
+/// The HX710A and HX710B share this driver (see [`Hx71xFull`]); `CHIP` selects the
+/// chip-specific methods: `set_gain` here, `set_rate` and the 26-pulse reading there.
+pub struct Hx71xFull<DI, CK, const CHIP: u8> {
     inner:  Hx711Minimal<DI, CK>,
     pulses: u8,
     offset: i32,
     scale:  f32,
 }
 
-impl<DI, CK> Hx711Full<DI, CK>
+impl<DI, CK, const CHIP: u8> Hx71xFull<DI, CK, CHIP>
 where
     DI: InputPin,
     CK: OutputPin,
 {
-    /// Create a new `Hx711Full` with default gain 128, offset 0, and scale 1.0.
+    /// Create a new driver with the default 25-pulse setting (HX711: gain 128; HX710A/B: 10 SPS),
+    /// offset 0, and scale 1.0.
     ///
     /// # Arguments
     ///
@@ -102,31 +106,21 @@ where
 
     /// Block until data is ready and return a signed 24-bit ADC value.
     ///
-    /// Uses the currently selected channel and gain.
+    /// Uses the currently selected pulse count (channel / gain / rate).
     pub fn read_raw(&mut self) -> Result<i32, HX711Error<DI::Error, CK::Error>> {
         self.inner.conn.read_raw(self.pulses)
     }
 
-    /// Select the input channel and gain.
-    ///
-    /// Issues one dummy read to apply the new gain before returning.
-    ///
-    /// # Arguments
-    ///
-    /// * `gain` — 128 (Channel A), 64 (Channel A), or 32 (Channel B).
-    ///
-    /// # Errors
-    ///
-    /// Returns [`HX711Error::InvalidPulseCount`] if gain is not 128, 64, or 32.
-    pub fn set_gain(&mut self, gain: u8) -> Result<(), HX711Error<DI::Error, CK::Error>> {
-        self.pulses = match gain {
-            128 => GAIN_128,
-            32  => GAIN_32,
-            64  => GAIN_64,
-            _   => return Err(HX711Error::InvalidPulseCount),
-        };
+    /// Store a pulse count and apply it with one dummy read.
+    pub(crate) fn select(&mut self, pulses: u8) -> Result<(), HX711Error<DI::Error, CK::Error>> {
+        self.pulses = pulses;
         self.inner.conn.read_raw(self.pulses)?;
         Ok(())
+    }
+
+    /// Clock `pulses` pulses for one reading without changing the selected setting.
+    pub(crate) fn read_with(&mut self, pulses: u8) -> Result<i32, HX711Error<DI::Error, CK::Error>> {
+        self.inner.conn.read_raw(pulses)
     }
 
     /// Return the average of multiple raw ADC readings.
@@ -180,12 +174,50 @@ where
 
     /// Exit power-down, reset chip, and discard the settling conversion.
     ///
-    /// Resets to Channel A, Gain 128 and discards the first post-reset conversion.
+    /// Resets to the default input (HX711: Channel A, Gain 128; HX710A/B: differential input,
+    /// 10 SPS) and discards the first post-reset conversion.
     pub fn power_up(&mut self) -> Result<(), HX711Error<DI::Error, CK::Error>> {
         self.inner.conn.power_up()?;
         self.pulses = GAIN_128;
         self.inner.conn.read_raw(GAIN_128)?;
         Ok(())
+    }
+}
+
+/// `CHIP` selector of [`Hx71xFull`] for the HX711.
+pub const CHIP_HX711: u8 = 0;
+/// `CHIP` selector of [`Hx71xFull`] for the HX710A.
+pub const CHIP_HX710A: u8 = 1;
+/// `CHIP` selector of [`Hx71xFull`] for the HX710B.
+pub const CHIP_HX710B: u8 = 2;
+
+/// HX711 full driver (see [`Hx71xFull`]).
+pub type Hx711Full<DI, CK> = Hx71xFull<DI, CK, CHIP_HX711>;
+
+impl<DI, CK> Hx711Full<DI, CK>
+where
+    DI: InputPin,
+    CK: OutputPin,
+{
+    /// Select the input channel and gain.
+    ///
+    /// Issues one dummy read to apply the new gain before returning.
+    ///
+    /// # Arguments
+    ///
+    /// * `gain` — 128 (Channel A), 64 (Channel A), or 32 (Channel B).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`HX711Error::InvalidPulseCount`] if gain is not 128, 64, or 32.
+    pub fn set_gain(&mut self, gain: u8) -> Result<(), HX711Error<DI::Error, CK::Error>> {
+        let pulses = match gain {
+            128 => GAIN_128,
+            32  => GAIN_32,
+            64  => GAIN_64,
+            _   => return Err(HX711Error::InvalidPulseCount),
+        };
+        self.select(pulses)
     }
 }
 
