@@ -2,6 +2,7 @@ package it.uhde.periph.chips.environmental
 
 import groovy.transform.CompileStatic
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 
 /**
@@ -79,14 +80,7 @@ class AM2320Minimal {
      * @return the CRC
      */
     static int crc16(byte[] data, int off, int len) {
-        int crc = 0xFFFF
-        for (int i = off; i < off + len; i++) {
-            crc ^= data[i] & 0xFF
-            for (int b = 0; b < 8; b++) {
-                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xA001 : crc >> 1
-            }
-        }
-        return crc
+        return Crc.crc16Modbus(data, off, len)
     }
 
     private void waitInterval() {

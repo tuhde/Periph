@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 /*
  * RRH62000 all-in-one air-quality module (Renesas).
  *
@@ -33,20 +35,6 @@ const _DATA_TIMEOUT_MS = 4000;
 
 const _sleep = (ms) => (ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 const _now = () => Date.now();
-
-/**
- * CRC-8 of the measurement block (polynomial 0x31, init 0xFF, no reflection, no final XOR).
- * @param {Buffer|number[]} data - Bytes to check (bytes 0–35 of the block).
- * @returns {number} The CRC (`crc8([0xBE, 0xEF]) === 0x92`).
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const b of data) {
-        crc ^= b;
-        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 /** RRH62000 data error: CRC mismatch, invalid (start-up) sample or timeout. */
 class RRH62000Error extends Error {

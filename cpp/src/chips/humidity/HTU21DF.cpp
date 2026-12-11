@@ -1,4 +1,5 @@
 #include "HTU21DF.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #ifdef __linux__
@@ -32,12 +33,7 @@ HTU21DFMinimal::HTU21DFMinimal(Connection& connection)
     : _connection(connection) {}
 
 uint8_t HTU21DFMinimal::_crc8(const uint8_t* data, uint8_t len) {
-    uint8_t crc = 0x00;
-    for (uint8_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (uint8_t b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8(data, len, 0x31, 0x00);
 }
 
 void HTU21DFMinimal::_command(uint8_t code) {

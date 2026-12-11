@@ -2,6 +2,7 @@ package it.uhde.periph.chips.humidity
 
 import groovy.transform.CompileStatic
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 
 import java.io.IOException
 
@@ -67,14 +68,7 @@ class Shtc3Minimal {
      * @return the CRC
      */
     static int crc8(byte[] data, int off, int len) {
-        int crc = 0xFF
-        for (int i = off; i < off + len; i++) {
-            crc ^= data[i] & 0xFF
-            for (int b = 0; b < 8; b++) {
-                crc = (crc & 0x80) != 0 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF
-            }
-        }
-        return crc
+        return Crc.crc8(data, off, len, 0x31, 0xFF)
     }
 
     protected void command(int code) throws IOException {

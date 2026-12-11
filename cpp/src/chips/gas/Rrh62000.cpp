@@ -1,4 +1,5 @@
 #include "Rrh62000.h"
+#include "../../connection/Crc.h"
 #include <string.h>
 
 #if defined(__linux__)
@@ -79,12 +80,7 @@ bool RRH62000Minimal::_readByte(uint8_t cmd, uint8_t& value) {
 }
 
 uint8_t RRH62000Minimal::crc8(const uint8_t* data, size_t len) {
-    uint8_t crc = 0xFF;
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (int b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8(data, len, 0x31, 0xFF);
 }
 
 int RRH62000Minimal::decode(const uint8_t* b, RRH62000Data& out) {

@@ -1,4 +1,5 @@
 #include "MLX90614.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #ifdef __linux__
@@ -36,12 +37,7 @@ static const unsigned WAKE_LOW_MS    = 40;
 static const unsigned WAKE_VALID_MS  = 250;
 
 uint8_t MLX90614Minimal::crc8(const uint8_t* data, size_t len) {
-    uint8_t crc = 0;
-    for (size_t i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (int b = 0; b < 8; b++) crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x07) : (uint8_t)(crc << 1);
-    }
-    return crc;
+    return periphCrc8Smbus(data, len);
 }
 
 MLX90614Minimal::MLX90614Minimal(RegisterConnection& connection, uint8_t address)

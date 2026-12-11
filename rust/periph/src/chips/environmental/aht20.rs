@@ -213,14 +213,7 @@ fn read_status<I2C: I2c>(i2c: &mut I2C, addr: u8) -> Result<u8, I2C::Error> {
 }
 
 fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0xFFu8;
-    for &byte in data {
-        crc ^= byte;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x31 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0xFF)
 }
 
 fn raw(buf: &[u8]) -> (u32, u32) {

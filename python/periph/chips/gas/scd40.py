@@ -14,6 +14,7 @@ until ``persist_settings()`` stores them in the EEPROM.
 """
 
 import time
+from periph.connection.crc import crc8
 
 
 def _delay_ms(ms):
@@ -38,23 +39,6 @@ def _diff_ms(a, b):
     if hasattr(time, 'ticks_diff'):
         return time.ticks_diff(a, b)
     return a - b
-
-
-def crc8(data):
-    """Sensirion CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
-
-    Args:
-        data: Bytes to check (normally one 16-bit word).
-
-    Returns:
-        int: The CRC (``crc8(b'\\xBE\\xEF') == 0x92``).
-    """
-    crc = 0xFF
-    for b in data:
-        crc ^= b
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x31) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
-    return crc
 
 
 class SCD40Error(OSError):

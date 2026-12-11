@@ -143,20 +143,5 @@ const (
 // of frames. Each frame is (prefix, data...). The final CRC is the
 // PEC byte to append (write) or to verify (read).
 func pec8(prefix byte, data []byte) byte {
-	crc := byte(0x00)
-	process := func(b byte) {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = (crc << 1) ^ 0x07
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	process(prefix)
-	for _, b := range data {
-		process(b)
-	}
-	return crc
+	return CRC8SMBus(append([]byte{prefix}, data...))
 }

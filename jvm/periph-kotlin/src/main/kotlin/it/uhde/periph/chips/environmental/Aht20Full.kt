@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.environmental
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import kotlin.math.ln
 
 /**
@@ -47,16 +48,7 @@ class Aht20Full(
     }
 
     /** CRC-8 (polynomial 0x31, initial value 0xFF) over the first [length] bytes. */
-    fun crc8(data: ByteArray, length: Int): Int {
-        var crc = 0xFF
-        for (i in 0 until length) {
-            crc = crc xor (data[i].toInt() and 0xFF)
-            repeat(8) {
-                crc = if ((crc and 0x80) != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF
-            }
-        }
-        return crc
-    }
+    fun crc8(data: ByteArray, length: Int): Int = Crc.crc8(data, 0, length, 0x31, 0xFF)
 
     /**
      * Read the status byte.

@@ -13,6 +13,7 @@ produced every 3 s.
 """
 
 import time
+from periph.connection.crc import crc8
 
 
 def _ticks_ms():
@@ -44,23 +45,6 @@ def _delay_ms(ms):
         time.sleep_ms(int(ms))
     else:
         time.sleep(ms / 1000.0)
-
-
-def crc8(data):
-    """CRC-8 of the measurement block (polynomial 0x31, init 0xFF, no reflection, no final XOR).
-
-    Args:
-        data: Bytes to check (bytes 0–35 of the block).
-
-    Returns:
-        int: The CRC (``crc8(b'\\xBE\\xEF') == 0x92``).
-    """
-    crc = 0xFF
-    for b in data:
-        crc ^= b
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x31) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
-    return crc
 
 
 class RRH62000Error(OSError):

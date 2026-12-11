@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.humidity
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 
 /**
@@ -31,16 +32,7 @@ open class Shtc3Minimal(protected val connection: Connection) {
         /**
          * CRC-8 used by the SHTC3: polynomial 0x31 (x^8 + x^5 + x^4 + 1), init 0xFF, no final XOR.
          */
-        fun crc8(data: ByteArray, off: Int, len: Int): Int {
-            var crc = 0xFF
-            for (i in off until off + len) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) {
-                    crc = if ((crc and 0x80) != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF
-                }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, off: Int, len: Int): Int = Crc.crc8(data, off, len, 0x31, 0xFF)
 
         fun toHumidity(code: Int): Double = (100.0 * code / 65536.0).coerceIn(0.0, 100.0)
 

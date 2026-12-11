@@ -3,6 +3,7 @@ package it.uhde.periph.chips.motor
 import groovy.transform.CompileStatic
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import it.uhde.periph.connection.OutputPin
 
 import java.io.IOException
@@ -173,16 +174,7 @@ class TMC5160Minimal {
 
     /** CRC-8 (polynomial 0x07, init 0, LSB first) over the first {@code len} bytes. */
     public static int crc8(byte[] data, int len) {
-        int crc = 0
-        for (int i = 0; i < len; i++) {
-            int b = data[i] & 0xFF
-            for (int k = 0; k < 8; k++) {
-                if ((((crc >> 7) ^ b) & 1) != 0) crc = ((crc << 1) ^ 0x07) & 0xFF
-                else crc = (crc << 1) & 0xFF
-                b >>= 1
-            }
-        }
-        return crc
+        return Crc.crc8Tmc(data, len)
     }
 
     private void uartWrite(int reg, long value) throws IOException {

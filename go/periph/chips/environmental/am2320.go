@@ -31,20 +31,7 @@ type AM2320Error struct {
 func (e *AM2320Error) Error() string { return fmt.Sprintf("am2320: error response 0x%02X", e.Code) }
 
 // AM2320CRC16 computes the Modbus CRC-16 used by the AM2320 (init 0xFFFF, polynomial 0xA001).
-func AM2320CRC16(data []byte) uint16 {
-	crc := uint16(0xFFFF)
-	for _, b := range data {
-		crc ^= uint16(b)
-		for i := 0; i < 8; i++ {
-			if crc&1 != 0 {
-				crc = crc>>1 ^ 0xA001
-			} else {
-				crc >>= 1
-			}
-		}
-	}
-	return crc
-}
+func AM2320CRC16(data []byte) uint16 { return connection.CRC16Modbus(data) }
 
 func am2320Temperature(raw uint16) float32 {
 	t := float32(raw&0x7FFF) / 10.0

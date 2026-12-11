@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8Tmc: crc8 } = require('../../connection/crc');
+
 const _SYNC = 0x05;
 const _MASTER_ADDR = 0xFF;
 
@@ -43,19 +45,6 @@ const _VERSION = 0x21;
 const _PWMCONF_DEFAULT = 0xC10D0024;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** CRC-8 (polynomial 0x07, init 0, LSB first) over a datagram body. */
-function crc8(data) {
-    let crc = 0;
-    for (let byte of data) {
-        for (let i = 0; i < 8; i++) {
-            if (((crc >> 7) ^ (byte & 1)) !== 0) crc = ((crc << 1) ^ 0x07) & 0xFF;
-            else crc = (crc << 1) & 0xFF;
-            byte >>= 1;
-        }
-    }
-    return crc;
-}
 
 function toSigned(value, bits) {
     const v = value & ((1 << bits) - 1);

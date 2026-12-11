@@ -1,5 +1,6 @@
 #pragma once
 #include <string.h>
+#include "Crc.h"
 #include <stm32f4xx_hal.h>
 #include "I2CConnectionSTM32Cube.h"
 
@@ -109,11 +110,6 @@ private:
     bool    _valid = true;
 
     static uint8_t _crc8(const uint8_t* data, size_t len, uint8_t crc = 0) {
-        for (size_t i = 0; i < len; i++) {
-            crc ^= data[i];
-            for (uint8_t b = 0; b < 8; b++)
-                crc = (crc & 0x80) ? (crc << 1) ^ 0x07 : crc << 1;
-        }
-        return crc;
+        return periphCrc8Smbus(data, len, crc);
     }
 };

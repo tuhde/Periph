@@ -1,18 +1,11 @@
 import math
 import time
+from periph.connection.crc import crc8
 
 
 def _crc8(data):
     """CRC-8 used by the HTU31D: polynomial 0x31 (x^8 + x^5 + x^4 + 1), init 0x00, no final XOR."""
-    crc = 0x00
-    for byte in data:
-        crc ^= byte
-        for _ in range(8):
-            if crc & 0x80:
-                crc = ((crc << 1) ^ 0x31) & 0xFF
-            else:
-                crc = (crc << 1) & 0xFF
-    return crc
+    return crc8(data, init=0x00)
 
 
 class HTU31DMinimal:

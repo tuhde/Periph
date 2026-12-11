@@ -67,20 +67,7 @@ type SGP30Measurement struct {
 }
 
 // SGP30CRC8 is the Sensirion CRC-8 (polynomial 0x31, init 0xFF; CRC(0xBEEF) = 0x92).
-func SGP30CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SGP30CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 // SGP30AbsoluteHumidity returns the absolute humidity in g/m³ for a relative humidity (%RH)
 // and temperature (°C): 216.7 × (RH/100 × 6.112 × exp(17.62 T / (243.12 + T))) / (273.15 + T).

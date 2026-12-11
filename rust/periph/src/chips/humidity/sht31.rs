@@ -80,14 +80,7 @@ impl<E> From<E> for Error<E> {
 
 /// CRC-8 used by the SHT3x: polynomial `0x31`, init `0xFF`, no reflection, no final XOR.
 pub fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0xFFu8;
-    for &byte in data {
-        crc ^= byte;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x31 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0xFF)
 }
 
 fn decode<E>(data: &[u8; 6]) -> Result<(u16, u16), Error<E>> {

@@ -55,20 +55,7 @@ var ErrSHT31CRC = errors.New("sht31: CRC mismatch")
 var ErrSHT31Timeout = errors.New("sht31: measurement did not complete")
 
 // SHT31CRC8 computes the SHT3x CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
-func SHT31CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SHT31CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 func sht31Decode(b []byte) (rawT, rawRH uint16, err error) {
 	if SHT31CRC8(b[0:2]) != b[2] || SHT31CRC8(b[3:5]) != b[5] {

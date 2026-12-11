@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8: crc8Msb } = require('../../connection/crc');
+
 const _CMD_RH_HOLD = 0xE5;
 const _CMD_RH_POLL = 0xF5;
 const _CMD_T_HOLD = 0xE3;
@@ -28,12 +30,7 @@ const _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * @returns {number}
  */
 function crc8(data) {
-    let crc = 0x00;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) crc = (crc & 0x80) ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
+    return crc8Msb(data, 0x31, 0x00);
 }
 
 function _toHumidity(code) {

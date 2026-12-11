@@ -28,20 +28,7 @@ var ErrSHTC3CRC = errors.New("shtc3: CRC mismatch")
 var ErrSHTC3WrongChip = errors.New("shtc3: wrong product ID")
 
 // SHTC3CRC8 computes the SHTC3 CRC-8 (polynomial 0x31, init 0xFF, no final XOR).
-func SHTC3CRC8(data []byte) byte {
-	crc := byte(0xFF)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func SHTC3CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }
 
 func shtc3Humidity(code uint16) float32 {
 	rh := 100.0 * float32(code) / 65536.0

@@ -1,4 +1,5 @@
 #include "TMC2209.h"
+#include "../../connection/Crc.h"
 #include <math.h>
 
 #ifdef __linux__
@@ -54,16 +55,7 @@ static int32_t signExtend(uint32_t v, int bits) {
 }
 
 uint8_t TMC2209Minimal::crc8(const uint8_t* data, size_t len) {
-    uint8_t crc = 0;
-    for (size_t i = 0; i < len; i++) {
-        uint8_t byte = data[i];
-        for (int b = 0; b < 8; b++) {
-            if ((crc >> 7) ^ (byte & 1)) crc = (uint8_t)((crc << 1) ^ 0x07);
-            else crc = (uint8_t)(crc << 1);
-            byte >>= 1;
-        }
-    }
-    return crc;
+    return periphCrc8Tmc(data, len);
 }
 
 TMC2209Minimal::TMC2209Minimal(Connection& connection, float rSenseOhm, uint8_t address, OutputPin* enPin, bool echo)

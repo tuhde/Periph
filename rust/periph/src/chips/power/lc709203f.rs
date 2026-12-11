@@ -70,14 +70,7 @@ impl<E> From<E> for Lc709203fError<E> {
 
 /// CRC-8 (ATM): polynomial `0x07`, init `0x00`, MSB first, no reflection, no final XOR.
 pub fn crc8_atm(data: &[u8]) -> u8 {
-    let mut crc = 0u8;
-    for &b in data {
-        crc ^= b;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x07 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8_smbus(data)
 }
 
 /// APA value interpolated from the datasheet table (Type-01/03) for a design capacity in mAh.

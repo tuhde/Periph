@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.environmental
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 
 /**
@@ -27,16 +28,7 @@ open class AM2320Minimal(protected val connection: Connection) {
         const val FUNC_WRITE = 0x10
 
         /** CRC-16 (Modbus) used by the AM2320: init 0xFFFF, polynomial 0xA001 (reflected). */
-        fun crc16(data: ByteArray, off: Int, len: Int): Int {
-            var crc = 0xFFFF
-            for (i in off until off + len) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) {
-                    crc = if ((crc and 1) != 0) (crc shr 1) xor 0xA001 else crc shr 1
-                }
-            }
-            return crc
-        }
+        fun crc16(data: ByteArray, off: Int, len: Int): Int = Crc.crc16Modbus(data, off, len)
 
         fun toHumidity(raw: Int): Double = raw / 10.0
 

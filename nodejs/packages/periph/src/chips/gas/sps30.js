@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 /*
  * SPS30 laser particulate matter sensor (Sensirion) — I²C driver.
  *
@@ -35,20 +37,6 @@ const STRING_WORDS = 16;           // 32 characters, 2 per word + CRC
 const MASS_KEYS = ['pm1_0', 'pm2_5', 'pm4_0', 'pm10'];
 const NUMBER_KEYS = ['nc0_5', 'nc1_0', 'nc2_5', 'nc4_0', 'nc10'];
 const ALL_KEYS = [...MASS_KEYS, ...NUMBER_KEYS, 'typical_size_um'];
-
-/**
- * Sensirion CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
- * @param {Buffer|number[]} data - Bytes to check (normally one 16-bit word).
- * @returns {number} The CRC (`crc8([0xBE, 0xEF]) === 0x92`).
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const b of data) {
-        crc ^= b;
-        for (let i = 0; i < 8; i++) crc = crc & 0x80 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 /** SPS30 error: a CRC mismatch, a short read or a data-ready timeout. */
 class SPS30Error extends Error {

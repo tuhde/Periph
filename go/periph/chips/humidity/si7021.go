@@ -45,20 +45,7 @@ var ErrSi7021Timeout = errors.New("si7021: measurement did not complete")
 var ErrSi7021Resolution = errors.New("si7021: resolution must be (12, 14), (8, 12), (10, 13) or (11, 11)")
 
 // Si7021CRC8 computes the Si7021 CRC-8 (polynomial 0x31, init 0x00, no reflection, no final XOR).
-func Si7021CRC8(data []byte) byte {
-	crc := byte(0x00)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func Si7021CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0x00) }
 
 func si7021Humidity(code uint16) float32 {
 	rh := 125.0*float32(code)/65536.0 - 6.0

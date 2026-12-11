@@ -70,13 +70,7 @@ public final class SMBusConnection extends AbstractConnection implements Registe
     public int regBytes() { return regBytes; }
 
     private static int crc8(byte[] data, int crc) {
-        for (byte b : data) {
-            crc ^= (b & 0xFF);
-            for (int i = 0; i < 8; i++) {
-                crc = (crc & 0x80) != 0 ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
-            }
-        }
-        return crc;
+        return Crc.crc8Smbus(data, crc);
     }
 
     /**

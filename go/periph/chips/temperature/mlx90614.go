@@ -64,20 +64,7 @@ var (
 
 // MLX90614CRC8 computes the SMBus PEC: CRC-8, polynomial x^8 + x^2 + x + 1,
 // init 0.
-func MLX90614CRC8(data []byte) uint8 {
-	var crc uint8
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x07
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func MLX90614CRC8(data []byte) uint8 { return connection.CRC8SMBus(data) }
 
 func mlx90614ToCelsius(word uint16) float32 {
 	return float32(float64(word)*0.02 - 273.15)

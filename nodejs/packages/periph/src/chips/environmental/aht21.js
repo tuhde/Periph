@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 const _CMD_TRIGGER    = Buffer.from([0xAC, 0x33, 0x00]);
 const _CMD_SOFT_RESET = Buffer.from([0xBA]);
 const _CMD_CAL_INIT_1 = Buffer.from([0x1B, 0x00, 0x00]);
@@ -168,17 +170,7 @@ class AHT21Full extends AHT21Minimal {
     }
 
     _crc8(data) {
-        let crc = 0xFF;
-        for (let i = 0; i < data.length; i++) {
-            crc ^= data[i];
-            for (let j = 0; j < 8; j++) {
-                if (crc & 0x80)
-                    crc = ((crc << 1) ^ 0x31) & 0xFF;
-                else
-                    crc = (crc << 1) & 0xFF;
-            }
-        }
-        return crc;
+        return crc8(data);
     }
 }
 

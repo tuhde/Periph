@@ -30,12 +30,8 @@
 use core::fmt;
 use embedded_hal::i2c::{self, ErrorKind, ErrorType, I2c, Operation};
 
-fn crc8_update(mut crc: u8, byte: u8) -> u8 {
-    crc ^= byte;
-    for _ in 0..8 {
-        crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x07 } else { crc << 1 };
-    }
-    crc
+fn crc8_update(crc: u8, byte: u8) -> u8 {
+    super::crc::crc8_update(crc, byte, 0x07)
 }
 
 /// Error type returned by [`SmBusConnection`] operations.

@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.humidity
 
 import it.uhde.periph.connection.Connection
+import it.uhde.periph.connection.Crc
 import java.io.IOException
 
 /**
@@ -39,16 +40,7 @@ open class SHT31Minimal(protected val connection: Connection) {
         /**
          * CRC-8 used by the SHT3x: polynomial 0x31, init 0xFF, no reflection, no final XOR.
          */
-        fun crc8(data: ByteArray, off: Int, len: Int): Int {
-            var crc = 0xFF
-            for (i in off until off + len) {
-                crc = crc xor (data[i].toInt() and 0xFF)
-                repeat(8) {
-                    crc = if ((crc and 0x80) != 0) ((crc shl 1) xor 0x31) and 0xFF else (crc shl 1) and 0xFF
-                }
-            }
-            return crc
-        }
+        fun crc8(data: ByteArray, off: Int, len: Int): Int = Crc.crc8(data, off, len, 0x31, 0xFF)
 
         /** Verify both CRCs of a 6-byte result and return the raw (temperature, humidity) words, or null on a mismatch. */
         fun decode(d: ByteArray): IntArray? {

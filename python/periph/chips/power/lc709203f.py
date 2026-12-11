@@ -1,3 +1,6 @@
+from periph.connection.crc import crc8_smbus as crc8_atm
+
+
 try:
     import threading as _threading
     _LINUX = True
@@ -5,23 +8,6 @@ except ImportError:
     _LINUX = False
 
 import time
-
-
-def crc8_atm(data):
-    """CRC-8 (ATM): polynomial 0x07, init 0x00, MSB first, no reflection, no final XOR.
-
-    Args:
-        data: Iterable of ints (bytes) to checksum.
-
-    Returns:
-        int: CRC byte.
-    """
-    crc = 0
-    for b in data:
-        crc ^= b
-        for _ in range(8):
-            crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
-    return crc
 
 
 class LC709203FMinimal:

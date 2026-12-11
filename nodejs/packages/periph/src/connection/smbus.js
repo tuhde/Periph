@@ -3,22 +3,7 @@
 const i2c = require('i2c-bus');
 const { RegisterConnection } = require('./register_connection');
 const { checkCount, I2C_BLOCK_MAX } = require('./i2c');
-
-/**
- * Computes CRC-8 with polynomial 0x07 (x⁸ + x² + x + 1), initial value 0x00.
- * @param {Buffer|Uint8Array} data
- * @returns {number}
- */
-function crc8(data) {
-    let crc = 0;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) {
-            crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
-        }
-    }
-    return crc;
-}
+const { crc8Smbus: crc8 } = require('./crc');
 
 /**
  * SMBus connection for Node.js (wraps i2c-bus, uses /dev/i2c-N on Linux).

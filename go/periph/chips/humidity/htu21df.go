@@ -33,20 +33,7 @@ var ErrHTU21DFTimeout = errors.New("htu21df: measurement did not complete")
 var ErrHTU21DFResolution = errors.New("htu21df: resolution must be 0-3")
 
 // HTU21DFCRC8 computes the HTU21D-F CRC-8 (polynomial 0x131, init 0x00, no final XOR).
-func HTU21DFCRC8(data []byte) byte {
-	crc := byte(0x00)
-	for _, b := range data {
-		crc ^= b
-		for i := 0; i < 8; i++ {
-			if crc&0x80 != 0 {
-				crc = crc<<1 ^ 0x31
-			} else {
-				crc <<= 1
-			}
-		}
-	}
-	return crc
-}
+func HTU21DFCRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0x00) }
 
 func htu21dfHumidity(code uint16) float32 {
 	return -6.0 + 125.0*float32(code)/65536.0

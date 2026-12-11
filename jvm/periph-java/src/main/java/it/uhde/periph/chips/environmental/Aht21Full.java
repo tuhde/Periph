@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.environmental;
 
 import it.uhde.periph.connection.Connection;
+import it.uhde.periph.connection.Crc;
 
 import java.io.IOException;
 
@@ -90,16 +91,6 @@ public class Aht21Full extends Aht21Minimal {
     }
 
     private static int crc8(byte[] data, int len) {
-        int crc = 0xFF;
-        for (int i = 0; i < len; i++) {
-            crc ^= (data[i] & 0xFF);
-            for (int j = 0; j < 8; j++) {
-                if ((crc & 0x80) != 0)
-                    crc = ((crc << 1) ^ 0x31) & 0xFF;
-                else
-                    crc = (crc << 1) & 0xFF;
-            }
-        }
-        return crc;
+        return Crc.crc8(data, 0, len, 0x31, 0xFF);
     }
 }

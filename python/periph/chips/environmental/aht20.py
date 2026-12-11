@@ -1,5 +1,6 @@
 import math
 import time
+from periph.connection.crc import crc8
 
 
 class AHT20Minimal:
@@ -147,14 +148,7 @@ class AHT20Full(AHT20Minimal):
         return {'temperature_c': temperature_c, 'humidity_pct': humidity_pct,
                 'crc_ok': self._crc8(data[0:6]) == data[6]}
 
-    @staticmethod
-    def _crc8(data):
-        crc = 0xFF
-        for byte in data:
-            crc ^= byte
-            for _ in range(8):
-                crc = ((crc << 1) ^ 0x31) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
-        return crc
+    _crc8 = staticmethod(crc8)
 
     def read_status(self):
         """Read the status byte.

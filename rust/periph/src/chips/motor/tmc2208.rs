@@ -178,19 +178,7 @@ pub struct Tmc2208PwmAuto {
 
 /// CRC-8 (polynomial 0x07, init 0, LSB first) over a datagram body.
 pub fn tmc2208_crc8(data: &[u8]) -> u8 {
-    let mut crc = 0u8;
-    for &b in data {
-        let mut byte = b;
-        for _ in 0..8 {
-            if ((crc >> 7) ^ (byte & 1)) != 0 {
-                crc = (crc << 1) ^ 0x07;
-            } else {
-                crc <<= 1;
-            }
-            byte >>= 1;
-        }
-    }
-    crc
+    crate::connection::crc::crc8_tmc(data)
 }
 
 fn sign_extend(value: u32, bits: u32) -> i16 {

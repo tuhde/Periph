@@ -1,6 +1,7 @@
 package it.uhde.periph.chips.gas;
 
 import it.uhde.periph.connection.Connection;
+import it.uhde.periph.connection.Crc;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -98,12 +99,7 @@ public class Sps30Minimal {
      * @return the CRC
      */
     public static int crc8(byte[] data, int offset, int length) {
-        int crc = 0xFF;
-        for (int i = offset; i < offset + length; i++) {
-            crc ^= data[i] & 0xFF;
-            for (int b = 0; b < 8; b++) crc = (crc & 0x80) != 0 ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-        }
-        return crc;
+        return Crc.crc8(data, offset, length, 0x31, 0xFF);
     }
 
     /**

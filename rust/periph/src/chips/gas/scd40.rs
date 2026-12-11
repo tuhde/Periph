@@ -91,14 +91,7 @@ enum Mode {
 
 /// Sensirion CRC-8 (polynomial `0x31`, init `0xFF`; `crc8(&[0xBE, 0xEF]) == 0x92`).
 pub fn crc8(data: &[u8]) -> u8 {
-    let mut crc = 0xFFu8;
-    for &b in data {
-        crc ^= b;
-        for _ in 0..8 {
-            crc = if crc & 0x80 != 0 { (crc << 1) ^ 0x31 } else { crc << 1 };
-        }
-    }
-    crc
+    crate::connection::crc::crc8(data, 0x31, 0xFF)
 }
 
 /// SCD40 minimal driver — start the periodic measurement and read CO₂, temperature and

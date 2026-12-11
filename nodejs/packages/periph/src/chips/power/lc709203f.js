@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8Smbus: crc8Atm } = require('../../connection/crc');
+
 const _REG_BEFORE_RSOC   = 0x04;
 const _REG_THERMISTOR_B  = 0x06;
 const _REG_INITIAL_RSOC  = 0x07;
@@ -22,22 +24,6 @@ const _APA_TABLE = [[100, 0x08], [200, 0x0B], [500, 0x10], [1000, 0x19], [2000, 
 
 function _sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * CRC-8 (ATM): polynomial 0x07, init 0x00, MSB first, no reflection, no final XOR.
- * @param {Iterable<number>} data - Bytes to checksum.
- * @returns {number} CRC byte.
- */
-function crc8Atm(data) {
-    let crc = 0;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) {
-            crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xFF : (crc << 1) & 0xFF;
-        }
-    }
-    return crc;
 }
 
 function _apaFor(capacityMah) {

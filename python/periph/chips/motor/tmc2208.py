@@ -1,5 +1,6 @@
 import math
 import time
+from periph.connection.crc import crc8_tmc as _crc8
 
 _SYNC = 0x05
 _MASTER_ADDR = 0xFF
@@ -45,19 +46,6 @@ _GCONF_MSTEP_REG_SELECT = 1 << 7
 _GCONF_MULTISTEP_FILT = 1 << 8
 
 _PWMCONF_DEFAULT = 0xC10D0024
-
-
-def _crc8(data):
-    """CRC-8 (polynomial 0x07, init 0, LSB-first) over a datagram body."""
-    crc = 0
-    for byte in data:
-        for _ in range(8):
-            if ((crc >> 7) ^ (byte & 1)):
-                crc = ((crc << 1) ^ 0x07) & 0xFF
-            else:
-                crc = (crc << 1) & 0xFF
-            byte >>= 1
-    return crc
 
 
 def _sleep_ms(ms):

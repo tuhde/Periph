@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 const _CMD_SLEEP = 0xB098;
 const _CMD_WAKE = 0x3517;
 const _CMD_RESET = 0x805D;
@@ -10,20 +12,6 @@ const _ID_MASK = 0x083F;
 const _ID_VALUE = 0x0807;
 
 const _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * CRC-8 used by the SHTC3: polynomial 0x31 (x^8 + x^5 + x^4 + 1), init 0xFF, no final XOR.
- * @param {Buffer|number[]} data
- * @returns {number}
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) crc = (crc & 0x80) ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 function _toHumidity(code) {
     return Math.min(100.0, Math.max(0.0, 100.0 * code / 65536.0));

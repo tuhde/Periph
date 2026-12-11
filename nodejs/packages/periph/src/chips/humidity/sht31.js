@@ -1,5 +1,7 @@
 'use strict';
 
+const { crc8 } = require('../../connection/crc');
+
 const _CMD_SOFT_RESET = 0x30A2;
 const _CMD_HEATER_ON = 0x306D;
 const _CMD_HEATER_OFF = 0x3066;
@@ -26,20 +28,6 @@ const _PERIODIC = {
 };
 
 const _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * CRC-8 used by the SHT3x: polynomial 0x31, init 0xFF, no reflection, no final XOR.
- * @param {Buffer|number[]} data
- * @returns {number}
- */
-function crc8(data) {
-    let crc = 0xFF;
-    for (const byte of data) {
-        crc ^= byte;
-        for (let i = 0; i < 8; i++) crc = (crc & 0x80) ? ((crc << 1) ^ 0x31) & 0xFF : (crc << 1) & 0xFF;
-    }
-    return crc;
-}
 
 function _decode(data) {
     if (crc8(data.subarray(0, 2)) !== data[2] || crc8(data.subarray(3, 5)) !== data[5]) {
