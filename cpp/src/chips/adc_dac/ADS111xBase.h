@@ -39,9 +39,14 @@ protected:
     static constexpr uint16_t CFG_MODE     = 0x0100;
     static constexpr uint8_t  QUE_DISABLED = 3;
 
-    explicit ADS111xBase(RegisterConnection& connection);
+    /** @param ads101x true for the 12-bit ADS101x (ADS1013 / ADS1014): result and
+     *  thresholds left-justified by 4 bits, data rates of 128–3300 SPS. */
+    explicit ADS111xBase(RegisterConnection& connection, bool ads101x = false);
 
     RegisterConnection& _connection;
+    const uint8_t _shift;          // 0 (ADS111x) or 4 (ADS101x)
+    const uint16_t* const _rates;  // samples per second, indexed by DR[2:0]
+    const uint8_t _rateCount;
     uint8_t _mux = 0;
     uint8_t _pga = 2;
     uint8_t _dr = 4;
@@ -61,24 +66,25 @@ protected:
     void _writeConfig(bool osBit = false);
     int16_t _convert(uint8_t mux);
 
-    void _setDataRate(uint8_t dr);
-    void _setGain(uint8_t pga);
+    bool _setDataRate(uint8_t dr);
+    bool _setGain(uint8_t pga);
     void _startContinuous(uint8_t mux);
     int16_t _readContinuousRaw();
     void _stopContinuous();
     bool _isConverting();
     float _fullScale() const;
     float _lsb() const;
+    uint16_t _dataRateSps() const { return _rates[_dr]; }
     void _resetRegisters(bool withThresholds);
 
-    void _configureComparator(uint8_t mode, uint8_t polarity, bool latch, uint8_t queue);
+    bool _configureComparator(uint8_t mode, uint8_t polarity, bool latch, uint8_t queue);
     void _disableComparator();
     void _setLowThresholdRaw(int16_t raw);
     void _setHighThresholdRaw(int16_t raw);
-    void _setThresholds(float low, float high);
+    bool _setThresholds(float low, float high);
     void _getThresholdsRaw(int16_t* low, int16_t* high);
     void _clearAlert();
-    void _enableInterrupt(uint8_t source);
+    bool _enableInterrupt(uint8_t source);
     void _disableInterrupt();
     uint8_t _pollInterrupt();
     void _onInterrupt(void (*callback)(uint8_t status), InputPin* intPin);

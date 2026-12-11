@@ -1,4 +1,5 @@
-"""Shared implementation for the ADS1113 / ADS1114 / ADS1115 16-bit ΔΣ ADCs.
+"""Shared implementation for the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit)
+and ADS101x (ADS1013 / ADS1014, 12-bit) ΔΣ ADCs.
 
 The three chips share one register map and one Config-register layout; they
 differ only in which Config fields are honoured in hardware (ADS1113: fixed
@@ -13,6 +14,10 @@ Full classes:
     _GainMixin       programmable gain amplifier (ADS1114 / ADS1115)
     _ComparatorMixin comparator, thresholds and the ALERT/RDY interrupt API
                      (ADS1114 / ADS1115)
+
+The ADS101x uses the same register map with a 12-bit result and thresholds
+left-justified in the 16-bit registers and a faster data-rate table; the
+_ADS101xBase subclass sets the result shift (4) and the rate table.
 
 Registers are 16-bit big-endian, selected through a write-only Address
 Pointer. Every Config write is a whole word — never read-modify-write.
@@ -59,6 +64,10 @@ class _ADS111xBase:
     """Connection, cached Config fields and the single-shot conversion."""
 
     I2C_ADDRESS = I2C_ADDRESS
+    # Family parameters; _ADS101xBase overrides them for the 12-bit chips.
+    _FAMILY = 'ADS111x'
+    _SHIFT = 0          # result and thresholds are left-justified by this many bits
+    _RATES = _RATES     # samples per second, indexed by DR[2:0]
 
     def __init__(self, connection):
         self._connection = connection
@@ -92,18 +101,26 @@ class _ADS111xBase:
         """Single-shot conversion on `mux`; returns the signed 16-bit code."""
         self._continuous = False
         self._write_config(True, mux)
-        wait = 1.0 / _RATES[self._dr]
+        wait = 1.0 / self._RATES[self._dr]
         deadline = time.time() + 2 * wait + 0.05
         time.sleep(wait)
         while not (self._read_reg(_REG_CONFIG) & _OS):
             if time.time() > deadline:
-                raise OSError('ADS111x conversion timeout')
+                raise OSError(self._FAMILY + ' conversion timeout')
             time.sleep(0.0005)
-        return to_signed(self._read_reg(_REG_CONVERSION), 16)
+        return to_signed(self._read_reg(_REG_CONVERSION), 16) >> self._SHIFT
 
 
-class _RateMixin:
-    """Data rate, continuous conversion, status and reset."""
+class _ADS101xBase(_ADS111xBase):
+    """The 12-bit ADS101x: result and thresholds shifted by 4, 128–3300 SPS."""
+
+    _FAMILY = 'ADS101x'
+    _SHIFT = 4
+    _RATES = (128, 250, 490, 920, 1600, 2400, 3300)
+
+
+class _ADS111xRates:
+    """DR codes of the ADS111x."""
 
     DR_8   = 0
     DR_16  = 1
@@ -114,28 +131,44 @@ class _RateMixin:
     DR_475 = 6
     DR_860 = 7
 
+
+class _ADS101xRates:
+    """DR codes of the ADS101x."""
+
+    DR_128  = 0
+    DR_250  = 1
+    DR_490  = 2
+    DR_920  = 3
+    DR_1600 = 4
+    DR_2400 = 5
+    DR_3300 = 6
+
+
+class _RateMixin:
+    """Data rate, continuous conversion, status and reset."""
+
     def set_data_rate(self, dr):
         """Set the data rate used by all following conversions.
 
         Args:
-            dr: DR_8 … DR_860 (0–7).
+            dr: DR_8 … DR_860 (0–7); ADS101x DR_128 … DR_3300 (0–6).
 
         Raises:
-            ValueError: If dr is outside 0–7.
+            ValueError: If dr is not a code of the rate table.
         """
-        if not 0 <= dr <= 7:
-            raise ValueError('dr must be 0-7')
+        if not 0 <= dr < len(self._RATES):
+            raise ValueError('dr must be 0-%d' % (len(self._RATES) - 1))
         self._dr = dr
         if self._continuous:
             self._write_config()
 
     def get_data_rate(self):
-        """Return the configured DR code (0–7)."""
+        """Return the configured DR code (0–7; ADS101x 0–6)."""
         return self._dr
 
     def data_rate_sps(self):
         """Return the configured data rate in samples per second."""
-        return _RATES[self._dr]
+        return self._RATES[self._dr]
 
     def _start_continuous(self, mux):
         self._mux = mux
@@ -148,9 +181,9 @@ class _RateMixin:
         Valid at least 1/DR after start_continuous().
 
         Returns:
-            int: Signed 16-bit conversion code.
+            int: Signed 16-bit conversion code (ADS101x: 12-bit, −2048…2047).
         """
-        return to_signed(self._read_reg(_REG_CONVERSION), 16)
+        return to_signed(self._read_reg(_REG_CONVERSION), 16) >> self._SHIFT
 
     def read_continuous(self):
         """Read the most recent continuous result in volts."""
@@ -174,8 +207,8 @@ class _RateMixin:
         return _FSR[self._pga]
 
     def lsb(self):
-        """Return the size of one code in volts (full_scale() / 32768)."""
-        return self.full_scale() / 32768
+        """Return the size of one code in volts (full_scale() / 32768; ADS101x / 2048)."""
+        return self.full_scale() / (32768 >> self._SHIFT)
 
 
 class _GainMixin:
@@ -225,8 +258,8 @@ class _ComparatorMixin:
     SOURCE_COMPARATOR       = SOURCE_COMPARATOR
 
     def _init_comparator(self):
-        self._lo_raw = -32768
-        self._hi_raw = 32767
+        self._lo_raw = -32768 >> self._SHIFT
+        self._hi_raw = 32767 >> self._SHIFT
         self._source = 0
         self._queue = 0
         self._callback = None
@@ -268,14 +301,14 @@ class _ComparatorMixin:
         self._write_config()
 
     def set_low_threshold_raw(self, raw):
-        """Write LO_THRESH (signed 16-bit code, same scale as CONVERSION)."""
+        """Write LO_THRESH (signed code, same scale as read_raw())."""
         self._lo_raw = raw
-        self._write_reg(_REG_LO_THRESH, raw & 0xFFFF)
+        self._write_reg(_REG_LO_THRESH, (raw << self._SHIFT) & 0xFFFF)
 
     def set_high_threshold_raw(self, raw):
-        """Write HI_THRESH (signed 16-bit code, same scale as CONVERSION)."""
+        """Write HI_THRESH (signed code, same scale as read_raw())."""
         self._hi_raw = raw
-        self._write_reg(_REG_HI_THRESH, raw & 0xFFFF)
+        self._write_reg(_REG_HI_THRESH, (raw << self._SHIFT) & 0xFFFF)
 
     def set_thresholds(self, low, high):
         """Write both thresholds from volts at the current gain.
@@ -295,12 +328,12 @@ class _ComparatorMixin:
     def _volts_to_code(self, volts):
         steps = volts / self.lsb()
         code = int(steps + 0.5) if steps >= 0 else -int(-steps + 0.5)
-        return max(-32768, min(32767, code))
+        return max(-32768 >> self._SHIFT, min(32767 >> self._SHIFT, code))
 
     def get_thresholds_raw(self):
         """Return (low, high) read back from the chip, sign-extended."""
-        return (to_signed(self._read_reg(_REG_LO_THRESH), 16),
-                to_signed(self._read_reg(_REG_HI_THRESH), 16))
+        return (to_signed(self._read_reg(_REG_LO_THRESH), 16) >> self._SHIFT,
+                to_signed(self._read_reg(_REG_HI_THRESH), 16) >> self._SHIFT)
 
     def clear_alert(self):
         """Read CONVERSION to release a latched comparator output."""

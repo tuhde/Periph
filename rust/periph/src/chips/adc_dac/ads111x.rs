@@ -1,4 +1,5 @@
-//! Shared implementation for the ADS1113 / ADS1114 / ADS1115 16-bit ΔΣ ADCs.
+//! Shared implementation for the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit)
+//! and ADS101x (ADS1013 / ADS1014, 12-bit, via [`Ads111x::new_101x`]) ΔΣ ADCs.
 //!
 //! The three chips share one register map and one Config-register layout and
 //! differ only in which Config fields the silicon honours (ADS1113: fixed
@@ -36,6 +37,8 @@ pub const SOURCE_COMPARATOR: u8 = 0x02;
 const FSR: [f32; 6] = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256];
 /// Samples per second, indexed by `DR[2:0]`.
 const RATES: [u16; 8] = [8, 16, 32, 64, 128, 250, 475, 860];
+/// ADS101x samples per second, indexed by DR[2:0].
+const RATES_101X: [u16; 7] = [128, 250, 490, 920, 1600, 2400, 3300];
 
 /// Errors from the ADS111x drivers' checked operations.
 #[derive(Debug)]
@@ -59,6 +62,9 @@ impl<E> From<E> for Ads111xError<E> {
 pub struct Ads111x<I2C> {
     i2c: I2C,
     addr: u8,
+    /// ADS101x results and thresholds are left-justified by 4 bits.
+    shift: u8,
+    rates: &'static [u16],
     mux: u8,
     pga: u8,
     dr: u8,
@@ -77,10 +83,20 @@ impl<I2C: I2c> Ads111x<I2C> {
     /// Wrap `i2c` at `addr` (`0x48`–`0x4B`). Makes no bus traffic.
     pub fn new(i2c: I2C, addr: u8) -> Self {
         Self {
-            i2c, addr, mux: 0, pga: 2, dr: 4, comp_mode: 0, comp_pol: 0, comp_lat: 0,
+            i2c, addr, shift: 0, rates: &RATES, mux: 0, pga: 2, dr: 4, comp_mode: 0, comp_pol: 0, comp_lat: 0,
             comp_que: QUE_DISABLED, queue: 0, continuous: false,
             lo_raw: i16::MIN, hi_raw: i16::MAX, source: 0,
         }
+    }
+
+    /// Construct the base for the 12-bit ADS101x (ADS1013 / ADS1014): result
+    /// and thresholds shifted by 4, data rates of 128–3300 SPS.
+    pub fn new_101x(i2c: I2C, addr: u8) -> Self {
+        let mut b = Self::new(i2c, addr);
+        b.shift = 4;
+        b.rates = &RATES_101X;
+        b.reset_state();
+        b
     }
 
     /// Consume the driver and return the underlying I²C bus.
@@ -98,8 +114,8 @@ impl<I2C: I2c> Ads111x<I2C> {
         self.comp_que = QUE_DISABLED;
         self.queue = 0;
         self.continuous = false;
-        self.lo_raw = i16::MIN;
-        self.hi_raw = i16::MAX;
+        self.lo_raw = i16::MIN >> self.shift;
+        self.hi_raw = i16::MAX >> self.shift;
         self.source = 0;
     }
 
@@ -136,10 +152,11 @@ impl<I2C: I2c> Ads111x<I2C> {
         let word = self.config_word(true, mux);
         self.write_reg(REG_CONFIG, word)?;
         // Conversion time 1/DR, rounded up to whole milliseconds.
-        delay.delay_ms((1000 + RATES[self.dr as usize] as u32 - 1) / RATES[self.dr as usize] as u32);
+        let rate = self.rates[self.dr as usize] as u32;
+        delay.delay_ms((1000 + rate - 1) / rate);
         for _ in 0..200 {
             if self.read_reg(REG_CONFIG)? & CFG_OS != 0 {
-                return Ok(self.read_reg(REG_CONVERSION)? as i16);
+                return Ok((self.read_reg(REG_CONVERSION)? as i16) >> self.shift);
             }
             delay.delay_ms(1);
         }
@@ -148,7 +165,7 @@ impl<I2C: I2c> Ads111x<I2C> {
 
     /// Set the data rate (`DR[2:0]`, 0–7).
     pub fn set_data_rate(&mut self, dr: u8) -> Result<(), Ads111xError<I2C::Error>> {
-        if dr > 7 {
+        if dr as usize >= self.rates.len() {
             return Err(Ads111xError::InvalidArgument);
         }
         self.dr = dr;
@@ -165,7 +182,7 @@ impl<I2C: I2c> Ads111x<I2C> {
 
     /// The configured data rate in samples per second.
     pub fn data_rate_sps(&self) -> u16 {
-        RATES[self.dr as usize]
+        self.rates[self.dr as usize]
     }
 
     /// Set the programmable-gain-amplifier range (`PGA[2:0]`, 0–5).
@@ -192,7 +209,7 @@ impl<I2C: I2c> Ads111x<I2C> {
 
     /// Size of one code in volts (`full_scale() / 32768`).
     pub fn lsb(&self) -> f32 {
-        FSR[self.pga as usize] / 32768.0
+        FSR[self.pga as usize] / (32768 >> self.shift) as f32
     }
 
     /// Start continuous conversion on `mux` (0–7).
@@ -208,7 +225,7 @@ impl<I2C: I2c> Ads111x<I2C> {
 
     /// Read `CONVERSION` without touching Config.
     pub fn read_continuous_raw(&mut self) -> Result<i16, I2C::Error> {
-        Ok(self.read_reg(REG_CONVERSION)? as i16)
+        Ok((self.read_reg(REG_CONVERSION)? as i16) >> self.shift)
     }
 
     /// Return to single-shot / power-down mode.
@@ -263,19 +280,19 @@ impl<I2C: I2c> Ads111x<I2C> {
     /// Write `LO_THRESH` (signed code).
     pub fn set_low_threshold_raw(&mut self, raw: i16) -> Result<(), I2C::Error> {
         self.lo_raw = raw;
-        self.write_reg(REG_LO_THRESH, raw as u16)
+        self.write_reg(REG_LO_THRESH, (raw as u16) << self.shift)
     }
 
     /// Write `HI_THRESH` (signed code).
     pub fn set_high_threshold_raw(&mut self, raw: i16) -> Result<(), I2C::Error> {
         self.hi_raw = raw;
-        self.write_reg(REG_HI_THRESH, raw as u16)
+        self.write_reg(REG_HI_THRESH, (raw as u16) << self.shift)
     }
 
     fn volts_to_code(&self, volts: f32) -> i16 {
         let steps = volts / self.lsb();
         let code = if steps >= 0.0 { (steps + 0.5) as i32 } else { -((-steps + 0.5) as i32) };
-        code.clamp(-32768, 32767) as i16
+        code.clamp(-32768 >> self.shift, 32767 >> self.shift) as i16
     }
 
     /// Write both thresholds from volts at the current gain.
@@ -291,7 +308,7 @@ impl<I2C: I2c> Ads111x<I2C> {
 
     /// `(low, high)` thresholds read back, sign-extended.
     pub fn get_thresholds_raw(&mut self) -> Result<(i16, i16), I2C::Error> {
-        Ok((self.read_reg(REG_LO_THRESH)? as i16, self.read_reg(REG_HI_THRESH)? as i16))
+        Ok(((self.read_reg(REG_LO_THRESH)? as i16) >> self.shift, (self.read_reg(REG_HI_THRESH)? as i16) >> self.shift))
     }
 
     /// Read `CONVERSION` to release a latched comparator output.

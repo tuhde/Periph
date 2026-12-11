@@ -221,10 +221,10 @@ class ADS1014Spec extends Specification {
         thrown(IllegalArgumentException)
 
         when:
-        adc.setHighThresholdRaw(2048)
+        adc.setHighThresholdRaw(2047)
 
         then:
-        thrown(IllegalArgumentException)
+        m.words[3] == 0x7FF0
 
         when:
         m.log.clear()

@@ -16,7 +16,7 @@ Args:
 """
 
 from ._ads111x_base import (
-    _ADS111xBase, _RateMixin, I2C_ADDRESS, _REG_CONFIG, _CONFIG_RESET)
+    _ADS111xBase, _RateMixin, _ADS111xRates, I2C_ADDRESS, _REG_CONFIG, _CONFIG_RESET)
 
 
 class ADS1113Minimal(_ADS111xBase):
@@ -44,7 +44,7 @@ class ADS1113Minimal(_ADS111xBase):
         return self.read_raw() * 0.0000625
 
 
-class ADS1113Full(_RateMixin, ADS1113Minimal):
+class ADS1113Full(_RateMixin, _ADS111xRates, ADS1113Minimal):
     """ADS1113 full interface — adds data rate, continuous conversion, status
     and reset to Minimal.
 

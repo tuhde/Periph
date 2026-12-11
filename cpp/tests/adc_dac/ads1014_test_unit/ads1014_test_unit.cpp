@@ -150,7 +150,8 @@ int main() {
         adc.getThresholdsRaw(&lo, &hi);
         check_true(lo == -2048 && hi == 2047, "threshold_clamp");
         check_true(!adc.setThresholds(1.0f, 1.0f), "threshold_rejects_equal");
-        check_true(!adc.setHighThresholdRaw(2048), "threshold_raw_rejects_range");
+        adc.setHighThresholdRaw(2047);
+        check_true(mock.words[3] == 0x7FF0, "threshold_raw_left_justified");
 
         mock.log.clear();
         adc.clearAlert();

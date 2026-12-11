@@ -138,11 +138,8 @@ try:
     check_true('threshold_rejects_equal', False)
 except ValueError:
     check_true('threshold_rejects_equal', True)
-try:
-    adc.set_high_threshold_raw(2048)
-    check_true('threshold_raw_rejects_range', False)
-except ValueError:
-    check_true('threshold_raw_rejects_range', True)
+adc.set_high_threshold_raw(2047)
+check_true('threshold_raw_left_justified', mock.words[3] == 0x7FF0)
 
 mock.writes = []
 adc.clear_alert()

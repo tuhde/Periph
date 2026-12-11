@@ -13,6 +13,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 add_executable(ads1014_complete_picosdk
     src/main.cpp
     ${CPP_DIR}/src/chips/adc_dac/ADS1014.cpp
+    ${CPP_DIR}/src/chips/adc_dac/ADS111xBase.cpp
 )
 
 target_include_directories(ads1014_complete_picosdk PRIVATE

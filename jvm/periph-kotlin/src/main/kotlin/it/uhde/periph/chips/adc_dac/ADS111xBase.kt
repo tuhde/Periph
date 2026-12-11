@@ -7,7 +7,8 @@ import it.uhde.periph.connection.RegisterConnection
 import java.io.IOException
 
 /**
- * Shared implementation of the ADS1113 / ADS1114 / ADS1115 16-bit ΔΣ ADCs.
+ * Shared implementation of the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit) and ADS101x
+ * (ADS1013 / ADS1014, 12-bit, `ads101x = true`) ΔΣ ADCs.
  *
  * The three chips share one register map and one Config-register layout and differ only in which
  * Config fields the silicon honours (ADS1113: fixed ±2.048 V, no comparator, no mux; ADS1114: PGA
@@ -19,8 +20,21 @@ import java.io.IOException
  * whole word — never read-modify-write.
  *
  * @param connection I²C or SMBus register connection (0x48–0x4B); makes no bus traffic
+ * @param ads101x true for the 12-bit ADS101x: result and thresholds left-justified by 4 bits,
+ *   data rates of 128–3300 SPS
  */
-abstract class ADS111xBase(protected val connection: RegisterConnection) {
+abstract class ADS111xBase(
+    protected val connection: RegisterConnection,
+    ads101x: Boolean = false,
+) {
+    /** Bits the result and thresholds are left-justified by: 0 (ADS111x) or 4 (ADS101x). */
+    protected val shift = if (ads101x) 4 else 0
+
+    /** Samples per second of this family, indexed by DR[2:0]. */
+    protected val rates: IntArray = if (ads101x) RATES_101X else RATES
+
+    private val family = if (ads101x) "ADS101x" else "ADS111x"
+
 
     companion object {
         /** Default 7-bit I²C address (`ADDR` = GND). Valid range 0x48–0x4B. */
@@ -48,6 +62,7 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
 
         /** Samples per second, indexed by `DR[2:0]`. */
         internal val RATES = intArrayOf(8, 16, 32, 64, 128, 250, 475, 860)
+        internal val RATES_101X = intArrayOf(128, 250, 490, 920, 1600, 2400, 3300)
     }
 
     protected var mux = 0
@@ -59,8 +74,8 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
     protected var compQue = QUE_DISABLED
     protected var queue = 0
     protected var continuous = false
-    protected var loRaw = -32768
-    protected var hiRaw = 32767
+    protected var loRaw = -32768 shr shift
+    protected var hiRaw = 32767 shr shift
     protected var source = 0
 
     @Volatile private var callback: ((Int) -> Unit)? = null
@@ -94,14 +109,14 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
     protected fun convert(muxCode: Int): Int {
         continuous = false
         writeReg(REG_CONFIG, configWord(true, muxCode))
-        val wait = 1000L / RATES[dr] + 1
+        val wait = 1000L / rates[dr] + 1
         val deadline = System.currentTimeMillis() + 2 * wait + 50
         sleepMs(wait)
         while ((readReg(REG_CONFIG) and CFG_OS) == 0) {
-            if (System.currentTimeMillis() > deadline) throw IOException("ADS111x conversion timeout")
+            if (System.currentTimeMillis() > deadline) throw IOException("$family conversion timeout")
             sleepMs(1)
         }
-        return readReg(REG_CONVERSION).toShort().toInt()
+        return readReg(REG_CONVERSION).toShort().toInt() shr shift
     }
 
     private fun sleepMs(ms: Long) {
@@ -114,7 +129,7 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
     }
 
     protected fun doSetDataRate(rate: Int) {
-        require(rate in 0..7) { "dr must be 0-7" }
+        require(rate in rates.indices) { "dr must be 0-${rates.size - 1}" }
         dr = rate
         if (continuous) writeConfig()
     }
@@ -132,7 +147,7 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
         writeConfig()
     }
 
-    protected fun doReadContinuousRaw(): Int = readReg(REG_CONVERSION).toShort().toInt()
+    protected fun doReadContinuousRaw(): Int = readReg(REG_CONVERSION).toShort().toInt() shr shift
 
     protected fun doStopContinuous() {
         continuous = false
@@ -143,7 +158,7 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
 
     protected fun doFullScale(): Double = FSR[pga]
 
-    protected fun doLsb(): Double = FSR[pga] / 32768.0
+    protected fun doLsb(): Double = FSR[pga] / (32768 shr shift)
 
     protected fun doReset(withThresholds: Boolean) {
         writeReg(REG_CONFIG, CONFIG_RESET)
@@ -153,7 +168,7 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
         }
         mux = 0; pga = 2; dr = 4
         compMode = 0; compPol = 0; compLat = 0; compQue = QUE_DISABLED
-        queue = 0; continuous = false; loRaw = -32768; hiRaw = 32767; source = 0
+        queue = 0; continuous = false; loRaw = -32768 shr shift; hiRaw = 32767 shr shift; source = 0
     }
 
     protected fun doConfigureComparator(mode: Int, polarity: Int, latch: Boolean, q: Int) {
@@ -176,18 +191,18 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
 
     protected fun doSetLowThresholdRaw(raw: Int) {
         loRaw = raw
-        writeReg(REG_LO_THRESH, raw and 0xFFFF)
+        writeReg(REG_LO_THRESH, (raw shl shift) and 0xFFFF)
     }
 
     protected fun doSetHighThresholdRaw(raw: Int) {
         hiRaw = raw
-        writeReg(REG_HI_THRESH, raw and 0xFFFF)
+        writeReg(REG_HI_THRESH, (raw shl shift) and 0xFFFF)
     }
 
     private fun voltsToCode(volts: Double): Int {
         val steps = volts / doLsb()
         val code = if (steps >= 0) (steps + 0.5).toLong() else -((-steps + 0.5).toLong())
-        return code.coerceIn(-32768L, 32767L).toInt()
+        return code.coerceIn((-32768 shr shift).toLong(), (32767 shr shift).toLong()).toInt()
     }
 
     protected fun doSetThresholds(low: Double, high: Double) {
@@ -197,7 +212,10 @@ abstract class ADS111xBase(protected val connection: RegisterConnection) {
     }
 
     protected fun doGetThresholdsRaw(): IntArray =
-        intArrayOf(readReg(REG_LO_THRESH).toShort().toInt(), readReg(REG_HI_THRESH).toShort().toInt())
+        intArrayOf(
+            readReg(REG_LO_THRESH).toShort().toInt() shr shift,
+            readReg(REG_HI_THRESH).toShort().toInt() shr shift,
+        )
 
     protected fun doClearAlert() {
         readReg(REG_CONVERSION)

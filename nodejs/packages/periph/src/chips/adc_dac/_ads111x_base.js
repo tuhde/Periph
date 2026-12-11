@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Shared implementation for the ADS1113 / ADS1114 / ADS1115 16-bit ΔΣ ADCs.
+ * Shared implementation for the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit) and
+ * ADS101x (ADS1013 / ADS1014, 12-bit, via ADS101xBase) ΔΣ ADCs.
  *
  * The three chips share one register map and one Config-register layout; they
  * differ only in which Config fields the silicon honours (ADS1113: fixed
@@ -35,6 +36,8 @@ const SOURCE_COMPARATOR       = 0x02;
 const FSR = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256];
 // Samples per second, indexed by DR[2:0].
 const RATES = [8, 16, 32, 64, 128, 250, 475, 860];
+// ADS101x samples per second, indexed by DR[2:0].
+const RATES_101X = [128, 250, 490, 920, 1600, 2400, 3300];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -51,6 +54,15 @@ class ADS111xBase {
         this._resetState();
     }
 
+    /** Bits the result and thresholds are left-justified by (ADS101x: 4). */
+    get _shift() { return 0; }
+
+    /** Samples per second, indexed by DR[2:0]. */
+    get _rates() { return RATES; }
+
+    /** Family name used in error messages. */
+    get _family() { return 'ADS111x'; }
+
     _resetState() {
         this._mux = 0;
         this._pga = 2;
@@ -61,8 +73,8 @@ class ADS111xBase {
         this._compQue = QUE_DISABLED;
         this._queue = 0;
         this._continuous = false;
-        this._loRaw = -32768;
-        this._hiRaw = 32767;
+        this._loRaw = -32768 >> this._shift;
+        this._hiRaw = 32767 >> this._shift;
         this._source = 0;
     }
 
@@ -89,18 +101,19 @@ class ADS111xBase {
     async _convert(mux) {
         this._continuous = false;
         await this._writeReg(REG_CONFIG, this._configWord(true, mux));
-        const wait = 1000 / RATES[this._dr];
+        const wait = 1000 / this._rates[this._dr];
         const deadline = Date.now() + 2 * wait + 50;
         await sleep(wait);
         while (!((await this._readReg(REG_CONFIG)) & OS)) {
-            if (Date.now() > deadline) throw new Error('ADS111x conversion timeout');
+            if (Date.now() > deadline) throw new Error(`${this._family} conversion timeout`);
             await sleep(0.5);
         }
-        return toSigned16(await this._readReg(REG_CONVERSION));
+        return toSigned16(await this._readReg(REG_CONVERSION)) >> this._shift;
     }
 
     async _setDataRate(dr) {
-        if (!Number.isInteger(dr) || dr < 0 || dr > 7) throw new RangeError('dr must be 0-7');
+        const max = this._rates.length - 1;
+        if (!Number.isInteger(dr) || dr < 0 || dr > max) throw new RangeError(`dr must be 0-${max}`);
         this._dr = dr;
         if (this._continuous) await this._writeConfig();
     }
@@ -119,7 +132,7 @@ class ADS111xBase {
     }
 
     async _readContinuousRaw() {
-        return toSigned16(await this._readReg(REG_CONVERSION));
+        return toSigned16(await this._readReg(REG_CONVERSION)) >> this._shift;
     }
 
     async _stopContinuous() {
@@ -133,7 +146,7 @@ class ADS111xBase {
 
     _fullScale() { return FSR[this._pga]; }
 
-    _lsb() { return FSR[this._pga] / 32768; }
+    _lsb() { return FSR[this._pga] / (32768 >> this._shift); }
 
     async _reset(withThresholds) {
         await this._writeReg(REG_CONFIG, CONFIG_RESET);
@@ -168,18 +181,18 @@ class ADS111xBase {
 
     async _setLowThresholdRaw(raw) {
         this._loRaw = raw;
-        await this._writeReg(REG_LO_THRESH, raw & 0xFFFF);
+        await this._writeReg(REG_LO_THRESH, (raw << this._shift) & 0xFFFF);
     }
 
     async _setHighThresholdRaw(raw) {
         this._hiRaw = raw;
-        await this._writeReg(REG_HI_THRESH, raw & 0xFFFF);
+        await this._writeReg(REG_HI_THRESH, (raw << this._shift) & 0xFFFF);
     }
 
     _voltsToCode(volts) {
         const steps = volts / this._lsb();
         const code = steps >= 0 ? Math.floor(steps + 0.5) : -Math.floor(-steps + 0.5);
-        return Math.max(-32768, Math.min(32767, code));
+        return Math.max(-32768 >> this._shift, Math.min(32767 >> this._shift, code));
     }
 
     async _setThresholds(low, high) {
@@ -189,7 +202,8 @@ class ADS111xBase {
     }
 
     async _getThresholdsRaw() {
-        return [toSigned16(await this._readReg(REG_LO_THRESH)), toSigned16(await this._readReg(REG_HI_THRESH))];
+        return [toSigned16(await this._readReg(REG_LO_THRESH)) >> this._shift,
+            toSigned16(await this._readReg(REG_HI_THRESH)) >> this._shift];
     }
 
     async _clearAlert() {
@@ -266,7 +280,17 @@ class ADS111xBase {
     }
 }
 
+/**
+ * The 12-bit ADS101x (ADS1013 / ADS1014): same register map, result and thresholds
+ * left-justified by 4 bits, data rates of 128–3300 SPS.
+ */
+class ADS101xBase extends ADS111xBase {
+    get _shift() { return 4; }
+    get _rates() { return RATES_101X; }
+    get _family() { return 'ADS101x'; }
+}
+
 module.exports = {
-    ADS111xBase, RATES, FSR, REG_CONFIG, REG_CONVERSION, REG_LO_THRESH, REG_HI_THRESH,
+    ADS111xBase, ADS101xBase, RATES_101X, RATES, FSR, REG_CONFIG, REG_CONVERSION, REG_LO_THRESH, REG_HI_THRESH,
     SOURCE_CONVERSION_READY, SOURCE_COMPARATOR,
 };

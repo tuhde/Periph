@@ -9,24 +9,15 @@
 //! Registers are 16-bit, big-endian, addressed through a persistent Address
 //! Pointer; Config writes are always whole-word — see
 //! `specs/adc_dac/ads1013.md`.
+//!
+//! Implementation shared with the ADS111x family via `ads111x`
+//! ([`Ads111x::new_101x`](super::ads111x::Ads111x::new_101x): 12-bit result and thresholds, 128–3300 SPS).
 
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
-use crate::connection::register::{self, to_signed};
-
-const REG_CONVERSION: u8 = 0x00;
-const REG_CONFIG: u8 = 0x01;
-
-const CONFIG_RESET: u16 = 0x8583;
-
-const CFG_OS: u16 = 0x8000;
-const CFG_MODE_SINGLE: u16 = 0x0100;
-// Reserved bits written at their reset values: 000010 in 14:9, 00011 in 4:0.
-const CFG_RESERVED: u16 = 0x0403;
-
-const SPS: [u16; 7] = [128, 250, 490, 920, 1600, 2400, 3300];
-const LSB: f32 = 0.001;
+use super::ads111x::{Ads111x, Ads111xError};
+pub use super::ads111x::{SOURCE_CONVERSION_READY as ADS1013_SOURCE_CONVERSION_READY, SOURCE_COMPARATOR as ADS1013_SOURCE_COMPARATOR};
 
 /// Default 7-bit I²C address (`ADDR` = GND). Valid range `0x48`–`0x4B`.
 pub const ADS1013_I2C_ADDRESS: u8 = 0x48;
@@ -46,27 +37,12 @@ pub const ADS1013_DR_2400: u8 = 5;
 /// Data rate 3300 SPS.
 pub const ADS1013_DR_3300: u8 = 6;
 
-/// Errors from the ADS1013 driver's checked operations.
-#[derive(Debug)]
-pub enum Ads1013Error<E> {
-    /// The underlying I²C bus returned an error.
-    Bus(E),
-    /// An argument outside its documented range.
-    InvalidArgument,
-}
-
-impl<E> From<E> for Ads1013Error<E> {
-    fn from(e: E) -> Self {
-        Ads1013Error::Bus(e)
-    }
-}
+/// Error type of the ADS1013 driver's checked operations.
+pub type Ads1013Error<E> = Ads111xError<E>;
 
 /// ADS1013 — minimal interface: single-shot reads of `AIN0` − `AIN1`.
 pub struct Ads1013Minimal<I2C> {
-    i2c: I2C,
-    addr: u8,
-    dr: u8,
-    continuous: bool,
+    inner: Ads111x<I2C>,
 }
 
 impl<I2C: I2c> Ads1013Minimal<I2C> {
@@ -75,32 +51,7 @@ impl<I2C: I2c> Ads1013Minimal<I2C> {
     ///
     /// `addr` is `0x48`–`0x4B` per the board's `ADDR` strapping.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { i2c, addr, dr: ADS1013_DR_1600, continuous: false }
-    }
-
-    fn read_reg(&mut self, reg: u8) -> Result<u16, I2C::Error> {
-        let mut buf = [0u8; 2];
-        register::read_register(&mut self.i2c, self.addr, reg.into(), 1, &mut buf)?;
-        Ok(((buf[0] as u16) << 8) | buf[1] as u16)
-    }
-
-    fn write_reg(&mut self, reg: u8, value: u16) -> Result<(), I2C::Error> {
-        register::write_register(&mut self.i2c, self.addr, reg.into(), 1, &[(value >> 8) as u8, value as u8])
-    }
-
-    fn config_word(&self, os: bool, continuous: bool) -> u16 {
-        let mut word = CFG_RESERVED | ((self.dr as u16) << 5);
-        if os {
-            word |= CFG_OS;
-        }
-        if !continuous {
-            word |= CFG_MODE_SINGLE;
-        }
-        word
-    }
-
-    fn read_conversion(&mut self) -> Result<i16, I2C::Error> {
-        Ok((to_signed(self.read_reg(REG_CONVERSION)? as u32, 16) >> 4) as i16)
+        Self { inner: Ads111x::new_101x(i2c, addr) }
     }
 
     /// Run one single-shot conversion of `AIN0` − `AIN1` and return the
@@ -108,133 +59,107 @@ impl<I2C: I2c> Ads1013Minimal<I2C> {
     ///
     /// Writes the whole Config word with `OS` = 1, polls `OS` until the chip
     /// is idle again (waiting 1 ms between polls), then reads `CONVERSION`.
-    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, I2C::Error> {
-        let word = self.config_word(true, false);
-        self.write_reg(REG_CONFIG, word)?;
-        self.continuous = false;
-        for _ in 0..100 {
-            if self.read_reg(REG_CONFIG)? & CFG_OS != 0 {
-                break;
-            }
-            delay.delay_ms(1);
-        }
-        self.read_conversion()
+    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, Ads1013Error<I2C::Error>> {
+        self.inner.convert(0, delay)
     }
 
     /// Run one single-shot conversion and return the voltage `AIN0` − `AIN1`
     /// in volts (`raw × 0.001`).
-    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, I2C::Error> {
-        Ok(self.read_raw(delay)? as f32 * LSB)
+    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, Ads1013Error<I2C::Error>> {
+        Ok(self.read_raw(delay)? as f32 * 0.001)
     }
 
     /// Consume the driver and return the underlying I²C bus.
     pub fn release(self) -> I2C {
-        self.i2c
+        self.inner.release()
     }
 }
 
 /// ADS1013 — full interface: extends [`Ads1013Minimal`] with data-rate
 /// selection and continuous conversion.
 pub struct Ads1013Full<I2C> {
-    inner: Ads1013Minimal<I2C>,
+    inner: Ads111x<I2C>,
 }
 
 impl<I2C: I2c> Ads1013Full<I2C> {
     /// Construct the driver; performs no I²C traffic.
     pub fn new(i2c: I2C, addr: u8) -> Self {
-        Self { inner: Ads1013Minimal::new(i2c, addr) }
+        Self { inner: Ads111x::new_101x(i2c, addr) }
     }
 
     /// Single-shot read of the 12-bit code. Delegates to
     /// [`Ads1013Minimal::read_raw`].
-    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, I2C::Error> {
-        self.inner.read_raw(delay)
+    pub fn read_raw<D: DelayNs>(&mut self, delay: &mut D) -> Result<i16, Ads1013Error<I2C::Error>> {
+        self.inner.convert(0, delay)
     }
 
     /// Single-shot read in volts. Delegates to [`Ads1013Minimal::read_voltage`].
-    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, I2C::Error> {
-        self.inner.read_voltage(delay)
+    pub fn read_voltage<D: DelayNs>(&mut self, delay: &mut D) -> Result<f32, Ads1013Error<I2C::Error>> {
+        Ok(self.read_raw(delay)? as f32 * self.inner.lsb())
     }
 
-    fn write_config(&mut self) -> Result<(), I2C::Error> {
-        let word = self.inner.config_word(false, self.inner.continuous);
-        self.inner.write_reg(REG_CONFIG, word)
+    /// Start continuous conversion (`MODE` = 0) at the current data rate.
+    pub fn start_continuous(&mut self) -> Result<(), Ads1013Error<I2C::Error>> {
+        self.inner.start_continuous(0)
     }
 
     /// Fixed full-scale range: always 2.048 (±V).
     pub fn full_scale(&self) -> f32 {
-        2.048
+        self.inner.full_scale()
     }
 
     /// Size of one conversion code: always 0.001 V.
     pub fn lsb(&self) -> f32 {
-        LSB
+        self.inner.lsb()
     }
 
     /// Select the conversion data rate (`ADS1013_DR_*`). Values above 6 are
     /// rejected (7 aliases 3300 SPS).
     pub fn set_data_rate(&mut self, dr: u8) -> Result<(), Ads1013Error<I2C::Error>> {
-        if dr > ADS1013_DR_3300 {
-            return Err(Ads1013Error::InvalidArgument);
-        }
-        self.inner.dr = dr;
-        if self.inner.continuous {
-            self.write_config()?;
-        }
-        Ok(())
+        self.inner.set_data_rate(dr)
     }
 
     /// Currently configured `DR` code (0–6).
     pub fn get_data_rate(&self) -> u8 {
-        self.inner.dr
+        self.inner.get_data_rate()
     }
 
     /// Samples per second of the current setting.
     pub fn data_rate_sps(&self) -> u16 {
-        SPS[self.inner.dr as usize]
-    }
-
-    /// Start continuous conversion (`MODE` = 0) at the current data rate.
-    pub fn start_continuous(&mut self) -> Result<(), I2C::Error> {
-        self.inner.continuous = true;
-        self.write_config()
+        self.inner.data_rate_sps()
     }
 
     /// Read the most recent completed result without touching Config (valid
     /// at least 1/DR after [`start_continuous`](Self::start_continuous)).
     pub fn read_continuous_raw(&mut self) -> Result<i16, I2C::Error> {
-        self.inner.read_conversion()
+        self.inner.read_continuous_raw()
     }
 
     /// Read the most recent completed result in volts: `raw × lsb()`.
     pub fn read_continuous(&mut self) -> Result<f32, I2C::Error> {
-        Ok(self.inner.read_conversion()? as f32 * LSB)
+        Ok(self.inner.read_continuous_raw()? as f32 * self.inner.lsb())
     }
 
     /// Stop continuous conversion (`MODE` = 1, single-shot / power-down).
     pub fn stop_continuous(&mut self) -> Result<(), I2C::Error> {
-        self.inner.continuous = false;
-        self.write_config()
+        self.inner.stop_continuous()
     }
 
     /// `true` while a single-shot conversion is running (`OS` = 0; only
     /// meaningful in single-shot mode).
     pub fn is_converting(&mut self) -> Result<bool, I2C::Error> {
-        Ok(self.inner.read_reg(REG_CONFIG)? & CFG_OS == 0)
+        self.inner.is_converting()
     }
 
     /// Raw 16-bit `CONFIG` register.
     pub fn read_config(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_reg(REG_CONFIG)
+        self.inner.read_config()
     }
 
     /// Write `CONFIG` = 0x8583 back and clear the cached settings. Not an I²C
     /// general-call reset.
     pub fn reset(&mut self) -> Result<(), I2C::Error> {
-        self.inner.write_reg(REG_CONFIG, CONFIG_RESET)?;
-        self.inner.dr = ADS1013_DR_1600;
-        self.inner.continuous = false;
-        Ok(())
+        self.inner.reset(false)
     }
 
     /// Consume the driver and return the underlying I²C bus.
@@ -246,6 +171,7 @@ impl<I2C: I2c> Ads1013Full<I2C> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::super::ads111x::{REG_CONFIG, REG_CONVERSION};
     use embedded_hal_mock::eh1::delay::NoopDelay;
     use embedded_hal_mock::eh1::i2c::{Mock as I2cMock, Transaction as I2cTransaction};
 

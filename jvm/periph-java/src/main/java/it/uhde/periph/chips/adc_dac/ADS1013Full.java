@@ -9,7 +9,6 @@ import java.io.IOException;
  * continuous conversion.
  */
 public class ADS1013Full extends ADS1013Minimal {
-
     /** Data rate 128&nbsp;SPS. */
     public static final int DR_128  = 0;
     /** Data rate 250&nbsp;SPS. */
@@ -25,8 +24,6 @@ public class ADS1013Full extends ADS1013Minimal {
     /** Data rate 3300&nbsp;SPS. */
     public static final int DR_3300 = 6;
 
-    private static final int CONFIG_RESET = 0x8583;
-
     /**
      * Construct the driver. Performs no I²C traffic.
      *
@@ -36,8 +33,24 @@ public class ADS1013Full extends ADS1013Minimal {
         super(connection);
     }
 
-    private void writeConfig() throws IOException {
-        writeReg(REG_CONFIG, configWord(false, continuous));
+    /**
+     * Run a single-shot conversion and return volts at the fixed ±2.048 V range.
+     *
+     * @return voltage AIN0 − AIN1 in V
+     * @throws IOException on bus error
+     */
+    @Override
+    public double readVoltage() throws IOException {
+        return readRaw() * doLsb();
+    }
+
+    /**
+     * Start continuous conversion ({@code MODE} = 0) at the current data rate.
+     *
+     * @throws IOException on bus error
+     */
+    public void startContinuous() throws IOException {
+        doStartContinuous(0);
     }
 
     /**
@@ -46,7 +59,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @return always 2.048 (volts)
      */
     public double fullScale() {
-        return 2.048;
+        return doFullScale();
     }
 
     /**
@@ -55,7 +68,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @return always 0.001 (volts)
      */
     public double lsb() {
-        return LSB;
+        return doLsb();
     }
 
     /**
@@ -65,10 +78,8 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IllegalArgumentException if {@code dr} is outside 0–6 (7 aliases 3300&nbsp;SPS)
      * @throws IOException on bus error
      */
-    public void setDataRate(int dr) throws IOException {
-        if (dr < 0 || dr > DR_3300) throw new IllegalArgumentException("dr must be 0-6");
-        this.dr = dr;
-        if (continuous) writeConfig();
+    public void setDataRate(int rate) throws IOException {
+        doSetDataRate(rate);
     }
 
     /**
@@ -86,17 +97,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @return 128, 250, 490, 920, 1600, 2400 or 3300 samples per second
      */
     public int dataRateSps() {
-        return SPS[dr];
-    }
-
-    /**
-     * Start continuous conversion ({@code MODE} = 0) at the current data rate.
-     *
-     * @throws IOException on bus error
-     */
-    public void startContinuous() throws IOException {
-        continuous = true;
-        writeConfig();
+        return rates[dr];
     }
 
     /**
@@ -107,7 +108,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IOException on bus error
      */
     public int readContinuousRaw() throws IOException {
-        return readConversion();
+        return doReadContinuousRaw();
     }
 
     /**
@@ -117,7 +118,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IOException on bus error
      */
     public double readContinuous() throws IOException {
-        return readConversion() * LSB;
+        return doReadContinuousRaw() * doLsb();
     }
 
     /**
@@ -126,8 +127,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IOException on bus error
      */
     public void stopContinuous() throws IOException {
-        continuous = false;
-        writeConfig();
+        doStopContinuous();
     }
 
     /**
@@ -138,7 +138,7 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IOException on bus error
      */
     public boolean isConverting() throws IOException {
-        return (readReg(REG_CONFIG) & CFG_OS) == 0;
+        return doIsConverting();
     }
 
     /**
@@ -158,8 +158,6 @@ public class ADS1013Full extends ADS1013Minimal {
      * @throws IOException on bus error
      */
     public void reset() throws IOException {
-        writeReg(REG_CONFIG, CONFIG_RESET);
-        dr = DR_1600;
-        continuous = false;
+        doReset(false);
     }
 }

@@ -12,7 +12,6 @@ import java.io.IOException
  */
 @CompileStatic
 class ADS1013Full extends ADS1013Minimal {
-
     /** Data rate 128&nbsp;SPS. */
     public static final int DR_128  = 0
     /** Data rate 250&nbsp;SPS. */
@@ -28,141 +27,117 @@ class ADS1013Full extends ADS1013Minimal {
     /** Data rate 3300&nbsp;SPS. */
     public static final int DR_3300 = 6
 
-    private static final int CONFIG_RESET = 0x8583
-
     /**
-     * Construct the driver. Performs no I²C traffic.
+     * Construct the driver; makes no bus traffic.
      *
-     * @param connection configured I²C connection pointing at the device (0x48–0x4B)
+     * @param connection I²C register connection pointing at the device
      */
-    ADS1013Full(RegisterConnection connection) {
+    public ADS1013Full(RegisterConnection connection) {
         super(connection)
     }
 
-    private void writeConfig() {
-        writeReg(REG_CONFIG, configWord(false, continuous))
-    }
-
     /**
-     * Fixed full-scale range.
+     * Run a single-shot conversion and return volts at the fixed ±2.048 V range.
      *
-     * @return always 2.048 (volts)
-     */
-    double fullScale() {
-        return 2.048
-    }
-
-    /**
-     * Size of one conversion code.
-     *
-     * @return always 0.001 (volts)
-     */
-    double lsb() {
-        return LSB
-    }
-
-    /**
-     * Select the conversion data rate.
-     *
-     * @param dr {@link #DR_128} … {@link #DR_3300}
-     * @throws IllegalArgumentException if {@code dr} is outside 0–6 (7 aliases 3300&nbsp;SPS)
+     * @return voltage AIN0 − AIN1 in V
      * @throws IOException on bus error
      */
-    void setDataRate(int dr) {
-        if (dr < 0 || dr > DR_3300) throw new IllegalArgumentException("dr must be 0-6")
-        this.dr = dr
-        if (continuous) writeConfig()
+    @Override
+    public double readVoltage() throws IOException {
+        return readRaw() * doLsb()
     }
 
     /**
-     * Read the configured data-rate code.
+     * Start continuous conversion at the current data rate ({@code MODE} ← 0).
      *
-     * @return {@code DR} code 0–6
+     * @throws IOException on bus error
      */
-    int getDataRate() {
+    public void startContinuous() throws IOException {
+        doStartContinuous(0)
+    }
+
+    /** @return ±FSR of the current gain in volts */
+    public double fullScale() {
+        return doFullScale()
+    }
+
+    /** @return size of one code in volts ({@code fullScale() / 32768}) */
+    public double lsb() {
+        return doLsb()
+    }
+
+    /**
+     * Set the data rate used by all following conversions.
+     *
+     * @param rate {@code DR_8}…{@code DR_860} (0–7)
+     * @throws IOException on bus error
+     */
+    public void setDataRate(int rate) throws IOException {
+        doSetDataRate(rate)
+    }
+
+    /** @return the configured {@code DR} code (0–7) */
+    public int getDataRate() {
         return dr
     }
 
-    /**
-     * Current data rate.
-     *
-     * @return 128, 250, 490, 920, 1600, 2400 or 3300 samples per second
-     */
-    int dataRateSps() {
-        return SPS[dr]
+    /** @return the configured data rate in samples per second */
+    public int dataRateSps() {
+        return rates[dr]
     }
 
     /**
-     * Start continuous conversion ({@code MODE} = 0) at the current data rate.
+     * Read the most recent completed result without touching Config.
      *
+     * @return signed 16-bit code
      * @throws IOException on bus error
      */
-    void startContinuous() {
-        continuous = true
-        writeConfig()
+    public int readContinuousRaw() throws IOException {
+        return doReadContinuousRaw()
     }
 
     /**
-     * Read the most recent completed result without touching Config (valid at least 1/DR after
-     * {@link #startContinuous()}).
+     * Read the most recent continuous result in volts.
      *
-     * @return 12-bit two's-complement code, −2048…2047
+     * @return voltage in V
      * @throws IOException on bus error
      */
-    int readContinuousRaw() {
-        return readConversion()
+    public double readContinuous() throws IOException {
+        return doReadContinuousRaw() * doLsb()
     }
 
     /**
-     * Read the most recent completed result in volts.
+     * Return to single-shot / power-down mode ({@code MODE} ← 1).
      *
-     * @return {@code readContinuousRaw() × lsb()}
      * @throws IOException on bus error
      */
-    double readContinuous() {
-        return readConversion() * LSB
+    public void stopContinuous() throws IOException {
+        doStopContinuous()
     }
 
     /**
-     * Stop continuous conversion ({@code MODE} = 1, single-shot / power-down).
-     *
+     * @return {@code true} while {@code CONFIG.OS} reads 0 (single-shot mode only)
      * @throws IOException on bus error
      */
-    void stopContinuous() {
-        continuous = false
-        writeConfig()
+    public boolean isConverting() throws IOException {
+        return doIsConverting()
     }
 
     /**
-     * Report whether a single-shot conversion is running ({@code OS} = 0; only meaningful in
-     * single-shot mode).
-     *
-     * @return {@code true} while converting
+     * @return the raw 16-bit {@code CONFIG} register
      * @throws IOException on bus error
      */
-    boolean isConverting() {
-        return (readReg(REG_CONFIG) & CFG_OS) == 0
-    }
-
-    /**
-     * Read the raw CONFIG register.
-     *
-     * @return 16-bit CONFIG value
-     * @throws IOException on bus error
-     */
-    int readConfig() {
+    public int readConfig() throws IOException {
         return readReg(REG_CONFIG)
     }
 
     /**
-     * Write {@code CONFIG} = 0x8583 back and clear the cached settings. Not an I²C general-call
-     * reset.
+     * Write the reset values back to CONFIG and clear the cached
+     * settings. Not an I²C general-call reset.
      *
      * @throws IOException on bus error
      */
-    void reset() {
-        writeReg(REG_CONFIG, CONFIG_RESET)
-        dr = DR_1600
-        continuous = false
+    public void reset() throws IOException {
+        doReset(false)
     }
 }

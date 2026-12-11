@@ -229,8 +229,11 @@ func TestADS1014ComparatorAndThresholds(t *testing.T) {
 	if lo, hi, _ := adc.GetThresholdsRaw(); lo != -2048 || hi != 2047 {
 		t.Fatalf("clamped thresholds = %d %d", lo, hi)
 	}
-	if adc.SetThresholds(1, 1) == nil || adc.SetHighThresholdRaw(2048) == nil {
+	if adc.SetThresholds(1, 1) == nil {
 		t.Fatal("invalid thresholds must be rejected")
+	}
+	if _ = adc.SetHighThresholdRaw(2047); conn.get(3) != 0x7FF0 {
+		t.Fatalf("HI_THRESH = %#04x, want left-justified 0x7ff0", conn.get(3))
 	}
 
 	conn.clearLog()
