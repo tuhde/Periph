@@ -56,11 +56,12 @@ const DRDY_MASK  = 0x80;
 const FS_RATES_1MHZ   = [20, 25, 100, 200];
 const FS_RATES_2_4MHZ = [50, 60, 250, 500];
 
-function channelConst(c) {
+// Channel number → Communication Register code; `channels` is 3 (AD7706) or 2 (AD7705).
+function channelConst(c, channels) {
     if (c === 1) return CH1;
     if (c === 2) return CH2;
-    if (c === 3) return CH3;
-    throw new Error('channel must be 1, 2, or 3');
+    if (c === 3 && channels === 3) return CH3;
+    throw new Error(channels === 3 ? 'channel must be 1, 2, or 3' : 'channel must be 1 or 2');
 }
 
 function commByte(reg, read, channel) {
@@ -116,6 +117,9 @@ function calibrationSetup(mode, gain, bipolar, buffered) {
  * AD7706 minimal driver — Channel 1 voltage read with sensible defaults.
  */
 class AD7706Minimal {
+    /** Number of input channels; the AD7705 subclasses, which reuse this driver, have 2. */
+    static get CHANNELS() { return 3; }
+
     /**
      * @param {object} connection - SPI connection bound to the device.
      * @param {number} vref - Externally-supplied reference voltage in V.
@@ -200,7 +204,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} outputRateHz - One of the four rates in the mclkHz family.
      */
     async configure(channel, gain, bipolar, buffered, outputRateHz) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         if (!(gain in GAIN_TO_IDX)) {
             throw new Error('gain must be one of 1, 2, 4, 8, 16, 32, 64, 128');
         }
@@ -237,7 +241,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} Raw 16-bit code (0–65535).
      */
     async readRawChannel(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         await waitDrdy(this._conn);
         return await readRegChannel(this._conn, REG_DATA, ch, 2);
     }
@@ -258,7 +262,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async selfCalibrate(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_SELF_CAL, gain, bipolar, buffered);
         await writeRegChannel(this._conn, REG_SETUP, setup, ch, 1);
@@ -270,7 +274,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async systemCalibrateZero(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_ZERO_SYS, gain, bipolar, buffered);
         await writeRegChannel(this._conn, REG_SETUP, setup, ch, 1);
@@ -282,7 +286,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async systemCalibrateFull(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_FULL_SYS, gain, bipolar, buffered);
         await writeRegChannel(this._conn, REG_SETUP, setup, ch, 1);
@@ -295,7 +299,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} 24-bit unsigned offset coefficient.
      */
     async getOffsetCalibration(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         return await readRegChannel(this._conn, REG_OFFSET, ch, 3);
     }
 
@@ -305,7 +309,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async setOffsetCalibration(value, channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         await writeRegChannel(this._conn, REG_OFFSET, value & 0xFFFFFF, ch, 3);
     }
 
@@ -315,7 +319,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} 24-bit unsigned gain coefficient.
      */
     async getGainCalibration(channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         return await readRegChannel(this._conn, REG_GAIN, ch, 3);
     }
 
@@ -325,7 +329,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async setGainCalibration(value, channel) {
-        const ch = channelConst(channel);
+        const ch = channelConst(channel, this.constructor.CHANNELS);
         await writeRegChannel(this._conn, REG_GAIN, value & 0xFFFFFF, ch, 3);
     }
 

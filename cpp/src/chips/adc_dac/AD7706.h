@@ -41,8 +41,9 @@ protected:
      *  @param vref       Externally-supplied reference voltage in V.
      *  @param mclk_hz    Master clock frequency in Hz; one of MCLK_*.
      *  @param reset_pin  Optional OutputPin driving RESET (nullptr = unused).
+     *  @param channels   Number of input channels: 3 (AD7706) or 2 (the AD7705, which reuses this driver).
      */
-    _AD7706Base(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin);
+    _AD7706Base(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin, uint8_t channels = 3);
 
     /** @brief Build a Communication Register byte. */
     static uint8_t _comm_byte(uint8_t reg, bool read, uint8_t channel);
@@ -75,6 +76,7 @@ protected:
     OutputPin*   _reset_pin;
     float        _vref;
     uint32_t     _mclk_hz;
+    uint8_t      _channels;  ///< Valid channel numbers are 1.._channels.
     uint8_t      _gain;
     bool         _bipolar;
     bool         _buffered;
@@ -142,6 +144,11 @@ public:
      *  @return Voltage in V.
      */
     float read_voltage();
+
+protected:
+    /** @brief Constructor for a variant with a different channel count (the AD7705 has 2). */
+    AD7706Minimal(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin, uint8_t channels)
+        : _AD7706Base(connection, vref, mclk_hz, reset_pin, channels) {}
 };
 
 /** @brief AD7706 full driver — adds per-channel configuration, calibration, and power control. */
@@ -149,6 +156,13 @@ class AD7706Full : public AD7706Minimal {
 public:
     AD7706Full(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin = nullptr)
         : AD7706Minimal(connection, vref, mclk_hz, reset_pin) {}
+
+protected:
+    /** @brief Constructor for a variant with a different channel count (the AD7705 has 2). */
+    AD7706Full(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin, uint8_t channels)
+        : AD7706Minimal(connection, vref, mclk_hz, reset_pin, channels) {}
+
+public:
 
     using AD7706Minimal::read_raw;
     using AD7706Minimal::read_voltage;

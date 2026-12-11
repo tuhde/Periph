@@ -1,3 +1,10 @@
+"""AD7706 — 3-channel, 16-bit sigma-delta ADC (Analog Devices).
+
+The AD7705 (2 channels) reuses this driver: the chips share the register map, the
+two-phase access protocol and the calibration sequence and differ only in the channel count.
+"""
+
+
 class AD7706Minimal:
     """AD7706 3-channel, 16-bit sigma-delta ADC — minimal interface.
 
@@ -30,6 +37,10 @@ class AD7706Minimal:
     _CH1 = 0x00
     _CH2 = 0x01
     _CH3 = 0x03
+
+    # Channel-number → Communication Register code; the AD7705, which reuses this driver, has two.
+    _CHANNEL_CODES = (_CH1, _CH2, _CH3)
+    _CHANNEL_ERROR = "channel must be 1, 2, or 3"
 
     _MODE_NORMAL      = 0x00
     _MODE_SELF_CAL    = 0x40
@@ -87,15 +98,8 @@ class AD7706Minimal:
         self._vref = float(vref)
         self._mclk_hz = mclk_hz
         self._reset_pin = reset_pin
-        self._gain = 1
-        self._bipolar = True
-        self._buffered = False
-        self._gain2 = 1
-        self._bipolar2 = True
-        self._buffered2 = False
-        self._gain3 = 1
-        self._bipolar3 = True
-        self._buffered3 = False
+        # (gain, bipolar, buffered) per channel, as last set by configure().
+        self._state = [(1, True, False)] * len(self._CHANNEL_CODES)
 
         if reset_pin is not None:
             self._hardware_reset()
@@ -216,7 +220,7 @@ class AD7706Minimal:
             float: Input voltage in V.
         """
         code = self.read_raw()
-        return self._code_to_voltage(code, self._gain, self._bipolar)
+        return self._code_to_voltage(code, self._state[0][0], self._state[0][1])
 
     def _code_to_voltage(self, code, gain, bipolar):
         """Convert a raw 16-bit code to volts.
@@ -234,22 +238,10 @@ class AD7706Minimal:
         return (code / 65536.0) * (self._vref / gain)
 
 
-class AD7706Full(AD7706Minimal):
-    """AD7706 full interface — extends AD7706Minimal with full chip functionality.
-
-    Adds per-channel configuration (Channel 1 = AIN1/COMMON, Channel 2 =
-    AIN2/COMMON, Channel 3 = AIN3/COMMON), all eight PGA gains,
-    unipolar/bipolar selection, buffered/unbuffered analog inputs, all
-    four output rates, self/system calibration, direct access to the
-    24-bit calibration coefficients, standby/wakeup power control, and
-    optional hardware reset.
-
-    Args:
-        connection: Configured SPI connection (SPIConnection for the target platform).
-        vref: Externally-supplied reference voltage in V.
-        mclk_hz: Master clock frequency in Hz.
-        reset_pin: Optional OutputPin for the chip's RESET line.
-    """
+class _AD770xFull(AD7706Minimal):
+    """Full-interface methods shared by the AD7706 and the AD7705 (which reuses this driver):
+    per-channel configuration, calibration, coefficient access and power control. Channel
+    arguments are validated against the chip's channel count (AD7706: 1–3, AD7705: 1–2)."""
 
     def configure(self, channel=1, gain=1, bipolar=True, buffered=False, output_rate_hz=50):
         """Write the Setup and Clock Registers for the given channel.
@@ -292,18 +284,7 @@ class AD7706Full(AD7706Minimal):
         setup = self._MODE_NORMAL | self._GAIN_TO_BITS[gain] | bu_bit | buf_bit | self._FSYNC_RUN
         self._write_reg_channel(self._REG_SETUP, setup, ch, 1)
 
-        if channel == 1:
-            self._gain = gain
-            self._bipolar = bipolar
-            self._buffered = buffered
-        elif channel == 2:
-            self._gain2 = gain
-            self._bipolar2 = bipolar
-            self._buffered2 = buffered
-        else:
-            self._gain3 = gain
-            self._bipolar3 = bipolar
-            self._buffered3 = buffered
+        self._state[self._CHANNEL_CODES.index(ch)] = (gain, bipolar, buffered)
 
     def _channel_state(self, channel):
         """Return (gain, bipolar, buffered) for the given channel's last configure().
@@ -314,11 +295,7 @@ class AD7706Full(AD7706Minimal):
         Returns:
             tuple: (gain, bipolar, buffered) for that channel.
         """
-        if channel == 1:
-            return self._gain, self._bipolar, self._buffered
-        if channel == 2:
-            return self._gain2, self._bipolar2, self._buffered2
-        return self._gain3, self._bipolar3, self._buffered3
+        return self._state[self._CHANNEL_CODES.index(self._validate_channel(channel))]
 
     def _validate_channel(self, channel):
         """Validate and convert a channel number to its _CH* constant.
@@ -332,13 +309,10 @@ class AD7706Full(AD7706Minimal):
         Raises:
             ValueError: If channel is not 1, 2, or 3.
         """
-        if channel == 1:
-            return self._CH1
-        if channel == 2:
-            return self._CH2
-        if channel == 3:
-            return self._CH3
-        raise ValueError("channel must be 1, 2, or 3")
+        for number, code in enumerate(self._CHANNEL_CODES, 1):
+            if channel == number:
+                return code
+        raise ValueError(self._CHANNEL_ERROR)
 
     def read_raw(self, channel=1):
         """Block until DRDY, then read the raw 16-bit Data Register code for the channel.
@@ -383,15 +357,6 @@ class AD7706Full(AD7706Minimal):
         """
         self._wait_drdy()
         return self._read_reg_channel(self._REG_DATA, self._CH2, 2)
-
-    def read_raw_channel3(self):
-        """Read the raw 16-bit Data Register code on Channel 3 (AIN3 vs COMMON).
-
-        Returns:
-            int: Raw 16-bit code (0–65535).
-        """
-        self._wait_drdy()
-        return self._read_reg_channel(self._REG_DATA, self._CH3, 2)
 
     def _calibration_setup(self, mode, channel):
         """Build a Setup Register byte with the given calibration mode bits.
@@ -524,3 +489,30 @@ class AD7706Full(AD7706Minimal):
         if self._reset_pin is None:
             raise RuntimeError("reset() requires a reset_pin to have been supplied at construction")
         self._hardware_reset()
+
+
+class AD7706Full(_AD770xFull):
+    """AD7706 full interface — extends AD7706Minimal with full chip functionality.
+
+    Adds per-channel configuration (Channel 1 = AIN1/COMMON, Channel 2 =
+    AIN2/COMMON, Channel 3 = AIN3/COMMON), all eight PGA gains,
+    unipolar/bipolar selection, buffered/unbuffered analog inputs, all
+    four output rates, self/system calibration, direct access to the
+    24-bit calibration coefficients, standby/wakeup power control, and
+    optional hardware reset.
+
+    Args:
+        connection: Configured SPI connection (SPIConnection for the target platform).
+        vref: Externally-supplied reference voltage in V.
+        mclk_hz: Master clock frequency in Hz.
+        reset_pin: Optional OutputPin for the chip's RESET line.
+    """
+
+    def read_raw_channel3(self):
+        """Read the raw 16-bit Data Register code on Channel 3 (AIN3 vs COMMON).
+
+        Returns:
+            int: Raw 16-bit code (0–65535).
+        """
+        self._wait_drdy()
+        return self._read_reg_channel(self._REG_DATA, self._CH3, 2)

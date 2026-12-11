@@ -43,8 +43,8 @@ static void _delay_ns_host(unsigned ns) {
 #define _delay_ns(ns) _delay_ns_host(ns)
 #endif
 
-_AD7706Base::_AD7706Base(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin)
-    : _connection(connection), _reset_pin(reset_pin), _vref(vref), _mclk_hz(mclk_hz),
+_AD7706Base::_AD7706Base(Connection& connection, float vref, uint32_t mclk_hz, OutputPin* reset_pin, uint8_t channels)
+    : _connection(connection), _reset_pin(reset_pin), _vref(vref), _mclk_hz(mclk_hz), _channels(channels),
       _gain(1), _bipolar(true), _buffered(false),
       _gain2(1), _bipolar2(true), _buffered2(false),
       _gain3(1), _bipolar3(true), _buffered3(false) {
@@ -162,7 +162,7 @@ float AD7706Minimal::read_voltage() {
 }
 
 void AD7706Full::configure(uint8_t channel, uint8_t gain, bool bipolar, bool buffered, uint16_t output_rate_hz) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     if (gain < 1 || gain > 128) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
 
@@ -198,7 +198,7 @@ void AD7706Full::configure(uint8_t channel, uint8_t gain, bool bipolar, bool buf
 }
 
 uint16_t AD7706Full::read_raw(uint8_t channel) {
-    if (channel < 1 || channel > 3) return 0;
+    if (channel < 1 || channel > _channels) return 0;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     _wait_drdy();
     return (uint16_t)_read_reg_channel(_REG_DATA, ch, 2);
@@ -212,7 +212,7 @@ float AD7706Full::read_voltage(uint8_t channel) {
 }
 
 void AD7706Full::self_calibrate(uint8_t channel) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     uint8_t gain; bool bipolar, buffered;
     _channel_state(channel, gain, bipolar, buffered);
@@ -226,7 +226,7 @@ void AD7706Full::self_calibrate(uint8_t channel) {
 }
 
 void AD7706Full::system_calibrate_zero(uint8_t channel) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     uint8_t gain; bool bipolar, buffered;
     _channel_state(channel, gain, bipolar, buffered);
@@ -240,7 +240,7 @@ void AD7706Full::system_calibrate_zero(uint8_t channel) {
 }
 
 void AD7706Full::system_calibrate_full(uint8_t channel) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     uint8_t gain; bool bipolar, buffered;
     _channel_state(channel, gain, bipolar, buffered);
@@ -254,25 +254,25 @@ void AD7706Full::system_calibrate_full(uint8_t channel) {
 }
 
 uint32_t AD7706Full::get_offset_calibration(uint8_t channel) {
-    if (channel < 1 || channel > 3) return 0;
+    if (channel < 1 || channel > _channels) return 0;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     return _read_reg_channel(_REG_OFFSET, ch, 3);
 }
 
 void AD7706Full::set_offset_calibration(uint32_t value, uint8_t channel) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     _write_reg_channel(_REG_OFFSET, value & 0xFFFFFF, ch, 3);
 }
 
 uint32_t AD7706Full::get_gain_calibration(uint8_t channel) {
-    if (channel < 1 || channel > 3) return 0;
+    if (channel < 1 || channel > _channels) return 0;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     return _read_reg_channel(_REG_GAIN, ch, 3);
 }
 
 void AD7706Full::set_gain_calibration(uint32_t value, uint8_t channel) {
-    if (channel < 1 || channel > 3) return;
+    if (channel < 1 || channel > _channels) return;
     uint8_t ch = (channel == 1) ? _CH1 : (channel == 2) ? _CH2 : _CH3;
     _write_reg_channel(_REG_GAIN, value & 0xFFFFFF, ch, 3);
 }

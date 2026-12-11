@@ -57,15 +57,6 @@ class Ad7706Full extends Ad7706Minimal {
         this(connection, vref, mclkHz, null)
     }
 
-    private static int channelConst(int channel) {
-        switch (channel) {
-            case 1: return CH1
-            case 2: return CH2
-            case 3: return CH3
-            default: throw new IllegalArgumentException("channel must be 1, 2, or 3")
-        }
-    }
-
     private static class ChannelState {
         final int gain
         final boolean bipolar

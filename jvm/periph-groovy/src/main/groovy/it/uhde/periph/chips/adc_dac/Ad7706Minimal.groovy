@@ -65,6 +65,22 @@ class Ad7706Minimal {
     protected boolean buffered = false
 
     /**
+     * Number of input channels; Ad7705Minimal and Ad7705Full, which reuse this driver,
+     * override it with 2.
+     */
+    protected int channels() {
+        return 3
+    }
+
+    /** Map a channel number (1 .. channels()) to its Communication Register code. */
+    protected int channelConst(int channel) {
+        if (channel == 1) return CH1
+        if (channel == 2) return CH2
+        if (channel == 3 && channels() == 3) return CH3
+        throw new IllegalArgumentException(channels() == 3 ? "channel must be 1, 2, or 3" : "channel must be 1 or 2")
+    }
+
+    /**
      * Construct and initialise the AD7706.
      * @param connection SPI connection bound to the device.
      * @param vref reference voltage in V.

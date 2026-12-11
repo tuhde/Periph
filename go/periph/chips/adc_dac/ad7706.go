@@ -9,23 +9,26 @@ import (
 	"github.com/tuhde/Periph/go/periph/connection"
 )
 
-// AD7706 shares its master clock frequencies, PGA gain settings, register
-// map, and register-level helpers with the AD7705 (same package, ad7705.go)
-// — the two chips are protocol-identical except for channel count. Only the
-// third channel's select constant and its channel-validation helper are
-// AD7706-specific.
+// The AD7706 and the AD7705 are protocol-identical except for the channel count. The register
+// map and register-level helpers live in ad7705.go; the drivers below serve both chips, with the
+// channel count and the error-message prefix as parameters (AD7705Minimal is an alias of
+// AD7706Minimal, AD7705Full embeds the same full-interface methods).
 const ch3 uint8 = 0x03
 
-func channelConst(channel uint8) (uint8, error) {
-	switch channel {
-	case 1:
+// channelConst maps a channel number (1..c.channels) to its Communication Register code.
+func (c *AD7706Minimal) channelConst(channel uint8) (uint8, error) {
+	switch {
+	case channel == 1:
 		return ch1, nil
-	case 2:
+	case channel == 2:
 		return ch2, nil
-	case 3:
+	case channel == 3 && c.channels == 3:
 		return ch3, nil
 	}
-	return 0, fmt.Errorf("ad7706: channel must be 1, 2, or 3")
+	if c.channels == 3 {
+		return 0, fmt.Errorf("%s: channel must be 1, 2, or 3", c.name)
+	}
+	return 0, fmt.Errorf("%s: channel must be 1 or 2", c.name)
 }
 
 // AD7706Minimal is the AD7706 3-channel, 16-bit sigma-delta ADC — minimal
@@ -51,6 +54,8 @@ type AD7706Minimal struct {
 	bipolar3  bool
 	buffered3 bool
 	resetPin  connection.OutputPin // nil if RESET is not wired
+	channels  uint8                // 3 (AD7706) or 2 (AD7705)
+	name      string               // error-message prefix
 }
 
 // NewAD7706Minimal creates and initialises the AD7706.
@@ -60,8 +65,12 @@ type AD7706Minimal struct {
 // nil if RESET is not wired; when supplied, a hardware reset pulse is issued
 // before configuration.
 func NewAD7706Minimal(conn connection.Connection, vref float64, mclkHz uint32, resetPin connection.OutputPin) (*AD7706Minimal, error) {
+	return newAD770xMinimal(conn, vref, mclkHz, resetPin, 3, "ad7706")
+}
+
+func newAD770xMinimal(conn connection.Connection, vref float64, mclkHz uint32, resetPin connection.OutputPin, channels uint8, name string) (*AD7706Minimal, error) {
 	if mclkHz != MCLK1MHz && mclkHz != MCLK2MHz && mclkHz != MCLK2_4576MHz && mclkHz != MCLK4_9152MHz {
-		return nil, fmt.Errorf("ad7706: mclkHz must be 1000000, 2000000, 2457600, or 4915200")
+		return nil, fmt.Errorf("%s: mclkHz must be 1000000, 2000000, 2457600, or 4915200", name)
 	}
 	c := &AD7706Minimal{
 		conn:      conn,
@@ -77,6 +86,8 @@ func NewAD7706Minimal(conn connection.Connection, vref float64, mclkHz uint32, r
 		bipolar3:  true,
 		buffered3: false,
 		resetPin:  resetPin,
+		channels:  channels,
+		name:      name,
 	}
 	if err := c.Init(); err != nil {
 		return nil, err
@@ -144,6 +155,13 @@ func (c *AD7706Minimal) ReadVoltage() (float64, error) {
 // AD7706Full automatically — no delegate methods to write by hand.
 type AD7706Full struct {
 	AD7706Minimal
+	ad770xFull
+}
+
+// ad770xFull carries the full-interface methods shared by AD7706Full and AD7705Full; it points at
+// the embedding struct's minimal driver.
+type ad770xFull struct {
+	*AD7706Minimal
 }
 
 // NewAD7706Full creates and initialises the AD7706. resetPin may be nil if
@@ -153,12 +171,14 @@ func NewAD7706Full(conn connection.Connection, vref float64, mclkHz uint32, rese
 	if err != nil {
 		return nil, err
 	}
-	return &AD7706Full{AD7706Minimal: *min}, nil
+	f := &AD7706Full{AD7706Minimal: *min}
+	f.ad770xFull.AD7706Minimal = &f.AD7706Minimal
+	return f, nil
 }
 
 // channelState returns the gain/bipolar/buffered state last set by
 // Configure() for the given channel.
-func (c *AD7706Full) channelState(channel uint8) (gain uint8, bipolarFlag bool, bufferedFlag bool) {
+func (c *ad770xFull) channelState(channel uint8) (gain uint8, bipolarFlag bool, bufferedFlag bool) {
 	switch channel {
 	case 2:
 		return c.gain2, c.bipolar2, c.buffered2
@@ -172,13 +192,13 @@ func (c *AD7706Full) channelState(channel uint8) (gain uint8, bipolarFlag bool, 
 // Configure writes the Setup and Clock Registers for the given channel.
 // Does not calibrate — call SelfCalibrate() (or one of the system-calibration
 // methods) afterward.
-func (c *AD7706Full) Configure(channel uint8, gain uint8, bipolarFlag bool, bufferedFlag bool, outputRateHz uint16) error {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) Configure(channel uint8, gain uint8, bipolarFlag bool, bufferedFlag bool, outputRateHz uint16) error {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return err
 	}
 	if _, ok := gainToIdx[gain]; !ok {
-		return fmt.Errorf("ad7706: gain must be one of 1, 2, 4, 8, 16, 32, 64, 128")
+		return fmt.Errorf("%s: gain must be one of 1, 2, 4, 8, 16, 32, 64, 128", c.name)
 	}
 	rates := fsRates1MHz
 	if c.mclkHz >= MCLK2_4576MHz {
@@ -192,7 +212,7 @@ func (c *AD7706Full) Configure(channel uint8, gain uint8, bipolarFlag bool, buff
 		}
 	}
 	if !rateOK {
-		return fmt.Errorf("ad7706: output_rate_hz must be one of %v Hz", rates)
+		return fmt.Errorf("%s: output_rate_hz must be one of %v Hz", c.name, rates)
 	}
 
 	if err := configureClock(c.conn, c.mclkHz, outputRateHz, ch); err != nil {
@@ -230,8 +250,8 @@ func (c *AD7706Full) Configure(channel uint8, gain uint8, bipolarFlag bool, buff
 }
 
 // ReadRawChannel blocks until DRDY, then reads the raw 16-bit code for the channel.
-func (c *AD7706Full) ReadRawChannel(channel uint8) (uint16, error) {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) ReadRawChannel(channel uint8) (uint16, error) {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return 0, err
 	}
@@ -246,7 +266,7 @@ func (c *AD7706Full) ReadRawChannel(channel uint8) (uint16, error) {
 }
 
 // ReadVoltageChannel blocks until DRDY, then returns the input voltage on the channel in V.
-func (c *AD7706Full) ReadVoltageChannel(channel uint8) (float64, error) {
+func (c *ad770xFull) ReadVoltageChannel(channel uint8) (float64, error) {
 	code, err := c.ReadRawChannel(channel)
 	if err != nil {
 		return 0, err
@@ -256,26 +276,26 @@ func (c *AD7706Full) ReadVoltageChannel(channel uint8) (float64, error) {
 }
 
 // SelfCalibrate runs an internal self-calibration on the channel.
-func (c *AD7706Full) SelfCalibrate(channel uint8) error {
+func (c *ad770xFull) SelfCalibrate(channel uint8) error {
 	return c.runCalibration(channel, modeSelfCal)
 }
 
 // SystemCalibrateZero runs a zero-scale system calibration. The caller must
 // present the zero-scale voltage at AIN before calling and hold it stable
 // until this returns.
-func (c *AD7706Full) SystemCalibrateZero(channel uint8) error {
+func (c *ad770xFull) SystemCalibrateZero(channel uint8) error {
 	return c.runCalibration(channel, modeZeroSys)
 }
 
 // SystemCalibrateFull runs a full-scale system calibration. The caller must
 // present the full-scale voltage at AIN before calling and hold it stable
 // until this returns.
-func (c *AD7706Full) SystemCalibrateFull(channel uint8) error {
+func (c *ad770xFull) SystemCalibrateFull(channel uint8) error {
 	return c.runCalibration(channel, modeFullSys)
 }
 
-func (c *AD7706Full) runCalibration(channel uint8, mode uint8) error {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) runCalibration(channel uint8, mode uint8) error {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return err
 	}
@@ -297,8 +317,8 @@ func (c *AD7706Full) runCalibration(channel uint8, mode uint8) error {
 }
 
 // GetOffsetCalibration reads the 24-bit Zero-Scale Calibration Register for the channel.
-func (c *AD7706Full) GetOffsetCalibration(channel uint8) (uint32, error) {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) GetOffsetCalibration(channel uint8) (uint32, error) {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return 0, err
 	}
@@ -306,8 +326,8 @@ func (c *AD7706Full) GetOffsetCalibration(channel uint8) (uint32, error) {
 }
 
 // SetOffsetCalibration writes a 24-bit Zero-Scale Calibration Register for the channel.
-func (c *AD7706Full) SetOffsetCalibration(value uint32, channel uint8) error {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) SetOffsetCalibration(value uint32, channel uint8) error {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return err
 	}
@@ -315,8 +335,8 @@ func (c *AD7706Full) SetOffsetCalibration(value uint32, channel uint8) error {
 }
 
 // GetGainCalibration reads the 24-bit Full-Scale Calibration Register for the channel.
-func (c *AD7706Full) GetGainCalibration(channel uint8) (uint32, error) {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) GetGainCalibration(channel uint8) (uint32, error) {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return 0, err
 	}
@@ -324,8 +344,8 @@ func (c *AD7706Full) GetGainCalibration(channel uint8) (uint32, error) {
 }
 
 // SetGainCalibration writes a 24-bit Full-Scale Calibration Register for the channel.
-func (c *AD7706Full) SetGainCalibration(value uint32, channel uint8) error {
-	ch, err := channelConst(channel)
+func (c *ad770xFull) SetGainCalibration(value uint32, channel uint8) error {
+	ch, err := c.channelConst(channel)
 	if err != nil {
 		return err
 	}
@@ -333,13 +353,13 @@ func (c *AD7706Full) SetGainCalibration(value uint32, channel uint8) error {
 }
 
 // Standby enters standby/power-down (~10 µA). Registers are retained.
-func (c *AD7706Full) Standby() error {
+func (c *ad770xFull) Standby() error {
 	comm := []byte{commByte(regCOMM, false, ch1) | stbySleep}
 	return c.conn.Write(comm)
 }
 
 // Wakeup exits standby and blocks until a fresh conversion is available.
-func (c *AD7706Full) Wakeup() error {
+func (c *ad770xFull) Wakeup() error {
 	comm := []byte{commByte(regCOMM, false, ch1) | stbyRun}
 	if err := c.conn.Write(comm); err != nil {
 		return err
@@ -350,9 +370,9 @@ func (c *AD7706Full) Wakeup() error {
 // Reset pulses the hardware RESET line. Requires a resetPin to have been
 // supplied at construction. All registers return to power-on defaults —
 // re-run Configure and a calibration afterward.
-func (c *AD7706Full) Reset() error {
+func (c *ad770xFull) Reset() error {
 	if c.resetPin == nil {
-		return fmt.Errorf("ad7706: reset requires resetPin to have been supplied at construction")
+		return fmt.Errorf("%s: reset requires resetPin to have been supplied at construction", c.name)
 	}
 	return c.hardwareReset()
 }
