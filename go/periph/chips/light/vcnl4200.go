@@ -115,8 +115,38 @@ var ErrVCNL4200Argument = errors.New("vcnl4200: argument out of range")
 // the logic-output mode is on.
 var ErrVCNL4200LogicOutput = errors.New("vcnl4200: ALS interrupts unavailable in logic-output mode")
 
-func vcnl4200Sleep(ms int) {
-	if d := time.Duration(float64(ms) * vcnl4200WaitScale * float64(time.Millisecond)); d > 0 {
+// vcnl4x00Chip holds what differs between the VCNL4200 and the VCNL4040
+// (vcnl4040.go), which otherwise share this driver.
+type vcnl4x00Chip struct {
+	deviceID, deviceIDMask uint16
+	regIntFlag, regID      uint8
+	defaults               [3]uint16 // ALS_CONF, PS_CONF1/2, PS_CONF3/PS_MS
+	alsITMs                [4]uint16
+	alsSens                [4]float32
+	psDuty                 [4]uint16
+	psIT                   []float32
+	psMS                   uint16
+	initWaitMs             int
+	triggerWaitMs          int
+	waitScale              *float64 // the chip's wait multiplier; unit tests set it to 0
+	errID                  error
+	errArgument            error
+	errLogicOutput         error
+}
+
+var vcnl4200Chip = &vcnl4x00Chip{
+	deviceID: VCNL4200DeviceID, deviceIDMask: VCNL4200DeviceIDMask,
+	regIntFlag: vcnl4200RegIntFlag, regID: vcnl4200RegID,
+	defaults: [3]uint16{vcnl4200DefaultALSConf, vcnl4200DefaultPSConf12, vcnl4200DefaultPSConf3MS},
+	alsITMs:  vcnl4200ALSITMs, alsSens: vcnl4200ALSSens,
+	psDuty: vcnl4200PSDuty, psIT: vcnl4200PSIT[:], psMS: vcnl4200PSMS,
+	initWaitMs: vcnl4200InitWaitMs, triggerWaitMs: vcnl4200TriggerWaitMs,
+	waitScale: &vcnl4200WaitScale,
+	errID:     ErrVCNL4200ID, errArgument: ErrVCNL4200Argument, errLogicOutput: ErrVCNL4200LogicOutput,
+}
+
+func (c *vcnl4x00Chip) sleep(ms int) {
+	if d := time.Duration(float64(ms) * *c.waitScale * float64(time.Millisecond)); d > 0 {
 		time.Sleep(d)
 	}
 }
@@ -147,6 +177,7 @@ func VCNL4200ALSMaxRange(milliseconds uint16) (float32, error) {
 // the Minimal defaults.
 type VCNL4200Minimal struct {
 	conn    connection.RegisterConnection
+	chip    *vcnl4x00Chip
 	alsITMs uint16
 	psBits  uint8
 }
@@ -156,24 +187,24 @@ type VCNL4200Minimal struct {
 // (ALS 50 ms on; PS 16 bit, duty 1/160, 1T, 50 mA on) and waits 60 ms for the
 // first ALS result.
 func NewVCNL4200Minimal(conn connection.RegisterConnection) (*VCNL4200Minimal, error) {
-	d := &VCNL4200Minimal{conn: conn, alsITMs: 50, psBits: 16}
-	id, err := d.readWord(vcnl4200RegID)
+	return newVCNL4x00Minimal(conn, vcnl4200Chip)
+}
+
+func newVCNL4x00Minimal(conn connection.RegisterConnection, chip *vcnl4x00Chip) (*VCNL4200Minimal, error) {
+	d := &VCNL4200Minimal{conn: conn, chip: chip, alsITMs: chip.alsITMs[0], psBits: 16}
+	id, err := d.readWord(chip.regID)
 	if err != nil {
 		return nil, err
 	}
-	if id&VCNL4200DeviceIDMask != VCNL4200DeviceID {
-		return nil, ErrVCNL4200ID
+	if id&chip.deviceIDMask != chip.deviceID {
+		return nil, chip.errID
 	}
-	for _, w := range [][2]uint16{
-		{uint16(vcnl4200RegALSConf), vcnl4200DefaultALSConf},
-		{uint16(vcnl4200RegPSConf12), vcnl4200DefaultPSConf12},
-		{uint16(vcnl4200RegPSConf3MS), vcnl4200DefaultPSConf3MS},
-	} {
-		if err := d.writeWord(uint8(w[0]), w[1]); err != nil {
+	for i, reg := range [3]uint8{vcnl4200RegALSConf, vcnl4200RegPSConf12, vcnl4200RegPSConf3MS} {
+		if err := d.writeWord(reg, chip.defaults[i]); err != nil {
 			return nil, err
 		}
 	}
-	vcnl4200Sleep(vcnl4200InitWaitMs)
+	chip.sleep(chip.initWaitMs)
 	return d, nil
 }
 
@@ -200,8 +231,22 @@ func (d *VCNL4200Minimal) ReadLux() (float32, error) {
 	if err != nil {
 		return 0, err
 	}
-	s, _ := VCNL4200ALSSensitivity(d.alsITMs)
-	return float32(counts) * s, nil
+	for i, ms := range d.chip.alsITMs {
+		if ms == d.alsITMs {
+			return float32(counts) * d.chip.alsSens[i], nil
+		}
+	}
+	return 0, d.chip.errArgument
+}
+
+// vcnl4x00Full is the full interface shared by VCNL4200Full and VCNL4040Full.
+type vcnl4x00Full struct {
+	*VCNL4200Minimal
+	logicOutput bool
+	mu          sync.Mutex
+	callback    func(flags uint8)
+	unsubscribe func()
+	pollPin     *connection.PollingInputPin
 }
 
 // VCNL4200Full extends VCNL4200Minimal with the raw ALS and white channels,
@@ -209,11 +254,7 @@ func (d *VCNL4200Minimal) ReadLux() (float32, error) {
 // logic-output modes, power control, status and interrupt delivery.
 type VCNL4200Full struct {
 	VCNL4200Minimal
-	logicOutput bool
-	mu          sync.Mutex
-	callback    func(flags uint8)
-	unsubscribe func()
-	pollPin     *connection.PollingInputPin
+	vcnl4x00Full
 }
 
 // NewVCNL4200Full runs the Minimal initialization sequence (see NewVCNL4200Minimal).
@@ -222,10 +263,12 @@ func NewVCNL4200Full(conn connection.RegisterConnection) (*VCNL4200Full, error) 
 	if err != nil {
 		return nil, err
 	}
-	return &VCNL4200Full{VCNL4200Minimal: *m}, nil
+	f := &VCNL4200Full{VCNL4200Minimal: *m}
+	f.vcnl4x00Full.VCNL4200Minimal = &f.VCNL4200Minimal
+	return f, nil
 }
 
-func (d *VCNL4200Full) update(cmd uint8, mask, value uint16) error {
+func (d *vcnl4x00Full) update(cmd uint8, mask, value uint16) error {
 	word, err := d.readWord(cmd)
 	if err != nil {
 		return err
@@ -233,7 +276,7 @@ func (d *VCNL4200Full) update(cmd uint8, mask, value uint16) error {
 	return d.writeWord(cmd, (word&^mask)|(value&mask))
 }
 
-func (d *VCNL4200Full) setBit(cmd uint8, bit uint16, on bool) error {
+func (d *vcnl4x00Full) setBit(cmd uint8, bit uint16, on bool) error {
 	if on {
 		return d.update(cmd, bit, bit)
 	}
@@ -241,14 +284,14 @@ func (d *VCNL4200Full) setBit(cmd uint8, bit uint16, on bool) error {
 }
 
 // ReadALS reads the raw ALS output (ALS_DATA, 0–65535 counts).
-func (d *VCNL4200Full) ReadALS() (uint16, error) { return d.readWord(vcnl4200RegALSData) }
+func (d *vcnl4x00Full) ReadALS() (uint16, error) { return d.readWord(vcnl4200RegALSData) }
 
 // ReadWhite reads the raw white-channel output (WHITE_DATA, 0–65535 counts).
-func (d *VCNL4200Full) ReadWhite() (uint16, error) { return d.readWord(vcnl4200RegWhiteData) }
+func (d *vcnl4x00Full) ReadWhite() (uint16, error) { return d.readWord(vcnl4200RegWhiteData) }
 
 // SetALSIntegrationTime sets ALS_IT: 50, 100, 200 or 400 ms.
-func (d *VCNL4200Full) SetALSIntegrationTime(milliseconds uint16) error {
-	for i, ms := range vcnl4200ALSITMs {
+func (d *vcnl4x00Full) SetALSIntegrationTime(milliseconds uint16) error {
+	for i, ms := range d.chip.alsITMs {
 		if ms == milliseconds {
 			if err := d.update(vcnl4200RegALSConf, vcnl4200ALSITMask, uint16(i)<<6); err != nil {
 				return err
@@ -257,44 +300,38 @@ func (d *VCNL4200Full) SetALSIntegrationTime(milliseconds uint16) error {
 			return nil
 		}
 	}
-	return ErrVCNL4200Argument
+	return d.chip.errArgument
 }
 
 // ALSIntegrationTime reads ALS_IT back in ms (50, 100, 200 or 400).
-func (d *VCNL4200Full) ALSIntegrationTime() (uint16, error) {
+func (d *vcnl4x00Full) ALSIntegrationTime() (uint16, error) {
 	word, err := d.readWord(vcnl4200RegALSConf)
 	if err != nil {
 		return 0, err
 	}
-	d.alsITMs = vcnl4200ALSITMs[(word&vcnl4200ALSITMask)>>6]
+	d.alsITMs = d.chip.alsITMs[(word&vcnl4200ALSITMask)>>6]
 	return d.alsITMs, nil
 }
 
 // SetALSPersistence sets how many consecutive out-of-window ALS results raise
 // the interrupt (ALS_PERS): 1, 2, 4 or 8.
-func (d *VCNL4200Full) SetALSPersistence(count uint8) error {
+func (d *vcnl4x00Full) SetALSPersistence(count uint8) error {
 	for i, c := range vcnl4200ALSPers {
 		if c == count {
 			return d.update(vcnl4200RegALSConf, vcnl4200ALSPersMask, uint16(i)<<2)
 		}
 	}
-	return ErrVCNL4200Argument
-}
-
-// SetALSInterruptChannel selects the channel that drives the ALS interrupt
-// (ALS_INT_SWITCH): true = white channel, false = ALS channel.
-func (d *VCNL4200Full) SetALSInterruptChannel(white bool) error {
-	return d.setBit(vcnl4200RegALSConf, vcnl4200ALSIntSw, white)
+	return d.chip.errArgument
 }
 
 // ALSEnable powers on the ALS (ALS_SD = 0).
-func (d *VCNL4200Full) ALSEnable() error { return d.setBit(vcnl4200RegALSConf, vcnl4200ALSSD, false) }
+func (d *vcnl4x00Full) ALSEnable() error { return d.setBit(vcnl4200RegALSConf, vcnl4200ALSSD, false) }
 
 // ALSDisable shuts down the ALS (ALS_SD = 1).
-func (d *VCNL4200Full) ALSDisable() error { return d.setBit(vcnl4200RegALSConf, vcnl4200ALSSD, true) }
+func (d *vcnl4x00Full) ALSDisable() error { return d.setBit(vcnl4200RegALSConf, vcnl4200ALSSD, true) }
 
 // SetALSThresholds sets the ALS interrupt window in counts (counts = lux / sensitivity).
-func (d *VCNL4200Full) SetALSThresholds(low, high uint16) error {
+func (d *vcnl4x00Full) SetALSThresholds(low, high uint16) error {
 	if err := d.writeWord(vcnl4200RegALSThdL, low); err != nil {
 		return err
 	}
@@ -302,7 +339,7 @@ func (d *VCNL4200Full) SetALSThresholds(low, high uint16) error {
 }
 
 // ALSThresholds reads the ALS interrupt window (low, high) in counts.
-func (d *VCNL4200Full) ALSThresholds() (low, high uint16, err error) {
+func (d *vcnl4x00Full) ALSThresholds() (low, high uint16, err error) {
 	if low, err = d.readWord(vcnl4200RegALSThdL); err != nil {
 		return 0, 0, err
 	}
@@ -311,15 +348,15 @@ func (d *VCNL4200Full) ALSThresholds() (low, high uint16, err error) {
 }
 
 // PSEnable powers on the PS (PS_SD = 0).
-func (d *VCNL4200Full) PSEnable() error { return d.setBit(vcnl4200RegPSConf12, vcnl4200PSSD, false) }
+func (d *vcnl4x00Full) PSEnable() error { return d.setBit(vcnl4200RegPSConf12, vcnl4200PSSD, false) }
 
 // PSDisable shuts down the PS (PS_SD = 1).
-func (d *VCNL4200Full) PSDisable() error { return d.setBit(vcnl4200RegPSConf12, vcnl4200PSSD, true) }
+func (d *vcnl4x00Full) PSDisable() error { return d.setBit(vcnl4200RegPSConf12, vcnl4200PSSD, true) }
 
 // SetPSResolution selects a 12- or 16-bit PS output (PS_HD); set it before the thresholds.
-func (d *VCNL4200Full) SetPSResolution(bits uint8) error {
+func (d *vcnl4x00Full) SetPSResolution(bits uint8) error {
 	if bits != 12 && bits != 16 {
-		return ErrVCNL4200Argument
+		return d.chip.errArgument
 	}
 	if err := d.setBit(vcnl4200RegPSConf12, vcnl4200PSHD, bits == 16); err != nil {
 		return err
@@ -329,62 +366,62 @@ func (d *VCNL4200Full) SetPSResolution(bits uint8) error {
 }
 
 // SetPSDuty sets the IRED on/off duty ratio to 1/ratio (PS_DUTY): 160, 320, 640 or 1280.
-func (d *VCNL4200Full) SetPSDuty(ratio uint16) error {
-	for i, r := range vcnl4200PSDuty {
+func (d *vcnl4x00Full) SetPSDuty(ratio uint16) error {
+	for i, r := range d.chip.psDuty {
 		if r == ratio {
 			return d.update(vcnl4200RegPSConf12, vcnl4200PSDutyMask, uint16(i)<<6)
 		}
 	}
-	return ErrVCNL4200Argument
+	return d.chip.errArgument
 }
 
 // SetPSIntegrationTime sets PS_IT in units of T: 1, 1.5, 2, 4, 8 or 9.
-func (d *VCNL4200Full) SetPSIntegrationTime(t float32) error {
-	for i, v := range vcnl4200PSIT {
+func (d *vcnl4x00Full) SetPSIntegrationTime(t float32) error {
+	for i, v := range d.chip.psIT {
 		if v == t {
 			return d.update(vcnl4200RegPSConf12, vcnl4200PSITMask, uint16(i)<<1)
 		}
 	}
-	return ErrVCNL4200Argument
+	return d.chip.errArgument
 }
 
 // SetPSPersistence sets how many consecutive PS hits raise the interrupt (PS_PERS): 1–4.
-func (d *VCNL4200Full) SetPSPersistence(count uint8) error {
+func (d *vcnl4x00Full) SetPSPersistence(count uint8) error {
 	if count < 1 || count > 4 {
-		return ErrVCNL4200Argument
+		return d.chip.errArgument
 	}
 	return d.update(vcnl4200RegPSConf12, vcnl4200PSPersMask, uint16(count-1)<<4)
 }
 
 // SetPSMultiPulse sets the IRED pulses per PS measurement (PS_MPS): 1, 2, 4 or 8.
-func (d *VCNL4200Full) SetPSMultiPulse(count uint8) error {
+func (d *vcnl4x00Full) SetPSMultiPulse(count uint8) error {
 	for i, c := range vcnl4200PSMPS {
 		if c == count {
 			return d.update(vcnl4200RegPSConf3MS, vcnl4200PSMPSMask, uint16(i)<<5)
 		}
 	}
-	return ErrVCNL4200Argument
+	return d.chip.errArgument
 }
 
 // SetLEDCurrent sets the IRED pulse current (LED_I): 50, 75, 100, 120, 140, 160, 180 or 200 mA.
-func (d *VCNL4200Full) SetLEDCurrent(milliamperes uint8) error {
+func (d *vcnl4x00Full) SetLEDCurrent(milliamperes uint8) error {
 	for i, c := range vcnl4200LEDmA {
 		if c == milliamperes {
 			return d.update(vcnl4200RegPSConf3MS, vcnl4200LEDIMask, uint16(i)<<8)
 		}
 	}
-	return ErrVCNL4200Argument
+	return d.chip.errArgument
 }
 
 // SetPSThresholds sets the PS interrupt window in counts: low = PS_THDL
 // (away), high = PS_THDH (close). Values above 4095 are rejected at 12 bit.
-func (d *VCNL4200Full) SetPSThresholds(low, high uint16) error {
+func (d *vcnl4x00Full) SetPSThresholds(low, high uint16) error {
 	limit := uint16(65535)
 	if d.psBits == 12 {
 		limit = 4095
 	}
 	if low > limit || high > limit {
-		return ErrVCNL4200Argument
+		return d.chip.errArgument
 	}
 	if err := d.writeWord(vcnl4200RegPSThdL, low); err != nil {
 		return err
@@ -393,7 +430,7 @@ func (d *VCNL4200Full) SetPSThresholds(low, high uint16) error {
 }
 
 // PSThresholds reads the PS interrupt window (low, high) in counts.
-func (d *VCNL4200Full) PSThresholds() (low, high uint16, err error) {
+func (d *vcnl4x00Full) PSThresholds() (low, high uint16, err error) {
 	if low, err = d.readWord(vcnl4200RegPSThdL); err != nil {
 		return 0, 0, err
 	}
@@ -403,57 +440,36 @@ func (d *VCNL4200Full) PSThresholds() (low, high uint16, err error) {
 
 // SetPSCancellation sets the cancellation level subtracted from every PS
 // result (PS_CANC); calibrate it with no target in front of the sensor.
-func (d *VCNL4200Full) SetPSCancellation(level uint16) error {
+func (d *vcnl4x00Full) SetPSCancellation(level uint16) error {
 	return d.writeWord(vcnl4200RegPSCanc, level)
 }
 
-// SetPSSunlight configures sunlight cancellation and protection in one
-// write: cancel = PS_SC_EN, doubleImmunity = PS_SC_ADV (2 × typical
-// immunity), capability1_5x = PS_SP (1.5 × typical capability), outputFF =
-// PS_SPO (PS output 0xFF instead of 0x00 in sunlight protection).
-func (d *VCNL4200Full) SetPSSunlight(cancel, doubleImmunity, capability1_5x, outputFF bool) error {
-	var bits uint16
-	if cancel {
-		bits |= vcnl4200PSSCEn
-	}
-	if doubleImmunity {
-		bits |= vcnl4200PSSCAdv
-	}
-	if capability1_5x {
-		bits |= vcnl4200PSSP
-	}
-	if outputFF {
-		bits |= vcnl4200PSSPO
-	}
-	return d.update(vcnl4200RegPSConf3MS, vcnl4200PSSCEn|vcnl4200PSSCAdv|vcnl4200PSSP|vcnl4200PSSPO, bits)
-}
-
 // SetPSSmartPersistence enables or disables smart persistence (PS_SMART_PERS).
-func (d *VCNL4200Full) SetPSSmartPersistence(on bool) error {
+func (d *vcnl4x00Full) SetPSSmartPersistence(on bool) error {
 	return d.setBit(vcnl4200RegPSConf3MS, vcnl4200PSSmartPers, on)
 }
 
 // SetPSActiveForce enables or disables active-force mode (PS_AF); the PS then
 // measures only on TriggerPS.
-func (d *VCNL4200Full) SetPSActiveForce(on bool) error {
+func (d *vcnl4x00Full) SetPSActiveForce(on bool) error {
 	return d.setBit(vcnl4200RegPSConf3MS, vcnl4200PSAF, on)
 }
 
 // TriggerPS triggers one PS measurement in active-force mode: writes PS_TRIG
 // (self-clearing), waits 30 ms and reads PS_DATA.
-func (d *VCNL4200Full) TriggerPS() (uint16, error) {
+func (d *vcnl4x00Full) TriggerPS() (uint16, error) {
 	if err := d.setBit(vcnl4200RegPSConf3MS, vcnl4200PSTrig, true); err != nil {
 		return 0, err
 	}
-	vcnl4200Sleep(vcnl4200TriggerWaitMs)
+	d.chip.sleep(d.chip.triggerWaitMs)
 	return d.readWord(vcnl4200RegPSData)
 }
 
 // SetPSLogicOutput switches INT between interrupt and proximity logic output
 // (PS_MS). In logic-output mode INT is low while a target is close and high
 // once it is away; it cannot signal ALS interrupts then.
-func (d *VCNL4200Full) SetPSLogicOutput(on bool) error {
-	if err := d.setBit(vcnl4200RegPSConf3MS, vcnl4200PSMS, on); err != nil {
+func (d *vcnl4x00Full) SetPSLogicOutput(on bool) error {
+	if err := d.setBit(vcnl4200RegPSConf3MS, d.chip.psMS, on); err != nil {
 		return err
 	}
 	d.logicOutput = on
@@ -461,21 +477,21 @@ func (d *VCNL4200Full) SetPSLogicOutput(on bool) error {
 }
 
 // DeviceID reads the ID register (0x1058; bits 11:8 hold the version code).
-func (d *VCNL4200Full) DeviceID() (uint16, error) { return d.readWord(vcnl4200RegID) }
+func (d *vcnl4x00Full) DeviceID() (uint16, error) { return d.readWord(d.chip.regID) }
 
 // Status reads and clears the interrupt flags: the INT_FLAG high byte
 // (VCNL4200Source* and VCNL4200Flag* bits).
-func (d *VCNL4200Full) Status() (uint8, error) {
-	word, err := d.readWord(vcnl4200RegIntFlag)
+func (d *vcnl4x00Full) Status() (uint8, error) {
+	word, err := d.readWord(d.chip.regIntFlag)
 	return uint8(word >> 8), err
 }
 
-func (d *VCNL4200Full) setSources(source uint8, on bool) error {
+func (d *vcnl4x00Full) setSources(source uint8, on bool) error {
 	if source == 0 || source&^(vcnl4200SourcesALS|vcnl4200SourcesPS) != 0 {
-		return ErrVCNL4200Argument
+		return d.chip.errArgument
 	}
 	if on && source&vcnl4200SourcesALS != 0 && d.logicOutput {
-		return ErrVCNL4200LogicOutput
+		return d.chip.errLogicOutput
 	}
 	if source&vcnl4200SourcesALS != 0 {
 		if err := d.setBit(vcnl4200RegALSConf, vcnl4200ALSIntEn, on); err != nil {
@@ -501,19 +517,19 @@ func (d *VCNL4200Full) setSources(source uint8, on bool) error {
 // EnableInterrupt enables interrupt sources (OR of VCNL4200Source*). Either
 // ALS source sets ALS_INT_EN (both); the PS sources set the PS_INT bits.
 // Returns ErrVCNL4200LogicOutput for ALS sources in logic-output mode.
-func (d *VCNL4200Full) EnableInterrupt(source uint8) error { return d.setSources(source, true) }
+func (d *vcnl4x00Full) EnableInterrupt(source uint8) error { return d.setSources(source, true) }
 
 // DisableInterrupt disables interrupt sources; either ALS source clears
 // ALS_INT_EN (both).
-func (d *VCNL4200Full) DisableInterrupt(source uint8) error { return d.setSources(source, false) }
+func (d *vcnl4x00Full) DisableInterrupt(source uint8) error { return d.setSources(source, false) }
 
 // PollInterrupt reads and clears INT_FLAG and returns the pending flags (0 if none).
-func (d *VCNL4200Full) PollInterrupt() (uint8, error) { return d.Status() }
+func (d *vcnl4x00Full) PollInterrupt() (uint8, error) { return d.Status() }
 
 // OnInterrupt subscribes callback, which receives the INT_FLAG byte returned
 // by PollInterrupt. With the connection's InputPin (falling edge on INT) the
 // handler runs on the edge; without one a polling goroutine runs it every 100 ms.
-func (d *VCNL4200Full) OnInterrupt(callback func(flags uint8)) error {
+func (d *vcnl4x00Full) OnInterrupt(callback func(flags uint8)) error {
 	_ = d.OffInterrupt()
 	d.mu.Lock()
 	d.callback = callback
@@ -533,7 +549,7 @@ func (d *VCNL4200Full) OnInterrupt(callback func(flags uint8)) error {
 }
 
 // OffInterrupt unsubscribes interrupt delivery.
-func (d *VCNL4200Full) OffInterrupt() error {
+func (d *vcnl4x00Full) OffInterrupt() error {
 	d.mu.Lock()
 	unsub := d.unsubscribe
 	d.unsubscribe = nil
@@ -552,7 +568,7 @@ func (d *VCNL4200Full) OffInterrupt() error {
 }
 
 // handleInterrupt runs on an INT edge or polling tick: poll, clear and dispatch.
-func (d *VCNL4200Full) handleInterrupt() {
+func (d *vcnl4x00Full) handleInterrupt() {
 	flags, err := d.PollInterrupt()
 	if err != nil || flags == 0 {
 		return
@@ -563,4 +579,31 @@ func (d *VCNL4200Full) handleInterrupt() {
 	if cb != nil {
 		cb(flags)
 	}
+}
+
+// SetALSInterruptChannel selects the channel that drives the ALS interrupt
+// (ALS_INT_SWITCH): true = white channel, false = ALS channel.
+func (d *VCNL4200Full) SetALSInterruptChannel(white bool) error {
+	return d.setBit(vcnl4200RegALSConf, vcnl4200ALSIntSw, white)
+}
+
+// SetPSSunlight configures sunlight cancellation and protection in one
+// write: cancel = PS_SC_EN, doubleImmunity = PS_SC_ADV (2 × typical
+// immunity), capability1_5x = PS_SP (1.5 × typical capability), outputFF =
+// PS_SPO (PS output 0xFF instead of 0x00 in sunlight protection).
+func (d *VCNL4200Full) SetPSSunlight(cancel, doubleImmunity, capability1_5x, outputFF bool) error {
+	var bits uint16
+	if cancel {
+		bits |= vcnl4200PSSCEn
+	}
+	if doubleImmunity {
+		bits |= vcnl4200PSSCAdv
+	}
+	if capability1_5x {
+		bits |= vcnl4200PSSP
+	}
+	if outputFF {
+		bits |= vcnl4200PSSPO
+	}
+	return d.update(vcnl4200RegPSConf3MS, vcnl4200PSSCEn|vcnl4200PSSCAdv|vcnl4200PSSP|vcnl4200PSSPO, bits)
 }

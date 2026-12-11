@@ -147,6 +147,11 @@ def als_max_range(milliseconds):
     return float(_ALS_MAX_RANGE[milliseconds])
 
 
+def _must_be(name, table):
+    values = ['%g' % v for v in table]
+    return '%s must be %s or %s' % (name, ', '.join(values[:-1]), values[-1])
+
+
 def _index(table, value, message):
     for i, entry in enumerate(table):
         if entry == value:
@@ -168,16 +173,34 @@ class VCNL4200Minimal:
         OSError: if the ID register does not read 0x1058 (mask 0xF0FF).
     """
 
+    # Per-chip parameters; VCNL4040Minimal (vcnl4040.py) overrides them.
+    _NAME = 'VCNL4200'
+    _DEVICE_ID = DEVICE_ID
+    _DEVICE_ID_MASK = DEVICE_ID_MASK
+    _REG_INT_FLAG = _REG_INT_FLAG
+    _REG_ID = _REG_ID
+    _ALS_IT_MS = _ALS_IT_MS
+    _ALS_SENSITIVITY = _ALS_SENSITIVITY
+    _PS_DUTY = _PS_DUTY
+    _PS_IT = _PS_IT
+    _PS_MS = _PS_MS
+    _INIT_WAIT_MS = _INIT_WAIT_MS
+    _TRIGGER_WAIT_MS = _TRIGGER_WAIT_MS
+    _DEFAULT_ALS_CONF = _DEFAULT_ALS_CONF
+    _DEFAULT_PS_CONF12 = _DEFAULT_PS_CONF12
+    _DEFAULT_PS_CONF3_MS = _DEFAULT_PS_CONF3_MS
+    _sleep_ms = staticmethod(_sleep_ms)
+
     def __init__(self, connection):
         self._connection = connection
-        self._als_it_ms = 50
+        self._als_it_ms = self._ALS_IT_MS[0]
         self._ps_bits = 16
-        if self._read_word(_REG_ID) & DEVICE_ID_MASK != DEVICE_ID:
-            raise OSError('VCNL4200 not found (ID mismatch)')
-        self._write_word(_REG_ALS_CONF, _DEFAULT_ALS_CONF)
-        self._write_word(_REG_PS_CONF12, _DEFAULT_PS_CONF12)
-        self._write_word(_REG_PS_CONF3_MS, _DEFAULT_PS_CONF3_MS)
-        _sleep_ms(_INIT_WAIT_MS)
+        if self._read_word(self._REG_ID) & self._DEVICE_ID_MASK != self._DEVICE_ID:
+            raise OSError(self._NAME + ' not found (ID mismatch)')
+        self._write_word(_REG_ALS_CONF, self._DEFAULT_ALS_CONF)
+        self._write_word(_REG_PS_CONF12, self._DEFAULT_PS_CONF12)
+        self._write_word(_REG_PS_CONF3_MS, self._DEFAULT_PS_CONF3_MS)
+        self._sleep_ms(self._INIT_WAIT_MS)
 
     def _read_word(self, cmd):
         buf = self._connection.read_reg(cmd, 2)
@@ -201,19 +224,13 @@ class VCNL4200Minimal:
             float: ALS_DATA × the sensitivity of the current integration
             time (0.024 lx/count at the 50 ms default).
         """
-        return self._read_word(_REG_ALS_DATA) * _ALS_SENSITIVITY[self._als_it_ms]
+        return self._read_word(_REG_ALS_DATA) * self._ALS_SENSITIVITY[self._als_it_ms]
 
 
-class VCNL4200Full(VCNL4200Minimal):
-    """VCNL4200 full interface — extends Minimal with the raw ALS and white
-    channels, ALS integration time / persistence / thresholds, PS resolution,
-    duty, integration time, persistence, multi-pulse, IRED current,
-    thresholds, cancellation, sunlight cancellation and protection, smart
-    persistence,
-    active-force mode, logic-output mode, power control and interrupts.
-
-    Args:
-        connection: RegisterConnection (I²C) pointing at the device.
+class _VCNL4x00Full(VCNL4200Minimal):
+    """Full interface shared by the VCNL4200 and the VCNL4040 (vcnl4040.py),
+    which differ only in register addresses, value tables and a few chip-only
+    settings. Use VCNL4200Full or VCNL4040Full.
     """
 
     def __init__(self, connection):
@@ -242,7 +259,7 @@ class VCNL4200Full(VCNL4200Minimal):
         return self._read_word(_REG_ALS_DATA)
 
     def read_white(self):
-        """Read the raw white-channel output.
+        """Read the raw white-channel output (on the VCNL4040 enable it with set_white_channel).
 
         Returns:
             int: WHITE_DATA counts (0–65535).
@@ -256,15 +273,16 @@ class VCNL4200Full(VCNL4200Minimal):
 
         Longer times give finer resolution and a smaller range:
         50 ms = 0.024 lx/count (1573 lx), 100 ms = 0.012, 200 ms = 0.006,
-        400 ms = 0.003 lx/count (197 lx).
+        400 ms = 0.003 lx/count (197 lx). VCNL4040: 80 ms = 0.1 lx/count
+        (6553.5 lx), 160 ms = 0.05, 320 ms = 0.025, 640 ms = 0.0125 lx/count.
 
         Args:
-            milliseconds: 50, 100, 200 or 400.
+            milliseconds: 50, 100, 200 or 400 (VCNL4040: 80, 160, 320 or 640).
 
         Raises:
             ValueError: if ``milliseconds`` is not a valid integration time.
         """
-        code = _index(_ALS_IT_MS, milliseconds, 'milliseconds must be 50, 100, 200 or 400')
+        code = _index(self._ALS_IT_MS, milliseconds, _must_be('milliseconds', self._ALS_IT_MS))
         self._update(_REG_ALS_CONF, _ALS_IT_MASK, code << 6)
         self._als_it_ms = milliseconds
 
@@ -272,9 +290,9 @@ class VCNL4200Full(VCNL4200Minimal):
         """Read the ALS integration time.
 
         Returns:
-            int: 50, 100, 200 or 400 ms.
+            int: 50, 100, 200 or 400 ms (VCNL4040: 80, 160, 320 or 640 ms).
         """
-        self._als_it_ms = _ALS_IT_MS[(self._read_word(_REG_ALS_CONF) & _ALS_IT_MASK) >> 6]
+        self._als_it_ms = self._ALS_IT_MS[(self._read_word(_REG_ALS_CONF) & _ALS_IT_MASK) >> 6]
         return self._als_it_ms
 
     def set_als_persistence(self, count):
@@ -288,15 +306,6 @@ class VCNL4200Full(VCNL4200Minimal):
         """
         code = _index(_ALS_PERS, count, 'count must be 1, 2, 4 or 8')
         self._update(_REG_ALS_CONF, _ALS_PERS_MASK, code << 2)
-
-    def set_als_interrupt_channel(self, white):
-        """Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
-
-        Args:
-            white: True compares the white channel with the ALS thresholds,
-                False the ALS channel.
-        """
-        self._set_bit(_REG_ALS_CONF, _ALS_INT_SWITCH, white)
 
     def als_enable(self):
         """Power on the ALS (ALS_SD = 0)."""
@@ -362,24 +371,24 @@ class VCNL4200Full(VCNL4200Minimal):
         """Set the IRED on/off duty ratio to 1/ratio (PS_DUTY).
 
         Args:
-            ratio: 160, 320, 640 or 1280.
+            ratio: 160, 320, 640 or 1280 (VCNL4040: 40, 80, 160 or 320).
 
         Raises:
             ValueError: if ``ratio`` is not valid.
         """
-        code = _index(_PS_DUTY, ratio, 'ratio must be 160, 320, 640 or 1280')
+        code = _index(self._PS_DUTY, ratio, _must_be('ratio', self._PS_DUTY))
         self._update(_REG_PS_CONF12, _PS_DUTY_MASK, code << 6)
 
     def set_ps_integration_time(self, t):
         """Set the PS integration time in units of T (PS_IT).
 
         Args:
-            t: 1, 1.5, 2, 4, 8 or 9.
+            t: 1, 1.5, 2, 4, 8 or 9 (VCNL4040: 1, 1.5, 2, 2.5, 3, 3.5, 4 or 8).
 
         Raises:
             ValueError: if ``t`` is not valid.
         """
-        code = _index(_PS_IT, t, 't must be 1, 1.5, 2, 4, 8 or 9')
+        code = _index(self._PS_IT, t, _must_be('t', self._PS_IT))
         self._update(_REG_PS_CONF12, _PS_IT_MASK, code << 1)
 
     def set_ps_persistence(self, count):
@@ -460,28 +469,6 @@ class VCNL4200Full(VCNL4200Minimal):
             raise ValueError('level must be 0-65535')
         self._write_word(_REG_PS_CANC, level)
 
-    def set_ps_sunlight(self, cancel, double_immunity=False, capability_1_5x=False,
-                        output_ff=False):
-        """Configure sunlight cancellation and protection in one write.
-
-        Args:
-            cancel: PS_SC_EN — enable sunlight cancellation.
-            double_immunity: PS_SC_ADV — 2 × typical sunlight immunity.
-            capability_1_5x: PS_SP — 1.5 × typical sunlight capability.
-            output_ff: PS_SPO — PS output 0xFF (instead of 0x00) while in
-                sunlight protection.
-        """
-        bits = 0
-        if cancel:
-            bits |= _PS_SC_EN
-        if double_immunity:
-            bits |= _PS_SC_ADV
-        if capability_1_5x:
-            bits |= _PS_SP
-        if output_ff:
-            bits |= _PS_SPO
-        self._update(_REG_PS_CONF3_MS, _PS_SUNLIGHT_MASK, bits)
-
     def set_ps_smart_persistence(self, on):
         """Enable or disable smart persistence (PS_SMART_PERS).
 
@@ -509,7 +496,7 @@ class VCNL4200Full(VCNL4200Minimal):
             int: PS_DATA counts.
         """
         self._set_bit(_REG_PS_CONF3_MS, _PS_TRIG, True)
-        _sleep_ms(_TRIGGER_WAIT_MS)
+        self._sleep_ms(self._TRIGGER_WAIT_MS)
         return self._read_word(_REG_PS_DATA)
 
     def set_ps_logic_output(self, on):
@@ -522,7 +509,7 @@ class VCNL4200Full(VCNL4200Minimal):
         Args:
             on: True selects the logic-output mode.
         """
-        self._set_bit(_REG_PS_CONF3_MS, _PS_MS, on)
+        self._set_bit(_REG_PS_CONF3_MS, self._PS_MS, on)
         self._logic_output = bool(on)
 
     # --- identity and status -------------------------------------------
@@ -531,18 +518,19 @@ class VCNL4200Full(VCNL4200Minimal):
         """Read the ID register.
 
         Returns:
-            int: ID word (0x1058; bits 11:8 hold the version code).
+            int: ID word (VCNL4200: 0x1058, bits 11:8 hold the version code;
+            VCNL4040: 0x0186).
         """
-        return self._read_word(_REG_ID)
+        return self._read_word(self._REG_ID)
 
     def status(self):
         """Read and clear the interrupt flags.
 
         Returns:
-            int: INT_FLAG high byte (``SOURCE_*`` bits, ``FLAG_SUNLIGHT_PROTECT``
-            and ``FLAG_PS_SATURATED``).
+            int: INT_FLAG high byte (``SOURCE_*`` bits and the chip's ``FLAG_*``
+            bits).
         """
-        return self._read_word(_REG_INT_FLAG) >> 8
+        return self._read_word(self._REG_INT_FLAG) >> 8
 
     # --- interrupts ----------------------------------------------------
 
@@ -640,3 +628,47 @@ class VCNL4200Full(VCNL4200Minimal):
             if flags and self._callback:
                 self._callback(flags)
             time.sleep(_POLL_INTERVAL_MS / 1000.0)
+
+
+class VCNL4200Full(_VCNL4x00Full):
+    """VCNL4200 full interface — extends Minimal with the raw ALS and white
+    channels, ALS integration time / persistence / thresholds, PS resolution,
+    duty, integration time, persistence, multi-pulse, IRED current,
+    thresholds, cancellation, sunlight cancellation and protection, smart
+    persistence,
+    active-force mode, logic-output mode, power control and interrupts.
+
+    Args:
+        connection: RegisterConnection (I²C) pointing at the device.
+    """
+
+    def set_als_interrupt_channel(self, white):
+        """Select the channel that drives the ALS interrupt (ALS_INT_SWITCH).
+
+        Args:
+            white: True compares the white channel with the ALS thresholds,
+                False the ALS channel.
+        """
+        self._set_bit(_REG_ALS_CONF, _ALS_INT_SWITCH, white)
+
+    def set_ps_sunlight(self, cancel, double_immunity=False, capability_1_5x=False,
+                        output_ff=False):
+        """Configure sunlight cancellation and protection in one write.
+
+        Args:
+            cancel: PS_SC_EN — enable sunlight cancellation.
+            double_immunity: PS_SC_ADV — 2 × typical sunlight immunity.
+            capability_1_5x: PS_SP — 1.5 × typical sunlight capability.
+            output_ff: PS_SPO — PS output 0xFF (instead of 0x00) while in
+                sunlight protection.
+        """
+        bits = 0
+        if cancel:
+            bits |= _PS_SC_EN
+        if double_immunity:
+            bits |= _PS_SC_ADV
+        if capability_1_5x:
+            bits |= _PS_SP
+        if output_ff:
+            bits |= _PS_SPO
+        self._update(_REG_PS_CONF3_MS, _PS_SUNLIGHT_MASK, bits)

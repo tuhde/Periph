@@ -108,7 +108,8 @@ const TRIGGER_WAIT_MS: u32 = 30;
 pub enum Vcnl4200Error<E> {
     /// Bus error.
     I2c(E),
-    /// The ID register did not read 0x1058 (mask 0xF0FF) during `init` (the value read).
+    /// The ID register did not read the chip's ID during `init` (the value read): VCNL4200
+    /// 0x1058 (mask 0xF0FF), VCNL4040 0x0186.
     DeviceId(u16),
     /// An argument was out of range.
     InvalidArgument,
@@ -119,6 +120,53 @@ pub enum Vcnl4200Error<E> {
 impl<E> From<E> for Vcnl4200Error<E> {
     fn from(e: E) -> Self {
         Vcnl4200Error::I2c(e)
+    }
+}
+
+/// Chip selector of [`Vcnl4x00Minimal`] / [`Vcnl4x00Full`] for the VCNL4200.
+pub const CHIP_VCNL4200: u16 = 4200;
+/// Chip selector of [`Vcnl4x00Minimal`] / [`Vcnl4x00Full`] for the VCNL4040.
+pub const CHIP_VCNL4040: u16 = 4040;
+
+/// What differs between the VCNL4200 and the VCNL4040 (vcnl4040.rs), which
+/// otherwise share this driver.
+pub(crate) struct Chip {
+    pub(crate) device_id: u16,
+    pub(crate) device_id_mask: u16,
+    pub(crate) reg_int_flag: u8,
+    pub(crate) reg_id: u8,
+    /// Minimal defaults of ALS_CONF, PS_CONF1/2 and PS_CONF3/PS_MS.
+    pub(crate) defaults: [u16; 3],
+    pub(crate) als_it_ms: [u16; 4],
+    pub(crate) als_sensitivity: [f32; 4],
+    pub(crate) ps_duty: [u16; 4],
+    /// PS_IT code -> integration time in half T.
+    pub(crate) ps_it_half_t: &'static [u8],
+    pub(crate) ps_ms: u16,
+    pub(crate) init_wait_ms: u32,
+    pub(crate) trigger_wait_ms: u32,
+}
+
+static VCNL4200: Chip = Chip {
+    device_id: VCNL4200_DEVICE_ID,
+    device_id_mask: VCNL4200_DEVICE_ID_MASK,
+    reg_int_flag: REG_INT_FLAG,
+    reg_id: REG_ID,
+    defaults: [DEFAULT_ALS_CONF, DEFAULT_PS_CONF12, DEFAULT_PS_CONF3_MS],
+    als_it_ms: ALS_IT_MS,
+    als_sensitivity: ALS_SENSITIVITY,
+    ps_duty: PS_DUTY,
+    ps_it_half_t: &PS_IT_HALF_T,
+    ps_ms: PS_MS,
+    init_wait_ms: INIT_WAIT_MS,
+    trigger_wait_ms: TRIGGER_WAIT_MS,
+};
+
+fn chip<const CHIP: u16>() -> &'static Chip {
+    if CHIP == CHIP_VCNL4040 {
+        &super::vcnl4040::VCNL4040
+    } else {
+        &VCNL4200
     }
 }
 
@@ -142,7 +190,12 @@ pub fn als_max_range(milliseconds: u16) -> Option<f32> {
 ///
 /// Verifies the device ID, powers on the ALS (50 ms, 0.024 lx/count) and the
 /// PS (16 bit, duty 1/160, 1T, 50 mA) and waits for the first ALS result.
-pub struct Vcnl4200Minimal<I2C, D> {
+pub type Vcnl4200Minimal<I2C, D> = Vcnl4x00Minimal<I2C, D, CHIP_VCNL4200>;
+
+/// Minimal interface shared by the VCNL4200 ([`CHIP_VCNL4200`]) and the VCNL4040
+/// ([`CHIP_VCNL4040`]). Use the [`Vcnl4200Minimal`] or
+/// [`Vcnl4040Minimal`](super::vcnl4040::Vcnl4040Minimal) alias.
+pub struct Vcnl4x00Minimal<I2C, D, const CHIP: u16> {
     i2c: I2C,
     delay: D,
     addr: u8,
@@ -150,12 +203,12 @@ pub struct Vcnl4200Minimal<I2C, D> {
     ps_bits: u8,
 }
 
-impl<I2C: I2c, D: DelayNs> Vcnl4200Minimal<I2C, D> {
+impl<I2C: I2c, D: DelayNs, const CHIP: u16> Vcnl4x00Minimal<I2C, D, CHIP> {
     /// Create the driver; no bus traffic until [`init`](Self::init).
     ///
     /// * `delay` — Delay provider for the power-on and trigger waits.
     pub fn new(i2c: I2C, delay: D, addr: u8) -> Self {
-        Self { i2c, delay, addr, als_it_ms: 50, ps_bits: 16 }
+        Self { i2c, delay, addr, als_it_ms: chip::<CHIP>().als_it_ms[0], ps_bits: 16 }
     }
 
     /// Release the I²C bus and the delay provider.
@@ -178,16 +231,17 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Minimal<I2C, D> {
     ///
     /// Returns [`Vcnl4200Error::DeviceId`] for another ID.
     pub fn init(&mut self) -> Result<(), Vcnl4200Error<I2C::Error>> {
-        let id = self.read_word(REG_ID)?;
-        if id & VCNL4200_DEVICE_ID_MASK != VCNL4200_DEVICE_ID {
+        let c = chip::<CHIP>();
+        let id = self.read_word(c.reg_id)?;
+        if id & c.device_id_mask != c.device_id {
             return Err(Vcnl4200Error::DeviceId(id));
         }
-        self.als_it_ms = 50;
+        self.als_it_ms = c.als_it_ms[0];
         self.ps_bits = 16;
-        self.write_word(REG_ALS_CONF, DEFAULT_ALS_CONF)?;
-        self.write_word(REG_PS_CONF12, DEFAULT_PS_CONF12)?;
-        self.write_word(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS)?;
-        self.delay.delay_ms(INIT_WAIT_MS);
+        self.write_word(REG_ALS_CONF, c.defaults[0])?;
+        self.write_word(REG_PS_CONF12, c.defaults[1])?;
+        self.write_word(REG_PS_CONF3_MS, c.defaults[2])?;
+        self.delay.delay_ms(c.init_wait_ms);
         Ok(())
     }
 
@@ -200,22 +254,27 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Minimal<I2C, D> {
     /// integration time (0.024 lx/count at the 50 ms default).
     pub fn read_lux(&mut self) -> Result<f32, I2C::Error> {
         let counts = self.read_word(REG_ALS_DATA)?;
-        Ok(counts as f32 * als_sensitivity(self.als_it_ms).unwrap_or(0.024))
+        let c = chip::<CHIP>();
+        let i = index_of(&c.als_it_ms, self.als_it_ms).unwrap_or(0) as usize;
+        Ok(counts as f32 * c.als_sensitivity[i])
     }
 }
 
 /// VCNL4200 full interface — extends Minimal with the raw ALS and white
 /// channels, ALS and PS configuration, thresholds, cancellation, active-force
 /// and logic-output modes, power control, status and interrupt control.
-pub struct Vcnl4200Full<I2C, D> {
-    inner: Vcnl4200Minimal<I2C, D>,
+pub type Vcnl4200Full<I2C, D> = Vcnl4x00Full<I2C, D, CHIP_VCNL4200>;
+
+/// Full interface shared by the VCNL4200 and the VCNL4040; see [`Vcnl4x00Minimal`].
+pub struct Vcnl4x00Full<I2C, D, const CHIP: u16> {
+    inner: Vcnl4x00Minimal<I2C, D, CHIP>,
     logic_output: bool,
 }
 
-impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
+impl<I2C: I2c, D: DelayNs, const CHIP: u16> Vcnl4x00Full<I2C, D, CHIP> {
     /// Create the driver; no bus traffic until [`init`](Self::init).
     pub fn new(i2c: I2C, delay: D, addr: u8) -> Self {
-        Self { inner: Vcnl4200Minimal::new(i2c, delay, addr), logic_output: false }
+        Self { inner: Vcnl4x00Minimal::new(i2c, delay, addr), logic_output: false }
     }
 
     /// Release the I²C bus and the delay provider.
@@ -239,12 +298,12 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
         self.inner.read_lux()
     }
 
-    fn update(&mut self, cmd: u8, mask: u16, value: u16) -> Result<(), I2C::Error> {
+    pub(crate) fn update(&mut self, cmd: u8, mask: u16, value: u16) -> Result<(), I2C::Error> {
         let word = self.inner.read_word(cmd)?;
         self.inner.write_word(cmd, (word & !mask) | (value & mask))
     }
 
-    fn set_bit(&mut self, cmd: u8, bit: u16, on: bool) -> Result<(), I2C::Error> {
+    pub(crate) fn set_bit(&mut self, cmd: u8, bit: u16, on: bool) -> Result<(), I2C::Error> {
         self.update(cmd, bit, if on { bit } else { 0 })
     }
 
@@ -260,7 +319,7 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
 
     /// Set the ALS integration time (ALS_IT): 50, 100, 200 or 400 ms.
     pub fn set_als_integration_time(&mut self, milliseconds: u16) -> Result<(), Vcnl4200Error<I2C::Error>> {
-        let code = index_of(&ALS_IT_MS, milliseconds).ok_or(Vcnl4200Error::InvalidArgument)?;
+        let code = index_of(&chip::<CHIP>().als_it_ms, milliseconds).ok_or(Vcnl4200Error::InvalidArgument)?;
         self.update(REG_ALS_CONF, ALS_IT_MASK, code << 6)?;
         self.inner.als_it_ms = milliseconds;
         Ok(())
@@ -269,7 +328,7 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
     /// Read the ALS integration time in ms (50, 100, 200 or 400).
     pub fn get_als_integration_time(&mut self) -> Result<u16, I2C::Error> {
         let word = self.inner.read_word(REG_ALS_CONF)?;
-        self.inner.als_it_ms = ALS_IT_MS[((word & ALS_IT_MASK) >> 6) as usize];
+        self.inner.als_it_ms = chip::<CHIP>().als_it_ms[((word & ALS_IT_MASK) >> 6) as usize];
         Ok(self.inner.als_it_ms)
     }
 
@@ -278,12 +337,6 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
     pub fn set_als_persistence(&mut self, count: u8) -> Result<(), Vcnl4200Error<I2C::Error>> {
         let code = index_of(&ALS_PERS, count).ok_or(Vcnl4200Error::InvalidArgument)?;
         Ok(self.update(REG_ALS_CONF, ALS_PERS_MASK, code << 2)?)
-    }
-
-    /// Select the channel that drives the ALS interrupt (ALS_INT_SWITCH):
-    /// `true` = white channel, `false` = ALS channel.
-    pub fn set_als_interrupt_channel(&mut self, white: bool) -> Result<(), I2C::Error> {
-        self.set_bit(REG_ALS_CONF, ALS_INT_SWITCH, white)
     }
 
     /// Power on the ALS (ALS_SD = 0).
@@ -329,7 +382,7 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
 
     /// Set the IRED on/off duty ratio to 1/`ratio` (PS_DUTY): 160, 320, 640 or 1280.
     pub fn set_ps_duty(&mut self, ratio: u16) -> Result<(), Vcnl4200Error<I2C::Error>> {
-        let code = index_of(&PS_DUTY, ratio).ok_or(Vcnl4200Error::InvalidArgument)?;
+        let code = index_of(&chip::<CHIP>().ps_duty, ratio).ok_or(Vcnl4200Error::InvalidArgument)?;
         Ok(self.update(REG_PS_CONF12, PS_DUTY_MASK, code << 6)?)
     }
 
@@ -339,7 +392,7 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
         if half != (half as u8) as f32 {
             return Err(Vcnl4200Error::InvalidArgument);
         }
-        let code = index_of(&PS_IT_HALF_T, half as u8).ok_or(Vcnl4200Error::InvalidArgument)?;
+        let code = index_of(chip::<CHIP>().ps_it_half_t, half as u8).ok_or(Vcnl4200Error::InvalidArgument)?;
         Ok(self.update(REG_PS_CONF12, PS_IT_MASK, code << 1)?)
     }
 
@@ -385,33 +438,6 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
         self.inner.write_word(REG_PS_CANC, level)
     }
 
-    /// Configure sunlight cancellation and protection in one write:
-    /// `cancel` = PS_SC_EN, `double_immunity` = PS_SC_ADV (2 × typical
-    /// immunity), `capability_1_5x` = PS_SP (1.5 × typical capability),
-    /// `output_ff` = PS_SPO (PS output 0xFF instead of 0x00 in protection).
-    pub fn set_ps_sunlight(
-        &mut self,
-        cancel: bool,
-        double_immunity: bool,
-        capability_1_5x: bool,
-        output_ff: bool,
-    ) -> Result<(), I2C::Error> {
-        let mut bits = 0u16;
-        if cancel {
-            bits |= PS_SC_EN;
-        }
-        if double_immunity {
-            bits |= PS_SC_ADV;
-        }
-        if capability_1_5x {
-            bits |= PS_SP;
-        }
-        if output_ff {
-            bits |= PS_SPO;
-        }
-        self.update(REG_PS_CONF3_MS, PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO, bits)
-    }
-
     /// Enable or disable smart persistence (PS_SMART_PERS).
     pub fn set_ps_smart_persistence(&mut self, on: bool) -> Result<(), I2C::Error> {
         self.set_bit(REG_PS_CONF3_MS, PS_SMART_PERS, on)
@@ -427,7 +453,7 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
     /// (self-clearing), waits 30 ms and reads PS_DATA.
     pub fn trigger_ps(&mut self) -> Result<u16, I2C::Error> {
         self.set_bit(REG_PS_CONF3_MS, PS_TRIG, true)?;
-        self.inner.delay.delay_ms(TRIGGER_WAIT_MS);
+        self.inner.delay.delay_ms(chip::<CHIP>().trigger_wait_ms);
         self.inner.read_word(REG_PS_DATA)
     }
 
@@ -435,20 +461,20 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
     /// logic-output mode INT is low while a target is close and high once it
     /// is away; it cannot signal ALS interrupts then.
     pub fn set_ps_logic_output(&mut self, on: bool) -> Result<(), I2C::Error> {
-        self.set_bit(REG_PS_CONF3_MS, PS_MS, on)?;
+        self.set_bit(REG_PS_CONF3_MS, chip::<CHIP>().ps_ms, on)?;
         self.logic_output = on;
         Ok(())
     }
 
     /// Read the ID register (0x1058; bits 11:8 hold the version code).
     pub fn device_id(&mut self) -> Result<u16, I2C::Error> {
-        self.inner.read_word(REG_ID)
+        self.inner.read_word(chip::<CHIP>().reg_id)
     }
 
     /// Read and clear the interrupt flags: INT_FLAG high byte (`SOURCE_*`
     /// bits, [`VCNL4200_FLAG_SUNLIGHT_PROTECT`] and [`VCNL4200_FLAG_PS_SATURATED`]).
     pub fn status(&mut self) -> Result<u8, I2C::Error> {
-        Ok((self.inner.read_word(REG_INT_FLAG)? >> 8) as u8)
+        Ok((self.inner.read_word(chip::<CHIP>().reg_int_flag)? >> 8) as u8)
     }
 
     fn set_sources(&mut self, source: u8, on: bool) -> Result<(), Vcnl4200Error<I2C::Error>> {
@@ -491,6 +517,42 @@ impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
     /// Read and clear INT_FLAG: the pending `SOURCE_*` / `FLAG_*` bits (0 if none).
     pub fn poll_interrupt(&mut self) -> Result<u8, I2C::Error> {
         self.status()
+    }
+}
+
+impl<I2C: I2c, D: DelayNs> Vcnl4200Full<I2C, D> {
+    /// Select the channel that drives the ALS interrupt (ALS_INT_SWITCH):
+    /// `true` = white channel, `false` = ALS channel.
+    pub fn set_als_interrupt_channel(&mut self, white: bool) -> Result<(), I2C::Error> {
+        self.set_bit(REG_ALS_CONF, ALS_INT_SWITCH, white)
+    }
+
+
+    /// Configure sunlight cancellation and protection in one write:
+    /// `cancel` = PS_SC_EN, `double_immunity` = PS_SC_ADV (2 × typical
+    /// immunity), `capability_1_5x` = PS_SP (1.5 × typical capability),
+    /// `output_ff` = PS_SPO (PS output 0xFF instead of 0x00 in protection).
+    pub fn set_ps_sunlight(
+        &mut self,
+        cancel: bool,
+        double_immunity: bool,
+        capability_1_5x: bool,
+        output_ff: bool,
+    ) -> Result<(), I2C::Error> {
+        let mut bits = 0u16;
+        if cancel {
+            bits |= PS_SC_EN;
+        }
+        if double_immunity {
+            bits |= PS_SC_ADV;
+        }
+        if capability_1_5x {
+            bits |= PS_SP;
+        }
+        if output_ff {
+            bits |= PS_SPO;
+        }
+        self.update(REG_PS_CONF3_MS, PS_SC_EN | PS_SC_ADV | PS_SP | PS_SPO, bits)
     }
 }
 

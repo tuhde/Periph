@@ -13,8 +13,11 @@ import java.io.IOException;
  *
  * <p>The constructor checks ID = 0x0186, powers on the ALS (80 ms, 0.1 lx/count) and the PS
  * (16 bit, duty 1/160, 1T, 50 mA, white channel off) and waits 100 ms for the first ALS result.
+ *
+ * <p>The VCNL4040 shares its register protocol with the VCNL4200 and reuses that driver
+ * ({@link Vcnl4200Minimal}) with its own register addresses, value tables and defaults.
  */
-public class Vcnl4040Minimal {
+public class Vcnl4040Minimal extends Vcnl4200Minimal {
 
     /** 7-bit I²C address (fixed). */
     public static final int DEFAULT_ADDRESS = 0x60;
@@ -22,47 +25,19 @@ public class Vcnl4040Minimal {
     /** Value of the ID register. */
     public static final int DEVICE_ID = 0x0186;
 
-    /** Interrupt source: PS dropped below PS_THDL (away). */
-    public static final int SOURCE_PS_AWAY = 0x01;
-    /** Interrupt source: PS rose above PS_THDH (close). */
-    public static final int SOURCE_PS_CLOSE = 0x02;
-    /** Interrupt source: ALS above ALS_THDH. */
-    public static final int SOURCE_ALS_HIGH = 0x10;
-    /** Interrupt source: ALS below ALS_THDL. */
-    public static final int SOURCE_ALS_LOW = 0x20;
     /** INT_FLAG bit: the PS entered protection mode. */
     public static final int FLAG_PROTECTION = 0x40;
 
-    /** Scale for every wait in percent (default 100; unit tests set 0 to skip the sleeps). */
-    public static volatile int waitPercent = 100;
-
-    protected static final int REG_ALS_CONF = 0x00;
-    protected static final int REG_ALS_THDH = 0x01;
-    protected static final int REG_ALS_THDL = 0x02;
-    protected static final int REG_PS_CONF12 = 0x03;
-    protected static final int REG_PS_CONF3_MS = 0x04;
-    protected static final int REG_PS_CANC = 0x05;
-    protected static final int REG_PS_THDL = 0x06;
-    protected static final int REG_PS_THDH = 0x07;
-    protected static final int REG_PS_DATA = 0x08;
-    protected static final int REG_ALS_DATA = 0x09;
-    protected static final int REG_WHITE_DATA = 0x0A;
-    protected static final int REG_INT_FLAG = 0x0B;
-    protected static final int REG_ID = 0x0C;
-
-    protected static final int DEFAULT_ALS_CONF = 0x0000;
-    protected static final int DEFAULT_PS_CONF12 = 0x0880;
-    protected static final int DEFAULT_PS_CONF3_MS = 0x8000;
-    protected static final int INIT_WAIT_MS = 100;
-
-    /** ALS integration times in ms, indexed by ALS_IT. */
-    protected static final int[] ALS_IT_MS = {80, 160, 320, 640};
-    /** ALS resolution in lx/count, indexed by ALS_IT. */
+    private static final int[] ALS_IT_MS = {80, 160, 320, 640};
     private static final double[] ALS_SENSITIVITY = {0.1, 0.05, 0.025, 0.0125};
 
-    protected final RegisterConnection connection;
-    protected int alsItMs = 80;
-    protected int psBits = 16;
+    /** VCNL4040 parameters: ALS 80 ms on; PS duty 1/160, 1T, on, 16 bit; white off, 50 mA. */
+    static final Chip CHIP = new Chip("VCNL4040", 0x0B, 0x0C, DEVICE_ID, 0xFFFF,
+            0x0000, 0x0880, 0x8000,
+            ALS_IT_MS, ALS_SENSITIVITY, new int[] {40, 80, 160, 320}, new double[] {1, 1.5, 2, 2.5, 3, 3.5, 4, 8},
+            0x4000, 100, 20,
+            "milliseconds must be 80, 160, 320 or 640", "ratio must be 40, 80, 160 or 320",
+            "t must be 1, 1.5, 2, 2.5, 3, 3.5, 4 or 8");
 
     /**
      * Construct the driver and run the initialization sequence: check ID = 0x0186, write
@@ -72,14 +47,12 @@ public class Vcnl4040Minimal {
      * @throws IOException on bus error or an unexpected ID
      */
     public Vcnl4040Minimal(RegisterConnection connection) throws IOException {
-        this.connection = connection;
-        if (readWord(REG_ID) != DEVICE_ID) {
-            throw new IOException("VCNL4040: unexpected device ID");
-        }
-        writeWord(REG_ALS_CONF, DEFAULT_ALS_CONF);
-        writeWord(REG_PS_CONF12, DEFAULT_PS_CONF12);
-        writeWord(REG_PS_CONF3_MS, DEFAULT_PS_CONF3_MS);
-        sleepMs(INIT_WAIT_MS);
+        super(connection);
+    }
+
+    @Override
+    protected Chip chip() {
+        return CHIP;
     }
 
     /**
@@ -105,44 +78,5 @@ public class Vcnl4040Minimal {
      */
     public static double alsMaxRange(int milliseconds) {
         return 65535 * alsSensitivity(milliseconds);
-    }
-
-    protected static void sleepMs(int ms) {
-        long scaled = (long) ms * waitPercent / 100;
-        if (scaled <= 0) return;
-        try {
-            Thread.sleep(scaled);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-
-    protected int readWord(int cmd) throws IOException {
-        byte[] b = connection.read(cmd, 2);
-        return (b[0] & 0xFF) | ((b[1] & 0xFF) << 8);
-    }
-
-    protected void writeWord(int cmd, int value) throws IOException {
-        connection.write(cmd, new byte[]{(byte) value, (byte) (value >> 8)});
-    }
-
-    /**
-     * Read the proximity output.
-     *
-     * @return PS_DATA counts (0–65535, 0–4095 at 12 bit); larger = closer
-     * @throws IOException on bus error
-     */
-    public int readProximity() throws IOException {
-        return readWord(REG_PS_DATA);
-    }
-
-    /**
-     * Read the ambient light.
-     *
-     * @return ALS_DATA × the sensitivity of the current integration time, in lx
-     * @throws IOException on bus error
-     */
-    public double readLux() throws IOException {
-        return readWord(REG_ALS_DATA) * alsSensitivity(alsItMs);
     }
 }

@@ -37,7 +37,7 @@ public:
     static unsigned waitPercent;
 
     /** @brief Construct the driver; no bus access until init(). @param connection RegisterConnection at 0x51. */
-    explicit Vcnl4200Minimal(RegisterConnection& connection) : _connection(connection) {}
+    explicit Vcnl4200Minimal(RegisterConnection& connection) : Vcnl4200Minimal(connection, CHIP) {}
 
     /**
      * @brief Check the ID and power on ALS and PS with the Minimal defaults.
@@ -80,15 +80,32 @@ protected:
     static constexpr uint8_t REG_PS_DATA = 0x08;
     static constexpr uint8_t REG_ALS_DATA = 0x09;
     static constexpr uint8_t REG_WHITE_DATA = 0x0A;
-    static constexpr uint8_t REG_INT_FLAG = 0x0D;
-    static constexpr uint8_t REG_ID = 0x0E;
 
-    static constexpr uint16_t DEFAULT_ALS_CONF = 0x0100;
-    static constexpr uint16_t DEFAULT_PS_CONF12 = 0x0800;
-    static constexpr uint16_t DEFAULT_PS_CONF3_MS = 0x0000;
-    static constexpr unsigned INIT_WAIT_MS = 60;
+
+    /// Per-chip register addresses, value tables and defaults; Vcnl4040Minimal passes its own.
+    struct Chip {
+        uint8_t regIntFlag;            ///< INT_FLAG command code.
+        uint8_t regId;                 ///< ID command code.
+        uint16_t deviceId;             ///< Expected ID (after deviceIdMask).
+        uint16_t deviceIdMask;         ///< ID bits compared with deviceId.
+        uint16_t defaultAlsConf;       ///< Minimal default of ALS_CONF.
+        uint16_t defaultPsConf12;      ///< Minimal default of PS_CONF1/2.
+        uint16_t defaultPsConf3Ms;     ///< Minimal default of PS_CONF3/PS_MS.
+        const uint16_t* alsItMs;       ///< ALS_IT code -> ms (4 entries).
+        const uint16_t* psDuty;        ///< PS_DUTY code -> 1/ratio (4 entries).
+        const float* psIt;             ///< PS_IT code -> T.
+        uint8_t psItCount;             ///< Entries in psIt.
+        uint16_t psMs;                 ///< PS_MS (logic-output) bit.
+        unsigned initWaitMs;           ///< Wait for the first ALS result.
+        unsigned triggerWaitMs;        ///< Wait for one active-force PS cycle.
+        float (*alsSensitivity)(uint16_t milliseconds);  ///< lx per count.
+    };
+    static const Chip CHIP;
+
+    Vcnl4200Minimal(RegisterConnection& connection, const Chip& chip) : _connection(connection), _chip(chip) {}
 
     RegisterConnection& _connection;
+    const Chip& _chip;
     uint16_t _alsItMs = 50;
     uint8_t _psBits = 16;
     int _error = ERR_NONE;
@@ -101,19 +118,11 @@ protected:
 };
 
 /**
- * @brief VCNL4200 full interface — extends Minimal with the raw ALS and white
- * channels, ALS and PS configuration, thresholds, cancellation, active-force
- * and logic-output modes, power control and interrupts.
- *
- * Fields sharing a word (0x00, 0x03, 0x04) are changed by read-modify-write;
- * the reserved high byte of 0x00 stays at 0x01.
- * Methods returning bool report false with lastError() ERR_ARG, ERR_BUS or ERR_MODE.
+ * @brief Full interface shared by the VCNL4200 and the VCNL4040 (Vcnl4040.h), which differ
+ * only in register addresses, value tables and defaults. Use Vcnl4200Full or Vcnl4040Full.
  */
-class Vcnl4200Full : public Vcnl4200Minimal {
+class Vcnl4x00Full : public Vcnl4200Minimal {
 public:
-    /** @brief Construct the driver; call init() before use. @param connection RegisterConnection at 0x51. */
-    explicit Vcnl4200Full(RegisterConnection& connection) : Vcnl4200Minimal(connection) {}
-
     /** @brief Read ALS_DATA. @return Raw ALS counts (0–65535); 0 on error. */
     uint16_t readAls();
 
@@ -128,9 +137,6 @@ public:
 
     /** @brief Set ALS_PERS. @param count 1, 2, 4 or 8 consecutive results. @return true on success. */
     bool setAlsPersistence(uint8_t count);
-
-    /** @brief Select the ALS interrupt channel (ALS_INT_SWITCH). @param white true = white channel, false = ALS channel. @return true on success. */
-    bool setAlsInterruptChannel(bool white);
 
     /** @brief Power on the ALS (ALS_SD = 0). @return true on success. */
     bool alsEnable();
@@ -181,16 +187,6 @@ public:
     /** @brief Set PS_CANC, subtracted from every PS result. @param level 0–65535 counts. @return true on success. */
     bool setPsCancellation(uint16_t level);
 
-    /**
-     * @brief Configure sunlight cancellation and protection in one write.
-     * @param cancel PS_SC_EN, sunlight cancellation.
-     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity.
-     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability.
-     * @param outputFF PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection.
-     * @return true on success.
-     */
-    bool setPsSunlight(bool cancel, bool doubleImmunity = false, bool capability1_5x = false, bool outputFF = false);
-
     /** @brief Enable or disable smart persistence (PS_SMART_PERS). @param on true enables. @return true on success. */
     bool setPsSmartPersistence(bool on);
 
@@ -236,8 +232,9 @@ public:
     void service();
 
 protected:
+    explicit Vcnl4x00Full(RegisterConnection& connection, const Chip& chip = CHIP) : Vcnl4200Minimal(connection, chip) {}
+
     static constexpr uint16_t ALS_IT_MASK = 0x00C0;
-    static constexpr uint16_t ALS_INT_SWITCH = 0x0020;
     static constexpr uint16_t ALS_PERS_MASK = 0x000C;
     static constexpr uint16_t ALS_INT_EN = 0x0002;
     static constexpr uint16_t ALS_SD = 0x0001;
@@ -252,13 +249,8 @@ protected:
     static constexpr uint16_t PS_SMART_PERS = 0x0010;
     static constexpr uint16_t PS_AF = 0x0008;
     static constexpr uint16_t PS_TRIG = 0x0004;
-    static constexpr uint16_t PS_SC_ADV = 0x0002;
     static constexpr uint16_t PS_SC_EN = 0x0001;
-    static constexpr uint16_t PS_MS = 0x2000;
-    static constexpr uint16_t PS_SP = 0x1000;
-    static constexpr uint16_t PS_SPO = 0x0800;
     static constexpr uint16_t LED_I_MASK = 0x0700;
-    static constexpr unsigned TRIGGER_WAIT_MS = 30;
 
     bool _logicOutput = false;
     void (*_callback)(uint8_t flags) = nullptr;
@@ -269,6 +261,40 @@ protected:
     bool _setSources(uint8_t source, bool on);
     void _handleEdge();
 
-    static Vcnl4200Full* _activeInstance;
+    static Vcnl4x00Full* _activeInstance;
     static void _edgeTrampoline();
+};
+
+/**
+ * @brief VCNL4200 full interface — extends Minimal with the raw ALS and white
+ * channels, ALS and PS configuration, thresholds, cancellation, active-force
+ * and logic-output modes, power control and interrupts.
+ *
+ * Fields sharing a word (0x00, 0x03, 0x04) are changed by read-modify-write;
+ * the reserved high byte of 0x00 stays at 0x01.
+ * Methods returning bool report false with lastError() ERR_ARG, ERR_BUS or ERR_MODE.
+ */
+class Vcnl4200Full : public Vcnl4x00Full {
+public:
+    /** @brief Construct the driver; call init() before use. @param connection RegisterConnection at 0x51. */
+    explicit Vcnl4200Full(RegisterConnection& connection) : Vcnl4x00Full(connection) {}
+
+    /** @brief Select the ALS interrupt channel (ALS_INT_SWITCH). @param white true = white channel, false = ALS channel. @return true on success. */
+    bool setAlsInterruptChannel(bool white);
+
+    /**
+     * @brief Configure sunlight cancellation and protection in one write.
+     * @param cancel PS_SC_EN, sunlight cancellation.
+     * @param doubleImmunity PS_SC_ADV, 2 × typical sunlight immunity.
+     * @param capability1_5x PS_SP, 1.5 × typical sunlight capability.
+     * @param outputFF PS_SPO, PS output 0xFF (instead of 0x00) in sunlight protection.
+     * @return true on success.
+     */
+    bool setPsSunlight(bool cancel, bool doubleImmunity = false, bool capability1_5x = false, bool outputFF = false);
+
+protected:
+    static constexpr uint16_t ALS_INT_SWITCH = 0x0020;
+    static constexpr uint16_t PS_SC_ADV = 0x0002;
+    static constexpr uint16_t PS_SP = 0x1000;
+    static constexpr uint16_t PS_SPO = 0x0800;
 };
