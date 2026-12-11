@@ -39,15 +39,15 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	p0, err := chip.Pressure() // Read pressure, () → (float64 hPa, error)
+	p0, err := chip.Pressure() // Read pressure, () → (float64 Pa, error)
 	if err != nil {
 		panic(err)
 	}
-	altRef, err := chip.AltitudeAt(1013.25) // Compute altitude, (sea_level_hpa=1013.25) → (float64 m, error)
+	altRef, err := chip.AltitudeAt(101325.0) // Compute altitude, (sea_level_pa=101325.0) → (float64 m, error)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Reference: %.1f C, %.1f hPa, alt=%.1f m\n", t0, p0, altRef)
+	fmt.Printf("Reference: %.1f C, %.1f Pa, alt=%.1f m\n", t0, p0, altRef)
 	prevAlt := 0.0
 
 	var minT, maxT, sumT, minP, maxP, sumP, minA, maxA, sumA float64
@@ -58,11 +58,11 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		p, err := chip.Pressure() // Read pressure, () → (float64 hPa, error)
+		p, err := chip.Pressure() // Read pressure, () → (float64 Pa, error)
 		if err != nil {
 			panic(err)
 		}
-		a, err := chip.AltitudeAt(1013.25) // Compute altitude, (sea_level_hpa=1013.25) → (float64 m, error)
+		a, err := chip.AltitudeAt(101325.0) // Compute altitude, (sea_level_pa=101325.0) → (float64 m, error)
 		if err != nil {
 			panic(err)
 		}
@@ -91,15 +91,15 @@ func main() {
 		sumA += a
 
 		if n > 0 {
-			fmt.Printf("%ds: %.1f C, %.1f hPa, alt=%.1f m (delta=%+.0f cm)\n", n, t, p, a, da)
+			fmt.Printf("%ds: %.1f C, %.1f Pa, alt=%.1f m (delta=%+.0f cm)\n", n, t, p, a, da)
 		} else {
-			fmt.Printf("%ds: %.1f C, %.1f hPa, alt=%.1f m\n", n, t, p, a)
+			fmt.Printf("%ds: %.1f C, %.1f Pa, alt=%.1f m\n", n, t, p, a)
 		}
 		prevAlt = a
 		time.Sleep(time.Second)
 	}
 	fmt.Printf("\nmin/max/mean over 60 samples:\n")
 	fmt.Printf("  T:   %.1f / %.1f / %.1f C\n", minT, maxT, sumT/60.0)
-	fmt.Printf("  P:   %.1f / %.1f / %.1f hPa\n", minP, maxP, sumP/60.0)
+	fmt.Printf("  P:   %.1f / %.1f / %.1f Pa\n", minP, maxP, sumP/60.0)
 	fmt.Printf("  alt: %.1f / %.1f / %.1f m\n", minA, maxA, sumA/60.0)
 }

@@ -4,7 +4,7 @@
 
 /** @brief BMP180 piezo-resistive pressure + temperature sensor — minimal interface.
  *
- *  Provides calibrated temperature (°C) and pressure (hPa) with no configuration
+ *  Provides calibrated temperature (°C) and pressure (Pa) with no configuration
  *  beyond the connection. The BMP180 has a fixed I²C address (0x77) and no
  *  programmable address pin.
  *
@@ -26,7 +26,7 @@ public:
      *  Reads temperature first to refresh B5, then reads pressure.
      *  Self-contained — may be called without a prior temperature() call.
      *
-     *  @return Pressure in hPa.
+     *  @return Pressure in Pa.
      */
     float pressure();
 
@@ -109,14 +109,14 @@ public:
     void     set_oversampling(uint8_t oss);
 
     /** @brief Compute altitude above sea level from the current pressure.
-     *  @param sea_level_hpa Reference sea-level pressure in hPa (default 1013.25).
+     *  @param sea_level_pa Reference sea-level pressure in Pa (default 101325.0).
      *  @return Altitude in metres.
      */
-    float    altitude(float sea_level_hpa = 1013.25f);
+    float    altitude(float sea_level_pa = 101325.0f);
 
     /** @brief Compute sea-level pressure for a known altitude.
      *  @param altitude_m Altitude in metres.
-     *  @return Sea-level pressure in hPa.
+     *  @return Sea-level pressure in Pa.
      */
     float    sea_level_pressure(float altitude_m);
 

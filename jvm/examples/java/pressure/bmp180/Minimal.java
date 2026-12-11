@@ -14,8 +14,8 @@ public class Minimal {
 
             while (true) {
                 double t = sensor.temperature();                        // read temperature, () → double °C
-                double p = sensor.pressure();                           // read pressure, () → double hPa
-                System.out.printf("temperature=%.2f °C  pressure=%.2f hPa%n", t, p);
+                double p = sensor.pressure();                           // read pressure, () → double Pa
+                System.out.printf("temperature=%.2f °C  pressure=%.2f Pa%n", t, p);
                 Thread.sleep(1000);
             }
         }

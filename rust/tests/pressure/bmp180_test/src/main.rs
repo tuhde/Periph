@@ -25,7 +25,7 @@ fn main() {
     check_true!(t >= -40.0 && t <= 85.0, "temperature_range", passed, failed);
 
     let p = bmp.pressure().unwrap();
-    check_true!(p >= 300.0 && p <= 1100.0, "pressure_range", passed, failed);
+    check_true!(p >= 30000.0 && p <= 110000.0, "pressure_range", passed, failed);
 
     drop(bmp);
 
@@ -35,11 +35,11 @@ fn main() {
     bmp_full.set_oversampling(OSS_HIGH_RES);
     check_true!(bmp_full.oversampling() == OSS_HIGH_RES, "set_oss", passed, failed);
 
-    let alt = bmp_full.altitude(1013.25).unwrap_or(-1.0);
+    let alt = bmp_full.altitude(101325.0).unwrap_or(-1.0);
     check_true!(alt >= -500.0 && alt <= 9000.0, "altitude_range", passed, failed);
 
     let slp = bmp_full.sea_level_pressure(0.0).unwrap_or(0.0);
-    check_true!(slp >= 900.0 && slp <= 1100.0, "sea_level_pressure", passed, failed);
+    check_true!(slp >= 90000.0 && slp <= 110000.0, "sea_level_pressure", passed, failed);
 
     check_true!(bmp_full.chip_id().unwrap() == 0x55, "chip_id", passed, failed);
 

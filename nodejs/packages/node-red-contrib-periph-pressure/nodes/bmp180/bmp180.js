@@ -24,6 +24,9 @@ module.exports = function(RED) {
         RED.nodes.createNode(this, config);
         const node = this;
         node.device = RED.nodes.getNode(config.device);
+        // Flows saved before the switch to SI units carry seaLevelHpa (hPa); convert it.
+        const seaLevelPa = parseFloat(config.seaLevelPa) ||
+            (parseFloat(config.seaLevelHpa) * 100) || 101325.0;
 
         node.on('input', async function(msg, send, done) {
             if (!node.device || !node.device.driver) {
@@ -36,7 +39,7 @@ module.exports = function(RED) {
                 msg.payload = {
                     temperature: await d.temperature(),
                     pressure:     await d.pressure(),
-                    altitude:    await d.altitude(parseFloat(config.seaLevelHpa) || 1013.25)
+                    altitude:    await d.altitude(seaLevelPa)
                 };
                 send(msg);
                 done();

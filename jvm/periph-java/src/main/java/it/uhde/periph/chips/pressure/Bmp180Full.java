@@ -13,7 +13,7 @@ import java.io.IOException;
  * {@link #OSS_ULP}, {@link #OSS_STANDARD}, {@link #OSS_HIGH_RES}, {@link #OSS_ULTRA_HIGH_RES}
  *
  * <h2>Altitude formula</h2>
- * {@code altitude_m = 44330.0 × (1.0 − (pressure_hPa / seaLevelHpa)^(1/5.255))}
+ * {@code altitude_m = 44330.0 × (1.0 − (pressure_Pa / seaLevelPa)^(1/5.255))}
  */
 public class Bmp180Full extends Bmp180Minimal {
 
@@ -26,8 +26,8 @@ public class Bmp180Full extends Bmp180Minimal {
     /** Ultra-high-resolution mode: OSS = 3 (8 samples, ~25.5 ms, 12 µA RMS). */
     public static final int OSS_ULTRA_HIGH_RES  = 3;
 
-    /** Sea-level pressure in hPa used when none is supplied. */
-    private static final double DEFAULT_SEA_LEVEL_HPA = 1013.25;
+    /** Sea-level pressure in Pa used when none is supplied. */
+    private static final double DEFAULT_SEA_LEVEL_PA = 101325.0;
 
     /**
      * Construct the full driver, verify chip ID, and load calibration.
@@ -62,28 +62,28 @@ public class Bmp180Full extends Bmp180Minimal {
     }
 
     /**
-     * Compute altitude using the default sea-level pressure (1013.25 hPa).
+     * Compute altitude using the default sea-level pressure (101325.0 Pa).
      *
      * @return altitude in m
      * @throws IOException on I²C error
      */
     public double altitude() throws IOException {
-        return altitude(DEFAULT_SEA_LEVEL_HPA);
+        return altitude(DEFAULT_SEA_LEVEL_PA);
     }
 
     /**
      * Compute altitude for a given sea-level reference pressure.
      *
      * <p>Uses the barometric formula:
-     * {@code altitude_m = 44330 × (1 − (pressure / seaLevelHpa)^(1/5.255))}
+     * {@code altitude_m = 44330 × (1 − (pressure / seaLevelPa)^(1/5.255))}
      *
-     * @param seaLevelHpa reference sea-level pressure in hPa
+     * @param seaLevelPa reference sea-level pressure in Pa
      * @return altitude in m
      * @throws IOException on I²C error
      */
-    public double altitude(double seaLevelHpa) throws IOException {
+    public double altitude(double seaLevelPa) throws IOException {
         double p = pressure();
-        return 44330.0 * (1.0 - Math.pow(p / seaLevelHpa, 1.0 / 5.255));
+        return 44330.0 * (1.0 - Math.pow(p / seaLevelPa, 1.0 / 5.255));
     }
 
     /**
@@ -91,7 +91,7 @@ public class Bmp180Full extends Bmp180Minimal {
      * known altitude.
      *
      * @param altitudeM known altitude in m
-     * @return sea-level pressure in hPa
+     * @return sea-level pressure in Pa
      * @throws IOException on I²C error
      */
     public double seaLevelPressure(double altitudeM) throws IOException {

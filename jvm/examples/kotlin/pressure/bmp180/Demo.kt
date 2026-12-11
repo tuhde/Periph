@@ -33,12 +33,12 @@ fun main() {
         // --- Take first reading to establish reference altitude ---
         // The sea-level pressure derived from this reading anchors altitude = 0.
         // Any subsequent change in pressure will appear as vertical displacement.
-        val firstPressure = sensor.pressure()                  // read pressure for reference, () → Double hPa
-        val seaLevel      = sensor.seaLevelPressure(0.0)      // derive sea-level pressure at altitude = 0, (altitudeM=0.0 m) → Double hPa
+        val firstPressure = sensor.pressure()                  // read pressure for reference, () → Double Pa
+        val seaLevel      = sensor.seaLevelPressure(0.0)      // derive sea-level pressure at altitude = 0, (altitudeM=0.0 m) → Double Pa
         val firstTemp     = sensor.temperature()               // read temperature for reference, () → Double °C
-        val firstAlt      = sensor.altitude(seaLevel)         // compute altitude (should be ~0), (seaLevelHpa) → Double m
+        val firstAlt      = sensor.altitude(seaLevel)         // compute altitude (should be ~0), (seaLevelPa) → Double m
 
-        println("Reference: temperature=%.2f °C  pressure=%.2f hPa  altitude=%.1f m  (sea-level ref=%.2f hPa)"
+        println("Reference: temperature=%.2f °C  pressure=%.2f Pa  altitude=%.1f m  (sea-level ref=%.2f Pa)"
             .format(firstTemp, firstPressure, firstAlt, seaLevel))
 
         val temps     = DoubleArray(SAMPLES)
@@ -50,8 +50,8 @@ fun main() {
         // current values plus vertical displacement from the reference position.
         for (i in 0 until SAMPLES) {
             val t   = sensor.temperature()                     // read temperature, () → Double °C
-            val p   = sensor.pressure()                        // read pressure, () → Double hPa
-            val alt = sensor.altitude(seaLevel)               // compute altitude relative to reference, (seaLevelHpa) → Double m
+            val p   = sensor.pressure()                        // read pressure, () → Double Pa
+            val alt = sensor.altitude(seaLevel)               // compute altitude relative to reference, (seaLevelPa) → Double m
             val dAlt = alt - firstAlt
 
             temps[i]     = t
@@ -63,7 +63,7 @@ fun main() {
                 dAlt < -0.005 -> "down"
                 else          -> "level"
             }
-            println("[%2d] temperature=%.2f °C  pressure=%.2f hPa  altitude=%.1f m  moved %s %.0f cm"
+            println("[%2d] temperature=%.2f °C  pressure=%.2f Pa  altitude=%.1f m  moved %s %.0f cm"
                 .format(i + 1, t, p, alt, direction, abs(dAlt) * 100))
 
             Thread.sleep(INTERVAL_MS)
@@ -75,7 +75,7 @@ fun main() {
         println("\n--- Summary ($SAMPLES samples) ---")
         println("Temperature: min=%.2f °C  max=%.2f °C  mean=%.2f °C"
             .format(temps.min(), temps.max(), temps.average()))
-        println("Pressure:    min=%.2f hPa  max=%.2f hPa  mean=%.2f hPa"
+        println("Pressure:    min=%.2f Pa  max=%.2f Pa  mean=%.2f Pa"
             .format(pressures.min(), pressures.max(), pressures.average()))
         println("Altitude:    min=%.1f m  max=%.1f m  mean=%.1f m"
             .format(altitudes.min(), altitudes.max(), altitudes.average()))

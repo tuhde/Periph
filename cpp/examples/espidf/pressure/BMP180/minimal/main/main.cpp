@@ -32,7 +32,7 @@ extern "C" void app_main(void) {
     float t, p;
     while (1) {
     chip.temperature();                               // Read temperature, () → float °C
-    chip.pressure();                                  // Read pressure, () → float hPa
+    chip.pressure();                                  // Read pressure, () → float Pa
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }

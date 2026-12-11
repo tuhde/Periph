@@ -51,7 +51,7 @@ func main() {
 	check("temperature_range", err == nil && t >= -40.0 && t <= 85.0)
 
 	p, err := chip.Pressure()
-	check("pressure_range", err == nil && p >= 300.0 && p <= 1100.0)
+	check("pressure_range", err == nil && p >= 30000.0 && p <= 110000.0)
 
 	conn2, err := connection.NewI2CConnection(bus, 0x77, nil, nil)
 	if err != nil {
@@ -69,11 +69,11 @@ func main() {
 	full.SetOversampling(pressure.OssHighRes)
 	check("set_oss", full.Oversampling() == pressure.OssHighRes)
 
-	alt, err := full.AltitudeAt(1013.25)
+	alt, err := full.AltitudeAt(101325.0)
 	check("altitude_range", err == nil && alt >= -500.0 && alt <= 9000.0)
 
 	slp, err := full.SeaLevelPressure(0.0)
-	check("sea_level_pressure", err == nil && slp >= 900.0 && slp <= 1100.0)
+	check("sea_level_pressure", err == nil && slp >= 90000.0 && slp <= 110000.0)
 
 	cid, err := full.ChipID()
 	check("chip_id", err == nil && cid == 0x55)

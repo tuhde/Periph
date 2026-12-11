@@ -13,8 +13,8 @@ fun main() {
 
         while (true) {
             val t = sensor.temperature()                        // read temperature, () → Double °C
-            val p = sensor.pressure()                           // read pressure, () → Double hPa
-            println("temperature=%.2f °C  pressure=%.2f hPa".format(t, p))
+            val p = sensor.pressure()                           // read pressure, () → Double Pa
+            println("temperature=%.2f °C  pressure=%.2f Pa".format(t, p))
             Thread.sleep(1000)
         }
     }

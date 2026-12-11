@@ -167,9 +167,9 @@ public class Bmp180Minimal {
      * Read the pressure.
      *
      * <p>Re-reads temperature internally to refresh B5, then triggers a pressure
-     * measurement. Runs Bosch integer compensation and returns the result in hPa.
+     * measurement. Runs Bosch integer compensation and returns the result in Pa.
      *
-     * @return pressure in hPa
+     * @return pressure in Pa
      * @throws IOException on I²C error
      */
     public double pressure() throws IOException {
@@ -201,6 +201,6 @@ public class Bmp180Minimal {
         X2 = (-7357 * p) >> 16;
         p  = p + ((X1 + X2 + 3791) >> 4);
 
-        return p / 100.0;
+        return (double) p;
     }
 }

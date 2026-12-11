@@ -137,7 +137,7 @@ float BMP180Minimal::pressure() {
     (void)b5;
     uint32_t up = _read_raw_pressure();
     int32_t p_pa = _compensate_pressure((int32_t)up);
-    return ((float)p_pa) / 100.0f;
+    return (float)p_pa;
 }
 
 // BMP180Full
@@ -155,9 +155,9 @@ void BMP180Full::set_oversampling(uint8_t oss) {
     _oss = oss & 0x03;
 }
 
-float BMP180Full::altitude(float sea_level_hpa) {
+float BMP180Full::altitude(float sea_level_pa) {
     float p = pressure();
-    return 44330.0f * (1.0f - powf(p / sea_level_hpa, 0.1903f));
+    return 44330.0f * (1.0f - powf(p / sea_level_pa, 0.1903f));
 }
 
 float BMP180Full::sea_level_pressure(float altitude_m) {

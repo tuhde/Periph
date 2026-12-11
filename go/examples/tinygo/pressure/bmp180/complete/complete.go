@@ -41,13 +41,13 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	p, err := chip.Pressure() // Read pressure, () → (float64 hPa, error)
+	p, err := chip.Pressure() // Read pressure, () → (float64 Pa, error)
 	if err != nil {
 		panic(err)
 	}
-	alt, err := chip.AltitudeAt(1013.25) // Compute altitude, (sea_level_hpa=1013.25) → (float64 m, error)
+	alt, err := chip.AltitudeAt(101325.0) // Compute altitude, (sea_level_pa=101325.0) → (float64 m, error)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("T=%.1f C, P=%.1f hPa, alt=%.1f m\n", t, p, alt)
+	fmt.Printf("T=%.1f C, P=%.1f Pa, alt=%.1f m\n", t, p, alt)
 }

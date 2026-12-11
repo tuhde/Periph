@@ -132,7 +132,7 @@ fn compensate_pressure(up: i32, oss: i32, ac1: i32, ac2: i32, ac3: i32, ac4: i32
     p + ((x1 + x2 + 3791) >> 4)
 }
 
-/// BMP180 minimal driver — temperature (°C) and pressure (hPa).
+/// BMP180 minimal driver — temperature (°C) and pressure (Pa).
 ///
 /// Default OSS = 0 (Ultra Low Power, 4.5 ms conversion).
 pub struct Bmp180Minimal<I2C> {
@@ -175,7 +175,7 @@ impl<I2C: I2c> Bmp180Minimal<I2C> {
     /// Reads temperature first to refresh B5, then reads pressure.
     /// Self-contained — may be called without a prior `temperature()` call.
     ///
-    /// Returns pressure in hPa.
+    /// Returns pressure in Pa.
     pub fn pressure(&mut self) -> Result<f32, I2C::Error> {
         write_reg_u8(&mut self.i2c, self.addr, REG_CTRL_MEAS, CMD_TEMP)?;
         delay_ms(CONV_TIME_TEMP_MS);
@@ -205,7 +205,7 @@ impl<I2C: I2c> Bmp180Minimal<I2C> {
 
         let p_pa = compensate_pressure(up, self.oss as i32, self.ac1, self.ac2, self.ac3, self.ac4,
             self.b1, self.b2, self.b5);
-        Ok(p_pa as f32 / 100.0)
+        Ok(p_pa as f32)
     }
 }
 
@@ -244,12 +244,12 @@ impl<I2C: I2c> Bmp180Full<I2C> {
     /// Compute altitude above sea level from the current pressure.
     ///
     /// # Arguments
-    /// * `sea_level_hpa` — Reference sea-level pressure in hPa (default 1013.25).
+    /// * `sea_level_pa` — Reference sea-level pressure in Pa (default 101325.0).
     ///
     /// Returns altitude in metres.
-    pub fn altitude(&mut self, sea_level_hpa: f32) -> Result<f32, I2C::Error> {
+    pub fn altitude(&mut self, sea_level_pa: f32) -> Result<f32, I2C::Error> {
         let p = self.inner.pressure()?;
-        Ok(44330.0 * (1.0 - libm::powf(p / sea_level_hpa, 1.0 / 5.255)))
+        Ok(44330.0 * (1.0 - libm::powf(p / sea_level_pa, 1.0 / 5.255)))
     }
 
     /// Compute sea-level pressure for a known altitude.
@@ -257,7 +257,7 @@ impl<I2C: I2c> Bmp180Full<I2C> {
     /// # Arguments
     /// * `altitude_m` — Altitude in metres.
     ///
-    /// Returns sea-level pressure in hPa.
+    /// Returns sea-level pressure in Pa.
     pub fn sea_level_pressure(&mut self, altitude_m: f32) -> Result<f32, I2C::Error> {
         let p = self.inner.pressure()?;
         Ok(p / libm::powf(1.0 - altitude_m / 44330.0, 5.255))
@@ -366,7 +366,7 @@ mod tests {
         let mut sensor = Bmp180Full::new(i2c, ADDR, 0).expect("init");
 
         assert_eq!(sensor.temperature().unwrap(), 15.0);
-        assert!((sensor.pressure().unwrap() - 820.8).abs() < 1e-3);
+        assert!((sensor.pressure().unwrap() - 82080.0).abs() < 1e-3);
         assert_eq!(sensor.chip_id().unwrap(), 0x55);
 
         assert_eq!(sensor.oversampling(), 0);
@@ -374,11 +374,11 @@ mod tests {
         assert_eq!(sensor.oversampling(), 1);
         sensor.set_oversampling(0);
 
-        let alt = sensor.altitude(1013.25).unwrap();
+        let alt = sensor.altitude(101325.0).unwrap();
         assert!((alt - 1741.7604174).abs() < 0.5, "altitude = {}", alt);
 
         let slp = sensor.sea_level_pressure(100.0).unwrap();
-        assert!((slp - 830.599010429).abs() < 0.5, "sea_level_pressure = {}", slp);
+        assert!((slp - 83059.9010429).abs() < 0.5, "sea_level_pressure = {}", slp);
 
         sensor.reset().unwrap();
 

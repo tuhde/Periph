@@ -66,7 +66,7 @@ async function main() {
     checkTrue('temperature_writes_cmd_temp', cmdTempWrites.length > 0);
 
     connection.setRegister(_REG_OUT_MSB, [0x6C, 0xFA]);
-    checkTrue('pressure', Math.abs((await sensor.pressure()) - 820.8) < 1e-6);
+    checkTrue('pressure', Math.abs((await sensor.pressure()) - 82080.0) < 1e-6);
 
     const cmdPressureWrites = connection.writes.filter((w) => w.length === 2 && w[0] === _REG_CTRL_MEAS && w[1] === _CMD_PRESSURE_OSS0);
     checkTrue('pressure_writes_cmd_pressure_oss0', cmdPressureWrites.length > 0);
@@ -81,7 +81,7 @@ async function main() {
     checkTrue('set_oversampling', sensor.oversampling() === 1);
     sensor.setOversampling(0); // restore ULP for the rest of the test
 
-    // altitude(seaLevelHpa=1013.25 default): pressure() re-reads UT/UP internally.
+    // altitude(seaLevelPa=101325.0 default): pressure() re-reads UT/UP internally.
     connection.setRegister(_REG_OUT_MSB, [0x6C, 0xFA]);
     const alt = await sensor.altitude();
     checkTrue('altitude_default_sea_level', Math.abs(alt - 1741.7604174) < 1e-3);
@@ -89,7 +89,7 @@ async function main() {
     // seaLevelPressure(altitudeM=100)
     connection.setRegister(_REG_OUT_MSB, [0x6C, 0xFA]);
     const slp = await sensor.seaLevelPressure(100);
-    checkTrue('sea_level_pressure', Math.abs(slp - 830.599010429) < 1e-3);
+    checkTrue('sea_level_pressure', Math.abs(slp - 83059.9010429) < 1e-3);
 
     // reset(): writes soft-reset command, then re-reads calibration coefficients.
     preloadCalibration(connection);

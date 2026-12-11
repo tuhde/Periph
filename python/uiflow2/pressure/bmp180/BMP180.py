@@ -56,18 +56,18 @@ class BMP180:
     def read_pressure(self) -> float:
         """
         label:
-            en: '%1 pressure (hPa)'
+            en: '%1 pressure (Pa)'
         """
         return self._driver.pressure()
 
-    def read_altitude(self, sea_level_hpa: float) -> float:
+    def read_altitude(self, sea_level_pa: float) -> float:
         """
         label:
-            en: '%1 altitude (m), sea-level pressure (hPa) sea_level_hpa %2'
+            en: '%1 altitude (m), sea-level pressure (Pa) sea_level_pa %2'
         params:
-            sea_level_hpa:
-                name: sea_level_hpa
+            sea_level_pa:
+                name: sea_level_pa
                 type: float
                 field: number
         """
-        return self._driver.altitude(sea_level_hpa)
+        return self._driver.altitude(sea_level_pa)

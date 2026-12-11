@@ -38,13 +38,13 @@ func main() {
 			time.Sleep(time.Second)
 			continue
 		}
-		p, err := chip.Pressure() // Read pressure, () → (float64 hPa, error)
+		p, err := chip.Pressure() // Read pressure, () → (float64 Pa, error)
 		if err != nil {
 			println("pressure:", err.Error())
 			time.Sleep(time.Second)
 			continue
 		}
-		fmt.Printf("T=%.1f C, P=%.1f hPa\n", t, p)
+		fmt.Printf("T=%.1f C, P=%.1f Pa\n", t, p)
 		time.Sleep(time.Second)
 	}
 }

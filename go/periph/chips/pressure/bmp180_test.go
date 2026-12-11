@@ -133,8 +133,8 @@ func TestBMP180FullAPI(t *testing.T) {
 	}
 
 	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
-	if v, err := sensor.Pressure(); err != nil || math.Abs(v-820.8) > 1e-6 {
-		t.Errorf("Pressure() = %v, %v, want 820.8, nil", v, err)
+	if v, err := sensor.Pressure(); err != nil || math.Abs(v-82080.0) > 1e-6 {
+		t.Errorf("Pressure() = %v, %v, want 82080.0, nil", v, err)
 	}
 	if w := lastWriteTo(conn.writes, bmp180RegCtrlMeas); w == nil || w[1] != bmp180CmdPressOss0 {
 		t.Errorf("Pressure: expected CTRL_MEAS=CMD_PRESS_OSS0, got %v", w)
@@ -164,8 +164,8 @@ func TestBMP180FullAPI(t *testing.T) {
 
 	// SeaLevelPressure(altitudeM=100)
 	conn.setRegister(bmp180RegOutMsb, 0x6C, 0xFA)
-	if v, err := sensor.SeaLevelPressure(100); err != nil || math.Abs(v-830.599010429) > 0.5 {
-		t.Errorf("SeaLevelPressure(100) = %v, %v, want ~830.60, nil", v, err)
+	if v, err := sensor.SeaLevelPressure(100); err != nil || math.Abs(v-83059.9010429) > 0.5 {
+		t.Errorf("SeaLevelPressure(100) = %v, %v, want ~83059.90, nil", v, err)
 	}
 
 	// Reset(): writes soft-reset command, then re-reads calibration coefficients.

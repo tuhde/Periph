@@ -204,7 +204,7 @@ func (d *Bmp180Minimal) Temperature() (float64, error) {
 	return float64((d.b5+8)>>4) / 10.0, nil
 }
 
-// Pressure reads the calibrated pressure in hPa.
+// Pressure reads the calibrated pressure in Pa.
 //
 // Re-reads temperature internally to refresh B5, then triggers a pressure
 // measurement. Self-contained — may be called without a prior Temperature()
@@ -244,7 +244,7 @@ func (d *Bmp180Minimal) Pressure() (float64, error) {
 	px2 := (-7357 * int32(p)) >> 16
 	p = p + uint32((int32(px1)+px2+3791)>>4)
 
-	return float64(p) / 100.0, nil
+	return float64(p), nil
 }
 
 // Bmp180Full is the digital barometric pressure and temperature sensor
@@ -284,21 +284,21 @@ func (d *Bmp180Full) SetOversampling(oss uint8) {
 }
 
 // Altitude computes altitude above sea level using the default reference
-// pressure of 1013.25 hPa.
+// pressure of 101325.0 Pa.
 func (d *Bmp180Full) Altitude() (float64, error) {
-	return d.AltitudeAt(1013.25)
+	return d.AltitudeAt(101325.0)
 }
 
 // AltitudeAt computes altitude above sea level from the current pressure and
 // a given sea-level reference.
 //
-// Uses the barometric formula: 44330 * (1 - (p / seaLevelHpa)^(1/5.255))
-func (d *Bmp180Full) AltitudeAt(seaLevelHpa float64) (float64, error) {
+// Uses the barometric formula: 44330 * (1 - (p / seaLevelPa)^(1/5.255))
+func (d *Bmp180Full) AltitudeAt(seaLevelPa float64) (float64, error) {
 	p, err := d.Pressure()
 	if err != nil {
 		return 0, err
 	}
-	return 44330.0 * (1.0 - pow(p/seaLevelHpa, 1.0/5.255)), nil
+	return 44330.0 * (1.0 - pow(p/seaLevelPa, 1.0/5.255)), nil
 }
 
 // SeaLevelPressure back-calculates the sea-level pressure from the current

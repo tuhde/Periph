@@ -33,12 +33,12 @@ public class Demo {
             // --- Take first reading to establish reference altitude ---
             // The sea-level pressure derived from this reading anchors altitude = 0.
             // Any subsequent change in pressure will appear as vertical displacement.
-            double firstPressure = sensor.pressure();                   // read pressure for reference, () → double hPa
-            double seaLevel      = sensor.seaLevelPressure(0.0);       // derive sea-level pressure at altitude = 0, (altitudeM=0.0 m) → double hPa
+            double firstPressure = sensor.pressure();                   // read pressure for reference, () → double Pa
+            double seaLevel      = sensor.seaLevelPressure(0.0);       // derive sea-level pressure at altitude = 0, (altitudeM=0.0 m) → double Pa
             double firstTemp     = sensor.temperature();                // read temperature for reference, () → double °C
-            double firstAlt      = sensor.altitude(seaLevel);          // compute altitude (should be ~0), (seaLevelHpa) → double m
+            double firstAlt      = sensor.altitude(seaLevel);          // compute altitude (should be ~0), (seaLevelPa) → double m
 
-            System.out.printf("Reference: temperature=%.2f °C  pressure=%.2f hPa  altitude=%.1f m  (sea-level ref=%.2f hPa)%n",
+            System.out.printf("Reference: temperature=%.2f °C  pressure=%.2f Pa  altitude=%.1f m  (sea-level ref=%.2f Pa)%n",
                     firstTemp, firstPressure, firstAlt, seaLevel);
 
             double[] temps     = new double[SAMPLES];
@@ -50,8 +50,8 @@ public class Demo {
             // current values plus vertical displacement from the reference position.
             for (int i = 0; i < SAMPLES; i++) {
                 double t   = sensor.temperature();                      // read temperature, () → double °C
-                double p   = sensor.pressure();                         // read pressure, () → double hPa
-                double alt = sensor.altitude(seaLevel);                 // compute altitude relative to reference, (seaLevelHpa) → double m
+                double p   = sensor.pressure();                         // read pressure, () → double Pa
+                double alt = sensor.altitude(seaLevel);                 // compute altitude relative to reference, (seaLevelPa) → double m
                 double dAlt = alt - firstAlt;
 
                 temps[i]     = t;
@@ -59,7 +59,7 @@ public class Demo {
                 altitudes[i] = alt;
 
                 String direction = dAlt > 0.005 ? "up" : dAlt < -0.005 ? "down" : "level";
-                System.out.printf("[%2d] temperature=%.2f °C  pressure=%.2f hPa  altitude=%.1f m  moved %s %.0f cm%n",
+                System.out.printf("[%2d] temperature=%.2f °C  pressure=%.2f Pa  altitude=%.1f m  moved %s %.0f cm%n",
                         i + 1, t, p, alt, direction, Math.abs(dAlt) * 100);
 
                 Thread.sleep(INTERVAL_MS);
@@ -79,7 +79,7 @@ public class Demo {
             System.out.printf("%n--- Summary (%d samples) ---%n", SAMPLES);
             System.out.printf("Temperature: min=%.2f °C  max=%.2f °C  mean=%.2f °C%n",
                     minT, maxT, sumT / SAMPLES);
-            System.out.printf("Pressure:    min=%.2f hPa  max=%.2f hPa  mean=%.2f hPa%n",
+            System.out.printf("Pressure:    min=%.2f Pa  max=%.2f Pa  mean=%.2f Pa%n",
                     minP, maxP, sumP / SAMPLES);
             System.out.printf("Altitude:    min=%.1f m  max=%.1f m  mean=%.1f m%n",
                     minA, maxA, sumA / SAMPLES);

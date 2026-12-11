@@ -5,7 +5,7 @@ import time
 class BMP180Minimal:
     """BMP180 piezo-resistive pressure + temperature sensor — minimal interface.
 
-    Provides calibrated temperature (°C) and pressure (hPa) readings with no
+    Provides calibrated temperature (°C) and pressure (Pa) readings with no
     configuration beyond the connection. The BMP180 has a fixed I²C address (0x77)
     and no programmable address pin; only one BMP180 can exist on a single bus.
 
@@ -126,7 +126,7 @@ class BMP180Minimal:
         x2 = (-7357 * p) >> 16
         p = p + ((x1 + x2 + 3791) >> 4)
 
-        return p / 100.0
+        return float(p)
 
     def temperature(self):
         """Read calibrated temperature.
@@ -144,7 +144,7 @@ class BMP180Minimal:
         Self-contained — may be called without a prior temperature() call.
 
         Returns:
-            float: Pressure in hPa.
+            float: Pressure in Pa.
         """
         ut = self._read_raw_temp()
         self._compensate_temp(ut)
@@ -194,17 +194,17 @@ class BMP180Full(BMP180Minimal):
         """
         self._oss = oss & 0x03
 
-    def altitude(self, sea_level_hpa=1013.25):
+    def altitude(self, sea_level_pa=101325.0):
         """Compute altitude above sea level from the current pressure reading.
 
         Args:
-            sea_level_hpa: Reference sea-level pressure in hPa (default 1013.25).
+            sea_level_pa: Reference sea-level pressure in Pa (default 101325.0).
 
         Returns:
             float: Altitude in metres.
         """
         p = self.pressure()
-        return 44330 * (1 - (p / sea_level_hpa) ** (1 / 5.255))
+        return 44330 * (1 - (p / sea_level_pa) ** (1 / 5.255))
 
     def sea_level_pressure(self, altitude_m):
         """Compute sea-level pressure that corresponds to the current pressure at a known altitude.
@@ -213,7 +213,7 @@ class BMP180Full(BMP180Minimal):
             altitude_m: Altitude in metres.
 
         Returns:
-            float: Sea-level pressure in hPa.
+            float: Sea-level pressure in Pa.
         """
         p = self.pressure()
         return p / (1 - altitude_m / 44330) ** 5.255

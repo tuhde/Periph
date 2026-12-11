@@ -49,7 +49,7 @@ class Bmp180Test {
         assertEquals(15.0, sensor.temperature())
 
         connection.setRegister(Bmp180Minimal.REG_OUT_MSB, 0x6C, 0xFA)
-        assertEquals(820.8, sensor.pressure(), 1e-6)
+        assertEquals(82080.0, sensor.pressure(), 1e-6)
 
         // chipId(): expect 0x55.
         connection.setRegister(Bmp180Minimal.REG_ID, 0x55)
@@ -67,7 +67,7 @@ class Bmp180Test {
 
         // seaLevelPressure(altitudeM=100)
         connection.setRegister(Bmp180Minimal.REG_OUT_MSB, 0x6C, 0xFA)
-        assertEquals(830.599010429, sensor.seaLevelPressure(100.0), 0.5)
+        assertEquals(83059.9010429, sensor.seaLevelPressure(100.0), 0.5)
 
         // reset(): writes soft-reset command, then re-reads calibration coefficients.
         preloadCalibration(connection)

@@ -17,21 +17,21 @@ int main(void) {
     BMP180Full bmp(connection, BMP180Full::OSS_ULP);   // Create BMP180 driver, (connection, oss=0 ULP)
 
     float t0 = bmp.temperature();                      // Read temperature, () → float C
-    float p0 = bmp.pressure();                       // Read pressure, () → float hPa
-    float alt_ref = bmp.altitude();                 // Compute altitude, (sea_level_hpa=1013.25) → float m
-    printk("Reference: %.1f C, %.1f hPa, alt=%.1f m\n", t0, p0, alt_ref);
+    float p0 = bmp.pressure();                       // Read pressure, () → float Pa
+    float alt_ref = bmp.altitude();                 // Compute altitude, (sea_level_pa=101325.0) → float m
+    printk("Reference: %.1f C, %.1f Pa, alt=%.1f m\n", t0, p0, alt_ref);
 
     float prev_alt = 0.0f;
     for (int n = 0; n < 60; n++) {
         float t = bmp.temperature();                 // Read temperature, () → float C
-        float p = bmp.pressure();                  // Read pressure, () → float hPa
-        float a = bmp.altitude();                  // Compute altitude, (sea_level_hpa=1013.25) → float m
+        float p = bmp.pressure();                  // Read pressure, () → float Pa
+        float a = bmp.altitude();                  // Compute altitude, (sea_level_pa=101325.0) → float m
         float da = (a - prev_alt) * 100.0f;
 
         if (n > 0) {
-            printk("%ds: %.1f C, %.1f hPa, alt=%.1f m (delta=%.0f cm)\n", n, t, p, a, da);
+            printk("%ds: %.1f C, %.1f Pa, alt=%.1f m (delta=%.0f cm)\n", n, t, p, a, da);
         } else {
-            printk("%ds: %.1f C, %.1f hPa, alt=%.1f m\n", n, t, p, a);
+            printk("%ds: %.1f C, %.1f Pa, alt=%.1f m\n", n, t, p, a);
         }
         prev_alt = a;
         k_sleep(K_SECONDS(1));

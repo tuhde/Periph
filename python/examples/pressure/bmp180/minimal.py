@@ -6,7 +6,7 @@ bmp = BMP180Minimal(connection)                           # Create BMP180 driver
 
 for _ in range(5):
     t = bmp.temperature()                                # Read temperature, () → float C
-    p = bmp.pressure()                                  # Read pressure, () → float hPa
-    print('{} C, {} hPa'.format(t, p))
+    p = bmp.pressure()                                  # Read pressure, () → float Pa
+    print('{} C, {} Pa'.format(t, p))
     machine.sleep(1000)
 print('===DONE: 0 passed, 0 failed===')

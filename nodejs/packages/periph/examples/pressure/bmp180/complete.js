@@ -17,13 +17,13 @@ const bmp = new BMP180Full(connection);                 // Create BMP180 driver,
     bmp.setOversampling(BMP180Full.OSS_STANDARD);        // Set OSS, (oss 0–3) → None
                                                       // changes conversion time vs resolution trade-off
     const t = await bmp.temperature();                   // Read temperature, () → float C
-    const p = await bmp.pressure();                      // Read pressure, () → float hPa
-    const alt = await bmp.altitude();                    // Compute altitude, (sea_level_hpa=1013.25) → float m
+    const p = await bmp.pressure();                      // Read pressure, () → float Pa
+    const alt = await bmp.altitude();                    // Compute altitude, (sea_level_pa=101325.0) → float m
                                                       // uses barometric formula to convert pressure to metres
-    const slp = await bmp.seaLevelPressure(alt);         // Compute sea-level pressure, (altitude_m) → float hPa
+    const slp = await bmp.seaLevelPressure(alt);         // Compute sea-level pressure, (altitude_m) → float Pa
     await bmp.reset();                                   // Soft reset chip, () → None
                                                       // re-reads calibration after reset
-    console.log(`T=${t.toFixed(1)} C, P=${p.toFixed(1)} hPa, alt=${alt.toFixed(1)} m, slp=${slp.toFixed(1)} hPa`);
+    console.log(`T=${t.toFixed(1)} C, P=${p.toFixed(1)} Pa, alt=${alt.toFixed(1)} m, slp=${slp.toFixed(1)} Pa`);
     await connection.close();
     console.log('===DONE: 0 passed, 0 failed===');
 })();

@@ -9,11 +9,11 @@ oss = bmp.oversampling()                               # Read OSS, () → int 0�
 bmp.set_oversampling(BMP180Full.OSS_STANDARD)           # Set OSS, (oss 0–3) → None
                                                      # changes conversion time vs resolution trade-off
 t = bmp.temperature()                                  # Read temperature, () → float C
-p = bmp.pressure()                                     # Read pressure, () → float hPa
-alt = bmp.altitude()                                  # Compute altitude, (sea_level_hpa=1013.25) → float m
+p = bmp.pressure()                                     # Read pressure, () → float Pa
+alt = bmp.altitude()                                  # Compute altitude, (sea_level_pa=101325.0) → float m
                                                      # uses barometric formula to convert pressure to metres
-slp = bmp.sea_level_pressure(alt)                      # Compute sea-level pressure, (altitude_m) → float hPa
+slp = bmp.sea_level_pressure(alt)                      # Compute sea-level pressure, (altitude_m) → float Pa
 bmp.reset()                                           # Soft reset chip, () → None
                                                      # re-reads calibration after reset
-print('T={} C, P={} hPa, alt={} m, slp={} hPa'.format(t, p, alt, slp))
+print('T={} C, P={} Pa, alt={} m, slp={} Pa'.format(t, p, alt, slp))
 print('===DONE: 0 passed, 0 failed===')

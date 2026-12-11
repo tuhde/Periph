@@ -37,9 +37,9 @@ extern "C" void app_main(void) {
     chip.oversampling();                              // Read OSS, () → uint8_t
     chip.set_oversampling(BMP180Full::OSS_HIGH_RES);  // Set OSS, (oss 0-3) → void
     chip.temperature();                               // Read temperature, () → float °C
-    chip.pressure();                                  // Read pressure, () → float hPa
-    chip.altitude();                                  // Compute altitude, (sea_level_hpa=1013.25) → float m
-    chip.sea_level_pressure(100.0f);                  // Compute sea-level pressure, (altitude_m) → float hPa
+    chip.pressure();                                  // Read pressure, () → float Pa
+    chip.altitude();                                  // Compute altitude, (sea_level_pa=101325.0) → float m
+    chip.sea_level_pressure(100.0f);                  // Compute sea-level pressure, (altitude_m) → float Pa
     chip.reset();                                     // Soft reset chip, () → void
     // re-reads calibration coefficients
     vTaskDelay(pdMS_TO_TICKS(1000));

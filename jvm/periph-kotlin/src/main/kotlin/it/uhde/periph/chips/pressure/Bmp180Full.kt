@@ -12,7 +12,7 @@ import java.io.IOException
  * [OSS_ULP], [OSS_STANDARD], [OSS_HIGH_RES], [OSS_ULTRA_HIGH_RES]
  *
  * ## Altitude formula
- * `altitude_m = 44330.0 × (1.0 − (pressure_hPa / seaLevelHpa)^(1/5.255))`
+ * `altitude_m = 44330.0 × (1.0 − (pressure_Pa / seaLevelPa)^(1/5.255))`
  */
 class Bmp180Full(connection: RegisterConnection) : Bmp180Minimal(connection) {
 
@@ -26,7 +26,7 @@ class Bmp180Full(connection: RegisterConnection) : Bmp180Minimal(connection) {
         /** Ultra-high-resolution mode: OSS = 3 (8 samples, ~25.5 ms, 12 µA RMS). */
         const val OSS_ULTRA_HIGH_RES  = 3
 
-        private const val DEFAULT_SEA_LEVEL_HPA = 1013.25
+        private const val DEFAULT_SEA_LEVEL_PA = 101325.0
     }
 
     /**
@@ -48,26 +48,26 @@ class Bmp180Full(connection: RegisterConnection) : Bmp180Minimal(connection) {
     }
 
     /**
-     * Compute altitude using the default sea-level pressure (1013.25 hPa).
+     * Compute altitude using the default sea-level pressure (101325.0 Pa).
      *
      * @return altitude in m
      * @throws IOException on I²C error
      */
-    fun altitude(): Double = altitude(DEFAULT_SEA_LEVEL_HPA)
+    fun altitude(): Double = altitude(DEFAULT_SEA_LEVEL_PA)
 
     /**
      * Compute altitude for a given sea-level reference pressure.
      *
      * Uses the barometric formula:
-     * `altitude_m = 44330 × (1 − (pressure / seaLevelHpa)^(1/5.255))`
+     * `altitude_m = 44330 × (1 − (pressure / seaLevelPa)^(1/5.255))`
      *
-     * @param seaLevelHpa reference sea-level pressure in hPa
+     * @param seaLevelPa reference sea-level pressure in Pa
      * @return altitude in m
      * @throws IOException on I²C error
      */
-    fun altitude(seaLevelHpa: Double): Double {
+    fun altitude(seaLevelPa: Double): Double {
         val p = pressure()
-        return 44330.0 * (1.0 - Math.pow(p / seaLevelHpa, 1.0 / 5.255))
+        return 44330.0 * (1.0 - Math.pow(p / seaLevelPa, 1.0 / 5.255))
     }
 
     /**
@@ -75,7 +75,7 @@ class Bmp180Full(connection: RegisterConnection) : Bmp180Minimal(connection) {
      * known altitude.
      *
      * @param altitudeM known altitude in m
-     * @return sea-level pressure in hPa
+     * @return sea-level pressure in Pa
      * @throws IOException on I²C error
      */
     fun seaLevelPressure(altitudeM: Double): Double {

@@ -68,7 +68,7 @@ int main() {
     check_true(sawCmdTemp, "temperature_writes_cmd_temp");
 
     connection.setRegister(BMP180TestAccess::REG_OUT_MSB, {0x6C, 0xFA});
-    check_true(fabsf(sensor.pressure() - 820.8f) < 1e-3f, "pressure");
+    check_true(fabsf(sensor.pressure() - 82080.0f) < 1e-3f, "pressure");
 
     bool sawCmdPressure = false;
     for (const auto& w : connection.writes()) {
@@ -87,13 +87,13 @@ int main() {
     check_true(sensor.oversampling() == 1, "set_oversampling");
     sensor.set_oversampling(0);  // restore ULP for the rest of the test
 
-    // altitude(sea_level_hpa=1013.25 default): pressure() re-reads UT/UP internally.
+    // altitude(sea_level_pa=101325.0 default): pressure() re-reads UT/UP internally.
     connection.setRegister(BMP180TestAccess::REG_OUT_MSB, {0x6C, 0xFA});
     check_true(fabsf(sensor.altitude() - 1741.7604174f) < 0.5f, "altitude_default_sea_level");
 
     // sea_level_pressure(altitude_m=100)
     connection.setRegister(BMP180TestAccess::REG_OUT_MSB, {0x6C, 0xFA});
-    check_true(fabsf(sensor.sea_level_pressure(100.0f) - 830.599010429f) < 0.5f, "sea_level_pressure");
+    check_true(fabsf(sensor.sea_level_pressure(100.0f) - 83059.9010429f) < 0.5f, "sea_level_pressure");
 
     // reset(): writes soft-reset command, then re-reads calibration coefficients.
     preloadCalibration(connection);

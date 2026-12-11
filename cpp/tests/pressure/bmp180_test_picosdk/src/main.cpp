@@ -30,7 +30,7 @@ int main(void) {
     stdio_init_all();
     sleep_ms(2000);  // let USB CDC enumerate
     check_near(bmp.temperature(), -40.0f, 85.0f, "temperature range");
-    check_near(bmp.pressure(),   300.0f, 1100.0f, "pressure range");
+    check_near(bmp.pressure(),   30000.0f, 110000.0f, "pressure range");
 
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;

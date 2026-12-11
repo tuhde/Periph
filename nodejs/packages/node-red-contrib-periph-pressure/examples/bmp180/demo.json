@@ -11,7 +11,7 @@
         "type": "bmp180",
         "name": "BMP180",
         "device": "bmp180-device-1",
-        "seaLevelHpa": "1013.25",
+        "seaLevelPa": "101325",
         "wires": [["debug-1"]]
     },
     {
@@ -56,7 +56,7 @@
         "id": "calibrate-function-1",
         "type": "function",
         "name": "Recompute sea-level",
-        "func": "const hpa = flow.get('bmp180-sea-level') || 1013.25;\nconst alt = msg.payload.altitude;\nconst newHpa = msg.payload.pressure / Math.pow(1 - alt / 44330, 5.255);\nflow.set('bmp180-sea-level', newHpa);\nnode.status({text: 'sea-level=' + newHpa.toFixed(1) + ' hPa'});\nreturn msg;",
+        "func": "const pa = flow.get('bmp180-sea-level') || 101325.0;\nconst alt = msg.payload.altitude;\nconst newPa = msg.payload.pressure / Math.pow(1 - alt / 44330, 5.255);\nflow.set('bmp180-sea-level', newPa);\nnode.status({text: 'sea-level=' + newPa.toFixed(1) + ' Pa'});\nreturn msg;",
         "outputs": "1",
         "noerr": "0",
         "x": 480,

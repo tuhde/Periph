@@ -9,8 +9,8 @@ fn main() {
 
     for _ in 0..5 {
         let t = bmp.temperature().expect("read temperature");      // Read temperature, () → f32 C
-        let p = bmp.pressure().expect("read pressure");            // Read pressure, () → f32 hPa
-        println!("{:.1} C, {:.1} hPa", t, p);
+        let p = bmp.pressure().expect("read pressure");            // Read pressure, () → f32 Pa
+        println!("{:.1} C, {:.1} Pa", t, p);
         std::thread::sleep(std::time::Duration::from_secs(1));
     }
 }

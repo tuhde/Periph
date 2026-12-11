@@ -25,8 +25,8 @@ int main(void) {
 
     for (int i = 0; i < 5; i++) {
         float t = bmp.temperature();                   // Read temperature, () → float C
-        float p = bmp.pressure();                     // Read pressure, () → float hPa
-        printk("%.1f C, %.1f hPa\n", t, p);
+        float p = bmp.pressure();                     // Read pressure, () → float Pa
+        printk("%.1f C, %.1f Pa\n", t, p);
         k_sleep(K_SECONDS(1));
     }
 

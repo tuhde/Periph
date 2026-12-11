@@ -25,7 +25,7 @@ function _delay(ms) {
 /**
  * BMP180 piezo-resistive pressure + temperature sensor — minimal interface.
  *
- * Provides calibrated temperature (°C) and pressure (hPa) with no configuration
+ * Provides calibrated temperature (°C) and pressure (Pa) with no configuration
  * beyond the connection. Fixed I²C address 0x77.
  *
  * Default OSS = 0 (Ultra Low Power, 4.5 ms conversion).
@@ -158,14 +158,14 @@ class BMP180Minimal {
      * Reads temperature first to refresh B5, then reads pressure.
      * Self-contained — may be called without a prior temperature() call.
      *
-     * @returns {Promise<number>} Pressure in hPa.
+     * @returns {Promise<number>} Pressure in Pa.
      */
     async pressure() {
         const ut = await this._readRawTemp();
         this._compensateTemp(ut);
         const up = await this._readRawPressure();
         const p_pa = this._compensatePressure(up);
-        return p_pa / 100.0;
+        return p_pa;
     }
 }
 
@@ -210,18 +210,18 @@ class BMP180Full extends BMP180Minimal {
 
     /**
      * Compute altitude above sea level from the current pressure.
-     * @param {number} [seaLevelHpa=1013.25] - Reference sea-level pressure in hPa.
+     * @param {number} [seaLevelPa=101325.0] - Reference sea-level pressure in Pa.
      * @returns {Promise<number>} Altitude in metres.
      */
-    async altitude(seaLevelHpa = 1013.25) {
+    async altitude(seaLevelPa = 101325.0) {
         const p = await this.pressure();
-        return 44330 * (1 - Math.pow(p / seaLevelHpa, 1 / 5.255));
+        return 44330 * (1 - Math.pow(p / seaLevelPa, 1 / 5.255));
     }
 
     /**
      * Compute sea-level pressure for a known altitude.
      * @param {number} altitudeM - Altitude in metres.
-     * @returns {Promise<number>} Sea-level pressure in hPa.
+     * @returns {Promise<number>} Sea-level pressure in Pa.
      */
     async seaLevelPressure(altitudeM) {
         const p = await this.pressure();

@@ -32,7 +32,7 @@ public class Bmp180Test {
 
             // pressure() — valid range per datasheet
             double p = sensor.pressure();
-            checkTrue("pressure() in range [300, 1100] hPa", p >= 300.0 && p <= 1100.0);
+            checkTrue("pressure() in range [30000, 110000] Pa", p >= 30000.0 && p <= 110000.0);
 
             // altitude() — just checks it returns a double without throwing
             double alt = sensor.altitude();

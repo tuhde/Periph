@@ -13,8 +13,8 @@ try {
 
     while (true) {
         double t = sensor.temperature()                     // read temperature, () → double °C
-        double p = sensor.pressure()                        // read pressure, () → double hPa
-        printf("temperature=%.2f °C  pressure=%.2f hPa%n", t, p)
+        double p = sensor.pressure()                        // read pressure, () → double Pa
+        printf("temperature=%.2f °C  pressure=%.2f Pa%n", t, p)
         Thread.sleep(1000)
     }
 } finally {

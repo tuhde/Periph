@@ -17,15 +17,15 @@ int main() {
                                                                            // 0x55 for BMP180
     printf("chip_id=0x%02X\n", id);
     float t = bmp.temperature();                                           // Read temperature, () → float °C
-    float p = bmp.pressure();                                              // Read pressure at the current OSS, () → float hPa
-    printf("t=%.2f C p=%.2f hPa oss=%u\n", (double)t, (double)p, bmp.oversampling());  // Current OSS, () → uint8_t 0–3
+    float p = bmp.pressure();                                              // Read pressure at the current OSS, () → float Pa
+    printf("t=%.2f C p=%.2f Pa oss=%u\n", (double)t, (double)p, bmp.oversampling());  // Current OSS, () → uint8_t 0–3
 
     bmp.set_oversampling(BMP180Full::OSS_ULTRA_HIGH_RES);                  // Set oversampling, (oss 0–3) → void
                                                                            // 8 samples per reading, ~25.5 ms conversion
     float p3 = bmp.pressure();
-    float alt = bmp.altitude(1013.25f);                                    // Altitude from pressure, (sea_level_hpa=1013.25 hPa) → float m
-    float slp = bmp.sea_level_pressure(100.0f);                            // Reduce to sea level, (altitude_m m) → float hPa
-    printf("p(oss3)=%.2f hPa alt=%.1f m slp=%.2f hPa\n", (double)p3, (double)alt, (double)slp);
+    float alt = bmp.altitude(101325.0f);                                    // Altitude from pressure, (sea_level_pa=101325 Pa) → float m
+    float slp = bmp.sea_level_pressure(100.0f);                            // Reduce to sea level, (altitude_m m) → float Pa
+    printf("p(oss3)=%.2f Pa alt=%.1f m slp=%.2f Pa\n", (double)p3, (double)alt, (double)slp);
 
     bmp.reset();                                                           // Soft reset, () → void
     return 0;
