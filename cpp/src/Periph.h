@@ -6,6 +6,7 @@
 
 // Connections
 #include "connection/Connection.h"
+#include "connection/Crc.h"
 #include "connection/DHTxxConnection.h"
 #include "connection/DisplayConnection.h"
 #include "connection/DisplayConnectionBase.h"
