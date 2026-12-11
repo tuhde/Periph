@@ -43,12 +43,15 @@ open class Bmp085Minimal(protected val connection: RegisterConnection) {
     /** Current oversampling setting (0–3). */
     protected var oss: Int = 0
 
+    /** Chip name used in error messages; subclasses for register-compatible chips override it. */
+    protected open val chipName: String get() = "BMP085"
+
     init {
         // Verify chip ID
         val id = connection.read(REG_ID, 1)
         if (id[0].toInt() and 0xFF != CHIP_ID) {
             throw IOException(
-                "BMP085 not found: expected chip ID 0x55, got 0x${(id[0].toInt() and 0xFF).toString(16)}"
+                "$chipName not found: expected chip ID 0x55, got 0x${(id[0].toInt() and 0xFF).toString(16)}"
             )
         }
         readCalibration()
@@ -96,7 +99,7 @@ open class Bmp085Minimal(protected val connection: RegisterConnection) {
         for (i in raw16.indices) {
             if (raw16[i] == 0x0000 || raw16[i] == 0xFFFF) {
                 throw IOException(
-                    "BMP085 calibration invalid: ${names[i]} = 0x${raw16[i].toString(16)}"
+                    "$chipName calibration invalid: ${names[i]} = 0x${raw16[i].toString(16)}"
                 )
             }
         }

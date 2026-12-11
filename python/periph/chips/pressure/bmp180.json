@@ -5,6 +5,10 @@
       "github:tuhde/Periph/python/periph/__init__.py"
     ],
     [
+      "periph/chips/pressure/bmp085.py",
+      "github:tuhde/Periph/python/periph/chips/pressure/bmp085.py"
+    ],
+    [
       "periph/chips/pressure/bmp180.py",
       "github:tuhde/Periph/python/periph/chips/pressure/bmp180.py"
     ],

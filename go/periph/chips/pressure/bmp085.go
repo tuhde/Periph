@@ -44,8 +44,13 @@ const (
 // Bmp085Addr is the fixed 7-bit I²C address of the chip.
 const Bmp085Addr uint8 = 0x77
 
-// Oversampling mode constants are shared with BMP180 (OssUlp, OssStandard,
-// OssHighRes, OssUltraHighRes in bmp180.go) — same encoding, same chip family.
+// Oversampling mode constants (shared with the BMP180).
+const (
+	OssUlp          uint8 = 0
+	OssStandard     uint8 = 1
+	OssHighRes      uint8 = 2
+	OssUltraHighRes uint8 = 3
+)
 
 // Bmp085Minimal is the digital barometric pressure and temperature sensor
 // driver — minimal interface.
@@ -67,6 +72,8 @@ type Bmp085Minimal struct {
 
 	oss uint8
 	b5  int32
+
+	name string // error-message prefix: "bmp085" or "bmp180"
 }
 
 // NewBmp085Minimal creates a new Bmp085Minimal, verifies the chip ID, and
@@ -74,14 +81,20 @@ type Bmp085Minimal struct {
 //
 // connection must be a configured I²C connection bound to address 0x77.
 func NewBmp085Minimal(t connection.RegisterConnection) (*Bmp085Minimal, error) {
-	d := &Bmp085Minimal{connection: t, oss: 0}
+	return newBmp085Minimal(t, "bmp085")
+}
+
+// newBmp085Minimal is the shared constructor; name prefixes the error messages
+// (the BMP180 reuses this driver).
+func newBmp085Minimal(t connection.RegisterConnection, name string) (*Bmp085Minimal, error) {
+	d := &Bmp085Minimal{connection: t, oss: 0, name: name}
 
 	id, err := d.readReg8(bmp085RegID)
 	if err != nil {
 		return nil, err
 	}
 	if id != bmp085ChipID {
-		return nil, fmt.Errorf("bmp085: chip ID mismatch: expected 0x55, got 0x%02X", id)
+		return nil, fmt.Errorf("%s: chip ID mismatch: expected 0x55, got 0x%02X", name, id)
 	}
 	if err := d.readCalibration(); err != nil {
 		return nil, err
@@ -142,7 +155,7 @@ func (d *Bmp085Minimal) readCalibration() error {
 	}
 	for _, c := range coeffs {
 		if c.v == 0x0000 || c.v == 0xFFFF {
-			return fmt.Errorf("bmp085: invalid calibration: %s = 0x%04X", c.name, c.v)
+			return fmt.Errorf("%s: invalid calibration: %s = 0x%04X", d.name, c.name, c.v)
 		}
 	}
 	return nil
@@ -256,7 +269,11 @@ type Bmp085Full struct {
 // NewBmp085Full creates a new Bmp085Full, verifies the chip ID, and loads
 // the calibration coefficients.
 func NewBmp085Full(t connection.RegisterConnection) (*Bmp085Full, error) {
-	m, err := NewBmp085Minimal(t)
+	return newBmp085Full(t, "bmp085")
+}
+
+func newBmp085Full(t connection.RegisterConnection, name string) (*Bmp085Full, error) {
+	m, err := newBmp085Minimal(t, name)
 	if err != nil {
 		return nil, err
 	}
@@ -318,4 +335,10 @@ func (d *Bmp085Full) Reset() error {
 	}
 	time.Sleep(10 * time.Millisecond)
 	return d.readCalibration()
+}
+
+// pow is a small float power helper. TinyGo does not expose math.Pow on every
+// board; the call sites pass literal exponents, so this thin wrapper suffices.
+func pow(x, y float64) float64 {
+	return powImpl(x, y)
 }

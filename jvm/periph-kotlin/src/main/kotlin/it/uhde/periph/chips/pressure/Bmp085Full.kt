@@ -14,7 +14,7 @@ import java.io.IOException
  * <h2>Altitude formula</h2>
  * {@code altitude_m = 44330.0 × (1.0 − (pressure_Pa / seaLevelPa)^(1/5.255))}
  */
-class Bmp085Full @JvmOverloads constructor(
+open class Bmp085Full @JvmOverloads constructor(
     connection: RegisterConnection
 ) : Bmp085Minimal(connection) {
 

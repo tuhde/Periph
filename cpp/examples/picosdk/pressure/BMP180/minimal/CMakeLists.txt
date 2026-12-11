@@ -12,7 +12,7 @@ set(CPP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../../../../..)
 
 add_executable(bmp180_minimal_picosdk
     src/main.cpp
-    ${CPP_DIR}/src/chips/pressure/BMP180.cpp
+    ${CPP_DIR}/src/chips/pressure/BMP085.cpp
 )
 
 target_include_directories(bmp180_minimal_picosdk PRIVATE
