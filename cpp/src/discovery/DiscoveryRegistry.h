@@ -89,6 +89,7 @@ static constexpr uint8_t kAddr_pcf8591[] = {0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 
 static constexpr uint8_t kAddr_es8311[] = {0x18, 0x19};
 static constexpr uint8_t kAddr_rda5807m[] = {0x10};
 static constexpr uint8_t kAddr_bu9796[] = {0x3E};
+static constexpr uint8_t kAddr_hd44780[] = {0x3C, 0x3D, 0x3E, 0x3F};
 static constexpr uint8_t kAddr_pcf2116[] = {0x3A, 0x3B};
 static constexpr uint8_t kAddr_pcf8566[] = {0x3E, 0x3F};
 static constexpr uint8_t kAddr_pcf8576[] = {0x38, 0x39};
@@ -415,6 +416,7 @@ static constexpr ChipEntry kChips[] = {
     {"es8311", "es8311", false, false, kAddr_es8311, 2, nullptr},
     {"rda5807m", "rda5807m", true, false, kAddr_rda5807m, 1, nullptr},
     {"bu9796", "bu9796", true, false, kAddr_bu9796, 1, nullptr},
+    {"hd44780", nullptr, true, false, kAddr_hd44780, 4, nullptr},
     {"pcf2116", "pcf2116", true, false, kAddr_pcf2116, 2, nullptr},
     {"pcf8566", "pcf8566", true, false, kAddr_pcf8566, 2, nullptr},
     {"pcf8576", "pcf8576", true, false, kAddr_pcf8576, 2, nullptr},
@@ -568,7 +570,7 @@ static constexpr ChipEntry kChips[] = {
     {"mlx90640", "mlx90640", false, false, kAddr_mlx90640, 1, nullptr},
     {"tea5767", "tea5767", true, false, kAddr_tea5767, 1, nullptr},
 };
-static constexpr size_t kChipCount = 198;
+static constexpr size_t kChipCount = 199;
 
 }  // namespace discovery
 }  // namespace periph
