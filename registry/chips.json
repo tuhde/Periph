@@ -809,6 +809,18 @@
       "datasheet": "datasheets/display/ssd1327.pdf"
     },
     {
+      "id": "st7032",
+      "name": "ST7032",
+      "category": "display",
+      "addresses": [
+        "0x3E"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/st7032.pdf"
+    },
+    {
       "id": "st7567",
       "name": "ST7567",
       "category": "display",

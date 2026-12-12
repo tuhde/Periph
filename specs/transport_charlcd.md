@@ -11,7 +11,7 @@ The HD44780 instruction set is the same whether the eight bits reach the control
 |----------------|----------|------------------|-----------|
 | `PCF8574CharLcdConnection` | an I²C `Connection` addressed to the expander | 4 | expander output (default P3) |
 | `ParallelCharLcdConnection` | `OutputPin`s: RS, E, D4–D7, optional backlight | 4 | optional `OutputPin` |
-| `I2CCharLcdConnection` | an I²C `Connection` addressed to the controller (AIP31068, RW1063) | 8 | none |
+| `I2CCharLcdConnection` | an I²C `Connection` addressed to the controller (AIP31068, RW1063, ST7032) | 8 | none |
 
 All three are built only on `Connection` and `OutputPin`, so they are written **once per language** and work on every platform that has those two.
 
@@ -56,7 +56,7 @@ One instruction or data byte is **one I²C write transaction**. With `h` / `l` =
 
 The leading `h` gives RS its setup time before E rises. Data may change together with the rising edge of E, because it is sampled on the falling edge, one full I²C byte (≥ 22 µs at 400 kHz) later.
 
-### Native I²C (AIP31068, RW1063)
+### Native I²C (AIP31068, RW1063, ST7032)
 
 One I²C write per byte: `[control, value]`, with `control = 0x00` for an instruction and `0x40` for data (bit 7 `Co` = 0: last control byte; bit 6 = RS / A0). The connection never sends more than one value per transaction, so the bus alone never has to meet the controller's execution time. ≤ 400 kHz.
 
@@ -64,6 +64,7 @@ One I²C write per byte: `[control, value]`, with `control = 0x00` for an instru
 |------------|---------------|
 | AIP31068 | `0x3E` |
 | RW1063 | `0x3C–0x3F` (SA1, SA0) |
+| ST7032 (`specs/display/st7032.md`) | `0x3E` |
 
 ## Interface Contract
 

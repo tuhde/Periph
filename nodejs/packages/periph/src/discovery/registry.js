@@ -66,6 +66,7 @@ const CHIPS = [
     {"id":"ssd1312","driver":"ssd1312","writeSensitive":true,"aliased":false,"addresses":[60,61],"probe":null},
     {"id":"ssd1315","driver":"ssd1315","writeSensitive":true,"aliased":false,"addresses":[60,61],"probe":null},
     {"id":"ssd1327","driver":null,"writeSensitive":true,"aliased":false,"addresses":[60,61],"probe":null},
+    {"id":"st7032","driver":null,"writeSensitive":true,"aliased":false,"addresses":[62],"probe":null},
     {"id":"st7567","driver":null,"writeSensitive":true,"aliased":false,"addresses":[60,61,62,63],"probe":null},
     {"id":"uc1611s","driver":"uc1611s","writeSensitive":true,"aliased":false,"addresses":[56,57,58,59,60,61,62,63],"probe":null},
     {"id":"am2315","driver":"am2315","writeSensitive":true,"aliased":false,"addresses":[92],"probe":null},
