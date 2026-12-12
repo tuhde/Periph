@@ -292,6 +292,93 @@ int main() {
         check_true(!s.readData(&x, 1), "mock readData in kSimplex returns false");
     }
 
+    // ---- pixel-stream mode ------------------------------------------------------------------
+    {
+        LogOut cs("cs"), dc("dc"), res("res"), bl("bl");
+        TestConnection c(&cs, &dc, &res, nullptr);
+        const uint8_t d[] = {0x01, 0x02};
+        const uint8_t be[] = {0x03, 0x04};
+        g_log.clear();
+        c.beginWrite(0x2C);
+        c.sendData(d, 2);
+        c.sendPixels(be, 2);
+        c.sendFill(0xF800, 2);
+        c.endWrite();
+        check_true(logIs({"cs=0", "dc=0", "W:2C", "dc=1", "dc=1", "W:0102", "dc=1", "W:0304",
+                          "dc=1", "W:F800F800", "cs=1"}),
+                   "write window: one CS window over command and all data");
+        g_log.clear();
+        c.endWrite();
+        check_true(g_log.empty(), "endWrite without beginWrite is a no-op");
+        c.beginWrite(0x2C);
+        g_log.clear();
+        c.beginWrite(0x2C);
+        check_true(g_log.empty(), "beginWrite does not nest");
+        c.sendCommand(0x00, nullptr, 0, true);
+        g_log.clear();
+        c.disable();
+        c.sendData(d, 2);
+        c.sendFill(0, 1);
+        c.endWrite();
+        check_true(logIs({"cs=1"}), "endWrite releases CS# even while disabled");
+        g_log.clear();
+        c.beginWrite(0x2C);
+        c.sendPixels(be, 2);
+        c.endWrite();
+        check_true(g_log.empty(), "disabled pixel stream is a no-op");
+        c.enable();
+
+        const uint16_t v[] = {0x1234, 0xABCD};
+        g_log.clear();
+        check_true(c.sendPixels(v, 2), "sendPixels(uint16_t) accepted");
+        check_true(logIs({"cs=0", "dc=1", "W:1234ABCD", "cs=1"}),
+                   "16-bit values go out big-endian in one CS window");
+        const uint16_t prim[] = {0xFFFF, 0xF800, 0x07E0, 0x001F};
+        g_log.clear();
+        c.sendPixels(prim, 4, PixelFormat::kRGB666);
+        check_true(logIs({"cs=0", "dc=1", "W:FCFCFCFC000000FC000000FC", "cs=1"}), "RGB666 expansion");
+        const uint8_t red[] = {0xF8, 0x00};
+        g_log.clear();
+        c.sendPixels(red, 2, PixelFormat::kRGB666);
+        check_true(logIs({"cs=0", "dc=1", "W:FC0000", "cs=1"}), "RGB666 from big-endian bytes");
+        g_log.clear();
+        check_true(!c.sendPixels(red, 1) && g_log.empty(), "odd byte count is an error");
+
+        g_log.clear();
+        c.sendFill(0x1234, 1000);
+        bool sizes = g_log.size() == 8;   // cs, dc, 5 writes, cs
+        for (size_t i = 2; sizes && i < 6; i++) sizes = g_log[i].size() == 2 + 2 * 480;
+        check_true(sizes && g_log[6].size() == 2 + 2 * 80, "sendFill: scratch-sized pieces, one CS window");
+        g_log.clear();
+        c.sendFill(0, 0);
+        check_true(g_log.empty(), "empty fill sends nothing");
+
+        g_log.clear();
+        c.setBacklight(true);
+        check_true(g_log.empty(), "setBacklight without a pin does nothing");
+        c.setBacklightPin(&bl);
+        check_true(logIs({"bl=0"}), "setBacklightPin drives the pin low");
+        c.setBacklight(true);
+        check_true(bl.level, "setBacklight(true)");
+
+        DisplayConnectionMock m;
+        m.beginWrite(0x2C);
+        m.sendData(d, 2);
+        m.sendPixels(v, 1);
+        m.sendFill(0xF800, 1, PixelFormat::kRGB666);
+        m.endWrite();
+        m.endWrite();
+        m.setBacklight(true);
+        const std::vector<DisplayConnectionMock::Event>& ev = m.events();
+        check_true(ev.size() == 6 && ev[0].kind == DisplayConnectionMock::Event::kBeginWrite && ev[0].cmd == 0x2C
+                   && ev[2].bytes == std::vector<uint8_t>({0x12, 0x34})
+                   && ev[3].bytes == std::vector<uint8_t>({0xFC, 0x00, 0x00})
+                   && ev[4].kind == DisplayConnectionMock::Event::kEndWrite
+                   && ev[5].kind == DisplayConnectionMock::Event::kBacklight && ev[5].level
+                   && m.backlightLevel(),
+                   "mock records window, wire bytes and backlight");
+    }
+
     printf("%d passed, %d failed\n", passed, failed);
     return failed ? 1 : 0;
 }
