@@ -96,6 +96,83 @@ public interface DisplayConn extends AutoCloseable {
     void sendData(byte[] data) throws IOException;
 
     /**
+     * Send part of a buffer (D/C# high) without copying the rest. Inside a
+     * {@link #beginWrite} window the bytes are appended to the block.
+     *
+     * @param data   buffer
+     * @param offset first byte to send
+     * @param length number of bytes to send
+     * @throws IOException on a bus error
+     */
+    void sendData(byte[] data, int offset, int length) throws IOException;
+
+    /**
+     * Open a write window: claim the bus, assert CS# (where the connection
+     * drives it), send {@code cmd} and leave D/C# high. Until {@link #endWrite}
+     * only the {@code sendData}, {@code sendPixels} and {@code sendFill} methods
+     * may be called; they append to one block. No-op when disabled.
+     *
+     * @param cmd memory-write command byte (e.g. RAMWR 0x2C), chosen by the chip driver
+     * @throws IOException on a bus error
+     * @throws IllegalStateException if a write window is already open
+     */
+    void beginWrite(int cmd) throws IOException;
+
+    /**
+     * Close the write window: release CS# and the bus. No-op without a matching
+     * {@link #beginWrite}; releases even while disabled.
+     *
+     * @throws IOException on a pin error
+     */
+    void endWrite() throws IOException;
+
+    /**
+     * Send RGB565 pixels given as big-endian bytes, in the wire format {@code
+     * format}; as {@link PixelFormat#RGB565} they pass through unchanged. No-op
+     * when disabled.
+     *
+     * @param data   pixel bytes
+     * @param offset first byte
+     * @param length number of bytes; must be even
+     * @param format wire format
+     * @throws IOException on a bus error
+     * @throws IllegalArgumentException if {@code length} is odd
+     */
+    void sendPixels(byte[] data, int offset, int length, PixelFormat format) throws IOException;
+
+    /**
+     * Send RGB565 pixels given as 16-bit values, in the wire format {@code
+     * format}. No-op when disabled.
+     *
+     * @param data   pixel values
+     * @param offset first pixel
+     * @param count  number of pixels
+     * @param format wire format
+     * @throws IOException on a bus error
+     */
+    void sendPixels(short[] data, int offset, int count, PixelFormat format) throws IOException;
+
+    /**
+     * Send one colour {@code count} times without a {@code count}-sized buffer.
+     * No-op when disabled.
+     *
+     * @param color  RGB565 value
+     * @param count  number of pixels
+     * @param format wire format
+     * @throws IOException on a bus error
+     */
+    void sendFill(int color, int count, PixelFormat format) throws IOException;
+
+    /**
+     * Drive the backlight (active high). No-op without a backlight pin or when
+     * disabled.
+     *
+     * @param on {@code true} to switch the backlight on
+     * @throws IOException on a pin error
+     */
+    void setBacklight(boolean on) throws IOException;
+
+    /**
      * Read bytes the controller drives after a read command (D/C# high), one
      * CS window per byte.
      *

@@ -25,7 +25,17 @@
 //! [`DisplayBus::send_command_hold_cs`] asks for one window over a command and
 //! its parameters; an `SpiDevice` owns CS#, so [`DisplayConnection`] cannot hold
 //! it across the D/C# change and releases CS# between the two. Writes longer than
-//! 4096 bytes are split, the largest message Linux spidev accepts by default.
+//! 4092 bytes are split: just under the largest message Linux spidev accepts by
+//! default, and a multiple of 6 so a split never cuts a 2-byte or 3-byte pixel.
+//!
+//! ## Pixel-stream mode
+//!
+//! Colour TFTs take one memory-write command followed by any number of pixel bytes:
+//! [`DisplayConnection::begin_write`], then [`DisplayConnection::send_data`],
+//! [`DisplayConnection::send_pixels`], [`DisplayConnection::send_pixels_u16`] and
+//! [`DisplayConnection::send_fill`], then [`DisplayConnection::end_write`]. CS# is
+//! owned by the `SpiDevice`, so it rises between chunks; the controllers treat that
+//! as a pause in the memory write. Conversion and fill use a 480-byte stack buffer.
 //!
 //! ## Usage
 //!
@@ -57,8 +67,92 @@ use embedded_hal::delay::DelayNs;
 use embedded_hal::digital::{ErrorType, InputPin, OutputPin};
 use embedded_hal::spi::SpiDevice;
 
-/// Largest single SPI write (the default Linux spidev message limit).
-const MAX_TRANSFER: usize = 4096;
+/// Largest single SPI write: just under the default Linux spidev message limit, and a
+/// multiple of 6 so a split never cuts a 2-byte or 3-byte pixel.
+const MAX_TRANSFER: usize = 4092;
+
+/// Stack buffer used for pixel conversion and fill (a multiple of 2 and 3).
+const SCRATCH_SIZE: usize = 480;
+
+/// Wire format of the pixels sent by `send_pixels` / `send_fill`; it must match COLMOD.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PixelFormat {
+    /// 2 bytes per pixel, big-endian.
+    #[default]
+    Rgb565,
+    /// 3 bytes per pixel, R, G, B with the 6 bits in the upper bits of each byte.
+    Rgb666,
+}
+
+impl PixelFormat {
+    /// Wire bytes per pixel.
+    pub const fn bytes_per_pixel(self) -> usize {
+        match self {
+            PixelFormat::Rgb565 => 2,
+            PixelFormat::Rgb666 => 3,
+        }
+    }
+
+    /// Store the wire bytes of the RGB565 value `v` at the start of `out`.
+    fn put(self, out: &mut [u8], v: u16) {
+        match self {
+            PixelFormat::Rgb565 => out[..2].copy_from_slice(&v.to_be_bytes()),
+            PixelFormat::Rgb666 => {
+                out[0] = (((v >> 8) & 0xF8) | ((v >> 13) & 0x04)) as u8;
+                out[1] = ((v >> 3) & 0xFC) as u8;
+                out[2] = (((v << 3) & 0xF8) | ((v >> 2) & 0x04)) as u8;
+            }
+        }
+    }
+}
+
+/// Convert `count` pixels to wire bytes and hand them to `sink` in scratch-sized pieces.
+fn encode_chunks<E>(
+    count: usize,
+    format: PixelFormat,
+    pixel: impl Fn(usize) -> u16,
+    mut sink: impl FnMut(&[u8]) -> Result<(), E>,
+) -> Result<(), E> {
+    let mut scratch = [0u8; SCRATCH_SIZE];
+    let bpp = format.bytes_per_pixel();
+    let per_chunk = SCRATCH_SIZE / bpp;
+    let mut start = 0;
+    while start < count {
+        let n = per_chunk.min(count - start);
+        for i in 0..n {
+            format.put(&mut scratch[i * bpp..], pixel(start + i));
+        }
+        sink(&scratch[..n * bpp])?;
+        start += n;
+    }
+    Ok(())
+}
+
+/// Hand the wire bytes of `count` pixels of one colour to `sink`, reusing one buffer.
+fn fill_chunks<E>(
+    color: u16,
+    count: u32,
+    format: PixelFormat,
+    mut sink: impl FnMut(&[u8]) -> Result<(), E>,
+) -> Result<(), E> {
+    if count == 0 {
+        return Ok(());
+    }
+    let mut scratch = [0u8; SCRATCH_SIZE];
+    let bpp = format.bytes_per_pixel();
+    let per_chunk = (SCRATCH_SIZE / bpp) as u32;
+    let pixels = per_chunk.min(count) as usize;
+    for i in 0..pixels {
+        format.put(&mut scratch[i * bpp..], color);
+    }
+    let mut left = count;
+    while left > 0 {
+        let n = (left as usize).min(pixels);
+        sink(&scratch[..n * bpp])?;
+        left -= n as u32;
+    }
+    Ok(())
+}
 
 /// How the controller's data pin is wired to the host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,7 +198,7 @@ impl InputPin for NoPin {
 
 /// Error type for [`DisplayConnection`] operations.
 #[derive(Debug)]
-pub enum DisplayError<SE, DE, RE, BE> {
+pub enum DisplayError<SE, DE, RE, BE, LE = Infallible> {
     /// Error transferring data over the SPI bus.
     Spi(SE),
     /// Error driving the D/C# pin.
@@ -115,10 +209,14 @@ pub enum DisplayError<SE, DE, RE, BE> {
     Busy(BE),
     /// [`DisplayConnection::read_data`] was called in [`WireMode::Simplex`].
     ReadUnavailable,
+    /// Error driving the backlight pin.
+    Backlight(LE),
+    /// A pixel byte buffer had an odd length.
+    InvalidLength,
 }
 
-/// Display connection: SPI + D/C#, optional RES# and optional BUSY.
-pub struct DisplayConnection<SPI, DC, RES, BUSY, DELAY> {
+/// Display connection: SPI + D/C#, optional RES#, optional BUSY and optional backlight.
+pub struct DisplayConnection<SPI, DC, RES, BUSY, DELAY, BL = NoPin> {
     spi: SPI,
     dc: DC,
     res: Option<RES>,
@@ -128,16 +226,18 @@ pub struct DisplayConnection<SPI, DC, RES, BUSY, DELAY> {
     reset_pulse_us: u32,
     reset_settle_ms: u32,
     enabled: bool,
+    bl: Option<BL>,
 }
 
-type Err<SPI, DC, RES, BUSY> = DisplayError<
+type Err<SPI, DC, RES, BUSY, BL = NoPin> = DisplayError<
     <SPI as embedded_hal::spi::ErrorType>::Error,
     <DC as ErrorType>::Error,
     <RES as ErrorType>::Error,
     <BUSY as ErrorType>::Error,
+    <BL as ErrorType>::Error,
 >;
 
-impl<SPI, DC, RES, BUSY, DELAY> DisplayConnection<SPI, DC, RES, BUSY, DELAY>
+impl<SPI, DC, RES, BUSY, DELAY> DisplayConnection<SPI, DC, RES, BUSY, DELAY, NoPin>
 where
     SPI: SpiDevice,
     DC: OutputPin,
@@ -181,6 +281,42 @@ where
             reset_pulse_us: 200,
             reset_settle_ms: 10,
             enabled: true,
+            bl: None,
+        })
+    }
+}
+
+impl<SPI, DC, RES, BUSY, DELAY, BL> DisplayConnection<SPI, DC, RES, BUSY, DELAY, BL>
+where
+    SPI: SpiDevice,
+    DC: OutputPin,
+    RES: OutputPin,
+    BUSY: InputPin,
+    DELAY: DelayNs,
+    BL: OutputPin,
+{
+    /// Attach the optional backlight pin (active high) and drive it low, so that
+    /// uninitialised display RAM is not visible until `set_backlight(true)`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError::Backlight`] if the pin cannot be driven.
+    pub fn with_backlight<P: OutputPin>(
+        self,
+        mut pin: P,
+    ) -> Result<DisplayConnection<SPI, DC, RES, BUSY, DELAY, P>, Err<SPI, DC, RES, BUSY, P>> {
+        pin.set_low().map_err(DisplayError::Backlight)?;
+        Ok(DisplayConnection {
+            spi: self.spi,
+            dc: self.dc,
+            res: self.res,
+            busy: self.busy,
+            delay: self.delay,
+            wire_mode: self.wire_mode,
+            reset_pulse_us: self.reset_pulse_us,
+            reset_settle_ms: self.reset_settle_ms,
+            enabled: self.enabled,
+            bl: Some(pin),
         })
     }
 
@@ -215,7 +351,7 @@ where
     ///
     /// Does not wait for BUSY; chip drivers call [`DisplayConnection::wait_busy`]
     /// afterwards with their polarity. No-op if disabled or no RES# pin was given.
-    pub fn reset(&mut self) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+    pub fn reset(&mut self) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
         if !self.enabled {
             return Ok(());
         }
@@ -229,7 +365,7 @@ where
     }
 
     /// Raw level of the BUSY line; `false` when no BUSY pin was given.
-    pub fn busy_level(&mut self) -> Result<bool, Err<SPI, DC, RES, BUSY>> {
+    pub fn busy_level(&mut self) -> Result<bool, Err<SPI, DC, RES, BUSY, BL>> {
         match self.busy {
             Some(ref mut busy) => busy.is_high().map_err(DisplayError::Busy),
             None => Ok(false),
@@ -262,7 +398,7 @@ where
         &mut self,
         busy_active_high: bool,
         timeout_ms: Option<u32>,
-    ) -> Result<bool, Err<SPI, DC, RES, BUSY>> {
+    ) -> Result<bool, Err<SPI, DC, RES, BUSY, BL>> {
         let busy = match self.busy {
             Some(ref mut busy) => busy,
             None => return Ok(true),
@@ -288,7 +424,7 @@ where
         &mut self,
         cmd: u8,
         data: &[u8],
-    ) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+    ) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
         if !self.enabled {
             return Ok(());
         }
@@ -301,20 +437,130 @@ where
         Ok(())
     }
 
-    fn write_chunked(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+    fn write_chunked(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
         for chunk in data.chunks(MAX_TRANSFER) {
             self.spi.write(chunk).map_err(DisplayError::Spi)?;
         }
         Ok(())
     }
 
-    /// Send data bytes (D/C# high), one SPI transfer per 4096 bytes. No-op if disabled.
-    pub fn send_data(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+    /// Send data bytes (D/C# high), one SPI transfer per 4092 bytes, without copying.
+    /// Inside a write window the bytes are appended to the block. No-op if disabled.
+    pub fn send_data(&mut self, data: &[u8]) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
         if !self.enabled || data.is_empty() {
             return Ok(());
         }
         self.dc.set_high().map_err(DisplayError::Dc)?;
         self.write_chunked(data)
+    }
+
+    /// Open a write window: send `cmd` (D/C# low) and leave D/C# high.
+    ///
+    /// Until [`DisplayConnection::end_write`] only the `send_data`, `send_pixels*`
+    /// and `send_fill` calls may be used; they append to one block. CS# is framed
+    /// by the `SpiDevice` around each chunk. No-op if disabled.
+    pub fn begin_write(&mut self, cmd: u8) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        if !self.enabled {
+            return Ok(());
+        }
+        self.dc.set_low().map_err(DisplayError::Dc)?;
+        self.spi.write(&[cmd]).map_err(DisplayError::Spi)?;
+        self.dc.set_high().map_err(DisplayError::Dc)
+    }
+
+    /// Close the write window. There is nothing to release here: the `SpiDevice`
+    /// frames CS# per chunk.
+    pub fn end_write(&mut self) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        Ok(())
+    }
+
+    /// Send RGB565 pixels given as big-endian bytes, in the wire format `format`.
+    /// As [`PixelFormat::Rgb565`] they pass through unchanged. No-op if disabled.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DisplayError::InvalidLength`] if `data` has an odd length.
+    pub fn send_pixels(
+        &mut self,
+        data: &[u8],
+        format: PixelFormat,
+    ) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        if !self.enabled {
+            return Ok(());
+        }
+        if data.len() % 2 != 0 {
+            return Err(DisplayError::InvalidLength);
+        }
+        if format == PixelFormat::Rgb565 {
+            return self.send_data(data);
+        }
+        if data.is_empty() {
+            return Ok(());
+        }
+        self.dc.set_high().map_err(DisplayError::Dc)?;
+        let spi = &mut self.spi;
+        encode_chunks(
+            data.len() / 2,
+            format,
+            |i| u16::from_be_bytes([data[2 * i], data[2 * i + 1]]),
+            |chunk| spi.write(chunk).map_err(DisplayError::Spi),
+        )
+    }
+
+    /// Send RGB565 pixels given as 16-bit values, in the wire format `format`.
+    /// No-op if disabled.
+    pub fn send_pixels_u16(
+        &mut self,
+        pixels: &[u16],
+        format: PixelFormat,
+    ) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        if !self.enabled || pixels.is_empty() {
+            return Ok(());
+        }
+        self.dc.set_high().map_err(DisplayError::Dc)?;
+        let spi = &mut self.spi;
+        encode_chunks(
+            pixels.len(),
+            format,
+            |i| pixels[i],
+            |chunk| spi.write(chunk).map_err(DisplayError::Spi),
+        )
+    }
+
+    /// Send the RGB565 value `color` `count` times without a `count`-sized buffer.
+    /// No-op if disabled.
+    pub fn send_fill(
+        &mut self,
+        color: u16,
+        count: u32,
+        format: PixelFormat,
+    ) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        if !self.enabled || count == 0 {
+            return Ok(());
+        }
+        self.dc.set_high().map_err(DisplayError::Dc)?;
+        let spi = &mut self.spi;
+        fill_chunks(color, count, format, |chunk| {
+            spi.write(chunk).map_err(DisplayError::Spi)
+        })
+    }
+
+    /// Drive the backlight pin (active high). No-op without
+    /// [`DisplayConnection::with_backlight`] or if disabled.
+    pub fn set_backlight(&mut self, on: bool) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
+        if !self.enabled {
+            return Ok(());
+        }
+        match self.bl {
+            Some(ref mut bl) => {
+                if on {
+                    bl.set_high().map_err(DisplayError::Backlight)
+                } else {
+                    bl.set_low().map_err(DisplayError::Backlight)
+                }
+            }
+            None => Ok(()),
+        }
     }
 
     /// Read `buf.len()` bytes the controller drives after a read command (D/C# high).
@@ -324,7 +570,7 @@ where
     /// # Errors
     ///
     /// Returns [`DisplayError::ReadUnavailable`] in [`WireMode::Simplex`].
-    pub fn read_data(&mut self, buf: &mut [u8]) -> Result<(), Err<SPI, DC, RES, BUSY>> {
+    pub fn read_data(&mut self, buf: &mut [u8]) -> Result<(), Err<SPI, DC, RES, BUSY, BL>> {
         if self.wire_mode == WireMode::Simplex {
             return Err(DisplayError::ReadUnavailable);
         }
@@ -393,19 +639,69 @@ pub trait DisplayBus {
     /// Send data bytes (D/C# high) as one transfer.
     fn send_data(&mut self, data: &[u8]) -> Result<(), Self::Error>;
 
+    /// Open a write window with the memory-write command `cmd`; only the data,
+    /// pixel and fill methods may follow until [`DisplayBus::end_write`].
+    ///
+    /// The default sends the command alone.
+    fn begin_write(&mut self, cmd: u8) -> Result<(), Self::Error> {
+        self.send_command(cmd, &[])
+    }
+
+    /// Close the write window. The default does nothing.
+    fn end_write(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
+
+    /// Send RGB565 pixels given as big-endian bytes, in the wire format `format`.
+    ///
+    /// The default converts in a stack buffer and calls [`DisplayBus::send_data`].
+    ///
+    /// # Panics
+    ///
+    /// The default panics if `data` has an odd length; [`DisplayConnection`]
+    /// returns [`DisplayError::InvalidLength`] instead.
+    fn send_pixels(&mut self, data: &[u8], format: PixelFormat) -> Result<(), Self::Error> {
+        assert!(data.len() % 2 == 0, "pixel data must have an even length");
+        if format == PixelFormat::Rgb565 {
+            return self.send_data(data);
+        }
+        encode_chunks(
+            data.len() / 2,
+            format,
+            |i| u16::from_be_bytes([data[2 * i], data[2 * i + 1]]),
+            |chunk| self.send_data(chunk),
+        )
+    }
+
+    /// Send RGB565 pixels given as 16-bit values, in the wire format `format`.
+    fn send_pixels_u16(&mut self, pixels: &[u16], format: PixelFormat) -> Result<(), Self::Error> {
+        encode_chunks(pixels.len(), format, |i| pixels[i], |chunk| self.send_data(chunk))
+    }
+
+    /// Send the RGB565 value `color` `count` times.
+    fn send_fill(&mut self, color: u16, count: u32, format: PixelFormat) -> Result<(), Self::Error> {
+        fill_chunks(color, count, format, |chunk| self.send_data(chunk))
+    }
+
+    /// Drive the backlight, if there is one. The default does nothing.
+    fn set_backlight(&mut self, _on: bool) -> Result<(), Self::Error> {
+        Ok(())
+    }
+
     /// Read `buf.len()` bytes the controller drives (D/C# high).
     fn read_data(&mut self, buf: &mut [u8]) -> Result<(), Self::Error>;
 }
 
-impl<SPI, DC, RES, BUSY, DELAY> DisplayBus for DisplayConnection<SPI, DC, RES, BUSY, DELAY>
+impl<SPI, DC, RES, BUSY, DELAY, BL> DisplayBus for DisplayConnection<SPI, DC, RES, BUSY, DELAY, BL>
 where
     SPI: SpiDevice,
     DC: OutputPin,
     RES: OutputPin,
     BUSY: InputPin,
     DELAY: DelayNs,
+    BL: OutputPin,
 {
-    type Error = Err<SPI, DC, RES, BUSY>;
+    type Error = Err<SPI, DC, RES, BUSY, BL>;
 
     fn reset(&mut self) -> Result<(), Self::Error> {
         DisplayConnection::reset(self)
@@ -435,6 +731,30 @@ where
 
     fn send_data(&mut self, data: &[u8]) -> Result<(), Self::Error> {
         DisplayConnection::send_data(self, data)
+    }
+
+    fn begin_write(&mut self, cmd: u8) -> Result<(), Self::Error> {
+        DisplayConnection::begin_write(self, cmd)
+    }
+
+    fn end_write(&mut self) -> Result<(), Self::Error> {
+        DisplayConnection::end_write(self)
+    }
+
+    fn send_pixels(&mut self, data: &[u8], format: PixelFormat) -> Result<(), Self::Error> {
+        DisplayConnection::send_pixels(self, data, format)
+    }
+
+    fn send_pixels_u16(&mut self, pixels: &[u16], format: PixelFormat) -> Result<(), Self::Error> {
+        DisplayConnection::send_pixels_u16(self, pixels, format)
+    }
+
+    fn send_fill(&mut self, color: u16, count: u32, format: PixelFormat) -> Result<(), Self::Error> {
+        DisplayConnection::send_fill(self, color, count, format)
+    }
+
+    fn set_backlight(&mut self, on: bool) -> Result<(), Self::Error> {
+        DisplayConnection::set_backlight(self, on)
     }
 
     fn read_data(&mut self, buf: &mut [u8]) -> Result<(), Self::Error> {
@@ -524,10 +844,10 @@ mod tests {
     }
 
     #[test]
-    fn long_writes_are_split_at_4096_bytes() {
+    fn long_writes_are_split_at_4092_bytes() {
         let mut t = w(&[0x24]);
-        t.extend(w(&[0xAA; 4096]));
-        t.extend(w(&[0xAA; 4]));
+        t.extend(w(&[0xAA; 4092]));
+        t.extend(w(&[0xAA; 8]));
         let spi = SpiMock::new(&t);
         let dc = PinMock::new(&[
             PinTransaction::set(State::Low),  // new()
@@ -712,5 +1032,138 @@ mod tests {
         let (mut spi, mut dc, _r, _b, _d) = c.release();
         spi.done();
         dc.done();
+    }
+
+    #[test]
+    fn write_window_sends_command_then_converted_blocks() {
+        let mut t = w(&[0x2C]);
+        t.extend(w(&[0x01, 0x02]));
+        t.extend(w(&[0x12, 0x34, 0xAB, 0xCD]));
+        t.extend(w(&[0xF8, 0x00, 0xF8, 0x00]));
+        t.extend(w(&[0xFC, 0x00, 0x00]));
+        let spi = SpiMock::new(&t);
+        let dc = PinMock::new(&[
+            PinTransaction::set(State::Low),  // new()
+            PinTransaction::set(State::Low),  // command
+            PinTransaction::set(State::High), // begin_write leaves D/C# high
+            PinTransaction::set(State::High),
+            PinTransaction::set(State::High),
+            PinTransaction::set(State::High),
+            PinTransaction::set(State::High),
+        ]);
+        let mut c = DisplayConnection::new(
+            spi, dc, None::<PinMock>, None::<PinMock>, NoopDelay::new(), WireMode::Simplex,
+        )
+        .unwrap();
+        c.begin_write(0x2C).unwrap();
+        c.send_data(&[0x01, 0x02]).unwrap();
+        c.send_pixels_u16(&[0x1234, 0xABCD], PixelFormat::Rgb565).unwrap();
+        c.send_fill(0xF800, 2, PixelFormat::Rgb565).unwrap();
+        c.send_pixels(&[0xF8, 0x00], PixelFormat::Rgb666).unwrap();
+        c.end_write().unwrap();
+        assert!(matches!(
+            c.send_pixels(&[1], PixelFormat::Rgb565),
+            Err(DisplayError::InvalidLength)
+        ));
+        let (mut spi, mut dc, _r, _b, _d) = c.release();
+        spi.done();
+        dc.done();
+    }
+
+    #[test]
+    fn fill_reuses_one_scratch_buffer_and_expands_rgb666() {
+        let mut t = w(&[0x12; 480]);
+        t.extend(w(&[0x12; 480]));
+        t.extend(w(&[0x12; 40]));
+        t.extend(w(&[0xFC; 480]));
+        t.extend(w(&[0xFC; 3]));
+        let spi = SpiMock::new(&t);
+        let dc = PinMock::new(&[
+            PinTransaction::set(State::Low),
+            PinTransaction::set(State::High),
+            PinTransaction::set(State::High),
+        ]);
+        let mut c = DisplayConnection::new(
+            spi, dc, None::<PinMock>, None::<PinMock>, NoopDelay::new(), WireMode::Simplex,
+        )
+        .unwrap();
+        c.send_fill(0x1212, 500, PixelFormat::Rgb565).unwrap();
+        c.send_fill(0xFFFF, 161, PixelFormat::Rgb666).unwrap();
+        c.send_fill(0, 0, PixelFormat::Rgb565).unwrap();
+        let (mut spi, mut dc, _r, _b, _d) = c.release();
+        spi.done();
+        dc.done();
+    }
+
+    #[test]
+    fn backlight_starts_low_and_follows_set_backlight() {
+        let spi = SpiMock::new(&[]);
+        let dc = PinMock::new(&[PinTransaction::set(State::Low)]);
+        let bl = PinMock::new(&[
+            PinTransaction::set(State::Low), // with_backlight()
+            PinTransaction::set(State::High),
+            PinTransaction::set(State::Low),
+        ]);
+        let mut bl_check = bl.clone();
+        let mut c = DisplayConnection::new(
+            spi, dc, None::<PinMock>, None::<PinMock>, NoopDelay::new(), WireMode::Simplex,
+        )
+        .unwrap()
+        .with_backlight(bl)
+        .unwrap();
+        c.set_backlight(true).unwrap();
+        c.set_backlight(false).unwrap();
+        c.disable();
+        c.set_backlight(true).unwrap();
+        c.begin_write(0x2C).unwrap();
+        c.send_fill(0, 4, PixelFormat::Rgb565).unwrap();
+        let (mut spi, mut dc, _r, _b, _d) = c.release();
+        spi.done();
+        dc.done();
+        bl_check.done();
+    }
+
+    #[derive(Default)]
+    struct RecordingBus {
+        commands: Vec<u8>,
+        data: Vec<u8>,
+    }
+
+    impl DisplayBus for RecordingBus {
+        type Error = Infallible;
+        fn reset(&mut self) -> Result<(), Infallible> {
+            Ok(())
+        }
+        fn wait_busy(&mut self, _h: bool, _t: Option<u32>) -> Result<bool, Infallible> {
+            Ok(true)
+        }
+        fn send_command(&mut self, cmd: u8, _data: &[u8]) -> Result<(), Infallible> {
+            self.commands.push(cmd);
+            Ok(())
+        }
+        fn send_data(&mut self, data: &[u8]) -> Result<(), Infallible> {
+            self.data.extend_from_slice(data);
+            Ok(())
+        }
+        fn read_data(&mut self, _buf: &mut [u8]) -> Result<(), Infallible> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn default_pixel_methods_of_display_bus_produce_wire_bytes() {
+        let mut bus = RecordingBus::default();
+        bus.begin_write(0x2C).unwrap();
+        bus.send_pixels(&[0x12, 0x34], PixelFormat::Rgb565).unwrap();
+        bus.send_pixels(&[0xF8, 0x00], PixelFormat::Rgb666).unwrap();
+        bus.send_pixels_u16(&[0xABCD], PixelFormat::Rgb565).unwrap();
+        bus.send_fill(0x07E0, 2, PixelFormat::Rgb565).unwrap();
+        bus.end_write().unwrap();
+        bus.set_backlight(true).unwrap();
+        assert_eq!(bus.commands, [0x2C]);
+        assert_eq!(
+            bus.data,
+            [0x12, 0x34, 0xFC, 0x00, 0x00, 0xAB, 0xCD, 0x07, 0xE0, 0x07, 0xE0]
+        );
     }
 }

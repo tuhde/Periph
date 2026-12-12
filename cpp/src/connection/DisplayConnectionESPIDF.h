@@ -41,7 +41,9 @@ public:
                             OutputPin* enPin = nullptr, bool enActiveHigh = true)
         : DisplayConnectionBase(cs, dc, res, busy, wireMode, resetPulseUs, resetSettleMs,
                                 enPin, enActiveHigh),
-          _spi(spi), _soft(nullptr), _maxChunk(maxTransferBytes ? maxTransferBytes : 4092) {}
+          _spi(spi), _soft(nullptr),
+          // A multiple of 6, so a split never cuts a 2-byte or 3-byte pixel.
+          _maxChunk(maxTransferBytes >= 6 ? maxTransferBytes - maxTransferBytes % 6 : 4092) {}
 
     /** @brief Software SPI constructor: bus is a bit-banged SoftSPI. */
     DisplayConnectionESPIDF(SoftSPI& soft, OutputPin* cs, OutputPin* dc, OutputPin* res,
@@ -88,6 +90,13 @@ protected:
             }
         }
         csHigh();
+    }
+
+    void claimBus() override {
+        if (_spi != nullptr) spi_device_acquire_bus(_spi, portMAX_DELAY);
+    }
+    void releaseBus() override {
+        if (_spi != nullptr) spi_device_release_bus(_spi);
     }
 
     void delayUs(uint32_t us) override { esp_rom_delay_us(us); }

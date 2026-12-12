@@ -3,7 +3,9 @@ package connection
 import "time"
 
 // DisplayEvent is one recorded call on a DisplayConnectionMock. Kind is one
-// of "reset", "command", "data", "read", "waitBusy", "delay" (Timeout holds the delay), "delayMicros" (Timeout holds the delay).
+// of "reset", "command", "data", "read", "waitBusy", "delay" (Timeout holds the delay), "delayMicros" (Timeout holds the delay),
+// "beginWrite" (Cmd), "endWrite" or "backlight" (On). SendPixels, SendPixels16
+// and SendFill record a "data" event holding the wire bytes.
 type DisplayEvent struct {
 	Kind           string
 	Cmd            byte
@@ -12,6 +14,7 @@ type DisplayEvent struct {
 	BusyActiveHigh bool
 	Timeout        time.Duration
 	HoldCS         bool // command sent with SendCommandHoldCS
+	On             bool // backlight level
 }
 
 // DisplayConnectionMock is an in-memory DisplayConn for chip unit tests — no
@@ -24,7 +27,10 @@ type DisplayConnectionMock struct {
 	Ready bool
 	// BusyHigh is the raw level BusyLevel returns.
 	BusyHigh bool
-	readQ    []byte
+	// Backlight is the last level set with SetBacklight.
+	Backlight bool
+	readQ     []byte
+	writing   bool
 }
 
 // NewDisplayConnectionMock returns a mock whose WaitBusy reports ready.
@@ -88,6 +94,78 @@ func (m *DisplayConnectionMock) SendCommandHoldCS(cmd byte, data []byte) error {
 func (m *DisplayConnectionMock) SendData(data []byte) error {
 	if m.IsEnabled() {
 		m.Events = append(m.Events, DisplayEvent{Kind: "data", Data: append([]byte(nil), data...)})
+	}
+	return nil
+}
+
+// BeginWrite records the start of a write window.
+func (m *DisplayConnectionMock) BeginWrite(cmd byte) error {
+	if m.writing {
+		return ErrWriteWindowOpen
+	}
+	if m.IsEnabled() {
+		m.writing = true
+		m.Events = append(m.Events, DisplayEvent{Kind: "beginWrite", Cmd: cmd})
+	}
+	return nil
+}
+
+// EndWrite records the end of a write window; no-op without BeginWrite.
+func (m *DisplayConnectionMock) EndWrite() error {
+	if m.writing {
+		m.writing = false
+		m.Events = append(m.Events, DisplayEvent{Kind: "endWrite"})
+	}
+	return nil
+}
+
+// record appends the wire bytes produced by encode as one data event.
+func (m *DisplayConnectionMock) record(encode func(scratch []byte, write func([]byte) error) error) error {
+	if !m.IsEnabled() {
+		return nil
+	}
+	var wire []byte
+	var scratch [displayScratchSize]byte
+	err := encode(scratch[:], func(b []byte) error {
+		wire = append(wire, b...)
+		return nil
+	})
+	if err == nil && len(wire) > 0 {
+		m.Events = append(m.Events, DisplayEvent{Kind: "data", Data: wire})
+	}
+	return err
+}
+
+// SendPixels records the wire bytes of big-endian RGB565 pixels.
+func (m *DisplayConnectionMock) SendPixels(data []byte, f PixelFormat) error {
+	if m.IsEnabled() && len(data)%2 != 0 {
+		return ErrOddPixelLength
+	}
+	return m.record(func(scratch []byte, write func([]byte) error) error {
+		return encodePixels(scratch, len(data)/2, f,
+			func(i int) uint16 { return uint16(data[2*i])<<8 | uint16(data[2*i+1]) }, write)
+	})
+}
+
+// SendPixels16 records the wire bytes of RGB565 values.
+func (m *DisplayConnectionMock) SendPixels16(data []uint16, f PixelFormat) error {
+	return m.record(func(scratch []byte, write func([]byte) error) error {
+		return encodePixels(scratch, len(data), f, func(i int) uint16 { return data[i] }, write)
+	})
+}
+
+// SendFill records the wire bytes of the fill.
+func (m *DisplayConnectionMock) SendFill(color uint16, count int, f PixelFormat) error {
+	return m.record(func(scratch []byte, write func([]byte) error) error {
+		return encodeFill(scratch, color, count, f, write)
+	})
+}
+
+// SetBacklight records the backlight level.
+func (m *DisplayConnectionMock) SetBacklight(on bool) error {
+	if m.IsEnabled() {
+		m.Backlight = on
+		m.Events = append(m.Events, DisplayEvent{Kind: "backlight", On: on})
 	}
 	return nil
 }

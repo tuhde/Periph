@@ -26,7 +26,9 @@ Annotations:
   - Data:     one annotation per CS# window listing its bytes (`C xx` command,
               `D xx` data; with DOUT wired a value that differs from the line's
               idle level at CS# assertion is shown as `D xx <- yy`) and the
-              fastest SCK rate seen (`CS# window: 3 byte(s): C 12 D 00 D FF @ 4.00 MHz`)
+              fastest SCK rate seen (`CS# window: 3 byte(s): C 12 D 00 D FF @ 4.00 MHz`).
+              A window of more than 32 bytes (a pixel block) lists the first 16 and then
+              `… +N bytes`; the Bytes row and OUTPUT_PYTHON are not truncated
   - Bytes:    every frame as `C xx` (command) or `D xx` (data); with DOUT wired
               a value that differs from the line's idle level is shown as
               `D xx <- yy`

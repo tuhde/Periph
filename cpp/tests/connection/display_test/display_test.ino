@@ -58,6 +58,18 @@ void displaySmoke(CONN& c, bool busyActiveHigh, REPORT report) {
     uint8_t rb[1] = {0};
     report("read_data_unavailable_in_simplex", !c.readData(rb, 1));
 
+    c.beginWrite(0x2C);
+    c.sendData(pixels, sizeof(pixels));
+    c.sendPixels(pixels, sizeof(pixels));
+    const uint16_t values[2] = {0xF800, 0x07E0};
+    c.sendPixels(values, 2, PixelFormat::kRGB666);
+    c.sendFill(0x001F, 1000);
+    c.endWrite();
+    c.sendFill(0x0000, 8);
+    c.setBacklight(true);
+    report("pixel_stream_accepted", true);
+    report("odd_pixel_bytes_rejected", !c.sendPixels(pixels, 3));
+
     c.disable();
     report("disable_gates_bus", !c.isEnabled());
     c.sendCommand(0x12);

@@ -1,5 +1,7 @@
 package it.uhde.periph.connection;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -9,7 +11,9 @@ import java.util.List;
  *
  * <p>Records every call in {@link #events()} in order, as strings:
  * {@code reset}, {@code command:<hex>:<hex bytes>}, {@code data:<hex bytes>},
- * {@code read:<n>}, {@code waitBusy:<activeHigh>:<timeoutMs>}, {@code delay:<ms>}, {@code delayUs:<us>}.
+ * {@code read:<n>}, {@code waitBusy:<activeHigh>:<timeoutMs>}, {@code delay:<ms>}, {@code delayUs:<us>},
+ * {@code beginWrite:<hex>}, {@code endWrite}, {@code backlight:<on>}. {@code sendPixels} and {@code
+ * sendFill} are recorded as one {@code data:} event holding the wire bytes.
  */
 public class MockDisplayConnection implements DisplayConn {
 
@@ -22,6 +26,8 @@ public class MockDisplayConnection implements DisplayConn {
     private boolean enabled = true;
     private boolean ready = true;
     private boolean busyHigh = false;
+    private boolean writing = false;
+    private boolean backlight = false;
 
     public MockDisplayConnection() { this(WireMode.SIMPLEX); }
 
@@ -32,6 +38,9 @@ public class MockDisplayConnection implements DisplayConn {
 
     /** Set the raw level {@link #busyLevel} returns. */
     public void setBusyHigh(boolean busyHigh) { this.busyHigh = busyHigh; }
+
+    /** @return the last backlight level set */
+    public boolean backlight() { return backlight; }
 
     /** Queue bytes that later {@link #readData} calls return, in order. */
     public void queueRead(byte... data) { for (byte b : data) readQueue.add(b); }
@@ -88,6 +97,64 @@ public class MockDisplayConnection implements DisplayConn {
     public void sendData(byte[] data) {
         if (!enabled) return;
         events.add("data:" + hex(data));
+    }
+
+    @Override
+    public void sendData(byte[] data, int offset, int length) {
+        sendData(Arrays.copyOfRange(data, offset, offset + length));
+    }
+
+    @Override
+    public void beginWrite(int cmd) {
+        if (writing) throw new IllegalStateException("beginWrite() does not nest");
+        if (!enabled) return;
+        writing = true;
+        events.add(String.format("beginWrite:%02x", cmd & 0xFF));
+    }
+
+    @Override
+    public void endWrite() {
+        if (!writing) return;
+        writing = false;
+        events.add("endWrite");
+    }
+
+    @Override
+    public void sendPixels(byte[] data, int offset, int length, PixelFormat format) throws IOException {
+        if (length % 2 != 0) throw new IllegalArgumentException("pixel data must have an even length");
+        record(sink -> PixelEncoder.encode(
+            i -> ((data[offset + 2 * i] & 0xFF) << 8) | (data[offset + 2 * i + 1] & 0xFF),
+            length / 2, format, new byte[PixelEncoder.SCRATCH_SIZE], sink));
+    }
+
+    @Override
+    public void sendPixels(short[] data, int offset, int count, PixelFormat format) throws IOException {
+        record(sink -> PixelEncoder.encode(
+            i -> data[offset + i] & 0xFFFF, count, format, new byte[PixelEncoder.SCRATCH_SIZE], sink));
+    }
+
+    @Override
+    public void sendFill(int color, int count, PixelFormat format) throws IOException {
+        record(sink -> PixelEncoder.fill(
+            color & 0xFFFF, count, format, new byte[PixelEncoder.SCRATCH_SIZE], sink));
+    }
+
+    @Override
+    public void setBacklight(boolean on) {
+        if (!enabled) return;
+        backlight = on;
+        events.add("backlight:" + on);
+    }
+
+    private interface Block {
+        void send(PixelEncoder.Sink sink) throws IOException;
+    }
+
+    private void record(Block block) throws IOException {
+        if (!enabled) return;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        block.send((buf, length) -> out.write(buf, 0, length));
+        if (out.size() > 0) events.add("data:" + hex(out.toByteArray()));
     }
 
     @Override
