@@ -1,6 +1,6 @@
 'use strict';
 
-const { WireMode } = require('./display');
+const { WireMode, PixelFormat, pixelChunks, fillChunks, SCRATCH_SIZE } = require('./display');
 
 /**
  * In-memory fake display connection for unit tests — no hardware, no bus.
@@ -10,7 +10,10 @@ const { WireMode } = require('./display');
  * in order in `events`: {type:'reset'}, {type:'command', cmd, data},
  * {type:'data', data}, {type:'read', length}, {type:'waitBusy',
  * busyActiveHigh, timeoutMs}, {type:'delay', ms}, {type:'delayUs', us}.
- * A command sent with holdCs also carries holdCs: true.
+ * A command sent with holdCs also carries holdCs: true. The pixel-stream calls
+ * record {type:'beginWrite', cmd}, {type:'endWrite'} and {type:'backlight', on};
+ * sendPixels() and sendFill() record one {type:'data', data} with the wire bytes.
+ * `backlight` holds the last level set.
  */
 class DisplayConnectionMock {
     /**
@@ -22,8 +25,10 @@ class DisplayConnectionMock {
         this.events = [];
         this.ready = true;        // waitBusy() result; set false to simulate a timeout
         this.busyHigh = false;    // raw level returned by busyLevel()
+        this.backlight = false;
         this._readQueue = [];
         this._enabled = true;
+        this._writing = false;
     }
 
     /** Queue bytes that later readData() calls return, in order. @param {Buffer|number[]} data */
@@ -61,6 +66,39 @@ class DisplayConnectionMock {
     async sendData(data) {
         if (!this._enabled) return;
         this.events.push({ type: 'data', data: Buffer.from(data) });
+    }
+
+    async beginWrite(cmd) {
+        if (this._writing) throw new Error('beginWrite() does not nest');
+        if (!this._enabled) return;
+        this._writing = true;
+        this.events.push({ type: 'beginWrite', cmd });
+    }
+
+    async endWrite() {
+        if (!this._writing) return;
+        this._writing = false;
+        this.events.push({ type: 'endWrite' });
+    }
+
+    async sendPixels(data, format = PixelFormat.RGB565) {
+        if (this._enabled) this._record(pixelChunks(data, format, Buffer.alloc(SCRATCH_SIZE)));
+    }
+
+    async sendFill(color, count, format = PixelFormat.RGB565) {
+        if (this._enabled) this._record(fillChunks(color, count, format, Buffer.alloc(SCRATCH_SIZE)));
+    }
+
+    _record(chunks) {
+        const parts = [];
+        for (const chunk of chunks) parts.push(Buffer.from(chunk));
+        if (parts.length) this.events.push({ type: 'data', data: Buffer.concat(parts) });
+    }
+
+    async setBacklight(on) {
+        if (!this._enabled) return;
+        this.backlight = !!on;
+        this.events.push({ type: 'backlight', on: !!on });
     }
 
     async readData(length) {

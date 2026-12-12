@@ -389,7 +389,7 @@ The mode is additive, apart from the split size moving from 4096 to 4092 (existi
 
 - [x] Python — `display_base.py` and the three platform classes, `display_mock.py`, `PixelFormat`, unit tests
 - [x] C++ — `DisplayConnectionBase.h`, the six platform headers, `DisplayConnectionMock.h`, unit test; smoke apps compile on every platform
-- [ ] Node.js — `display.js`, `display_mock.js`, unit tests
+- [x] Node.js — `display.js`, `display_mock.js`, unit tests
 - [ ] Rust — `display.rs` (connection, `DisplayBus`, mocks), unit tests
 - [ ] JVM — `DisplayConn`, `DisplayConnection`, `MockDisplayConnection`, `PixelFormat`, unit tests
 - [ ] Go — `display.go`, `display_linux.go`, `display_tinygo.go`, `display_mock.go`, unit tests

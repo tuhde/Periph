@@ -1,7 +1,13 @@
 'use strict';
 
-/** Largest single spidev message the kernel accepts by default. */
-const MAX_TRANSFER = 4096;
+/**
+ * Largest single spidev message: just under the kernel's default 4096-byte limit and a multiple
+ * of 6, so a split never cuts a 2-byte or 3-byte pixel.
+ */
+const MAX_TRANSFER = 4092;
+
+/** Scratch buffer used for pixel conversion and fill (a multiple of 2 and 3). */
+const SCRATCH_SIZE = 480;
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -23,6 +29,91 @@ function delayUs(us) {
 const WireMode = Object.freeze({ SIMPLEX: 0, HALF_DUPLEX_HW: 1, HALF_DUPLEX_PIN: 2 });
 
 /**
+ * Wire format of the pixels sent by sendPixels() / sendFill(); it must match COLMOD.
+ *
+ * - RGB565: 2 bytes per pixel, big-endian.
+ * - RGB666: 3 bytes per pixel, R, G, B with the 6 bits in the upper bits of each byte.
+ */
+const PixelFormat = Object.freeze({ RGB565: 0, RGB666: 1 });
+
+function bytesPerPixel(format) {
+    if (format === PixelFormat.RGB565) return 2;
+    if (format === PixelFormat.RGB666) return 3;
+    throw new Error(`unknown pixel format ${format}`);
+}
+
+/** Store the wire bytes of RGB565 value v at buf[i]. */
+function putPixel(buf, i, v, format) {
+    if (format === PixelFormat.RGB565) {
+        buf[i] = (v >> 8) & 0xFF;
+        buf[i + 1] = v & 0xFF;
+    } else {
+        buf[i] = ((v >> 8) & 0xF8) | ((v >> 13) & 0x04);
+        buf[i + 1] = (v >> 3) & 0xFC;
+        buf[i + 2] = ((v << 3) & 0xF8) | ((v >> 2) & 0x04);
+    }
+}
+
+/** Return data as a Buffer, sharing memory with a Buffer or Uint8Array. */
+function toBuffer(data) {
+    if (Buffer.isBuffer(data)) return data;
+    if (data instanceof Uint8Array) return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+    return Buffer.from(data);
+}
+
+/**
+ * Yield the wire bytes of a pixel buffer in pieces of at most scratch.length bytes (big-endian
+ * RGB565 input sent as RGB565 is yielded as it is). Used by the connection and the mock.
+ * @param {Buffer|Uint8Array|number[]|Uint16Array} data - Big-endian RGB565 bytes, or 16-bit values.
+ * @param {number} format - A PixelFormat value.
+ * @param {Buffer} scratch - Conversion buffer; yielded pieces are views of it.
+ * @yields {Buffer}
+ * @throws {Error} Unknown format or an odd number of bytes.
+ */
+function* pixelChunks(data, format, scratch) {
+    const bpp = bytesPerPixel(format);
+    const words = data instanceof Uint16Array;
+    const src = words ? data : toBuffer(data);
+    if (!words) {
+        if (src.length % 2 !== 0) throw new Error('pixel data must have an even length');
+        if (format === PixelFormat.RGB565) {
+            if (src.length > 0) yield src;
+            return;
+        }
+    }
+    const count = words ? src.length : src.length / 2;
+    const perChunk = Math.floor(scratch.length / bpp);
+    for (let start = 0; start < count; start += perChunk) {
+        const n = Math.min(perChunk, count - start);
+        for (let i = 0; i < n; i++) {
+            const k = start + i;
+            const v = words ? src[k] : (src[2 * k] << 8) | src[2 * k + 1];
+            putPixel(scratch, i * bpp, v, format);
+        }
+        yield scratch.subarray(0, n * bpp);
+    }
+}
+
+/**
+ * Yield the wire bytes of `count` pixels of one colour, reusing one buffer.
+ * @param {number} color - RGB565 value.
+ * @param {number} count - Number of pixels.
+ * @param {number} format - A PixelFormat value.
+ * @param {Buffer} scratch - Buffer filled once; yielded pieces are views of it.
+ * @yields {Buffer}
+ * @throws {Error} Unknown format.
+ */
+function* fillChunks(color, count, format, scratch) {
+    const bpp = bytesPerPixel(format);
+    if (count <= 0) return;
+    const n = Math.min(Math.floor(scratch.length / bpp), count);
+    for (let i = 0; i < n; i++) putPixel(scratch, i * bpp, color, format);
+    let left = count;
+    for (; left >= n; left -= n) yield scratch.subarray(0, n * bpp);
+    if (left > 0) yield scratch.subarray(0, left * bpp);
+}
+
+/**
  * Display connection (SPI + D/C#, RES#, BUSY) for Node.js.
  *
  * Bundles an SPI link to a display controller (OLED: SH1106; e-paper: SSD1683,
@@ -40,8 +131,14 @@ const WireMode = Object.freeze({ SIMPLEX: 0, HALF_DUPLEX_HW: 1, HALF_DUPLEX_PIN:
  * transfer; a command and its parameters are separate CS windows and readData()
  * uses one window per byte. sendCommand(cmd, data, true) keeps CS# low over the
  * command and its parameters where this class drives CS# itself (software SPI);
- * with kernel-owned CS (hardware SPI) the request is ignored. Hardware writes are
- * split into messages of at most 4096 bytes, the spidev limit.
+ * with kernel-owned CS (hardware SPI) the request is ignored. Hardware writes use
+ * the asynchronous spi-device transfer(), split into messages of at most 4092
+ * bytes, so a full frame does not block the event loop.
+ *
+ * Pixel streaming (colour TFTs): beginWrite(cmd) sends the memory-write command,
+ * then sendData() / sendPixels() / sendFill() append to the block until
+ * endWrite(). All three also work outside a write window. Do not start a call
+ * before the previous one on the same connection has resolved.
  *
  * Two ways to reach the controller; give exactly one of:
  * - Hardware SPI: `busNumber` + `deviceNumber` open spi-device (kernel-owned CS),
@@ -66,6 +163,8 @@ class DisplayConnection {
      * @param {number} [options.resetSettleMs=10] - Wait after RES# is released in milliseconds.
      * @param {import('./output_pin').OutputPin|null} [options.enPin=null] - Optional EN-pin OutputPin.
      * @param {boolean} [options.enActiveHigh=true] - True if the EN pin is active-high.
+     * @param {import('./output_pin').OutputPin|null} [options.bl=null] - Optional backlight pin
+     *   (active high), driven low until setBacklight(true).
      */
     constructor(options = {}) {
         const hardware = options.busNumber !== undefined || options.device !== undefined;
@@ -100,6 +199,10 @@ class DisplayConnection {
         this.enActiveHigh = options.enActiveHigh ?? true;
         this._enabled = true;
         this._held = false;
+        this._claimedCs = false;
+        this._writing = false;
+        this._scratch = null;
+        this._bl = options.bl ?? null;
 
         if (hardware) {
             if (options.device !== undefined) {
@@ -122,6 +225,7 @@ class DisplayConnection {
         await this._dc.set(false);
         if (this._res) await this._res.set(true);
         if (this._cs) await this._cs.set(true);
+        if (this._bl) await this._bl.set(false);
     }
 
     /** Resolves once the constructor has driven the idle levels. @returns {Promise<void>} */
@@ -208,8 +312,28 @@ class DisplayConnection {
         } else {
             for (let i = 0; i < buf.length; i += MAX_TRANSFER) {
                 const chunk = buf.subarray(i, i + MAX_TRANSFER);
-                this._device.transferSync([{ sendBuffer: chunk, byteLength: chunk.length }]);
+                await new Promise((resolve, reject) => {
+                    this._device.transfer([{ sendBuffer: chunk, byteLength: chunk.length }],
+                        (err) => (err ? reject(err) : resolve()));
+                });
             }
+        }
+    }
+
+    /** Keep CS# low (software SPI only) over the following writes until _unclaim(). */
+    async _claim() {
+        if (this._cs && !this._held) {
+            this._held = true;
+            this._claimedCs = true;
+            await this._cs.set(false);
+        }
+    }
+
+    async _unclaim() {
+        if (this._claimedCs) {
+            this._claimedCs = false;
+            this._held = false;
+            await this._cs.set(true);
         }
     }
 
@@ -239,7 +363,7 @@ class DisplayConnection {
     async sendCommand(cmd, data = [], holdCs = false) {
         if (!this._enabled) return;
         const payload = Buffer.isBuffer(data) ? data : Buffer.from(data);
-        const hold = holdCs && this._cs !== null;
+        const hold = holdCs && this._cs !== null && !this._held;
         if (hold) {
             await this._cs.set(false);
             this._held = true;
@@ -260,17 +384,108 @@ class DisplayConnection {
     }
 
     /**
-     * Send data bytes (D/C# high) in one CS window (hardware SPI: one per 4096 bytes).
-     * No-op if disabled.
+     * Send data bytes (D/C# high) in one CS window (hardware SPI: one per 4092 bytes),
+     * without copying a Buffer or Uint8Array. Inside a beginWrite() window the bytes are
+     * appended to the block. No-op if disabled.
      * @param {Buffer|Uint8Array|number[]} data - Bytes to send, e.g. a pixel plane.
      * @returns {Promise<void>}
      */
     async sendData(data) {
         if (!this._enabled) return;
-        const payload = Buffer.isBuffer(data) ? data : Buffer.from(data);
+        const payload = toBuffer(data);
         if (payload.length === 0) return;
         await this._dc.set(true);
         await this._spiWrite(payload);
+    }
+
+    /**
+     * Open a write window: assert CS# (software SPI), send `cmd`, leave D/C# high.
+     *
+     * Until endWrite() only sendData(), sendPixels() and sendFill() may be called;
+     * they append to one block. No-op if disabled.
+     * @param {number} cmd - Memory-write command byte (e.g. RAMWR 0x2C), chosen by the chip driver.
+     * @returns {Promise<void>}
+     * @throws {Error} If a write window is already open.
+     */
+    async beginWrite(cmd) {
+        if (this._writing) throw new Error('beginWrite() does not nest');
+        if (!this._enabled) return;
+        this._writing = true;
+        try {
+            await this._claim();
+            await this._dc.set(false);
+            await this._spiWrite(Buffer.from([cmd]));
+            await this._dc.set(true);
+        } catch (err) {
+            await this.endWrite();
+            throw err;
+        }
+    }
+
+    /**
+     * Close the write window and release CS#. No-op without a matching beginWrite();
+     * releases even while disabled.
+     * @returns {Promise<void>}
+     */
+    async endWrite() {
+        if (!this._writing) return;
+        this._writing = false;
+        await this._unclaim();
+    }
+
+    /**
+     * Send RGB565 pixels in the wire format `format`, converting as needed. No-op if disabled.
+     * @param {Buffer|Uint8Array|number[]|Uint16Array} data - Big-endian RGB565 bytes (passed
+     *   through unchanged as RGB565), or a Uint16Array of RGB565 values.
+     * @param {number} [format=PixelFormat.RGB565] - A PixelFormat value.
+     * @returns {Promise<void>}
+     * @throws {Error} Unknown format or an odd number of bytes.
+     */
+    async sendPixels(data, format = PixelFormat.RGB565) {
+        if (!this._enabled) return;
+        await this._stream(pixelChunks(data, format, this._scratchBuffer()));
+    }
+
+    /**
+     * Send one colour `count` times without a count-sized buffer. No-op if disabled.
+     * @param {number} color - RGB565 value.
+     * @param {number} count - Number of pixels.
+     * @param {number} [format=PixelFormat.RGB565] - A PixelFormat value.
+     * @returns {Promise<void>}
+     * @throws {Error} Unknown format.
+     */
+    async sendFill(color, count, format = PixelFormat.RGB565) {
+        if (!this._enabled) return;
+        await this._stream(fillChunks(color, count, format, this._scratchBuffer()));
+    }
+
+    _scratchBuffer() {
+        if (this._scratch === null) this._scratch = Buffer.alloc(SCRATCH_SIZE);
+        return this._scratch;
+    }
+
+    /** Send the pieces of one pixel block, framed as one call outside a write window. */
+    async _stream(chunks) {
+        let step = chunks.next();   // validates the arguments before anything is claimed
+        if (step.done) return;
+        const own = !this._writing;
+        try {
+            if (own) await this._claim();
+            await this._dc.set(true);
+            for (; !step.done; step = chunks.next()) await this._spiWrite(step.value);
+        } finally {
+            if (own) await this._unclaim();
+        }
+    }
+
+    /**
+     * Drive the backlight pin (active high). No-op without a `bl` pin or if disabled.
+     * @param {boolean} on - true to switch the backlight on.
+     * @returns {Promise<void>}
+     */
+    async setBacklight(on) {
+        if (!this._enabled || !this._bl) return;
+        await this._bl.set(!!on);
     }
 
     /**
@@ -300,4 +515,4 @@ class DisplayConnection {
     }
 }
 
-module.exports = { DisplayConnection, WireMode };
+module.exports = { DisplayConnection, WireMode, PixelFormat, pixelChunks, fillChunks, SCRATCH_SIZE };
