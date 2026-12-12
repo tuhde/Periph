@@ -2,9 +2,10 @@
 
 import sys
 import time
+from array import array
 
 from periph.connection import display_linux
-from periph.connection.display_base import WireMode
+from periph.connection.display_base import PixelFormat, WireMode
 from periph.connection.display_circuitpython import DisplayConnection as CPConnection
 from periph.connection.display_linux import DisplayConnection as LinuxConnection
 from periph.connection.display_micropython import DisplayConnection as MPConnection
@@ -437,6 +438,159 @@ check_true('mock commands/reset_count helpers', m.commands == [(0x04, b''), (0x1
 m.ready = False
 check_true('mock wait_busy honours ready=False', m.wait_busy(True) is False)
 check_raises('mock SIMPLEX read raises', RuntimeError, lambda: DisplayConnectionMock().read_data(1))
+
+# ---- pixel-stream mode ------------------------------------------------------------------
+conn, log, _ = make_mp()
+log.events.clear()
+conn.begin_write(0x2C)
+conn.send_data(b'\x01\x02')
+conn.send_pixels(b'\x03\x04')
+conn.send_fill(0xF800, 2)
+conn.end_write()
+check_true('write window: one CS window over command and all data',
+           log.events == [('cs', False), ('dc', False), ('spi.write', b'\x2c'), ('dc', True),
+                          ('dc', True), ('spi.write', b'\x01\x02'), ('dc', True), ('spi.write', b'\x03\x04'),
+                          ('dc', True), ('spi.write', b'\xf8\x00\xf8\x00'), ('cs', True)])
+log.events.clear()
+conn.end_write()
+check_true('end_write without begin_write is a no-op', log.events == [])
+conn.begin_write(0x2C)
+check_raises('begin_write does not nest', RuntimeError, lambda: conn.begin_write(0x2C))
+conn.send_command(0x00, hold_cs=True)
+log.events.clear()
+conn.disable()
+conn.send_data(b'\x01')
+conn.send_fill(0, 1)
+conn.end_write()
+check_true('end_write releases CS# even while disabled', log.events == [('cs', True)])
+log.events.clear()
+conn.begin_write(0x2C)
+conn.set_backlight(True)
+conn.end_write()
+check_true('disabled: pixel stream and backlight are no-ops', log.events == [])
+conn.enable()
+
+
+class WireSink:
+    def __init__(self):
+        self.writes = []
+
+    def write(self, data):
+        self.writes.append(bytes(data))
+
+
+def sink():
+    spi = WireSink()
+    log = Log()
+    return MPConnection(spi, FakeOut('cs', log), FakeOut('dc', log), None, None), spi, log
+
+
+conn, spi, log = sink()
+log.events.clear()
+conn.send_pixels(array('H', [0x1234, 0xABCD]))
+check_true('send_pixels: 16-bit values go out big-endian in one CS window',
+           b''.join(spi.writes) == b'\x12\x34\xab\xcd'
+           and log.events == [('cs', False), ('dc', True), ('cs', True)])
+spi.writes.clear()
+conn.send_pixels(b'\x34\x12\xcd\xab', little_endian=True)
+check_true('send_pixels: little-endian bytes are swapped', b''.join(spi.writes) == b'\x12\x34\xab\xcd')
+spi.writes.clear()
+conn.send_pixels(array('H', [0x1234]), little_endian=True)
+check_true('send_pixels: array with little_endian=True', b''.join(spi.writes) == b'\x12\x34')
+spi.writes.clear()
+conn.send_pixels(array('H', [0xFFFF, 0xF800, 0x07E0, 0x001F, 0x0000]), PixelFormat.RGB666)
+check_true('send_pixels: RGB666 expansion',
+           b''.join(spi.writes) == bytes([0xFC, 0xFC, 0xFC, 0xFC, 0, 0, 0, 0xFC, 0, 0, 0, 0xFC, 0, 0, 0]))
+spi.writes.clear()
+conn.send_pixels(b'\xf8\x00', PixelFormat.RGB666)
+check_true('send_pixels: RGB666 from big-endian bytes', b''.join(spi.writes) == b'\xfc\x00\x00')
+check_raises('send_pixels: odd length is an error', ValueError, lambda: conn.send_pixels(b'\x01'))
+check_raises('unknown pixel format is an error', ValueError, lambda: conn.send_fill(0, 1, 7))
+spi.writes.clear()
+log.events.clear()
+conn.send_fill(0x1234, 1000)
+check_true('send_fill: chunks of at most 480 bytes, one CS window',
+           [len(w) for w in spi.writes] == [480, 480, 480, 480, 80]
+           and b''.join(spi.writes) == b'\x12\x34' * 1000
+           and log.events == [('cs', False), ('dc', True), ('cs', True)])
+spi.writes.clear()
+conn.send_fill(0xF800, 161, PixelFormat.RGB666)
+check_true('send_fill: RGB666', [len(w) for w in spi.writes] == [480, 3]
+           and b''.join(spi.writes) == b'\xfc\x00\x00' * 161)
+spi.writes.clear()
+conn.send_fill(0xF800, 0)
+conn.send_pixels(b'')
+check_true('empty fill / pixels send nothing', spi.writes == [])
+spi.writes.clear()
+big = bytearray(10000)
+conn.send_data(memoryview(big))
+check_true('MicroPython block write is unsplit', [len(w) for w in spi.writes] == [10000])
+
+log = Log()
+bl = FakeOut('bl', log)
+conn = MPConnection(FakeSPI(log), FakeOut('cs', log), FakeOut('dc', log), None, None, bl=bl)
+check_true('backlight is driven low at construction', bl.level is False)
+conn.set_backlight(True)
+check_true('set_backlight(True)', bl.level is True)
+conn.set_backlight(False)
+check_true('set_backlight(False)', bl.level is False)
+sink()[0].set_backlight(True)
+check_true('set_backlight without a pin does nothing', True)
+
+# Linux: hardware splits at 4092 bytes; software SPI holds CS# over the window.
+display_linux.spidev = FakeSpidevModule
+try:
+    hw = LinuxConnection(FakeOut('dc', Log()), None, None, bus_num=0, device_num=0)
+    dev = FakeSpiDev.instances[-1]
+    hw.send_data(bytes(10000))
+    check_true('Linux hardware splits at 4092 bytes', [len(c[1]) for c in dev.calls] == [4092, 4092, 1816])
+    dev.calls.clear()
+    hw.begin_write(0x2C)
+    hw.send_pixels(bytes(8))
+    hw.end_write()
+    check_true('Linux hardware window: command then data',
+               dev.calls == [('writebytes2', b'\x2c'), ('writebytes2', bytes(8))])
+finally:
+    display_linux.spidev = saved
+
+log = Log()
+lc = LinuxConnection(FakeOut('dc', log), None, None, spi=FakeSPI(log), cs=FakeOut('cs', log))
+log.events.clear()
+lc.begin_write(0x2C)
+lc.send_data(bytes(5000))
+lc.end_write()
+check_true('Linux software SPI holds CS# and does not split',
+           [e[0] for e in log.events] == ['cs', 'dc', 'spi.write', 'dc', 'dc', 'spi.write', 'cs'])
+
+log = Log()
+cp = CPConnection(FakeBusio(log), FakeOut('cs', log), FakeOut('dc', log), None, None)
+log.events.clear()
+cp.begin_write(0x2C)
+cp.send_data(b'\x01')
+cp.send_fill(0, 1)
+cp.end_write()
+names = [e[0] for e in log.events]
+check_true('CircuitPython holds the bus lock and CS# over the window',
+           names.count('lock') == 1 and names.count('unlock') == 1 and names.count('cs') == 2
+           and names[0] == 'lock' and names[-1] == 'unlock')
+log.events.clear()
+cp.send_fill(0, 1000)
+names = [e[0] for e in log.events]
+check_true('CircuitPython locks once for a fill outside a window',
+           names.count('lock') == 1 and names.count('unlock') == 1 and names.count('cs') == 2)
+
+m = DisplayConnectionMock()
+m.begin_write(0x2C)
+m.send_data(b'\x01\x02')
+m.send_pixels(array('H', [0x1234]))
+m.send_fill(0xF800, 1, PixelFormat.RGB666)
+m.end_write()
+m.end_write()
+m.set_backlight(True)
+check_true('mock records window, wire bytes and backlight',
+           m.events == [('begin_write', 0x2C), ('data', b'\x01\x02'), ('data', b'\x12\x34'),
+                        ('data', b'\xfc\x00\x00'), ('end_write',), ('backlight', True)]
+           and m.backlight is True)
 
 print('%d passed, %d failed' % (passed, failed))
 sys.exit(1 if failed else 0)

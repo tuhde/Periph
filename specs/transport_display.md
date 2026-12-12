@@ -387,7 +387,7 @@ Tick each box as the item is committed. The PR may not be opened until every box
 
 The mode is additive, apart from the split size moving from 4096 to 4092 (existing Node.js and Go unit tests assert 4096 and need updating).
 
-- [ ] Python — `display_base.py` and the three platform classes, `display_mock.py`, `PixelFormat`, unit tests
+- [x] Python — `display_base.py` and the three platform classes, `display_mock.py`, `PixelFormat`, unit tests
 - [ ] C++ — `DisplayConnectionBase.h`, the six platform headers, `DisplayConnectionMock.h`, unit test; smoke apps compile on every platform
 - [ ] Node.js — `display.js`, `display_mock.js`, unit tests
 - [ ] Rust — `display.rs` (connection, `DisplayBus`, mocks), unit tests
