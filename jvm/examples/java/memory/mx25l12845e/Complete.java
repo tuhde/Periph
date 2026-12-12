@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}
 
 // Wiring: SPI0 (MOSI, MISO, SCK, CE0) to the MX25L12845E, 3.3 V. Override with SPI_BUS, SPI_DEVICE.
 // All erases and writes stay inside the last 64 KiB of the chip (0xFF0000..0xFFFFFF).

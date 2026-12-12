@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-groovy:1.7.0
+//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}
 
 // Demo for the DS1307 — a battery-backed clock with a scratch-pad RAM.
 //

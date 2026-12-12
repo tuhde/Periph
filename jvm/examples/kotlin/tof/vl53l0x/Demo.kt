@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-kotlin:1.7.0
+//DEPS it.uhde:periph-kotlin:${periph.version:RELEASE}
 
 // Touchless presence gate with multi-rate ranging: a first measurement picks
 // the profile (long range in a dark room, default otherwise), then timed

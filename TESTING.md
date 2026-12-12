@@ -1028,8 +1028,7 @@ One JBang script per chip. The file name is `<Chip>Test.java` (title-case chip n
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}
 
 import it.uhde.periph.connection.I2CConnection;
 import it.uhde.periph.chips.<category>.<Chip>Full;
@@ -1068,6 +1067,8 @@ public class <Chip>Test {
 ```
 
 Run with: `jvm/test_linux_java.sh <category>/<chip>` (or invoke `jbang` directly with `I2C_BUS`/`I2C_ADDR` set for a quick one-off).
+
+The script builds against the latest released version. To test unreleased driver code, run `mvn install -DskipTests` in `jvm/`, then `jbang run -Dperiph.version=<version from jvm/pom.xml> <Chip>Test.java`. Run `mvn install` again after each driver change.
 
 Kotlin (`<Chip>Test.kt`) and Groovy (`<Chip>Test.groovy`) hil scripts mirror this structure in their own syntax; all three are separate JBang scripts because the three drivers are separate implementations.
 
