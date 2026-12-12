@@ -16,7 +16,13 @@ import java.io.InterruptedIOException;
  * byte of {@link #readData} is its own CS window. {@link #sendCommand(int, byte[],
  * boolean)} keeps one window over a command and its parameters with software
  * SPI; with kernel-owned CS (hardware SPI) it cannot. Hardware writes are split
- * into messages of at most 4096 bytes, the default spidev limit.
+ * into messages of at most 4092 bytes: just under the default spidev limit and a
+ * multiple of 6, so a split never cuts a pixel.
+ *
+ * <p>Pixel streaming (colour TFTs): {@link #beginWrite} sends the memory-write
+ * command, then {@code sendData} / {@code sendPixels} / {@code sendFill} append
+ * to the block until {@link #endWrite}. Conversion and fill go through a
+ * 480-byte buffer allocated once.
  *
  * <p>Two ways to reach the controller: {@link #hardware} opens {@code
  * /dev/spidevB.D} (kernel-owned CS), {@link #software} bit-bangs the bus over
@@ -28,6 +34,15 @@ public final class DisplayConnection implements DisplayConn {
     public interface Transport extends AutoCloseable {
         /** Send {@code data} in one CS window. */
         void write(byte[] data) throws IOException;
+
+        /**
+         * Send part of {@code data} in one CS window. The default copies the
+         * range; transports override it to avoid the copy.
+         */
+        default void write(byte[] data, int offset, int length) throws IOException {
+            write(offset == 0 && length == data.length ? data
+                : java.util.Arrays.copyOfRange(data, offset, offset + length));
+        }
 
         /**
          * Keep CS asserted across the following writes until released. The
@@ -43,8 +58,8 @@ public final class DisplayConnection implements DisplayConn {
         void close() throws IOException;
     }
 
-    /** Largest single hardware SPI write: the default Linux spidev message limit. */
-    private static final int MAX_TRANSFER = 4096;
+    /** Largest single hardware SPI write: under the default spidev limit, a multiple of 6. */
+    private static final int MAX_TRANSFER = 4092;
 
     private final Transport spi;
     private final OutputPin dc;
@@ -56,6 +71,9 @@ public final class DisplayConnection implements DisplayConn {
     private volatile boolean enActiveHigh = true;
     private int resetPulseUs = 200;
     private int resetSettleMs = 10;
+    private OutputPin backlight; // null if not wired
+    private boolean writing;
+    private byte[] scratch;
 
     /**
      * Build a connection over any {@link Transport} (used by the factories and
@@ -108,9 +126,11 @@ public final class DisplayConnection implements DisplayConn {
         SPIConnection spi = new SPIConnection(busNumber, deviceNumber, 0, maxSpeedHz);
         Transport t = new Transport() {
             @Override public void write(byte[] data) throws IOException {
-                for (int i = 0; i < data.length; i += MAX_TRANSFER) {
-                    spi.write(i == 0 && data.length <= MAX_TRANSFER ? data
-                        : java.util.Arrays.copyOfRange(data, i, Math.min(i + MAX_TRANSFER, data.length)));
+                write(data, 0, data.length);
+            }
+            @Override public void write(byte[] data, int offset, int length) throws IOException {
+                for (int i = 0; i < length; i += MAX_TRANSFER) {
+                    spi.write(data, offset + i, Math.min(MAX_TRANSFER, length - i));
                 }
             }
             @Override public byte[] read(int n) throws IOException { return spi.read(n); }
@@ -155,8 +175,11 @@ public final class DisplayConnection implements DisplayConn {
                 cs.set(!hold);
             }
             @Override public void write(byte[] data) {
+                write(data, 0, data.length);
+            }
+            @Override public void write(byte[] data, int offset, int length) {
                 if (!held) cs.set(false);
-                try { bus.write(data); } finally { if (!held) cs.set(true); }
+                try { bus.write(data, offset, length); } finally { if (!held) cs.set(true); }
             }
             @Override public byte[] read(int n) throws IOException {
                 cs.set(false);
@@ -188,6 +211,19 @@ public final class DisplayConnection implements DisplayConn {
      */
     public DisplayConnection setEnActiveHigh(boolean activeHigh) {
         this.enActiveHigh = activeHigh;
+        return this;
+    }
+
+    /**
+     * Attach the optional backlight pin (active high) and drive it low, so that
+     * uninitialised display RAM is not visible until {@link #setBacklight}.
+     *
+     * @param pin backlight pin, or {@code null} for no backlight control
+     * @return this connection, for chaining
+     */
+    public DisplayConnection withBacklight(OutputPin pin) {
+        this.backlight = pin;
+        if (pin != null) pin.set(false);
         return this;
     }
 
@@ -249,7 +285,7 @@ public final class DisplayConnection implements DisplayConn {
 
     @Override
     public void sendCommand(int cmd, byte[] data, boolean holdCs) throws IOException {
-        if (!holdCs || !enabled) {
+        if (!holdCs || !enabled || writing) {
             sendCommand(cmd, data);
             return;
         }
@@ -263,9 +299,94 @@ public final class DisplayConnection implements DisplayConn {
 
     @Override
     public void sendData(byte[] data) throws IOException {
-        if (!enabled || data == null || data.length == 0) return;
+        if (data == null) return;
+        sendData(data, 0, data.length);
+    }
+
+    @Override
+    public void sendData(byte[] data, int offset, int length) throws IOException {
+        java.util.Objects.checkFromIndexSize(offset, length, data.length);
+        if (!enabled || length == 0) return;
         dc.set(true);
-        spi.write(data);
+        spi.write(data, offset, length);
+    }
+
+    @Override
+    public void beginWrite(int cmd) throws IOException {
+        if (writing) throw new IllegalStateException("beginWrite() does not nest");
+        if (!enabled) return;
+        writing = true;
+        boolean ok = false;
+        try {
+            spi.holdCs(true);
+            dc.set(false);
+            spi.write(new byte[] {(byte) cmd});
+            dc.set(true);
+            ok = true;
+        } finally {
+            if (!ok) endWrite();
+        }
+    }
+
+    @Override
+    public void endWrite() throws IOException {
+        if (!writing) return;
+        writing = false;
+        spi.holdCs(false);
+    }
+
+    @Override
+    public void sendPixels(byte[] data, int offset, int length, PixelFormat format) throws IOException {
+        java.util.Objects.checkFromIndexSize(offset, length, data.length);
+        if (length % 2 != 0) throw new IllegalArgumentException("pixel data must have an even length");
+        if (format == PixelFormat.RGB565) {
+            sendData(data, offset, length);
+            return;
+        }
+        if (!enabled || length == 0) return;
+        stream(sink -> PixelEncoder.encode(
+            i -> ((data[offset + 2 * i] & 0xFF) << 8) | (data[offset + 2 * i + 1] & 0xFF),
+            length / 2, format, scratch(), sink));
+    }
+
+    @Override
+    public void sendPixels(short[] data, int offset, int count, PixelFormat format) throws IOException {
+        java.util.Objects.checkFromIndexSize(offset, count, data.length);
+        if (!enabled || count == 0) return;
+        stream(sink -> PixelEncoder.encode(
+            i -> data[offset + i] & 0xFFFF, count, format, scratch(), sink));
+    }
+
+    @Override
+    public void sendFill(int color, int count, PixelFormat format) throws IOException {
+        if (!enabled || count <= 0) return;
+        stream(sink -> PixelEncoder.fill(color & 0xFFFF, count, format, scratch(), sink));
+    }
+
+    @Override
+    public void setBacklight(boolean on) {
+        if (enabled && backlight != null) backlight.set(on);
+    }
+
+    private interface Block {
+        void send(PixelEncoder.Sink sink) throws IOException;
+    }
+
+    private byte[] scratch() {
+        if (scratch == null) scratch = new byte[PixelEncoder.SCRATCH_SIZE];
+        return scratch;
+    }
+
+    /** Frame one pixel block: CS# is held here only outside a write window. */
+    private void stream(Block block) throws IOException {
+        boolean own = !writing;
+        if (own) spi.holdCs(true);
+        try {
+            dc.set(true);
+            block.send((buf, length) -> spi.write(buf, 0, length));
+        } finally {
+            if (own) spi.holdCs(false);
+        }
     }
 
     @Override
