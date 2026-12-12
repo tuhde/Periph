@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}
 
 // Hardware test for the MX25L12845E: ids, erase / program / erase-aware write, block erases, BlockDevice,
 // block protection and deep power-down. All erases and writes stay inside the last 64 KiB of the chip

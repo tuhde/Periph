@@ -445,11 +445,16 @@ All JVM examples are self-contained JBang scripts. The shebang line makes them d
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT        ← or periph-kotlin / periph-groovy
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}        ← or periph-kotlin / periph-groovy
 ```
 
 **Prerequisites:** JBang installed, Java 22+. On first run, JBang downloads the Maven dependencies automatically.
+
+The scripts use the latest released version. To use another one, set `periph.version`:
+
+```
+jbang run -Dperiph.version=1.7.0 jvm/examples/java/<category>/<chip>/Minimal.java
+```
 
 ### Running
 

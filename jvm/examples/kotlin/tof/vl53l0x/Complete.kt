@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-kotlin:1.7.0
+//DEPS it.uhde:periph-kotlin:${periph.version:RELEASE}
 
 // Exercises every method in the VL53L0X Full API, and finally moves the sensor
 // to another I²C address and back to 0x29.

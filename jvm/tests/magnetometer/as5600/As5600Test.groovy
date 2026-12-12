@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED --add-opens java.base/sun.misc=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-groovy:1.7.0
+//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}
 
 import groovy.transform.Field
 import it.uhde.periph.connection.I2CConnection
