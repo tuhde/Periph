@@ -797,6 +797,18 @@
       "datasheet": "datasheets/display/ssd1327.pdf"
     },
     {
+      "id": "st7567",
+      "name": "ST7567",
+      "category": "display",
+      "addresses": [
+        "0x3C..0x3F"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/st7567a.pdf"
+    },
+    {
       "id": "uc1611s",
       "name": "UC1611s",
       "category": "display",
