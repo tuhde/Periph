@@ -629,6 +629,18 @@
       "datasheet": "datasheets/display/bu9796.pdf"
     },
     {
+      "id": "hd44780",
+      "name": "HD44780 (AIP31068 / RW1063)",
+      "category": "display",
+      "addresses": [
+        "0x3C..0x3F"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/hd44780.pdf"
+    },
+    {
       "id": "pcf2116",
       "name": "PCF2116",
       "category": "display",
