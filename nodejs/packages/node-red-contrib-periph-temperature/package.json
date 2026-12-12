@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-periph-temperature",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "Node-RED nodes for temperature sensor chips: LM75B, MCP9808, MLX90614, MLX90632, MLX90640, STDS75, TMP007, TMP102, TMP117",
   "keywords": [
     "node-red",

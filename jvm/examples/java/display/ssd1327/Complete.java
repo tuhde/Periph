@@ -1,8 +1,8 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.6.2
-//DEPS it.uhde:periph-java:1.6.2
+//DEPS it.uhde:periph-connection:1.7.0
+//DEPS it.uhde:periph-java:1.7.0
 // SSD1327 complete example: 1.5" 128 x 128 16-gray OLED module (SSD1327) over I2C on a Raspberry Pi (JVM).
 // Wiring: SDA=GPIO2, SCL=GPIO3 (/dev/i2c-1), VCC = 3V3, panel supply VCC (8-18 V) on the module; address 0x3C (SA0 = VSS) or 0x3D (SA0 = VCI). For 4-wire SPI use SSD1327SpiFull with a display connection (no BUSY). Complete use: drawing, bitmaps, partial update, contrast, modes, flip, scroll and sleep.
 
