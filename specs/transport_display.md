@@ -393,5 +393,5 @@ The mode is additive, apart from the split size moving from 4096 to 4092 (existi
 - [x] Rust — `display.rs` (connection, `DisplayBus`, mocks), unit tests
 - [x] JVM — `DisplayConn`, `DisplayConnection`, `MockDisplayConnection`, `PixelFormat`, unit tests
 - [x] Go — `display.go`, `display_linux.go`, `display_tinygo.go`, `display_mock.go`, unit tests
-- [ ] Sigrok — `display_spi` Data row truncation
+- [x] Sigrok — `display_spi` Data row truncation
 - [ ] Tests on hardware with a TFT panel (after the first TFT chip driver), including CS# pauses with driver-owned CS#
