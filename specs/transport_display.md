@@ -7,6 +7,8 @@
 
 The Display connection drives display controllers that are programmed as a stream of **commands** (D/C low) followed by **data** bytes (D/C high) over SPI, with an optional hardware reset line (RES) and, on e-paper controllers, a BUSY output that signals when the controller is refreshing. It bundles the SPI bus and the side-band lines so chip drivers never touch D/C, RES, BUSY or CS themselves. RES and BUSY are optional: an OLED has no BUSY line and may tie RES high, so `res` / `busy` are `None` there and `reset()` / `wait_busy()` degrade to a no-op / immediate success.
 
+Colour TFT controllers (ST7789, ST7735, ILI9341, GC9A01, ST7796S, ILI9488) use the same lines but move far more data; see [Pixel-stream mode](#pixel-stream-mode).
+
 **Scope:** SPI only. An I²C OLED carries the D/C bit inside a control byte of every transaction and uses `I2CConnection`; the chip driver builds the control bytes.
 
 Breakout modules wire the bus in one of three ways, so the caller picks a **wire mode** at construction:
@@ -52,7 +54,7 @@ By default each `send_command` / `send_data` / `read_data` is a separate SPI tra
 
 For a CS# window with D/C# framing on a host with driver-owned CS#, wire CS# to a GPIO and pass it as the CS# pin (C++) or use software SPI.
 
-Writes longer than 4096 bytes are split into several SPI messages on hardware SPI (the default Linux spidev limit; ESP-IDF splits at `maxTransferBytes`). A held CS# spans the pieces; with driver-owned CS# each piece is its own CS# window.
+Writes longer than 4092 bytes are split into several SPI messages on hardware SPI (just under the default Linux spidev limit of 4096; ESP-IDF splits at `maxTransferBytes`, STM32Cube at 65532). Every split size is a multiple of 6, so a split never cuts a 2-byte or 3-byte pixel. A held CS# spans the pieces; with driver-owned CS# each piece is its own CS# window.
 
 ### Write sequence
 
@@ -139,6 +141,104 @@ On a platform where `HALF_DUPLEX_HW` is not supported, selecting it must fail at
 
 `write`, `read` and `write_read` from the base `Connection` interface are not part of this connection; chip drivers use the operations above. Chip drivers accept an `DisplayConnection`, not a plain `Connection`.
 
+## Pixel-stream mode
+
+A colour TFT takes a window (column and row address commands), then one memory-write command (RAMWR, `0x2C`) followed by any number of pixel bytes. A full frame is 153 600 bytes (240 x 320, RGB565) or 460 800 bytes (320 x 480, RGB666), usually more than the MCU can or wants to buffer. Pixel-stream mode is not a fourth wire mode and needs no constructor switch: it is a set of operations every `DisplayConnection` offers. Window and memory-write commands are chip-level; the transport never issues a command of its own.
+
+### Operations
+
+| Operation | Parameters | Notes |
+|-----------|------------|-------|
+| `begin_write` | `cmd: byte` | Claim the bus, assert CS# (where the connection drives it), send `cmd` with D/C# low, leave D/C# high |
+| `send_data` | `data: bytes` | Existing operation; inside a write window it appends wire bytes to the block |
+| `send_pixels` | `pixels`, `format = RGB565` | Send RGB565 pixels in the given wire format, converting as needed |
+| `send_fill` | `color: u16`, `count`, `format = RGB565` | Send one colour `count` times without a `count`-sized buffer |
+| `end_write` | — | Release CS# and the bus. No-op without a matching `begin_write` |
+| `set_backlight` | `on: bool` | Drive the optional backlight pin |
+
+```
+set_window(x, y, w, h)          # chip driver: CASET, RASET via send_command
+conn.begin_write(RAMWR)
+try:
+    conn.send_data(row_a)       # any number of calls, no command in between
+    conn.send_pixels(row_b)
+    conn.send_fill(0xF800, 240)
+finally:
+    conn.end_write()
+```
+
+- All operations are **blocking**: when a call returns, the caller may reuse the buffer. A platform may use DMA inside a call but must wait for it. Asynchronous flushing (double buffering) is out of scope.
+- `send_data`, `send_pixels` and `send_fill` also work outside a write window; each call then frames itself as `send_data` does today.
+- Between `begin_write` and `end_write` only these three may be called. `begin_write` does not nest.
+- All are no-ops while the connection is disabled, except that `end_write` always releases what `begin_write` claimed.
+- `send_data` must not copy the caller's buffer (Python: pass a `memoryview` slice through, never `bytes(data)`).
+
+**CS#.** Where the connection drives CS#, it stays low from `begin_write` to `end_write`. With driver-owned CS# (see [Chip select](#chip-select)) CS# rises between SPI messages. The controllers treat this as a pause and continue the memory write as long as no new command arrives, and splits fall only on pixel boundaries. **Each TFT chip spec must confirm this from its datasheet.**
+
+### Pixel formats
+
+`PixelFormat` names the **wire** format. It must match what the chip driver programmed (COLMOD).
+
+| Value | Bytes per pixel | Wire bytes for RGB565 value `v` |
+|-------|-----------------|---------------------------------|
+| `RGB565` | 2 | `v >> 8`, `v & 0xFF` (big-endian) |
+| `RGB666` | 3 | R = `((v >> 8) & 0xF8) \| ((v >> 13) & 0x04)`, G = `(v >> 3) & 0xFC`, B = `((v << 3) & 0xF8) \| ((v >> 2) & 0x04)` |
+
+`RGB666` is the only format ILI9488 accepts over SPI. RGB/BGR order is a controller register and is not handled here.
+
+`send_pixels` accepts two source representations:
+
+- **Bytes** are RGB565 **big-endian** (wire order), the layout the SSD1331 / SSD1351 drivers already use. With `RGB565` on the wire they pass through unchanged, like `send_data`. An odd length is an error.
+- **16-bit values** are converted from host order. Use these for graphics buffers that are little-endian in memory (MicroPython `framebuf.RGB565`, most C graphics libraries).
+
+| Language | Bytes (big-endian) | 16-bit values |
+|----------|--------------------|---------------|
+| Python | `send_pixels(data, fmt)` | `send_pixels(data, fmt, little_endian=True)` on any 2-byte-per-pixel buffer (`array('H')`, `framebuf`) |
+| C++ | `sendPixels(const uint8_t*, size_t bytes, fmt)` | `sendPixels(const uint16_t*, size_t count, fmt)` |
+| Node.js | `sendPixels(buffer, fmt)` | `sendPixels(uint16Array, fmt)` |
+| Rust | `send_pixels(&[u8], fmt)` | `send_pixels_u16(&[u16], fmt)` |
+| JVM | `sendPixels(byte[], offset, length, fmt)` | `sendPixels(short[], offset, count, fmt)` |
+| Go | `SendPixels([]byte, fmt)` | `SendPixels16([]uint16, fmt)` |
+
+Conversion and fill go through a scratch buffer of **480 bytes** (C++ on AVR: 96), so no operation allocates per pixel or per frame. Python allocates it once, on first use; C++, Rust and Go may keep it on the stack. A platform may instead send 16-bit SPI frames or use a hardware byte swap for 16-bit values with `RGB565`, provided the wire bytes are identical and 8-bit mode is restored before the call returns.
+
+The JVM also gains `sendData(byte[] data, int offset, int length)`, so part of a buffer can be sent without copying it.
+
+### Backlight
+
+`bl` is an optional `OutputPin`, active high: Python keyword `bl=None`, Node.js option `bl`, C++ `setBacklightPin(OutputPin*)`, Rust `with_backlight(pin)` (a `BL = NoPin` type parameter, errors reported as `DisplayError::Backlight`), JVM `withBacklight(pin)`, Go `SetBacklightPin(pin)`. The connection drives it low when it receives the pin, so uninitialised display RAM is not visible; the chip driver calls `set_backlight(true)` after clearing the screen. Without a pin `set_backlight` does nothing. Dimming by PWM is the application's job: leave `bl` unset and drive the pin with the platform's PWM.
+
+### Platform requirements
+
+| Target | Block write | Claimed from `begin_write` to `end_write` |
+|--------|-------------|-------------------------------------------|
+| MicroPython | `spi.write(memoryview)`, unsplit | CS# |
+| CircuitPython | `spi.write(memoryview)`, unsplit | Bus lock and configuration, CS# |
+| Linux Python | spidev `writebytes2` in 4092-byte slices; SoftSPI unsplit | CS# (software SPI only) |
+| Arduino | ESP32 `writeBytes()`; arduino-pico `transfer(tx, nullptr, n)`; elsewhere copy into the scratch buffer and `transfer(scratch, n)` (in-place `transfer` overwrites its buffer, so never pass the caller's) | `beginTransaction`, CS# |
+| Linux GCC | `SPI_IOC_MESSAGE`, 4092-byte slices | CS# (`OutputPin` only) |
+| Zephyr | `spi_write()` | CS# (`OutputPin` only) |
+| ESP-IDF | `spi_device_polling_transmit()`, `maxTransferBytes` rounded down to a multiple of 6; DMA when the caller's bus enables it | `spi_device_acquire_bus`, CS# (`OutputPin` only) |
+| Pico SDK | `spi_write_blocking()` | CS# |
+| STM32Cube | `HAL_SPI_Transmit()`, 65532-byte slices | CS# |
+| Node.js | asynchronous `spi-device` `transfer()`, 4092-byte slices, so a frame does not block the event loop | CS# (software SPI only) |
+| Rust | `SpiDevice::write` in 4092-byte chunks | none; CS# is per chunk. `DisplayBus` gets `begin_write` / `end_write` with default implementations (`send_command(cmd, &[])` / nothing) so existing implementations still compile |
+| JVM | spidev, 4092-byte slices; `SoftSpi` unsplit | CS# (software SPI only) |
+| Go Linux | spidev, 4092-byte slices; SoftSPI unsplit | CS# (software SPI only) |
+| Go TinyGo | `machine.SPI.Tx(data, nil)` | CS# |
+
+Mocks record `begin_write`, `end_write`, the backlight level and the **wire bytes** produced by all three send operations, so chip tests assert what reaches the controller.
+
+### Clock
+
+The 4 MHz default stays; at that rate a 240 x 320 RGB565 frame takes about 310 ms (77 ms at 16 MHz, 31 ms at 40 MHz). TFT chip specs state the datasheet write-cycle limit and the clock their examples use. Software SPI works but is impractical for full-screen updates.
+
+### Consequences for colour TFT chip drivers
+
+- **No framebuffer is required.** Drivers write straight to display RAM through a window: `fill`, `fill_rect`, `draw_pixel`, `blit(x, y, w, h, data)`. There is no `show()`. This differs from the existing OLED and e-paper drivers, whose controllers are written from a host framebuffer.
+- A caller that wants full or partial (line / tile) buffering owns the buffer and passes it to `blit`. Buffered drawing belongs to a graphics layer above the drivers.
+- AVR-class boards can therefore fill, blit small bitmaps and draw, but not hold a frame.
+
 ## Configuration Parameters
 
 | Parameter | Type | Default | Description |
@@ -147,6 +247,7 @@ On a platform where `HALF_DUPLEX_HW` is not supported, selecting it must fail at
 | `reset_pulse_us` | int | chip spec | RES low pulse width |
 | `reset_settle_ms` | int | chip spec | Wait after RES released |
 | `clock_hz` | int | 4 000 000 | Write clock; read clock is limited separately in half-duplex modes |
+| `bl` | `OutputPin` | none | Optional backlight, see [Backlight](#backlight) |
 
 Platform-specific object and pin types follow the same convention as `transport_sipo.md` (per-platform tables are filled in when the transport issue is implemented).
 
@@ -213,7 +314,7 @@ Decoder id `display_spi`, displayed as **Display-SPI**, directory `sigrok/displa
 
 Channels: `clk`, `mosi` (DIN), `cs` (required); `dc` (required in 4-wire mode), `miso` (DOUT, optional — for `HALF_DUPLEX_PIN` wiring probed on the MISO side), `busy`, `res` (optional). Option: `wire` = `4-wire` (default) or `3-wire` (9-bit frames, first bit D/C). The BUSY polarity is not an option here: it is chip-level, each chip decoder knows which level means busy. For half-duplex wiring probe DIN at the shared DIN/DOUT line, or wire `miso` as well.
 
-Annotation rows: **Data** — one annotation per CS# window listing its bytes as `C xx` / `D xx` (with `miso` wired, `D xx ← yy` when DOUT differs from its idle level at CS# assertion) and the fastest SCK rate seen (shows hardware CS per transfer vs. streamed blocks); **Bytes** — every frame as `C xx` / `D xx` (with `miso` wired, `D xx ← yy`); **Timing** — polarity-neutral edge markers `busy_fall` / `busy_rise` (with the duration of the previous level) and `res_fall` / `res_rise` (with the time RES# was low); there is no `Status` row, the chip decoders show the busy spans; **Warnings** — CS# released after a partial frame (`BITS?`), D/C# changing inside a byte (`DC?`).
+Annotation rows: **Data** — one annotation per CS# window listing its bytes as `C xx` / `D xx` (a window of more than 32 bytes lists the first 16 and then `… +N bytes`, so pixel blocks stay readable; `OUTPUT_PYTHON` and the Bytes row are not truncated) (with `miso` wired, `D xx ← yy` when DOUT differs from its idle level at CS# assertion) and the fastest SCK rate seen (shows hardware CS per transfer vs. streamed blocks); **Bytes** — every frame as `C xx` / `D xx` (with `miso` wired, `D xx ← yy`); **Timing** — polarity-neutral edge markers `busy_fall` / `busy_rise` (with the duration of the previous level) and `res_fall` / `res_rise` (with the time RES# was low); there is no `Status` row, the chip decoders show the busy spans; **Warnings** — CS# released after a partial frame (`BITS?`), D/C# changing inside a byte (`DC?`).
 
 `OUTPUT_PYTHON` packets (`(kind, value)`, consumed by chip decoders): `('BYTE', (dc, mosi_byte, miso_byte_or_None))` with `dc` 0 = command, 1 = data; `('CS', asserted)`; `('BUSY', level)` (raw pin level 0/1, sent at the start and on every change); `('RESET', asserted)`; `('IDLE', None)` after 10 ms with CS# high and no clock, because libsigrokdecode has no end-of-capture hook and a chip decoder needs it to report a pending open-ended command.
 
@@ -281,3 +382,16 @@ Tick each box as the item is committed. The PR may not be opened until every box
 - [x] Unit tests `go/periph/connection/display_test.go`
 - [ ] Tests (Linux hardware) — hardware-in-loop
 - [ ] Tests (TinyGo / Pico W) — hardware-in-loop
+
+### Pixel-stream mode
+
+The mode is additive, apart from the split size moving from 4096 to 4092 (existing Node.js and Go unit tests assert 4096 and need updating).
+
+- [ ] Python — `display_base.py` and the three platform classes, `display_mock.py`, `PixelFormat`, unit tests
+- [ ] C++ — `DisplayConnectionBase.h`, the six platform headers, `DisplayConnectionMock.h`, unit test; smoke apps compile on every platform
+- [ ] Node.js — `display.js`, `display_mock.js`, unit tests
+- [ ] Rust — `display.rs` (connection, `DisplayBus`, mocks), unit tests
+- [ ] JVM — `DisplayConn`, `DisplayConnection`, `MockDisplayConnection`, `PixelFormat`, unit tests
+- [ ] Go — `display.go`, `display_linux.go`, `display_tinygo.go`, `display_mock.go`, unit tests
+- [ ] Sigrok — `display_spi` Data row truncation
+- [ ] Tests on hardware with a TFT panel (after the first TFT chip driver), including CS# pauses with driver-owned CS#
