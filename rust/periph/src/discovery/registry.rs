@@ -71,6 +71,7 @@ pub const CHIPS: &[ChipEntry] = &[
     ChipEntry { id: "bu9796", driver: Some("bu9796"), write_sensitive: true, aliased: false, addresses: &[0x3E], probe: None },
     ChipEntry { id: "hd44780", driver: None, write_sensitive: true, aliased: false, addresses: &[0x3C, 0x3D, 0x3E, 0x3F], probe: None },
     ChipEntry { id: "pcf2116", driver: Some("pcf2116"), write_sensitive: true, aliased: false, addresses: &[0x3A, 0x3B], probe: None },
+    ChipEntry { id: "pcf2119", driver: None, write_sensitive: true, aliased: false, addresses: &[0x3A, 0x3B], probe: None },
     ChipEntry { id: "pcf8566", driver: Some("pcf8566"), write_sensitive: true, aliased: false, addresses: &[0x3E, 0x3F], probe: None },
     ChipEntry { id: "pcf8576", driver: Some("pcf8576"), write_sensitive: true, aliased: false, addresses: &[0x38, 0x39], probe: None },
     ChipEntry { id: "pcf8577c", driver: Some("pcf8577c"), write_sensitive: true, aliased: false, addresses: &[0x3A], probe: None },

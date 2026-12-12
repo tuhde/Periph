@@ -653,6 +653,18 @@
       "datasheet": "datasheets/display/pcf2116.pdf"
     },
     {
+      "id": "pcf2119",
+      "name": "PCF2119",
+      "category": "display",
+      "addresses": [
+        "0x3A..0x3B"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/pcf2119.pdf"
+    },
+    {
       "id": "pcf8566",
       "name": "PCF8566",
       "category": "display",

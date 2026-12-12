@@ -249,6 +249,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | PCA9685 | 16-channel 12-bit PWM LED/servo controller (I²C, 24–1526 Hz, phase shift, all-call) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | PCD8544 | LCD graphic display controller (84×48, monochrome, Nokia 5110) |  |  |  |  |  |  |  |  |
 | PCF2116 | LCD controller/driver (character, 24x2 / 12x4, PCF2116/PCF2114 family) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| PCF2119 | LCD controller/driver (character + icons, 16x2 / 12x2, PCF2119/PCF2113) |  |  |  |  |  |  |  |  |
 | PCF85063A | Real-time clock (alarm, timer) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | PCF8523 | Real-time clock | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | PCF8563 | Real-time clock/calendar (alarm, timer, CLKOUT, voltage-low flag) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
