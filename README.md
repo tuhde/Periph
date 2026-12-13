@@ -304,6 +304,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | ST7036 | LCD character display controller (16×2, DOG series) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7565 | LCD graphic display controller (128×64, monochrome) |  |  |  |  |  |  |  |  |
 | ST7567 | LCD graphic display controller (128×64, monochrome) |  |  |  |  |  |  |  |  |
+| ST7735 | TFT LCD display controller (128×160, RGB565) |  |  |  |  |  |  |  |  |
 | ST7789 | TFT LCD display controller (240×320, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | STDS75 | Digital temperature sensor (9–12-bit, thermostat OS/INT, LM75-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TCA9554 | IO expander (8-bit, internal pull-ups) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
