@@ -238,6 +238,7 @@ Each chip exposes two classes:
 | SSD1681 | Display driver | Black/white/red e-paper controller |
 | ST25DV | RFID/NFC | Dynamic NFC tag — minimal interface: user memory as a byte store. |
 | ST7036 | Display driver | Character LCD controller |
+| ST7789 | Display driver | TFT controller |
 | STDS75 | Temperature sensor | Digital temperature sensor |
 | TCA9554 | IO expander | 8-bit I/O expander (I²C / SMBus) |
 | TEA5767 | Comms | Single-chip FM stereo radio |

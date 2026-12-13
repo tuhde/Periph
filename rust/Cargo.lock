@@ -6288,7 +6288,7 @@ dependencies = [
 
 [[package]]
 name = "periph"
-version = "1.6.2"
+version = "1.7.0"
 dependencies = [
  "embedded-hal 1.0.0",
  "embedded-hal-mock",
@@ -7979,6 +7979,54 @@ dependencies = [
 
 [[package]]
 name = "st7036_test"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "embedded-hal-bus",
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+ "spidev",
+]
+
+[[package]]
+name = "st7789_complete"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "embedded-hal-bus",
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+ "spidev",
+]
+
+[[package]]
+name = "st7789_demo"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "embedded-hal-bus",
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+ "spidev",
+]
+
+[[package]]
+name = "st7789_minimal"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "embedded-hal-bus",
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+ "spidev",
+]
+
+[[package]]
+name = "st7789_test"
 version = "0.1.0"
 dependencies = [
  "embedded-hal 1.0.0",

@@ -33,6 +33,10 @@
       "github:tuhde/Periph/python/periph/chips/display/il91874.py"
     ],
     [
+      "periph/chips/display/mipi_dcs_tft.py",
+      "github:tuhde/Periph/python/periph/chips/display/mipi_dcs_tft.py"
+    ],
+    [
       "periph/chips/display/mono_oled.py",
       "github:tuhde/Periph/python/periph/chips/display/mono_oled.py"
     ],
@@ -119,6 +123,10 @@
     [
       "periph/chips/display/st7036.py",
       "github:tuhde/Periph/python/periph/chips/display/st7036.py"
+    ],
+    [
+      "periph/chips/display/st7789.py",
+      "github:tuhde/Periph/python/periph/chips/display/st7789.py"
     ],
     [
       "periph/chips/display/uc1611s.py",
