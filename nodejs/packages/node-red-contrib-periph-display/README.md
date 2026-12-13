@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (33):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (34):** BU9796, IL0373, IL0376F, IL0398, IL3820, IL91874, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -74,6 +74,8 @@ npm install node-red-contrib-periph-display
 | `ssd1681` | input | Draws on an SSD1681 black/white/red e-paper panel (up to 200 x 200, e.g. Waveshare 1.54inch e-Paper (B/C) V2) over SPI. Drawing messages change the framebuffer only; show sends it and refreshes the panel, which takes several seconds. Messages for the same panel are processed in order. |
 | `st7036-device` | config | SPI bus and device index for a ST7036 |
 | `st7036` | output | Writes text on an ST7036 character LCD (EA DOGM081 / DOGM162 / DOGM163) in 4-wire serial mode over SPI. The serial mode is write-only; the chip has no BUSY line. Strapping: PSB = GND, E = 3V3, booster capacitors for 3.3 V. |
+| `st7735-device` | config | SPI bus and device index for a ST7735 |
+| `st7735` | input | Draws on an ST7735 colour TFT (up to 132 x 162) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no show . |
 | `st7789-device` | config | SPI bus and device index for a ST7789 |
 | `st7789` | input | Draws on an ST7789 colour TFT (up to 240 x 320) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no show . |
 | `uc1611s-device` | config | I²C bus and address for an UC1611S |

@@ -1,0 +1,153 @@
+[
+    {
+        "id": "st7735_tab",
+        "type": "tab",
+        "label": "ST7735 demo",
+        "disabled": false,
+        "info": "1.8\" 128 x 160 ST7735 module on SPI0 (DC = GPIO25, RES = GPIO17, BL = GPIO24). The first inject draws a changing coloured rectangle and a pixel pattern every second, the second turns the picture by 90 degrees and refills the screen, the third toggles the backlight."
+    },
+    {
+        "id": "st7735_tick",
+        "type": "inject",
+        "z": "st7735_tab",
+        "name": "every second",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "once": true,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "st7735_draw"
+            ]
+        ],
+        "onceDelay": "1"
+    },
+    {
+        "id": "st7735_draw",
+        "type": "function",
+        "z": "st7735_tab",
+        "name": "rectangle and pixels",
+        "func": "const t = context.get('t') || 0;\ncontext.set('t', t + 1);\nconst hue = [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]];\nconst out = [{ payload: { rect: { x: 14, y: 20, w: 100, h: 60, color: hue[t % hue.length], fill: true } } }];\nfor (let i = 0; i < 32; i++) {\n    out.push({ payload: { pixel: { x: 16 + i * 3, y: 100 + ((t + i) % 8) * 3, color: hue[(t + i) % hue.length] } } });\n}\nreturn [out];",
+        "outputs": 1,
+        "x": 370,
+        "y": 80,
+        "wires": [
+            [
+                "st7735_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7735_rot_inject",
+        "type": "inject",
+        "z": "st7735_tab",
+        "name": "next rotation",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "st7735_rot"
+            ]
+        ]
+    },
+    {
+        "id": "st7735_rot",
+        "type": "function",
+        "z": "st7735_tab",
+        "name": "rotate and refill",
+        "func": "const r = ((context.get('r') || 0) + 1) % 4;\ncontext.set('r', r);\nreturn [[{ payload: { rotation: r } }, { payload: { fill: [0, 0, 64] } }]];",
+        "outputs": 1,
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "st7735_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7735_bl_inject",
+        "type": "inject",
+        "z": "st7735_tab",
+        "name": "toggle backlight",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "st7735_bl"
+            ]
+        ]
+    },
+    {
+        "id": "st7735_bl",
+        "type": "function",
+        "z": "st7735_tab",
+        "name": "backlight on / off",
+        "func": "const on = !context.get('off');\ncontext.set('off', on);\nreturn { payload: { backlight: !on } };",
+        "outputs": 1,
+        "x": 370,
+        "y": 240,
+        "wires": [
+            [
+                "st7735_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7735-device-1",
+        "type": "st7735-device",
+        "name": "ST7735",
+        "spiBus": "0",
+        "spiDevice": "0",
+        "clock": "15000000",
+        "gpioChip": "0",
+        "dcPin": "25",
+        "resPin": "17",
+        "blPin": "24",
+        "panel": "green_128x160",
+        "width": "",
+        "height": "",
+        "xOffset": "",
+        "yOffset": "",
+        "rotation": "0",
+        "invert": "preset",
+        "bgr": "preset"
+    },
+    {
+        "id": "st7735_node",
+        "type": "st7735",
+        "z": "st7735_tab",
+        "name": "TFT",
+        "device": "st7735-device-1",
+        "x": 600,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    }
+]
