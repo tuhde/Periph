@@ -252,8 +252,7 @@ func (t *SPIConnection) Write(data []byte) error {
 	if !t.IsEnabled() {
 		return nil
 	}
-	dummy := make([]byte, len(data))
-	return t.xferCS(data, dummy)
+	return t.xferCS(data, nil) // rx is discarded by the kernel; no per-call buffer
 }
 
 // Read clocks out n bytes from the device, sending dummy 0x00 bytes

@@ -5,6 +5,10 @@ try:
 except ImportError:
     spidev = None
 
+# Largest single spidev write: just under the default 4096-byte limit and a multiple of 6,
+# so a split never cuts a 2-byte or 3-byte pixel.
+_MAX_TRANSFER = 4092
+
 
 class DisplayConnection(DisplayConnectionBase):
     """Display connection (SPI + D/C#, RES#, BUSY) for Linux.
@@ -39,11 +43,12 @@ class DisplayConnection(DisplayConnectionBase):
         reset_settle_ms: Wait after RES# is released in milliseconds (default 10).
         en_pin: Optional OutputPin for hardware enable/power control.
         en_active_high: True if the EN pin is active-high (default); False for active-low.
+        bl: Optional OutputPin for the backlight (active high), see set_backlight().
     """
 
     def __init__(self, dc, res, busy, wire_mode=WireMode.SIMPLEX, bus_num=None, device_num=None,
                  max_speed_hz=4000000, spi=None, cs=None, reset_pulse_us=200,
-                 reset_settle_ms=10, en_pin=None, en_active_high=True):
+                 reset_settle_ms=10, en_pin=None, en_active_high=True, bl=None):
         hardware = bus_num is not None
         software = spi is not None
         if hardware == software:
@@ -55,7 +60,7 @@ class DisplayConnection(DisplayConnectionBase):
         if software and wire_mode == WireMode.HALF_DUPLEX_PIN and not hasattr(spi, 'read'):
             raise ValueError('HALF_DUPLEX_PIN needs a software SPI with read() and a MISO pin')
         super().__init__(dc, res, busy, wire_mode, reset_pulse_us, reset_settle_ms,
-                         en_pin, en_active_high)
+                         en_pin, en_active_high, bl)
         self._cs = cs
         if hardware:
             if spidev is None:
@@ -77,7 +82,12 @@ class DisplayConnection(DisplayConnectionBase):
 
     def _spi_write(self, data):
         if self._hw is not None:
-            self._hw.writebytes2(data)
+            if len(data) <= _MAX_TRANSFER:
+                self._hw.writebytes2(data)
+            else:
+                view = memoryview(data)
+                for i in range(0, len(view), _MAX_TRANSFER):
+                    self._hw.writebytes2(view[i:i + _MAX_TRANSFER])
         else:
             self._cs_assert()
             self._soft.write(data)

@@ -89,7 +89,9 @@ static constexpr uint8_t kAddr_pcf8591[] = {0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 
 static constexpr uint8_t kAddr_es8311[] = {0x18, 0x19};
 static constexpr uint8_t kAddr_rda5807m[] = {0x10};
 static constexpr uint8_t kAddr_bu9796[] = {0x3E};
+static constexpr uint8_t kAddr_hd44780[] = {0x3C, 0x3D, 0x3E, 0x3F};
 static constexpr uint8_t kAddr_pcf2116[] = {0x3A, 0x3B};
+static constexpr uint8_t kAddr_pcf2119[] = {0x3A, 0x3B};
 static constexpr uint8_t kAddr_pcf8566[] = {0x3E, 0x3F};
 static constexpr uint8_t kAddr_pcf8576[] = {0x38, 0x39};
 static constexpr uint8_t kAddr_pcf8577c[] = {0x3A};
@@ -103,6 +105,8 @@ static constexpr uint8_t kAddr_ssd1309[] = {0x3C, 0x3D};
 static constexpr uint8_t kAddr_ssd1312[] = {0x3C, 0x3D};
 static constexpr uint8_t kAddr_ssd1315[] = {0x3C, 0x3D};
 static constexpr uint8_t kAddr_ssd1327[] = {0x3C, 0x3D};
+static constexpr uint8_t kAddr_st7032[] = {0x3E};
+static constexpr uint8_t kAddr_st7567[] = {0x3C, 0x3D, 0x3E, 0x3F};
 static constexpr uint8_t kAddr_uc1611s[] = {0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F};
 static constexpr uint8_t kAddr_am2315[] = {0x5C};
 static constexpr uint8_t kAddr_am2320[] = {0x5C};
@@ -414,7 +418,9 @@ static constexpr ChipEntry kChips[] = {
     {"es8311", "es8311", false, false, kAddr_es8311, 2, nullptr},
     {"rda5807m", "rda5807m", true, false, kAddr_rda5807m, 1, nullptr},
     {"bu9796", "bu9796", true, false, kAddr_bu9796, 1, nullptr},
+    {"hd44780", nullptr, true, false, kAddr_hd44780, 4, nullptr},
     {"pcf2116", "pcf2116", true, false, kAddr_pcf2116, 2, nullptr},
+    {"pcf2119", nullptr, true, false, kAddr_pcf2119, 2, nullptr},
     {"pcf8566", "pcf8566", true, false, kAddr_pcf8566, 2, nullptr},
     {"pcf8576", "pcf8576", true, false, kAddr_pcf8576, 2, nullptr},
     {"pcf8577c", "pcf8577c", true, false, kAddr_pcf8577c, 1, nullptr},
@@ -428,6 +434,8 @@ static constexpr ChipEntry kChips[] = {
     {"ssd1312", "ssd1312", true, false, kAddr_ssd1312, 2, nullptr},
     {"ssd1315", "ssd1315", true, false, kAddr_ssd1315, 2, nullptr},
     {"ssd1327", nullptr, true, false, kAddr_ssd1327, 2, nullptr},
+    {"st7032", nullptr, true, false, kAddr_st7032, 1, nullptr},
+    {"st7567", nullptr, true, false, kAddr_st7567, 4, nullptr},
     {"uc1611s", "uc1611s", true, false, kAddr_uc1611s, 8, nullptr},
     {"am2315", "am2315", true, false, kAddr_am2315, 1, nullptr},
     {"am2320", "am2320", true, false, kAddr_am2320, 1, nullptr},
@@ -566,7 +574,7 @@ static constexpr ChipEntry kChips[] = {
     {"mlx90640", "mlx90640", false, false, kAddr_mlx90640, 1, nullptr},
     {"tea5767", "tea5767", true, false, kAddr_tea5767, 1, nullptr},
 };
-static constexpr size_t kChipCount = 197;
+static constexpr size_t kChipCount = 201;
 
 }  // namespace discovery
 }  // namespace periph

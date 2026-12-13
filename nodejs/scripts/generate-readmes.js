@@ -200,7 +200,11 @@ function buildReadme(pkg, rows) {
 
 // A chip driver module exports at least one `*Minimal` class; internal
 // helpers (e.g. led/_color.js) don't and are excluded.
+// Base modules shared by several chips; they export a *Minimal class but are no chip.
+const SHARED_BASES = new Set(['mipi_dcs_tft.js']);
+
 function isChipDriverFile(file) {
+    if (SHARED_BASES.has(path.basename(file))) return false;
     const src = fs.readFileSync(file, 'utf8');
     return /module\.exports\s*=\s*\{[^}]*\w+Minimal\b/.test(src);
 }

@@ -72,6 +72,9 @@ function describeChip(src) {
     return firstLine.replace(/\s*[—-]+\s*minimal interface\.?\s*$/i, '');
 }
 
+// Base classes shared by several chips; they declare a *Minimal class but are no chip.
+const SHARED_BASES = new Set(['MipiDcsTft.h']);
+
 function collectChipRows() {
     const rows = [];
     for (const category of fs.readdirSync(CHIPS_DIR).sort()) {
@@ -79,7 +82,7 @@ function collectChipRows() {
         if (!fs.statSync(categoryDir).isDirectory()) continue;
         const label = CATEGORY_LABELS[category] || category;
         for (const file of fs.readdirSync(categoryDir).sort()) {
-            if (!file.endsWith('.h')) continue;
+            if (!file.endsWith('.h') || SHARED_BASES.has(file)) continue;
             const full = path.join(categoryDir, file);
             const src = fs.readFileSync(full, 'utf8');
             const description = describeChip(src);

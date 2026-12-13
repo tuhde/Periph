@@ -12,20 +12,25 @@
  * stream and the reset/BUSY handling. Host-only (uses std::vector), like the
  * other connection mocks.
  *
+ * beginWrite(), endWrite() and setBacklight() are recorded as their own events;
+ * sendPixels() and sendFill() are recorded as one kData event per call holding
+ * the wire bytes.
+ *
  * @param wireMode kSimplex makes readData() return false, as the real
  *        connection does.
  */
 class DisplayConnectionMock {
 public:
     struct Event {
-        enum Kind { kReset, kCommand, kData, kRead, kWaitBusy, kDelay } kind;
-        uint8_t               cmd = 0;               // kCommand
+        enum Kind { kReset, kCommand, kData, kRead, kWaitBusy, kDelay, kBeginWrite, kEndWrite, kBacklight } kind;
+        uint8_t               cmd = 0;               // kCommand, kBeginWrite
         std::vector<uint8_t>  bytes;                 // kCommand parameters / kData payload
         size_t                length = 0;            // kRead
         bool                  busyActiveHigh = false; // kWaitBusy
         uint32_t              timeoutMs = 0;         // kWaitBusy, kDelay (milliseconds, or microseconds when delayMicro)
         bool                  delayMicro = false;    // kDelay recorded by delayMicros()
         bool                  holdCs = false;        // kCommand / kData sent with CS# held
+        bool                  level = false;         // kBacklight
     };
 
     explicit DisplayConnectionMock(DisplayWireMode wireMode = DisplayWireMode::kSimplex)
@@ -76,10 +81,64 @@ public:
     void sendData(const uint8_t* data, size_t len) {
         if (!_enabled) return;
         Event e; e.kind = Event::kData;
-        e.holdCs = _held;
+        e.holdCs = _held || _writing;
         e.bytes.assign(data, data + len);
         _events.push_back(e);
     }
+
+    void beginWrite(uint8_t cmd) {
+        if (!_enabled || _writing) return;
+        _writing = true;
+        Event e; e.kind = Event::kBeginWrite; e.cmd = cmd;
+        _events.push_back(e);
+    }
+
+    void endWrite() {
+        if (!_writing) return;
+        _writing = false;
+        Event e; e.kind = Event::kEndWrite;
+        _events.push_back(e);
+    }
+
+    bool sendPixels(const uint8_t* data, size_t bytes, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (bytes % 2 != 0) return false;
+        if (!_enabled || bytes == 0) return true;
+        Event e = dataEvent();
+        displayEncode(bytes / 2, fmt,
+                      [data](size_t i) {
+                          return static_cast<uint16_t>((data[2 * i] << 8) | data[2 * i + 1]);
+                      },
+                      [&e](const uint8_t* d, size_t n) { e.bytes.insert(e.bytes.end(), d, d + n); });
+        _events.push_back(e);
+        return true;
+    }
+
+    bool sendPixels(const uint16_t* pixels, size_t count, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (!_enabled || count == 0) return true;
+        Event e = dataEvent();
+        displayEncode(count, fmt, [pixels](size_t i) { return pixels[i]; },
+                      [&e](const uint8_t* d, size_t n) { e.bytes.insert(e.bytes.end(), d, d + n); });
+        _events.push_back(e);
+        return true;
+    }
+
+    void sendFill(uint16_t color, uint32_t count, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (!_enabled || count == 0) return;
+        Event e = dataEvent();
+        displayEncodeFill(color, count, fmt,
+                          [&e](const uint8_t* d, size_t n) { e.bytes.insert(e.bytes.end(), d, d + n); });
+        _events.push_back(e);
+    }
+
+    void setBacklight(bool on) {
+        if (!_enabled) return;
+        _backlight = on;
+        Event e; e.kind = Event::kBacklight; e.level = on;
+        _events.push_back(e);
+    }
+
+    /** @brief Last backlight level set. */
+    bool backlightLevel() const { return _backlight; }
 
     void beginHold() { if (_enabled) _held = true; }
     void endHold()   { _held = false; }
@@ -126,6 +185,14 @@ public:
     }
 
 private:
+    Event dataEvent() const {
+        Event e; e.kind = Event::kData;
+        e.holdCs = _held || _writing;
+        return e;
+    }
+
+    bool                 _writing = false;
+    bool                 _backlight = false;
     DisplayWireMode      _wireMode;
     bool                 _enabled = true;
     bool                 _ready = true;

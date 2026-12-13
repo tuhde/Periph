@@ -31,6 +31,9 @@ static std::string trace(const DisplayConnectionMock& m, size_t from = 0) {
             case Event::kWaitBusy: s += e.busyActiveHigh ? "W1" : "W0"; break;
             case Event::kRead:    s += "r" + std::to_string(e.length); break;
             case Event::kDelay:   s += "d" + std::to_string(e.timeoutMs); break;
+            case Event::kBeginWrite: s += "bw" + std::to_string(e.cmd); break;
+            case Event::kEndWrite:   s += "ew"; break;
+            case Event::kBacklight:  s += e.level ? "bl1" : "bl0"; break;
         }
     }
     return s;

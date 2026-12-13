@@ -12,6 +12,7 @@ import it.uhde.periph.connection.EdgeTrigger;
 import it.uhde.periph.connection.InputPin;
 import it.uhde.periph.connection.MockDisplayConnection;
 import it.uhde.periph.connection.OutputPin;
+import it.uhde.periph.connection.PixelFormat;
 import it.uhde.periph.connection.SoftSpi;
 import it.uhde.periph.connection.WireMode;
 import org.junit.jupiter.api.Test;
@@ -158,6 +159,75 @@ class DisplayConnectionTest {
         };
         SoftSpi rw = new SoftSpi(sck, mosi, miso);
         assertEquals(0x3C, rw.read(1, 0)[0] & 0xFF);
+    }
+
+    @Test
+    void writeWindowHoldsCsOverCommandAndData() throws IOException {
+        List<String> log = new ArrayList<>();
+        DisplayConnection c = DisplayConnection.software(new LogPin("sck", new ArrayList<>()),
+            new LogPin("mosi", new ArrayList<>()), null, new LogPin("cs", log), new LogPin("dc", log),
+            null, null, WireMode.SIMPLEX);
+        log.clear();
+        c.beginWrite(0x2C);
+        c.sendData(new byte[] {1, 2, 3}, 1, 2);
+        c.sendFill(0xF800, 2, PixelFormat.RGB565);
+        c.endWrite();
+        c.endWrite();
+        assertEquals(List.of("cs=0", "dc=0", "dc=1", "dc=1", "dc=1", "cs=1"), log);
+        c.beginWrite(0x2C);
+        assertThrows(IllegalStateException.class, () -> c.beginWrite(0x2C));
+        c.sendCommand(0, new byte[0], true);
+        c.disable();
+        log.clear();
+        c.sendFill(0, 1, PixelFormat.RGB565);
+        c.endWrite();
+        assertEquals(List.of("cs=1"), log);
+    }
+
+    @Test
+    void pixelsAreConvertedToWireBytes() throws IOException {
+        FakeTransport spi = new FakeTransport();
+        DisplayConnection c = new DisplayConnection(spi, new LogPin("dc", new ArrayList<>()),
+            null, null, null, WireMode.SIMPLEX);
+        c.sendPixels(new short[] {0x1234, (short) 0xABCD}, 0, 2, PixelFormat.RGB565);
+        assertArrayEquals(new byte[] {0x12, 0x34, (byte) 0xAB, (byte) 0xCD}, spi.writes.remove(0));
+        c.sendPixels(new short[] {(short) 0xFFFF, (short) 0xF800, 0x07E0, 0x001F}, 0, 4, PixelFormat.RGB666);
+        byte f = (byte) 0xFC;
+        assertArrayEquals(new byte[] {f, f, f, f, 0, 0, 0, f, 0, 0, 0, f}, spi.writes.remove(0));
+        c.sendPixels(new byte[] {(byte) 0xF8, 0}, 0, 2, PixelFormat.RGB666);
+        assertArrayEquals(new byte[] {f, 0, 0}, spi.writes.remove(0));
+        assertThrows(IllegalArgumentException.class,
+            () -> c.sendPixels(new byte[] {1}, 0, 1, PixelFormat.RGB565));
+        c.sendFill(0x1234, 500, PixelFormat.RGB565);
+        assertEquals(List.of(480, 480, 40), spi.writes.stream().map(w -> w.length).toList());
+        spi.writes.clear();
+        c.sendFill(0, 0, PixelFormat.RGB565);
+        assertTrue(spi.writes.isEmpty());
+    }
+
+    @Test
+    void backlightStartsLow() throws IOException {
+        List<String> log = new ArrayList<>();
+        DisplayConnection c = new DisplayConnection(new FakeTransport(), new LogPin("dc", new ArrayList<>()),
+            null, null, null, WireMode.SIMPLEX).withBacklight(new LogPin("bl", log));
+        c.setBacklight(true);
+        c.disable();
+        c.setBacklight(false);
+        assertEquals(List.of("bl=0", "bl=1"), log);
+    }
+
+    @Test
+    void mockRecordsPixelStream() throws IOException {
+        MockDisplayConnection m = new MockDisplayConnection();
+        m.beginWrite(0x2C);
+        m.sendData(new byte[] {1, 2}, 0, 2);
+        m.sendPixels(new short[] {0x1234}, 0, 1, PixelFormat.RGB565);
+        m.sendFill(0xF800, 1, PixelFormat.RGB666);
+        m.endWrite();
+        m.setBacklight(true);
+        assertEquals(List.of("beginWrite:2c", "data:0102", "data:1234", "data:fc0000", "endWrite",
+            "backlight:true"), m.events());
+        assertTrue(m.backlight());
     }
 
     @Test

@@ -1,5 +1,5 @@
 'use strict';
-const { DisplayConnection, WireMode } = require('../../packages/periph/src/connection/display');
+const { DisplayConnection, WireMode, PixelFormat } = require('../../packages/periph/src/connection/display');
 const { DisplayConnectionMock } = require('../../packages/periph/src/connection/display_mock');
 const { SoftSPI } = require('../../packages/periph/src/connection/softspi');
 const { PollingInputPin } = require('../../packages/periph/src/connection/input_pin');
@@ -22,6 +22,11 @@ class Log {
 
 class FakeDevice {
     constructor() { this.writes = []; this.readQueue = []; }
+    transfer(msgs, cb) {
+        this.asyncCalls = (this.asyncCalls ?? 0) + 1;
+        this.transferSync(msgs);
+        setImmediate(cb, null);
+    }
     transferSync(msgs) {
         for (const m of msgs) {
             if (m.sendBuffer) this.writes.push(Buffer.from(m.sendBuffer));
@@ -142,8 +147,8 @@ class FakeDevice {
         const hw = new DisplayConnection({ device: dev, dc: new Log().pin('dc') });
         await hw.ready();
         await hw.sendCommand(0x24, Buffer.alloc(6512), true);
-        checkTrue('hardware: writes split at 4096 bytes',
-            dev.writes.map(w => w.length).join() === '1,4096,2416');
+        checkTrue('hardware: writes split at 4092 bytes, asynchronously',
+            dev.writes.map(w => w.length).join() === '1,4092,2420' && dev.asyncCalls === 3);
 
         const m = new DisplayConnectionMock();
         await m.sendCommand(0x20, [], true);
@@ -161,6 +166,86 @@ class FakeDevice {
         checkTrue('mock records', m.resetCount === 1 && m.commands.length === 1 && m.commands[0].cmd === 0x12);
         checkTrue('mock read queue', (await m.readData(2)).equals(Buffer.from([7, 8])));
         checkTrue('mock simplex read throws', await throws(() => new DisplayConnectionMock().readData(1)));
+    }
+
+    // --- pixel-stream mode ---
+    {
+        const log = new Log();
+        const soft = { write(buf) { log.events.push(['w', Buffer.from(buf).toString('hex')]); } };
+        const c = new DisplayConnection({ spi: soft, cs: log.pin('cs'), dc: log.pin('dc'), bl: log.pin('bl') });
+        await c.ready();
+        checkTrue('backlight driven low at construction', log.events.some(e => e.join(':') === 'bl:false'));
+        const seq = () => log.events.map(e => e.join(':')).join();
+        log.events.length = 0;
+        await c.beginWrite(0x2C);
+        await c.sendData([1, 2]);
+        await c.sendPixels(Buffer.from([3, 4]));
+        await c.sendFill(0xF800, 2);
+        await c.endWrite();
+        checkTrue('write window: one CS window over command and all data',
+            seq() === 'cs:false,dc:false,w:2c,dc:true,dc:true,w:0102,dc:true,w:0304,dc:true,w:f800f800,cs:true');
+        log.events.length = 0;
+        await c.endWrite();
+        checkTrue('endWrite without beginWrite is a no-op', log.events.length === 0);
+        await c.beginWrite(0x2C);
+        checkTrue('beginWrite does not nest', await throws(() => c.beginWrite(0x2C)));
+        await c.sendCommand(0, [], true);
+        await c.disable();
+        log.events.length = 0;
+        await c.sendData([1]);
+        await c.sendFill(0, 1);
+        await c.endWrite();
+        checkTrue('endWrite releases CS# while disabled', seq() === 'cs:true');
+        log.events.length = 0;
+        await c.setBacklight(true);
+        await c.beginWrite(0x2C);
+        await c.endWrite();
+        checkTrue('disabled: pixel stream and backlight are no-ops', log.events.length === 0);
+        await c.enable();
+
+        const bytes = () => log.events.filter(e => e[0] === 'w').map(e => e[1]).join('');
+        log.events.length = 0;
+        await c.sendPixels(new Uint16Array([0x1234, 0xABCD]));
+        checkTrue('16-bit values go out big-endian in one CS window',
+            seq() === 'cs:false,dc:true,w:1234abcd,cs:true');
+        log.events.length = 0;
+        await c.sendPixels(new Uint16Array([0xFFFF, 0xF800, 0x07E0, 0x001F]), PixelFormat.RGB666);
+        checkTrue('RGB666 expansion', bytes() === 'fcfcfcfc000000fc000000fc');
+        log.events.length = 0;
+        await c.sendPixels([0xF8, 0x00], PixelFormat.RGB666);
+        checkTrue('RGB666 from big-endian bytes', bytes() === 'fc0000');
+        checkTrue('odd length is an error', await throws(() => c.sendPixels([1])));
+        checkTrue('unknown format is an error', await throws(() => c.sendFill(0, 1, 7)));
+        log.events.length = 0;
+        await c.sendFill(0x1234, 1000);
+        checkTrue('fill goes out in pieces of at most 480 bytes',
+            log.events.filter(e => e[0] === 'w').map(e => e[1].length / 2).join() === '480,480,480,480,80'
+            && bytes() === '1234'.repeat(1000));
+        log.events.length = 0;
+        await c.sendFill(0, 0);
+        checkTrue('empty fill sends nothing', log.events.length === 0);
+        await c.setBacklight(true);
+        checkTrue('setBacklight drives the pin', seq() === 'bl:true');
+
+        const writes = [];
+        const dev = { transfer(msgs, cb) { writes.push(msgs[0].sendBuffer); cb(null); } };
+        const hw = new DisplayConnection({ device: dev, dc: new Log().pin('dc') });
+        await hw.ready();
+        const view = new Uint8Array(8);
+        await hw.sendData(view);
+        checkTrue('sendData does not copy the caller buffer', writes[0].buffer === view.buffer);
+        await hw.setBacklight(true);
+
+        const m = new DisplayConnectionMock();
+        await m.beginWrite(0x2C);
+        await m.sendPixels(new Uint16Array([0x1234]));
+        await m.sendFill(0xF800, 1, PixelFormat.RGB666);
+        await m.endWrite();
+        await m.setBacklight(true);
+        checkTrue('mock records window, wire bytes and backlight',
+            m.events.map(e => e.type).join() === 'beginWrite,data,data,endWrite,backlight'
+            && m.events[1].data.toString('hex') === '1234' && m.events[2].data.toString('hex') === 'fc0000'
+            && m.backlight === true);
     }
 
     console.log(`${passed} passed, ${failed} failed`);

@@ -57,9 +57,9 @@ protected:
         if (_soft != nullptr) {
             _soft->write(data, len);
         } else {
-            // HAL sizes are uint16_t: split larger transfers.
+            // HAL sizes are uint16_t: split larger transfers (65532: a multiple of 6).
             for (size_t off = 0; off < len;) {
-                uint16_t n = (len - off > 0xFFFF) ? 0xFFFF : static_cast<uint16_t>(len - off);
+                uint16_t n = (len - off > kMaxTransmit) ? kMaxTransmit : static_cast<uint16_t>(len - off);
                 HAL_SPI_Transmit(_hspi, const_cast<uint8_t*>(data) + off, n, kTimeoutMs);
                 off += n;
             }
@@ -105,6 +105,7 @@ protected:
 
 private:
     static constexpr uint32_t kTimeoutMs = 1000;
+    static constexpr uint16_t kMaxTransmit = 65532;
 
     SPI_HandleTypeDef* _hspi;
     SoftSPI*           _soft;

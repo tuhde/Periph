@@ -20,6 +20,84 @@ enum class DisplayWireMode : uint8_t {
     kHalfDuplexPin = 2,
 };
 
+/** @brief Wire format of the pixels sent by sendPixels() / sendFill(); it must match COLMOD.
+ *
+ *  - kRGB565: 2 bytes per pixel, big-endian.
+ *  - kRGB666: 3 bytes per pixel, R, G, B with the 6 bits in the upper bits of each byte.
+ */
+enum class PixelFormat : uint8_t {
+    kRGB565 = 0,
+    kRGB666 = 1,
+};
+
+/** @brief Scratch buffer used for pixel conversion and fill, in bytes (a multiple of 2 and 3). */
+#if defined(__AVR__)
+static constexpr size_t kDisplayScratchBytes = 96;
+#else
+static constexpr size_t kDisplayScratchBytes = 480;
+#endif
+
+/** @brief Wire bytes per pixel of @p fmt. */
+inline size_t displayBytesPerPixel(PixelFormat fmt) {
+    return fmt == PixelFormat::kRGB666 ? 3 : 2;
+}
+
+/** @brief Store the wire bytes of the RGB565 value @p v at @p out and return their number. */
+inline size_t displayPutPixel(uint8_t* out, uint16_t v, PixelFormat fmt) {
+    if (fmt == PixelFormat::kRGB666) {
+        out[0] = static_cast<uint8_t>(((v >> 8) & 0xF8) | ((v >> 13) & 0x04));
+        out[1] = static_cast<uint8_t>((v >> 3) & 0xFC);
+        out[2] = static_cast<uint8_t>(((v << 3) & 0xF8) | ((v >> 2) & 0x04));
+        return 3;
+    }
+    out[0] = static_cast<uint8_t>(v >> 8);
+    out[1] = static_cast<uint8_t>(v & 0xFF);
+    return 2;
+}
+
+/** @brief Convert @p count pixels to wire bytes and hand them to @p sink in scratch-sized pieces.
+ *
+ *  @param count Number of pixels.
+ *  @param fmt   Wire format.
+ *  @param pixel Callable (size_t index) returning the RGB565 value of a pixel.
+ *  @param sink  Callable (const uint8_t* data, size_t len) receiving the wire bytes.
+ */
+template <typename PIXEL, typename SINK>
+inline void displayEncode(size_t count, PixelFormat fmt, PIXEL pixel, SINK sink) {
+    uint8_t scratch[kDisplayScratchBytes];
+    size_t n = 0;
+    for (size_t i = 0; i < count; i++) {
+        n += displayPutPixel(scratch + n, pixel(i), fmt);
+        if (n == sizeof(scratch)) {
+            sink(scratch, n);
+            n = 0;
+        }
+    }
+    if (n != 0) sink(scratch, n);
+}
+
+/** @brief Hand the wire bytes of @p count pixels of one colour to @p sink, reusing one buffer.
+ *
+ *  @param color RGB565 value.
+ *  @param count Number of pixels (may exceed SIZE_MAX of a 16-bit target).
+ *  @param fmt   Wire format.
+ *  @param sink  Callable (const uint8_t* data, size_t len).
+ */
+template <typename SINK>
+inline void displayEncodeFill(uint16_t color, uint32_t count, PixelFormat fmt, SINK sink) {
+    if (count == 0) return;
+    uint8_t scratch[kDisplayScratchBytes];
+    const size_t bpp = displayBytesPerPixel(fmt);
+    const size_t capacity = sizeof(scratch) / bpp;
+    const size_t pixels = count < capacity ? static_cast<size_t>(count) : capacity;
+    for (size_t i = 0; i < pixels; i++) displayPutPixel(scratch + i * bpp, color, fmt);
+    while (count >= pixels) {
+        sink(scratch, pixels * bpp);
+        count -= pixels;
+    }
+    if (count != 0) sink(scratch, static_cast<size_t>(count) * bpp);
+}
+
 /** @brief Platform-independent part of the display connection (SPI + D/C#, RES#, BUSY).
  *
  * Bundles an SPI link to a display controller (OLED: SH1106; e-paper: SSD1683,
@@ -45,8 +123,15 @@ enum class DisplayWireMode : uint8_t {
  * platform without a 3-wire mode) makes valid() return false and turns every
  * bus operation into a no-op.
  *
+ * Pixel streaming (colour TFTs): beginWrite(cmd) claims the bus and sends the
+ * memory-write command, then sendData() / sendPixels() / sendFill() append to
+ * the block until endWrite(). All three also work outside a write window, each
+ * call framing itself. Conversion and fill go through a stack buffer of
+ * kDisplayScratchBytes; nothing is allocated.
+ *
  * Platform classes implement spiWrite(), spiRead(), delayUs(), delayMs() and
- * nowMs(). Header-only, no heap allocation.
+ * nowMs(), and may override claimBus() / releaseBus(). Header-only, no heap
+ * allocation.
  *
  * @param cs           OutputPin for CS# (active low) when CS is driven here;
  *                     nullptr when the SPI driver owns CS.
@@ -188,6 +273,105 @@ public:
         _cs->set(true);
     }
 
+    /** @brief Open a write window: claim the bus, assert CS#, send @p cmd, leave D/C# high.
+     *
+     *  Until endWrite() only sendData(), sendPixels() and sendFill() may be
+     *  called; they append to one block. CS# stays low where this connection
+     *  drives it. Does not nest (a second call is ignored). No-op if disabled or
+     *  invalid.
+     *
+     *  @param cmd Memory-write command byte (e.g. RAMWR 0x2C), chosen by the chip driver.
+     */
+    void beginWrite(uint8_t cmd) {
+        if (!_enabled || !_valid || _writing) return;
+        claim();
+        _writing = true;
+        _dc->set(false);
+        spiWrite(&cmd, 1);
+        _dc->set(true);
+    }
+
+    /** @brief Close the write window: release CS# and the bus.
+     *
+     *  No-op without a matching beginWrite(). Releases even while disabled.
+     */
+    void endWrite() {
+        if (!_writing) return;
+        _writing = false;
+        unclaim();
+    }
+
+    /** @brief Send RGB565 pixels given as big-endian bytes (wire order).
+     *
+     *  With kRGB565 the bytes pass through unchanged, like sendData(). No-op if
+     *  disabled or invalid.
+     *
+     *  @param data  Pixel bytes, two per pixel.
+     *  @param bytes Number of bytes; must be even.
+     *  @param fmt   Wire format (default kRGB565).
+     *  @return false (nothing sent) if @p bytes is odd; true otherwise.
+     */
+    bool sendPixels(const uint8_t* data, size_t bytes, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (bytes % 2 != 0) return false;
+        if (fmt == PixelFormat::kRGB565) {
+            sendData(data, bytes);
+            return true;
+        }
+        if (!_enabled || !_valid || bytes == 0) return true;
+        bool own = openStream();
+        displayEncode(bytes / 2, fmt,
+                      [data](size_t i) {
+                          return static_cast<uint16_t>((data[2 * i] << 8) | data[2 * i + 1]);
+                      },
+                      [this](const uint8_t* d, size_t n) { spiWrite(d, n); });
+        closeStream(own);
+        return true;
+    }
+
+    /** @brief Send RGB565 pixels given as 16-bit values in host order. No-op if disabled or invalid.
+     *  @param pixels Pixel values.
+     *  @param count  Number of pixels.
+     *  @param fmt    Wire format (default kRGB565).
+     *  @return true.
+     */
+    bool sendPixels(const uint16_t* pixels, size_t count, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (!_enabled || !_valid || count == 0) return true;
+        bool own = openStream();
+        displayEncode(count, fmt, [pixels](size_t i) { return pixels[i]; },
+                      [this](const uint8_t* d, size_t n) { spiWrite(d, n); });
+        closeStream(own);
+        return true;
+    }
+
+    /** @brief Send one colour @p count times without a count-sized buffer. No-op if disabled or invalid.
+     *  @param color RGB565 value.
+     *  @param count Number of pixels.
+     *  @param fmt   Wire format (default kRGB565).
+     */
+    void sendFill(uint16_t color, uint32_t count, PixelFormat fmt = PixelFormat::kRGB565) {
+        if (!_enabled || !_valid || count == 0) return;
+        bool own = openStream();
+        displayEncodeFill(color, count, fmt,
+                          [this](const uint8_t* d, size_t n) { spiWrite(d, n); });
+        closeStream(own);
+    }
+
+    /** @brief Wire the optional backlight pin (active high) and drive it low.
+     *
+     *  Low until the chip driver calls setBacklight(true), so uninitialised
+     *  display RAM is not visible. Pass nullptr for no backlight control.
+     *  @param bl OutputPin for the backlight.
+     */
+    void setBacklightPin(OutputPin* bl) {
+        _bl = bl;
+        if (_bl != nullptr) _bl->set(false);
+    }
+
+    /** @brief Drive the backlight pin. No-op without setBacklightPin() or if disabled. */
+    void setBacklight(bool on) {
+        if (_enabled && _bl != nullptr) _bl->set(on);
+    }
+
     /** @brief Send data bytes (D/C# high) as one SPI transfer. No-op if disabled or invalid.
      *  @param data Bytes to send, e.g. a pixel plane.
      *  @param len  Number of bytes.
@@ -227,6 +411,13 @@ protected:
     /** @brief Monotonic millisecond counter (wraps; used with unsigned subtraction). */
     virtual uint32_t nowMs() = 0;
 
+    /** @brief Claim the bus for several spiWrite() calls (default: nothing to claim). */
+    virtual void claimBus() {}
+    /** @brief Release what claimBus() claimed. */
+    virtual void releaseBus() {}
+    /** @brief True between claimBus() and releaseBus(). */
+    bool busClaimed() const { return _busClaimed; }
+
     /** @brief Assert CS# (no-op when the SPI driver owns CS or CS# is held). */
     void csLow()  { if (_cs != nullptr && !_held) _cs->set(false); }
     /** @brief Release CS# (no-op when the SPI driver owns CS or CS# is held). */
@@ -236,6 +427,36 @@ protected:
     void invalidate() { _valid = false; }
 
 private:
+    /** Claim the bus and assert CS# (where driven here) until unclaim(). */
+    void claim() {
+        claimBus();
+        _busClaimed = true;
+        if (_cs != nullptr && !_held) {
+            _cs->set(false);
+            _held = true;
+            _claimedCs = true;
+        }
+    }
+    void unclaim() {
+        if (_claimedCs) {
+            _claimedCs = false;
+            _held = false;
+            _cs->set(true);
+        }
+        _busClaimed = false;
+        releaseBus();
+    }
+    /** Frame one pixel block: claims only outside a write window. */
+    bool openStream() {
+        bool own = !_writing;
+        if (own) claim();
+        _dc->set(true);
+        return own;
+    }
+    void closeStream(bool own) {
+        if (own) unclaim();
+    }
+
     OutputPin*      _cs;
     OutputPin*      _dc;
     OutputPin*      _res;
@@ -248,4 +469,8 @@ private:
     bool            _enabled = true;
     bool            _valid = true;
     bool            _held = false;
+    bool            _writing = false;
+    bool            _busClaimed = false;
+    bool            _claimedCs = false;
+    OutputPin*      _bl = nullptr;
 };

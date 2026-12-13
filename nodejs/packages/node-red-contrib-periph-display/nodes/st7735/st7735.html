@@ -1,0 +1,172 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7735-device', {
+        category: 'config',
+        defaults: {
+            name:      { value: '' },
+            spiBus:    { value: '0', required: true, validate: RED.validators.number() },
+            spiDevice: { value: '0', required: true, validate: RED.validators.number() },
+            clock:     { value: '15000000', required: true, validate: RED.validators.number() },
+            gpioChip:  { value: '0', required: true, validate: RED.validators.number() },
+            dcPin:     { value: '25', required: true, validate: RED.validators.number() },
+            resPin:    { value: '17' },
+            blPin:     { value: '24' },
+            panel:     { value: 'green_128x160' },
+            width:     { value: '' },
+            height:    { value: '' },
+            xOffset:   { value: '' },
+            yOffset:   { value: '' },
+            rotation:  { value: '0' },
+            invert:    { value: 'preset' },
+            bgr:       { value: 'preset' }
+        },
+        label: function() {
+            return this.name || 'ST7735';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="st7735-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="ST7735">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-spiBus"><i class="fa fa-microchip"></i> SPI bus</label>
+        <input type="number" id="node-config-input-spiBus" min="0" style="width:70px">
+        &nbsp;chip select <input type="number" id="node-config-input-spiDevice" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-clock">SPI clock (Hz)</label>
+        <input type="number" id="node-config-input-clock" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dcPin">D/C# line</label>
+        <input type="number" id="node-config-input-dcPin" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resPin">RES# line</label>
+        <input type="number" id="node-config-input-resPin" min="0" style="width:90px"> (empty: not wired)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-blPin">Backlight line</label>
+        <input type="number" id="node-config-input-blPin" min="0" style="width:90px"> (empty: not wired)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-panel">Panel</label>
+        <select id="node-config-input-panel" style="width:200px">
+            <option value="green_128x160">1.8" green tab, 128 x 160</option>
+            <option value="red_128x160">1.8" red tab, 128 x 160</option>
+            <option value="black_128x160">1.8" black tab, 128 x 160</option>
+            <option value="green_128x128">1.44" green tab, 128 x 128</option>
+            <option value="mini_80x160">0.96", 80 x 160</option>
+            <option value="mini_80x160_ips">0.96" IPS, 80 x 160</option>
+            <option value="custom">custom</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-width">Custom width</label>
+        <input type="number" id="node-config-input-width" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-height">Custom height</label>
+        <input type="number" id="node-config-input-height" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-xOffset">Custom x offset</label>
+        <input type="number" id="node-config-input-xOffset" min="0" style="width:90px"> (empty: preset or centred)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-yOffset">Custom y offset</label>
+        <input type="number" id="node-config-input-yOffset" min="0" style="width:90px"> (empty: preset or centred)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rotation">Rotation</label>
+        <select id="node-config-input-rotation" style="width:90px">
+            <option value="0">0&deg;</option>
+            <option value="1">90&deg;</option>
+            <option value="2">180&deg;</option>
+            <option value="3">270&deg;</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-invert">Inversion</label>
+        <select id="node-config-input-invert" style="width:120px">
+            <option value="preset">preset</option>
+            <option value="on">on</option>
+            <option value="off">off</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bgr">BGR panel</label>
+        <select id="node-config-input-bgr" style="width:120px">
+            <option value="preset">preset</option>
+            <option value="on">yes</option>
+            <option value="off">no</option>
+        </select>
+    </div>
+</script>
+
+<!-- Draw node -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7735', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'st7735-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'ST7735'; },
+        paletteLabel: 'ST7735'
+    });
+</script>
+
+<script type="text/html" data-template-name="st7735">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="ST7735">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="st7735">
+    <p>Draws on an ST7735 colour TFT (up to 132 x 162) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no <code>show</code>.</p>
+    <p>The device configuration holds the SPI bus and chip select, the SPI clock, the D/C#, RES# and backlight GPIO lines, the panel preset (or a custom width, height and offsets), rotation, inversion and BGR order.</p>
+    <p>A colour is <code>[r, g, b]</code> with 0..255 components, a <code>"#rrggbb"</code> string or an RGB565 integer. Several keys in one message run in the order below.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.fill <span class="property-type">colour</span></dt>
+        <dd>Fill the screen.</dd>
+        <dt>payload.pixel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, color }</code></dd>
+        <dt>payload.line / payload.rect <span class="property-type">object</span></dt>
+        <dd><code>{ x0, y0, x1, y1, color }</code> / <code>{ x, y, w, h, color, fill }</code></dd>
+        <dt>payload.bitmap <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, w, h, data }</code>: <code>data</code> is a Buffer of RGB565 pixels, high byte first.</dd>
+        <dt>payload.on / payload.backlight <span class="property-type">boolean</span></dt>
+        <dd>Display on/off, backlight on/off.</dd>
+        <dt>payload.rotation <span class="property-type">number</span></dt>
+        <dd>0..3, clockwise quarter turns. The screen is not redrawn.</dd>
+        <dt>payload.invert <span class="property-type">boolean</span></dt>
+        <dd>Raw controller inversion state.</dd>
+        <dt>payload.scroll <span class="property-type">object | false</span></dt>
+        <dd><code>{ offset, top, bottom }</code> scrolls the rows between the fixed areas (rotation 0 only); <code>false</code> leaves scroll mode.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>msg</dt>
+        <dd>The input message, passed on after the drawing has finished.</dd>
+    </dl>
+</script>

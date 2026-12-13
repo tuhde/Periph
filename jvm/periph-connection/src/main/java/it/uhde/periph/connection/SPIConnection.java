@@ -182,12 +182,16 @@ public final class SPIConnection implements RegisterConnection, SPIExtensions {
 
     /** One full-duplex transfer of {@code tx.length} bytes; returns the received bytes. */
     private byte[] transfer(byte[] tx) throws IOException {
+        return transfer(tx, 0, tx.length, true);
+    }
+
+    /** As {@link #transfer(byte[])} over part of {@code tx}; returns {@code null} unless {@code wantRx}. */
+    private byte[] transfer(byte[] tx, int offset, int total, boolean wantRx) throws IOException {
         try (var arena = Arena.ofConfined()) {
             var cap = Libc.capture(arena);
-            int total = tx.length;
             var txBuf = arena.allocate(Math.max(total, 1));
             var rxBuf = arena.allocate(Math.max(total, 1));
-            txBuf.copyFrom(MemorySegment.ofArray(tx));
+            txBuf.copyFrom(MemorySegment.ofArray(tx).asSlice(offset, total));
             var xfer = arena.allocate(SPI_IOC_XFER_SIZE);
             xfer.set(ValueLayout.JAVA_LONG, 0, txBuf.address());   // tx_buf
             xfer.set(ValueLayout.JAVA_LONG, 8, rxBuf.address());   // rx_buf
@@ -201,7 +205,7 @@ public final class SPIConnection implements RegisterConnection, SPIExtensions {
             } finally {
                 csHigh();
             }
-            return rxBuf.toArray(ValueLayout.JAVA_BYTE);
+            return wantRx ? rxBuf.toArray(ValueLayout.JAVA_BYTE) : null;
         } catch (IOException e) {
             throw e;
         } catch (Throwable t) {
@@ -218,7 +222,21 @@ public final class SPIConnection implements RegisterConnection, SPIExtensions {
     @Override
     public void write(byte[] data) throws IOException {
         if (data == null || data.length == 0) return;
-        transfer(data);
+        transfer(data, 0, data.length, false);
+    }
+
+    /**
+     * Send part of a buffer to the device without copying it on the Java side.
+     *
+     * @param data   buffer
+     * @param offset first byte to send
+     * @param length number of bytes to send
+     * @throws IOException on SPI error
+     */
+    public void write(byte[] data, int offset, int length) throws IOException {
+        java.util.Objects.checkFromIndexSize(offset, length, data.length);
+        if (length == 0) return;
+        transfer(data, offset, length, false);
     }
 
     @Override

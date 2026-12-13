@@ -42,7 +42,19 @@ public final class SoftSpi {
      * @param data bytes to send
      */
     public void write(byte[] data) {
-        for (byte b : data) {
+        write(data, 0, data.length);
+    }
+
+    /**
+     * Shift part of {@code data} out MSB-first, SPI mode 0, without copying it.
+     *
+     * @param data   buffer
+     * @param offset first byte to send
+     * @param length number of bytes to send
+     */
+    public void write(byte[] data, int offset, int length) {
+        for (int i = offset; i < offset + length; i++) {
+            byte b = data[i];
             for (int bit = 7; bit >= 0; bit--) {
                 mosi.set(((b >> bit) & 1) != 0);
                 sck.set(true);

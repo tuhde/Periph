@@ -22,7 +22,10 @@ ANN_WARNING  = 3
 # can report a pending open-ended command: libsigrokdecode has no end-of-capture hook.
 _IDLE_S = 10e-3
 
-_MAX_LISTED = 8     # bytes listed in a transfer annotation before "..."
+# A CS# window of up to _MAX_LISTED bytes is listed in full in the Data row; a longer one (a pixel
+# block) lists its first _HEAD_LISTED bytes and the count of the rest.
+_MAX_LISTED = 32
+_HEAD_LISTED = 16
 
 
 def _with_short(strings):
@@ -173,9 +176,10 @@ class Decoder(srd.Decoder):
             return
         n = len(self.win_bytes)
         if n:
-            shown = ' '.join(self._fmt(*b) for b in self.win_bytes[:_MAX_LISTED])
-            if n > _MAX_LISTED:
-                shown += ' ...(%d)' % n
+            listed = n if n <= _MAX_LISTED else _HEAD_LISTED
+            shown = ' '.join(self._fmt(*b) for b in self.win_bytes[:listed])
+            if n > listed:
+                shown += ' \u2026 +%d bytes' % (n - listed)
             rate = self._rate()
             if not rate:
                 clk = ''

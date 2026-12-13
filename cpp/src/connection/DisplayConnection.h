@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <SPI.h>
+#include <string.h>
 #include "DisplayConnectionBase.h"
 #include "SoftSPI.h"
 
@@ -9,6 +10,11 @@
  * Two constructors: one wraps a hardware SPIClass bus, the other uses a
  * SoftSPI (bit-banged) instance. CS# is an OutputPin driven manually: it idles
  * high and is asserted low for each SPI transfer.
+ *
+ * Block writes use writeBytes() on ESP32 and the tx-only transfer() of the
+ * arduino-pico core; elsewhere the data is copied into a scratch buffer, because
+ * SPIClass::transfer(buf, n) overwrites its buffer. beginTransaction() stays
+ * open from beginWrite() to endWrite().
  *
  * Wire modes: kSimplex needs only a write path. kHalfDuplexPin reads
  * full-duplex with MISO wired to the controller's DIN/DOUT line (MOSI joined to
@@ -61,11 +67,18 @@ protected:
         if (_soft != nullptr) {
             _soft->write(data, len);
         } else {
-            _spi->beginTransaction(_settings);
-            for (size_t i = 0; i < len; i++) _spi->transfer(data[i]);
-            _spi->endTransaction();
+            if (!busClaimed()) _spi->beginTransaction(_settings);
+            writeBlock(data, len);
+            if (!busClaimed()) _spi->endTransaction();
         }
         csHigh();
+    }
+
+    void claimBus() override {
+        if (_spi != nullptr) _spi->beginTransaction(_settings);
+    }
+    void releaseBus() override {
+        if (_spi != nullptr) _spi->endTransaction();
     }
 
     void spiRead(uint8_t* buf, size_t len) override {
@@ -89,6 +102,22 @@ protected:
     uint32_t nowMs() override { return millis(); }
 
 private:
+    void writeBlock(const uint8_t* data, size_t len) {
+#if defined(ARDUINO_ARCH_ESP32)
+        _spi->writeBytes(data, len);
+#elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)
+        _spi->transfer(data, nullptr, len);
+#else
+        uint8_t scratch[kDisplayScratchBytes];
+        for (size_t off = 0; off < len;) {
+            size_t n = (len - off < sizeof(scratch)) ? (len - off) : sizeof(scratch);
+            memcpy(scratch, data + off, n);
+            _spi->transfer(scratch, n);
+            off += n;
+        }
+#endif
+    }
+
     SPIClass*   _spi;
     SoftSPI*    _soft;
     SPISettings _settings;

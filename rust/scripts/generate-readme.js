@@ -81,6 +81,8 @@ function buildChipRegistry() {
         if (!fs.statSync(categoryDir).isDirectory()) continue;
         for (const file of fs.readdirSync(categoryDir).sort()) {
             if (!file.endsWith('.md') || file.startsWith('_')) continue;
+            // A "# Shared Spec" describes a base module shared by chips, not a chip.
+            if (fs.readFileSync(path.join(categoryDir, file), 'utf8').startsWith('# Shared Spec')) continue;
             const stem = file.replace(/\.md$/, '');
             const display = DISPLAY_OVERRIDES[stem.toLowerCase()] || stem.toUpperCase();
             registry.set(norm(stem), { category, display });

@@ -22,7 +22,7 @@
  *
  * - **Hardware SPI:** `bus_num` / `device_num` open `/dev/spidevBUS.DEVICE`
  *   (spidev, mode 0). The kernel drives CS# and releases it after every
- *   transfer (so a CS# hold has no effect here), and writes above 4096 bytes
+ *   transfer (so a CS# hold has no effect here), and writes above 4092 bytes
  *   are split into several transfers. kHalfDuplexHW sets the spidev `SPI_3WIRE` mode flag (the SPI
  *   controller must support it); kHalfDuplexPin reads full-duplex.
  * - **Software SPI:** a SoftSPI plus an OutputPin for CS# (driven here).
@@ -106,6 +106,7 @@ protected:
         }
         // spidev rejects messages above its bufsiz (4096 bytes by default), so a
         // pixel plane goes out in several transfers, each its own CS# window.
+        // 4092 is a multiple of 6: a split never cuts a pixel.
         for (size_t off = 0; off < len; off += kMaxTransfer) {
             size_t n = (len - off < kMaxTransfer) ? (len - off) : kMaxTransfer;
             struct spi_ioc_transfer tr = {};
@@ -149,7 +150,7 @@ protected:
     }
 
 private:
-    static constexpr size_t kMaxTransfer = 4096;
+    static constexpr size_t kMaxTransfer = 4092;
 
     SoftSPI* _soft;
     int      _fd;

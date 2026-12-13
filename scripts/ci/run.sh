@@ -233,6 +233,17 @@ case "$JOB" in
     rust)
         step "Install Rust stable" rustup toolchain install stable --profile minimal --no-self-update
         export CARGO_TARGET_DIR="$CACHE_ROOT/cargo-target"
+        # Compile check only: no debug info or incremental state, which made
+        # the target dir grow to many GB.
+        export CARGO_INCREMENTAL=0
+        export CARGO_PROFILE_DEV_DEBUG=0
+        # Cargo never deletes old output, so start over when the compiler changes.
+        stamp="$CARGO_TARGET_DIR/.rustc-version"
+        if [ "$(cat "$stamp" 2>/dev/null)" != "$(rustc -V)" ]; then
+            step "Clear cargo target dir (new compiler)" rm -rf "$CARGO_TARGET_DIR"
+            mkdir -p "$CARGO_TARGET_DIR"
+            rustc -V >"$stamp"
+        fi
         step "Compile workspace" cargo build --manifest-path rust/Cargo.toml
         step "Check rust README" node rust/scripts/generate-readme.js --check
         step "I2C discovery unit tests" cargo test --manifest-path rust/Cargo.toml -p periph --features std discovery

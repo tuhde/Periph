@@ -250,7 +250,7 @@ func TestDisplayLongWritesAreSplit(t *testing.T) {
 	if err := c.SendCommandHoldCS(0x24, make([]byte, 6512)); err != nil {
 		t.Fatal(err)
 	}
-	if len(spi.writes) != 3 || len(spi.writes[1]) != 4096 || len(spi.writes[2]) != 2416 {
+	if len(spi.writes) != 3 || len(spi.writes[1]) != 4092 || len(spi.writes[2]) != 2420 {
 		t.Fatalf("writes = %d", len(spi.writes))
 	}
 	m := NewDisplayConnectionMock(WireModeSimplex)
@@ -258,5 +258,140 @@ func TestDisplayLongWritesAreSplit(t *testing.T) {
 	_ = m.SendCommand(0x20, nil)
 	if !m.Events[0].HoldCS || m.Events[1].HoldCS {
 		t.Fatal("mock HoldCS flag")
+	}
+}
+
+func TestDisplayWriteWindow(t *testing.T) {
+	log := &dispLog{}
+	c, err := NewDisplayConnectionSoftSPI(&dispPin{"sck", &dispLog{}}, &dispPin{"mosi", &dispLog{}}, nil,
+		&dispPin{"cs", log}, &dispPin{"dc", log}, nil, nil, WireModeSimplex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	log.events = nil
+	for _, e := range []error{
+		c.BeginWrite(0x2C),
+		c.SendData([]byte{1, 2}),
+		c.SendFill(0xF800, 2, PixelFormatRGB565),
+		c.EndWrite(),
+		c.EndWrite(),
+	} {
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	if got := fmt.Sprint(log.events); got != "[cs=0 dc=0 dc=1 dc=1 dc=1 cs=1]" {
+		t.Fatalf("window sequence = %v", got)
+	}
+	_ = c.BeginWrite(0x2C)
+	if err := c.BeginWrite(0x2C); !errors.Is(err, ErrWriteWindowOpen) {
+		t.Fatalf("nested BeginWrite err = %v", err)
+	}
+	_ = c.SendCommandHoldCS(0, nil)
+	c.Disable()
+	log.events = nil
+	_ = c.SendData([]byte{1})
+	_ = c.SendFill(0, 1, PixelFormatRGB565)
+	_ = c.EndWrite()
+	if got := fmt.Sprint(log.events); got != "[cs=1]" {
+		t.Fatalf("EndWrite while disabled = %v", got)
+	}
+}
+
+func TestDisplayPixels(t *testing.T) {
+	c, spi, _ := newTestConn(t, WireModeSimplex, nil)
+	join := func() []byte {
+		out := bytes.Join(spi.writes, nil)
+		spi.writes = nil
+		return out
+	}
+	_ = c.SendPixels16([]uint16{0x1234, 0xABCD}, PixelFormatRGB565)
+	if got := join(); !bytes.Equal(got, []byte{0x12, 0x34, 0xAB, 0xCD}) {
+		t.Fatalf("RGB565 = % X", got)
+	}
+	_ = c.SendPixels16([]uint16{0xFFFF, 0xF800, 0x07E0, 0x001F}, PixelFormatRGB666)
+	want := []byte{0xFC, 0xFC, 0xFC, 0xFC, 0, 0, 0, 0xFC, 0, 0, 0, 0xFC}
+	if got := join(); !bytes.Equal(got, want) {
+		t.Fatalf("RGB666 = % X", got)
+	}
+	_ = c.SendPixels([]byte{0xF8, 0}, PixelFormatRGB666)
+	if got := join(); !bytes.Equal(got, []byte{0xFC, 0, 0}) {
+		t.Fatalf("RGB666 from bytes = % X", got)
+	}
+	if err := c.SendPixels([]byte{1}, PixelFormatRGB565); !errors.Is(err, ErrOddPixelLength) {
+		t.Fatalf("odd length err = %v", err)
+	}
+	if err := c.SendFill(0, 1, PixelFormat(7)); err == nil {
+		t.Fatal("unknown format must fail")
+	}
+	_ = c.SendFill(0x1234, 500, PixelFormatRGB565)
+	if len(spi.writes) != 3 || len(spi.writes[0]) != 480 || len(spi.writes[2]) != 40 {
+		t.Fatalf("fill pieces = %d", len(spi.writes))
+	}
+	if got := join(); !bytes.Equal(got, bytes.Repeat([]byte{0x12, 0x34}, 500)) {
+		t.Fatal("fill bytes")
+	}
+	_ = c.SendFill(0, 0, PixelFormatRGB565)
+	if len(spi.writes) != 0 {
+		t.Fatal("empty fill must send nothing")
+	}
+}
+
+func TestDisplayPixelStreamDoesNotAllocate(t *testing.T) {
+	c, err := newDisplayConnection(discardSPI{}, discardPin{}, nil, nil, WireModeSimplex, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	px := make([]uint16, 1000)
+	allocs := testing.AllocsPerRun(10, func() {
+		_ = c.BeginWrite(0x2C)
+		_ = c.SendPixels16(px, PixelFormatRGB666)
+		_ = c.SendFill(0, 100000, PixelFormatRGB565)
+		_ = c.EndWrite()
+	})
+	if allocs > 4 { // closures only; never per pixel or per chunk
+		t.Fatalf("allocs per frame = %v", allocs)
+	}
+}
+
+type discardSPI struct{}
+
+func (discardSPI) Write([]byte) error         { return nil }
+func (discardSPI) Read(n int) ([]byte, error) { return make([]byte, n), nil }
+
+type discardPin struct{}
+
+func (discardPin) Set(bool) error { return nil }
+
+func TestDisplayBacklightAndMockPixelStream(t *testing.T) {
+	c, _, _ := newTestConn(t, WireModeSimplex, nil)
+	log := &dispLog{}
+	if err := c.SetBacklight(true); err != nil {
+		t.Fatal(err)
+	}
+	_ = c.SetBacklightPin(&dispPin{"bl", log})
+	_ = c.SetBacklight(true)
+	c.Disable()
+	_ = c.SetBacklight(false)
+	if got := fmt.Sprint(log.events); got != "[bl=0 bl=1]" {
+		t.Fatalf("backlight = %v", got)
+	}
+
+	m := NewDisplayConnectionMock(WireModeSimplex)
+	_ = m.BeginWrite(0x2C)
+	_ = m.SendData([]byte{1, 2})
+	_ = m.SendPixels16([]uint16{0x1234}, PixelFormatRGB565)
+	_ = m.SendFill(0xF800, 1, PixelFormatRGB666)
+	_ = m.EndWrite()
+	_ = m.SetBacklight(true)
+	var kinds []string
+	for _, e := range m.Events {
+		kinds = append(kinds, e.Kind)
+	}
+	if fmt.Sprint(kinds) != "[beginWrite data data data endWrite backlight]" || !m.Backlight {
+		t.Fatalf("mock events = %v", kinds)
+	}
+	if !bytes.Equal(m.Events[2].Data, []byte{0x12, 0x34}) || !bytes.Equal(m.Events[3].Data, []byte{0xFC, 0, 0}) {
+		t.Fatal("mock wire bytes")
 	}
 }

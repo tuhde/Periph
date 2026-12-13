@@ -1,4 +1,4 @@
-from .display_base import WireMode
+from .display_base import SCRATCH_SIZE, PixelFormat, WireMode, fill_chunks, pixel_chunks
 
 
 class DisplayConnectionMock:
@@ -12,7 +12,9 @@ class DisplayConnectionMock:
 
     `events` holds tuples: ('reset',), ('command', cmd, bytes), ('data', bytes),
     ('read', length), ('wait_busy', busy_active_high, timeout_ms), ('delay', ms),
-    ('delay_us', us).
+    ('delay_us', us), ('begin_write', cmd), ('end_write',), ('backlight', on).
+    send_pixels() and send_fill() are recorded as ('data', wire bytes), one event
+    per call. `backlight` holds the last level set.
 
     Args:
         wire_mode: A WireMode value (default SIMPLEX). read_data() raises in SIMPLEX,
@@ -25,8 +27,10 @@ class DisplayConnectionMock:
         self.holds = []
         self.ready = True          # wait_busy() result; set False to simulate a timeout
         self.busy_high = False     # raw level returned by busy_level()
+        self.backlight = False
         self._read_queue = bytearray()
         self._enabled = True
+        self._writing = False
 
     def queue_read(self, data):
         """Queue bytes that later read_data() calls return, in order.
@@ -90,6 +94,47 @@ class DisplayConnectionMock:
         """Record a data write."""
         if self._enabled:
             self.events.append(('data', bytes(data)))
+
+    def begin_write(self, cmd):
+        """Record the start of a write window.
+
+        Raises:
+            RuntimeError: If a write window is already open.
+        """
+        if self._writing:
+            raise RuntimeError('begin_write() does not nest')
+        if self._enabled:
+            self._writing = True
+            self.events.append(('begin_write', cmd))
+
+    def end_write(self):
+        """Record the end of a write window; no-op without begin_write()."""
+        if self._writing:
+            self._writing = False
+            self.events.append(('end_write',))
+
+    def send_pixels(self, pixels, fmt=PixelFormat.RGB565, little_endian=False):
+        """Record the wire bytes of the pixels as a data event."""
+        if self._enabled:
+            self._record(pixel_chunks(pixels, fmt, little_endian, bytearray(SCRATCH_SIZE)))
+
+    def send_fill(self, color, count, fmt=PixelFormat.RGB565):
+        """Record the wire bytes of the fill as a data event."""
+        if self._enabled:
+            self._record(fill_chunks(color, count, fmt, bytearray(SCRATCH_SIZE)))
+
+    def _record(self, chunks):
+        out = bytearray()
+        for chunk in chunks:
+            out += chunk
+        if out:
+            self.events.append(('data', bytes(out)))
+
+    def set_backlight(self, on):
+        """Record the backlight level."""
+        if self._enabled:
+            self.backlight = bool(on)
+            self.events.append(('backlight', bool(on)))
 
     def read_data(self, length):
         """Return `length` queued bytes (zero-padded when the queue runs dry).

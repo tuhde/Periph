@@ -1,0 +1,560 @@
+{
+  "category": "ST7735",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_ST7735_LANGUAGES = {\n  \"CUSTOM_ST7735_INIT\": {\n    \"en\": \"%1 init SCK %2 MOSI %3 CS %4 DC %5 RES %6 BL %7 panel (0 green, 1 red, 2 black, 3 1.44in, 4 mini, 5 mini IPS) %8 rotation (0-3) %9\"\n  },\n  \"CUSTOM_ST7735_FILL\": {\n    \"en\": \"%1 fill screen color (0xRRGGBB) %2\"\n  },\n  \"CUSTOM_ST7735_FILL_RECT\": {\n    \"en\": \"%1 fill rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6\"\n  },\n  \"CUSTOM_ST7735_DRAW_PIXEL\": {\n    \"en\": \"%1 draw pixel x %2 y %3 color (0xRRGGBB) %4\"\n  },\n  \"CUSTOM_ST7735_DRAW_LINE\": {\n    \"en\": \"%1 draw line x0 %2 y0 %3 x1 %4 y1 %5 color (0xRRGGBB) %6\"\n  },\n  \"CUSTOM_ST7735_DRAW_RECT\": {\n    \"en\": \"%1 draw rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6 fill (0/1) %7\"\n  },\n  \"CUSTOM_ST7735_SET_ROTATION\": {\n    \"en\": \"%1 rotation (0-3) %2\"\n  },\n  \"CUSTOM_ST7735_SET_INVERSION\": {\n    \"en\": \"%1 inversion (0/1) %2\"\n  },\n  \"CUSTOM_ST7735_DISPLAY\": {\n    \"en\": \"%1 display on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7735_SET_BACKLIGHT\": {\n    \"en\": \"%1 backlight on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7735_SET_SCROLL_AREA\": {\n    \"en\": \"%1 scroll area fixed top %2 bottom %3\"\n  },\n  \"CUSTOM_ST7735_SCROLL\": {\n    \"en\": \"%1 scroll to offset %2\"\n  },\n  \"CUSTOM_ST7735_SCROLL_OFF\": {\n    \"en\": \"%1 scroll off\"\n  },\n  \"CUSTOM_ST7735_SET_VCOM\": {\n    \"en\": \"%1 VCOM code (0-63) %2\"\n  },\n  \"CUSTOM_ST7735_SLEEP\": {\n    \"en\": \"%1 sleep\"\n  },\n  \"CUSTOM_ST7735_WAKE\": {\n    \"en\": \"%1 wake\"\n  }\n};\n\nconst initType = 'custom_st7735_init';\nBlockly.BlockRegExpList['custom_st7735'] = {\n  regexp: new RegExp(/^custom_st7735_/),\n  code: \"from ST7735 import ST7735\",\n  initBlockType: initType,\n  categoryId: 'custom_st7735',\n}\nBlockly.utils.registerLanguages(CUSTOM_ST7735_LANGUAGES)\n\nBlockly.Msg.CUSTOM_ST7735_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_ST7735 = 'ST7735'\n\nBlockly.utils.getcustom_st7735Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['st7735_0', 'st7735_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_st7735_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_st7735Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'st7735_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'sck'\n        },\n        {\n          'type': 'input_value',\n          'name': 'mosi'\n        },\n        {\n          'type': 'input_value',\n          'name': 'cs'\n        },\n        {\n          'type': 'input_value',\n          'name': 'dc'\n        },\n        {\n          'type': 'input_value',\n          'name': 'res'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bl'\n        },\n        {\n          'type': 'input_value',\n          'name': 'panel'\n        },\n        {\n          'type': 'input_value',\n          'name': 'rotation'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var sck = Blockly.Python.valueToCode(block, 'sck', Blockly.Python.ORDER_FUNCTION_CALL);\n  var mosi = Blockly.Python.valueToCode(block, 'mosi', Blockly.Python.ORDER_FUNCTION_CALL);\n  var cs = Blockly.Python.valueToCode(block, 'cs', Blockly.Python.ORDER_FUNCTION_CALL);\n  var dc = Blockly.Python.valueToCode(block, 'dc', Blockly.Python.ORDER_FUNCTION_CALL);\n  var res = Blockly.Python.valueToCode(block, 'res', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bl = Blockly.Python.valueToCode(block, 'bl', Blockly.Python.ORDER_FUNCTION_CALL);\n  var panel = Blockly.Python.valueToCode(block, 'panel', Blockly.Python.ORDER_FUNCTION_CALL);\n  var rotation = Blockly.Python.valueToCode(block, 'rotation', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = ST7735(${sck}, ${mosi}, ${cs}, ${dc}, ${res}, ${bl}, ${panel}, ${rotation})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_fill\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_FILL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'color'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_fill\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var color = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.fill(${color})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_fill_rect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_FILL_RECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'w'\n        },\n        {\n          'type': 'input_value',\n          'name': 'h'\n        },\n        {\n          'type': 'input_value',\n          'name': 'color'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_fill_rect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var w = Blockly.Python.valueToCode(block, 'w', Blockly.Python.ORDER_FUNCTION_CALL);\n  var h = Blockly.Python.valueToCode(block, 'h', Blockly.Python.ORDER_FUNCTION_CALL);\n  var color = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.fill_rect(${x}, ${y}, ${w}, ${h}, ${color})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_draw_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_DRAW_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'color'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_draw_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var color = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_pixel(${x}, ${y}, ${color})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_draw_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_DRAW_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'x1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'color'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_draw_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x0 = Blockly.Python.valueToCode(block, 'x0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y0 = Blockly.Python.valueToCode(block, 'y0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var x1 = Blockly.Python.valueToCode(block, 'x1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y1 = Blockly.Python.valueToCode(block, 'y1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var color = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_line(${x0}, ${y0}, ${x1}, ${y1}, ${color})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_draw_rect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_DRAW_RECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'w'\n        },\n        {\n          'type': 'input_value',\n          'name': 'h'\n        },\n        {\n          'type': 'input_value',\n          'name': 'color'\n        },\n        {\n          'type': 'input_value',\n          'name': 'fill'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_draw_rect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var w = Blockly.Python.valueToCode(block, 'w', Blockly.Python.ORDER_FUNCTION_CALL);\n  var h = Blockly.Python.valueToCode(block, 'h', Blockly.Python.ORDER_FUNCTION_CALL);\n  var color = Blockly.Python.valueToCode(block, 'color', Blockly.Python.ORDER_FUNCTION_CALL);\n  var fill = Blockly.Python.valueToCode(block, 'fill', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_rect(${x}, ${y}, ${w}, ${h}, ${color}, ${fill})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_set_rotation\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SET_ROTATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'rotation'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_set_rotation\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var rotation = Blockly.Python.valueToCode(block, 'rotation', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_rotation(${rotation})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_set_inversion\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SET_INVERSION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_set_inversion\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_inversion(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'state'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var state = Blockly.Python.valueToCode(block, 'state', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.display(${state})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_set_backlight\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SET_BACKLIGHT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'on'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_set_backlight\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var on = Blockly.Python.valueToCode(block, 'on', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_backlight(${on})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_set_scroll_area\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SET_SCROLL_AREA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'top'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bottom'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_set_scroll_area\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var top = Blockly.Python.valueToCode(block, 'top', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bottom = Blockly.Python.valueToCode(block, 'bottom', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_scroll_area(${top}, ${bottom})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_scroll\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SCROLL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'offset'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_scroll\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var offset = Blockly.Python.valueToCode(block, 'offset', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.scroll(${offset})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_scroll_off\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SCROLL_OFF,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_scroll_off\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.scroll_off()\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_set_vcom\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SET_VCOM,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'code'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_set_vcom\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var code = Blockly.Python.valueToCode(block, 'code', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_vcom(${code})\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_sleep\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_SLEEP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_sleep\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.sleep()\\n`\n}\n\nBlockly.Blocks[\"custom_st7735_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7735_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7735Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7735_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n",
+    "toolbox": "\n<category name=\"ST7735\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_st7735\">\n<title text=\"ST7735\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_st7735_init\">\n  <value name=\"sck\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">18</field>\n    </shadow>\n  </value>\n  <value name=\"mosi\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">19</field>\n    </shadow>\n  </value>\n  <value name=\"cs\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">17</field>\n    </shadow>\n  </value>\n  <value name=\"dc\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20</field>\n    </shadow>\n  </value>\n  <value name=\"res\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">21</field>\n    </shadow>\n  </value>\n  <value name=\"bl\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">22</field>\n    </shadow>\n  </value>\n  <value name=\"panel\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"rotation\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_fill\">\n  <value name=\"color\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_fill_rect\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"w\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20</field>\n    </shadow>\n  </value>\n  <value name=\"h\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n  <value name=\"color\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16777215</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_draw_pixel\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"color\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16777215</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_draw_line\">\n  <value name=\"x0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"x1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">127</field>\n    </shadow>\n  </value>\n  <value name=\"y1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">159</field>\n    </shadow>\n  </value>\n  <value name=\"color\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16777215</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_draw_rect\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"w\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20</field>\n    </shadow>\n  </value>\n  <value name=\"h\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">10</field>\n    </shadow>\n  </value>\n  <value name=\"color\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16777215</field>\n    </shadow>\n  </value>\n  <value name=\"fill\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_set_rotation\">\n  <value name=\"rotation\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_set_inversion\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_display\">\n  <value name=\"state\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_set_backlight\">\n  <value name=\"on\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_set_scroll_area\">\n  <value name=\"top\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"bottom\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_scroll\">\n  <value name=\"offset\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_scroll_off\"/><block type=\"custom_st7735_set_vcom\">\n  <value name=\"code\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">14</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7735_sleep\"/><block type=\"custom_st7735_wake\"/>\n</category>\n",
+    "toolboxitemid": "custom_st7735",
+    "block_type": [
+      "custom_st7735___init__",
+      "custom_st7735_fill",
+      "custom_st7735_fill_rect",
+      "custom_st7735_draw_pixel",
+      "custom_st7735_draw_line",
+      "custom_st7735_draw_rect",
+      "custom_st7735_set_rotation",
+      "custom_st7735_set_inversion",
+      "custom_st7735_display",
+      "custom_st7735_set_backlight",
+      "custom_st7735_set_scroll_area",
+      "custom_st7735_scroll",
+      "custom_st7735_scroll_off",
+      "custom_st7735_set_vcom",
+      "custom_st7735_sleep",
+      "custom_st7735_wake"
+    ]
+  },
+  "data": {
+    "name": "ST7735",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "ST7735",
+      "time": "2026-12-13",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from machine import SPI, Pin\nfrom periph.connection.display_micropython import DisplayConnection\nfrom periph.connection.output_pin import MicroPythonOutputPin\nfrom periph.chips.display.st7735 import ST7735Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init SCK %2 MOSI %3 CS %4 DC %5 RES %6 BL %7 panel (0 green, 1 red, 2 black, 3 1.44in, 4 mini, 5 mini IPS) %8 rotation (0-3) %9"
+        },
+        "params": [
+          {
+            "name": "sck",
+            "type": "int",
+            "default": "18",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "mosi",
+            "type": "int",
+            "default": "19",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "cs",
+            "type": "int",
+            "default": "17",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "dc",
+            "type": "int",
+            "default": "20",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "res",
+            "type": "int",
+            "default": "21",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "bl",
+            "type": "int",
+            "default": "22",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "panel",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "rotation",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        spi = SPI(2, baudrate=15000000, polarity=0, phase=0, sck=Pin(sck), mosi=Pin(mosi))\n        connection = DisplayConnection(spi, MicroPythonOutputPin(cs), MicroPythonOutputPin(dc),\n                                       MicroPythonOutputPin(res), None, bl=MicroPythonOutputPin(bl))\n        panels = ('green_128x160', 'red_128x160', 'black_128x160', 'green_128x128',\n                  'mini_80x160', 'mini_80x160_ips')\n        self._driver = ST7735Full(connection, panels[panel], rotation)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fill",
+        "note": {},
+        "label": {
+          "en": "%1 fill screen color (0xRRGGBB) %2"
+        },
+        "params": [
+          {
+            "name": "color",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.fill(ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fill_rect",
+        "note": {},
+        "label": {
+          "en": "%1 fill rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "default": "20",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "default": "10",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "color",
+            "type": "int",
+            "default": "16777215",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.fill_rect(x, y, w, h, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_pixel",
+        "note": {},
+        "label": {
+          "en": "%1 draw pixel x %2 y %3 color (0xRRGGBB) %4"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "color",
+            "type": "int",
+            "default": "16777215",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_pixel(x, y, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_line",
+        "note": {},
+        "label": {
+          "en": "%1 draw line x0 %2 y0 %3 x1 %4 y1 %5 color (0xRRGGBB) %6"
+        },
+        "params": [
+          {
+            "name": "x0",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y0",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "x1",
+            "type": "int",
+            "default": "127",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y1",
+            "type": "int",
+            "default": "159",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "color",
+            "type": "int",
+            "default": "16777215",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_line(x0, y0, x1, y1, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_rect",
+        "note": {},
+        "label": {
+          "en": "%1 draw rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6 fill (0/1) %7"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "default": "20",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "default": "10",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "color",
+            "type": "int",
+            "default": "16777215",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "fill",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_rect(x, y, w, h, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF), bool(fill))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_rotation",
+        "note": {},
+        "label": {
+          "en": "%1 rotation (0-3) %2"
+        },
+        "params": [
+          {
+            "name": "rotation",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_rotation(rotation)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_inversion",
+        "note": {},
+        "label": {
+          "en": "%1 inversion (0/1) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_inversion(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "state",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.display_on() if state else self._driver.display_off()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_backlight",
+        "note": {},
+        "label": {
+          "en": "%1 backlight on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "on",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_backlight(bool(on))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_scroll_area",
+        "note": {},
+        "label": {
+          "en": "%1 scroll area fixed top %2 bottom %3"
+        },
+        "params": [
+          {
+            "name": "top",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "bottom",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_scroll_area(top, bottom)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "scroll",
+        "note": {},
+        "label": {
+          "en": "%1 scroll to offset %2"
+        },
+        "params": [
+          {
+            "name": "offset",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.scroll(offset)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "scroll_off",
+        "note": {},
+        "label": {
+          "en": "%1 scroll off"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.scroll_off()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_vcom",
+        "note": {},
+        "label": {
+          "en": "%1 VCOM code (0-63) %2"
+        },
+        "params": [
+          {
+            "name": "code",
+            "type": "int",
+            "default": "14",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_vcom(code)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sleep",
+        "note": {},
+        "label": {
+          "en": "%1 sleep"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.sleep()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "st7735"
+  },
+  "pyCode": "\"\"\"\nfile     ST7735\ntime     2026-12-13\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom machine import SPI, Pin\nfrom periph.connection.display_micropython import DisplayConnection\nfrom periph.connection.output_pin import MicroPythonOutputPin\nfrom periph.chips.display.st7735 import ST7735Full\n\n\nclass ST7735:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, sck: int = 18, mosi: int = 19, cs: int = 17, dc: int = 20, res: int = 21, bl: int = 22, panel: int = 0, rotation: int = 0):\n        \"\"\"\n        label:\n            en: '%1 init SCK %2 MOSI %3 CS %4 DC %5 RES %6 BL %7 panel (0 green, 1 red, 2 black, 3 1.44in, 4 mini, 5 mini IPS) %8 rotation (0-3) %9'\n        params:\n            sck:\n                name: sck\n                type: int\n                default: '18'\n                field: number\n            mosi:\n                name: mosi\n                type: int\n                default: '19'\n                field: number\n            cs:\n                name: cs\n                type: int\n                default: '17'\n                field: number\n            dc:\n                name: dc\n                type: int\n                default: '20'\n                field: number\n            res:\n                name: res\n                type: int\n                default: '21'\n                field: number\n            bl:\n                name: bl\n                type: int\n                default: '22'\n                field: number\n            panel:\n                name: panel\n                type: int\n                default: '0'\n                field: number\n            rotation:\n                name: rotation\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        # Colours are 24-bit 0xRRGGBB values (the UIFlow colour picker) converted to RGB565.\n        spi = SPI(2, baudrate=15000000, polarity=0, phase=0, sck=Pin(sck), mosi=Pin(mosi))\n        connection = DisplayConnection(spi, MicroPythonOutputPin(cs), MicroPythonOutputPin(dc),\n                                       MicroPythonOutputPin(res), None, bl=MicroPythonOutputPin(bl))\n        panels = ('green_128x160', 'red_128x160', 'black_128x160', 'green_128x128',\n                  'mini_80x160', 'mini_80x160_ips')\n        self._driver = ST7735Full(connection, panels[panel], rotation)\n\n    def fill(self, color: int):\n        \"\"\"\n        label:\n            en: '%1 fill screen color (0xRRGGBB) %2'\n        params:\n            color:\n                name: color\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.fill(ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))\n\n    def fill_rect(self, x: int, y: int, w: int, h: int, color: int):\n        \"\"\"\n        label:\n            en: '%1 fill rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6'\n        params:\n            x:\n                name: x\n                type: int\n                default: '0'\n                field: number\n            y:\n                name: y\n                type: int\n                default: '0'\n                field: number\n            w:\n                name: w\n                type: int\n                default: '20'\n                field: number\n            h:\n                name: h\n                type: int\n                default: '10'\n                field: number\n            color:\n                name: color\n                type: int\n                default: '16777215'\n                field: number\n        \"\"\"\n        self._driver.fill_rect(x, y, w, h, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))\n\n    def draw_pixel(self, x: int, y: int, color: int):\n        \"\"\"\n        label:\n            en: '%1 draw pixel x %2 y %3 color (0xRRGGBB) %4'\n        params:\n            x:\n                name: x\n                type: int\n                default: '0'\n                field: number\n            y:\n                name: y\n                type: int\n                default: '0'\n                field: number\n            color:\n                name: color\n                type: int\n                default: '16777215'\n                field: number\n        \"\"\"\n        self._driver.draw_pixel(x, y, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))\n\n    def draw_line(self, x0: int, y0: int, x1: int, y1: int, color: int):\n        \"\"\"\n        label:\n            en: '%1 draw line x0 %2 y0 %3 x1 %4 y1 %5 color (0xRRGGBB) %6'\n        params:\n            x0:\n                name: x0\n                type: int\n                default: '0'\n                field: number\n            y0:\n                name: y0\n                type: int\n                default: '0'\n                field: number\n            x1:\n                name: x1\n                type: int\n                default: '127'\n                field: number\n            y1:\n                name: y1\n                type: int\n                default: '159'\n                field: number\n            color:\n                name: color\n                type: int\n                default: '16777215'\n                field: number\n        \"\"\"\n        self._driver.draw_line(x0, y0, x1, y1, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF))\n\n    def draw_rect(self, x: int, y: int, w: int, h: int, color: int, fill: int):\n        \"\"\"\n        label:\n            en: '%1 draw rectangle x %2 y %3 width %4 height %5 color (0xRRGGBB) %6 fill (0/1) %7'\n        params:\n            x:\n                name: x\n                type: int\n                default: '0'\n                field: number\n            y:\n                name: y\n                type: int\n                default: '0'\n                field: number\n            w:\n                name: w\n                type: int\n                default: '20'\n                field: number\n            h:\n                name: h\n                type: int\n                default: '10'\n                field: number\n            color:\n                name: color\n                type: int\n                default: '16777215'\n                field: number\n            fill:\n                name: fill\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.draw_rect(x, y, w, h, ST7735Full.color565(color >> 16, (color >> 8) & 0xFF, color & 0xFF), bool(fill))\n\n    def set_rotation(self, rotation: int):\n        \"\"\"\n        label:\n            en: '%1 rotation (0-3) %2'\n        params:\n            rotation:\n                name: rotation\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_rotation(rotation)\n\n    def set_inversion(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 inversion (0/1) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.set_inversion(bool(on))\n\n    def display(self, state: int):\n        \"\"\"\n        label:\n            en: '%1 display on (1) / off (0) %2'\n        params:\n            state:\n                name: state\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.display_on() if state else self._driver.display_off()\n\n    def set_backlight(self, on: int):\n        \"\"\"\n        label:\n            en: '%1 backlight on (1) / off (0) %2'\n        params:\n            on:\n                name: on\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.set_backlight(bool(on))\n\n    def set_scroll_area(self, top: int, bottom: int):\n        \"\"\"\n        label:\n            en: '%1 scroll area fixed top %2 bottom %3'\n        params:\n            top:\n                name: top\n                type: int\n                default: '0'\n                field: number\n            bottom:\n                name: bottom\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_scroll_area(top, bottom)\n\n    def scroll(self, offset: int):\n        \"\"\"\n        label:\n            en: '%1 scroll to offset %2'\n        params:\n            offset:\n                name: offset\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.scroll(offset)\n\n    def scroll_off(self):\n        \"\"\"\n        label:\n            en: '%1 scroll off'\n        \"\"\"\n        self._driver.scroll_off()\n\n    def set_vcom(self, code: int):\n        \"\"\"\n        label:\n            en: '%1 VCOM code (0-63) %2'\n        params:\n            code:\n                name: code\n                type: int\n                default: '14'\n                field: number\n        \"\"\"\n        self._driver.set_vcom(code)\n\n    def sleep(self):\n        \"\"\"\n        label:\n            en: '%1 sleep'\n        \"\"\"\n        self._driver.sleep()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n",
+  "version": "alpha2"
+}

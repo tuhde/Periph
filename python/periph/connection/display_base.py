@@ -26,6 +26,118 @@ class WireMode:
     HALF_DUPLEX_PIN = 2
 
 
+class PixelFormat:
+    """Wire format of the pixels sent by send_pixels() / send_fill().
+
+    It must match what the chip driver programmed (COLMOD).
+
+    RGB565: 2 bytes per pixel, big-endian.
+    RGB666: 3 bytes per pixel, R, G, B with the 6 bits in the upper bits of each byte.
+    """
+
+    RGB565 = 0
+    RGB666 = 1
+
+
+# Largest scratch buffer used for pixel conversion and fill (a multiple of 2 and 3).
+SCRATCH_SIZE = 480
+
+
+def _bytes_per_pixel(fmt):
+    if fmt == PixelFormat.RGB565:
+        return 2
+    if fmt == PixelFormat.RGB666:
+        return 3
+    raise ValueError('unknown pixel format %r' % (fmt,))
+
+
+def _put_pixel(buf, i, v, fmt):
+    """Store the wire bytes of RGB565 value v at buf[i:]."""
+    if fmt == PixelFormat.RGB565:
+        buf[i] = (v >> 8) & 0xFF
+        buf[i + 1] = v & 0xFF
+    else:
+        buf[i] = ((v >> 8) & 0xF8) | ((v >> 13) & 0x04)
+        buf[i + 1] = (v >> 3) & 0xFC
+        buf[i + 2] = ((v << 3) & 0xF8) | ((v >> 2) & 0x04)
+
+
+def _byte_view(data):
+    """Return data as something that can be sent as single bytes, without copying where possible."""
+    if isinstance(data, (bytes, bytearray)):
+        return data
+    if isinstance(data, memoryview) and (len(data) == 0 or len(bytes(data[:1])) == 1):
+        return data
+    return bytes(data)
+
+
+def pixel_chunks(data, fmt, little_endian, scratch):
+    """Yield the wire bytes of a pixel buffer in pieces of at most len(scratch) bytes.
+
+    Args:
+        data: Bytes (RGB565 pairs, big-endian unless little_endian) or a buffer of 16-bit
+            values such as array('H'), which is converted value by value.
+        fmt: A PixelFormat value.
+        little_endian: True if a byte buffer holds little-endian 16-bit pixels.
+        scratch: Buffer used for conversion; it may be yielded and reused.
+
+    Raises:
+        ValueError: Unknown format, or a byte buffer of odd length.
+    """
+    bpp = _bytes_per_pixel(fmt)
+    if not isinstance(data, (bytes, bytearray)):
+        data = memoryview(data)
+    # Element size of the buffer: memoryview.itemsize is not available on all ports.
+    size = 1 if isinstance(data, (bytes, bytearray)) or len(data) == 0 else len(bytes(data[:1]))
+    if size not in (1, 2):
+        raise ValueError('pixel buffer must hold bytes or 16-bit values')
+    if size == 1:
+        if len(data) % 2:
+            raise ValueError('pixel data must have an even length')
+        if fmt == PixelFormat.RGB565 and not little_endian:
+            if len(data):
+                yield data
+            return
+    count = len(data) // 2 if size == 1 else len(data)
+    hi, lo = (1, 0) if little_endian else (0, 1)
+    per_chunk = len(scratch) // bpp
+    view = memoryview(scratch)
+    start = 0
+    while start < count:
+        n = min(per_chunk, count - start)
+        o = 0
+        for i in range(start, start + n):
+            v = data[i] & 0xFFFF if size == 2 else (data[2 * i + hi] << 8) | data[2 * i + lo]
+            _put_pixel(scratch, o, v, fmt)
+            o += bpp
+        yield scratch if o == len(scratch) else view[:o]
+        start += n
+
+
+def fill_chunks(color, count, fmt, scratch):
+    """Yield the wire bytes of `count` pixels of one RGB565 colour in pieces of scratch.
+
+    Args:
+        color: RGB565 value.
+        count: Number of pixels.
+        fmt: A PixelFormat value.
+        scratch: Buffer that is filled once and yielded repeatedly.
+    """
+    bpp = _bytes_per_pixel(fmt)
+    if count <= 0:
+        return
+    n = min(len(scratch) // bpp, count)
+    for i in range(n):
+        _put_pixel(scratch, i * bpp, color, fmt)
+    view = memoryview(scratch)
+    chunk = scratch if n * bpp == len(scratch) else view[:n * bpp]
+    while count >= n:
+        yield chunk
+        count -= n
+    if count:
+        yield view[:count * bpp]
+
+
 class DisplayConnectionBase:
     """Platform-independent part of the display connection.
 
@@ -49,9 +161,14 @@ class DisplayConnectionBase:
     (a GPIO or software SPI); where the SPI driver frames CS# itself it
     degrades to the default framing.
 
+    Pixel streaming (colour TFTs): begin_write(cmd) claims the bus and sends the
+    memory-write command, then send_data() / send_pixels() / send_fill() append
+    to the block until end_write(). All three also work outside a write window,
+    each call framing itself. No operation allocates per pixel or per frame.
+
     Platform subclasses implement _spi_write() and _spi_read(), frame them with
     _cs_assert() / _cs_release() when they drive CS# themselves, and return that
-    pin from _hold_pin().
+    pin from _hold_pin(). They may extend _claim() / _unclaim() to lock a bus.
 
     Args:
         dc: OutputPin for D/C# (low = command, high = data).
@@ -66,10 +183,12 @@ class DisplayConnectionBase:
             (default 10; the UC8276C needs more than 1 ms).
         en_pin: Optional OutputPin for hardware enable/power control.
         en_active_high: True if the EN pin is active-high (default); False for active-low.
+        bl: Optional OutputPin for the backlight (active high). It is driven low here, so
+            uninitialised display RAM is not visible; see set_backlight().
     """
 
     def __init__(self, dc, res, busy, wire_mode=WireMode.SIMPLEX, reset_pulse_us=200,
-                 reset_settle_ms=10, en_pin=None, en_active_high=True):
+                 reset_settle_ms=10, en_pin=None, en_active_high=True, bl=None):
         if wire_mode not in (WireMode.SIMPLEX, WireMode.HALF_DUPLEX_HW, WireMode.HALF_DUPLEX_PIN):
             raise ValueError('unknown wire_mode %r' % (wire_mode,))
         self._dc = dc
@@ -82,6 +201,11 @@ class DisplayConnectionBase:
         self.en_active_high = en_active_high
         self._enabled = True
         self._cs_held = False
+        self._writing = False
+        self._scratch = None
+        self._bl = bl
+        if self._bl is not None:
+            self._bl.set(False)
         self._dc.set(False)
         if self._res is not None:
             self._res.set(True)
@@ -107,6 +231,19 @@ class DisplayConnectionBase:
     def _cs_release(self):
         if not self._cs_held:
             self._cs.set(True)
+
+    def _claim(self):
+        """Keep CS# (where driven here) asserted over the following writes until _unclaim()."""
+        cs = self._hold_pin()
+        if cs is not None and not self._cs_held:
+            cs.set(False)
+            self._cs_held = True
+
+    def _unclaim(self):
+        """Release what _claim() claimed."""
+        if self._cs_held:
+            self._cs_held = False
+            self._hold_pin().set(True)
 
     # -- power / gating ---------------------------------------------------------------
 
@@ -220,7 +357,7 @@ class DisplayConnectionBase:
         """
         if not self._enabled:
             return
-        cs = self._hold_pin() if hold_cs else None
+        cs = self._hold_pin() if hold_cs and not self._cs_held else None
         if cs is not None:
             cs.set(False)
             self._cs_held = True
@@ -236,15 +373,122 @@ class DisplayConnectionBase:
                 cs.set(True)
 
     def send_data(self, data):
-        """Send data bytes (D/C# high) as one SPI transfer. No-op if disabled.
+        """Send data bytes (D/C# high) as one SPI transfer, without copying them.
+
+        Inside a begin_write() window the bytes are appended to the block.
+        No-op if disabled.
 
         Args:
-            data: Bytes to send, e.g. a pixel plane.
+            data: Bytes to send, e.g. a pixel plane (bytes, bytearray, memoryview or a
+                sequence of ints).
         """
         if not self._enabled:
             return
         self._dc.set(True)
-        self._spi_write(bytes(data))
+        self._spi_write(_byte_view(data))
+
+    def begin_write(self, cmd):
+        """Open a write window: claim the bus, assert CS#, send `cmd`, leave D/C# high.
+
+        Until end_write() only send_data(), send_pixels() and send_fill() may be
+        called; they append to one block. CS# stays low where this connection
+        drives it. No-op if disabled.
+
+        Args:
+            cmd: Memory-write command byte (e.g. RAMWR 0x2C); chosen by the chip driver.
+
+        Raises:
+            RuntimeError: If a write window is already open.
+        """
+        if self._writing:
+            raise RuntimeError('begin_write() does not nest')
+        if not self._enabled:
+            return
+        self._claim()
+        self._writing = True
+        try:
+            self._dc.set(False)
+            self._spi_write(bytes([cmd]))
+            self._dc.set(True)
+        except BaseException:
+            self.end_write()
+            raise
+
+    def end_write(self):
+        """Close the write window: release CS# and the bus.
+
+        No-op without a matching begin_write(). Releases even while disabled.
+        """
+        if not self._writing:
+            return
+        self._writing = False
+        self._unclaim()
+
+    def send_pixels(self, pixels, fmt=PixelFormat.RGB565, little_endian=False):
+        """Send RGB565 pixels in the wire format `fmt`, converting as needed.
+
+        Big-endian bytes sent as RGB565 pass through without a copy. Everything
+        else is converted through a 480-byte scratch buffer. No-op if disabled.
+
+        Args:
+            pixels: RGB565 bytes (big-endian, or little-endian with little_endian=True,
+                e.g. the buffer behind a framebuf.RGB565) or a buffer of 16-bit
+                values such as array('H').
+            fmt: PixelFormat.RGB565 (default) or PixelFormat.RGB666.
+            little_endian: Byte order of a byte buffer (default False, big-endian).
+
+        Raises:
+            ValueError: Unknown format, or a byte buffer of odd length.
+        """
+        if not self._enabled:
+            return
+        self._stream(pixel_chunks(pixels, fmt, little_endian, self._scratch_buffer()))
+
+    def send_fill(self, color, count, fmt=PixelFormat.RGB565):
+        """Send one colour `count` times without a `count`-sized buffer. No-op if disabled.
+
+        Args:
+            color: RGB565 value.
+            count: Number of pixels.
+            fmt: PixelFormat.RGB565 (default) or PixelFormat.RGB666.
+
+        Raises:
+            ValueError: Unknown format.
+        """
+        if not self._enabled:
+            return
+        self._stream(fill_chunks(color, count, fmt, self._scratch_buffer()))
+
+    def _scratch_buffer(self):
+        if self._scratch is None:
+            self._scratch = bytearray(SCRATCH_SIZE)
+        return self._scratch
+
+    def _stream(self, chunks):
+        """Send the pieces of one pixel block, framed as one call outside a write window."""
+        own = not self._cs_held and not self._writing
+        started = False
+        try:
+            for chunk in chunks:
+                if not started:
+                    started = True
+                    if own:
+                        self._claim()
+                    self._dc.set(True)
+                self._spi_write(chunk)
+        finally:
+            if started and own:
+                self._unclaim()
+
+    def set_backlight(self, on):
+        """Drive the backlight pin (active high). No-op without a `bl` pin or if disabled.
+
+        Args:
+            on: True to switch the backlight on.
+        """
+        if not self._enabled or self._bl is None:
+            return
+        self._bl.set(bool(on))
 
     def read_data(self, length):
         """Read `length` bytes the controller drives after a read command (D/C# high).

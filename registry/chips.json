@@ -629,6 +629,18 @@
       "datasheet": "datasheets/display/bu9796.pdf"
     },
     {
+      "id": "hd44780",
+      "name": "HD44780 (AIP31068 / RW1063)",
+      "category": "display",
+      "addresses": [
+        "0x3C..0x3F"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/hd44780.pdf"
+    },
+    {
       "id": "pcf2116",
       "name": "PCF2116",
       "category": "display",
@@ -639,6 +651,18 @@
       "probe_safety": "write_sensitive",
       "driver": "pcf2116",
       "datasheet": "datasheets/display/pcf2116.pdf"
+    },
+    {
+      "id": "pcf2119",
+      "name": "PCF2119",
+      "category": "display",
+      "addresses": [
+        "0x3A..0x3B"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/pcf2119.pdf"
     },
     {
       "id": "pcf8566",
@@ -795,6 +819,30 @@
       "probe_safety": "write_sensitive",
       "driver": null,
       "datasheet": "datasheets/display/ssd1327.pdf"
+    },
+    {
+      "id": "st7032",
+      "name": "ST7032",
+      "category": "display",
+      "addresses": [
+        "0x3E"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/st7032.pdf"
+    },
+    {
+      "id": "st7567",
+      "name": "ST7567",
+      "category": "display",
+      "addresses": [
+        "0x3C..0x3F"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/display/st7567a.pdf"
     },
     {
       "id": "uc1611s",
