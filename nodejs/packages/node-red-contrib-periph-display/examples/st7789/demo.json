@@ -1,0 +1,153 @@
+[
+    {
+        "id": "st7789_tab",
+        "type": "tab",
+        "label": "ST7789 demo",
+        "disabled": false,
+        "info": "240 x 240 ST7789 module on SPI0 (DC = GPIO25, RES = GPIO17, BL = GPIO24). The first inject draws a changing coloured rectangle and a pixel pattern every second, the second turns the picture by 90 degrees and refills the screen, the third toggles the backlight."
+    },
+    {
+        "id": "st7789_tick",
+        "type": "inject",
+        "z": "st7789_tab",
+        "name": "every second",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "once": true,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "st7789_draw"
+            ]
+        ],
+        "onceDelay": "1"
+    },
+    {
+        "id": "st7789_draw",
+        "type": "function",
+        "z": "st7789_tab",
+        "name": "rectangle and pixels",
+        "func": "const t = context.get('t') || 0;\ncontext.set('t', t + 1);\nconst hue = [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]];\nconst out = [{ payload: { rect: { x: 40, y: 40, w: 160, h: 80, color: hue[t % hue.length], fill: true } } }];\nfor (let i = 0; i < 32; i++) {\n    out.push({ payload: { pixel: { x: 40 + i * 5, y: 140 + ((t + i) % 8) * 3, color: hue[(t + i) % hue.length] } } });\n}\nreturn [out];",
+        "outputs": 1,
+        "x": 370,
+        "y": 80,
+        "wires": [
+            [
+                "st7789_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7789_rot_inject",
+        "type": "inject",
+        "z": "st7789_tab",
+        "name": "next rotation",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "st7789_rot"
+            ]
+        ]
+    },
+    {
+        "id": "st7789_rot",
+        "type": "function",
+        "z": "st7789_tab",
+        "name": "rotate and refill",
+        "func": "const r = ((context.get('r') || 0) + 1) % 4;\ncontext.set('r', r);\nreturn [[{ payload: { rotation: r } }, { payload: { fill: [0, 0, 64] } }]];",
+        "outputs": 1,
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "st7789_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7789_bl_inject",
+        "type": "inject",
+        "z": "st7789_tab",
+        "name": "toggle backlight",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "st7789_bl"
+            ]
+        ]
+    },
+    {
+        "id": "st7789_bl",
+        "type": "function",
+        "z": "st7789_tab",
+        "name": "backlight on / off",
+        "func": "const on = !context.get('off');\ncontext.set('off', on);\nreturn { payload: { backlight: !on } };",
+        "outputs": 1,
+        "x": 370,
+        "y": 240,
+        "wires": [
+            [
+                "st7789_node"
+            ]
+        ]
+    },
+    {
+        "id": "st7789-device-1",
+        "type": "st7789-device",
+        "name": "ST7789",
+        "spiBus": "0",
+        "spiDevice": "0",
+        "clock": "32000000",
+        "gpioChip": "0",
+        "dcPin": "25",
+        "resPin": "17",
+        "blPin": "24",
+        "panel": "240x240",
+        "width": "240",
+        "height": "240",
+        "xOffset": "",
+        "yOffset": "",
+        "rotation": "0",
+        "invert": true,
+        "bgr": false
+    },
+    {
+        "id": "st7789_node",
+        "type": "st7789",
+        "z": "st7789_tab",
+        "name": "TFT",
+        "device": "st7789-device-1",
+        "x": 600,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    }
+]
