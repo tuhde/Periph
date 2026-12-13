@@ -1,6 +1,6 @@
 # Shared Spec: MIPI DCS colour TFT base
 
-**Used by:** `specs/display/st7789.md`; `specs/display/st7735.md`; intended for ILI9341 (#907), GC9A01 (#908), ST7796S (#909) and ILI9488 (#910)
+**Used by:** `specs/display/st7789.md`; `specs/display/st7735.md`; `specs/display/ili9341.md`; intended for GC9A01 (#908), ST7796S (#909) and ILI9488 (#910)
 **Transport:** `DisplayConnection` with pixel-stream mode (`specs/transport_display.md`)
 **Category:** `display`
 
@@ -49,7 +49,7 @@ A panel is often smaller than the controller RAM, so its visible pixels start at
 | 2 | `0xC0` (MY \| MX) | W × H | `RW − W − x0` | `RH − H − y0` |
 | 3 | `0xA0` (MY \| MV) | H × W | `RH − H − y0` | `x0` |
 
-`MADCTL = rotation bits | (0x08 if bgr)`. Changing rotation does not redraw: the application must draw again.
+`MADCTL = (rotation bits ^ (0x40 if mirror_x)) | (0x08 if bgr)`. `mirror_x` (default False) is for modules that mount the panel mirrored: the base flips `MX` in every rotation and leaves the offset table as it is, so it is only defined for panels centred on the RAM width (`2 * x0 + W = RW`, else a value error). Changing rotation does not redraw: the application must draw again.
 
 A window at logical `(x, y, w, h)` is sent as `CASET(x + col, x + col + w − 1)`, `RASET(y + row, y + row + h − 1)`, then `RAMWR`.
 
@@ -85,7 +85,7 @@ The three waits are chip constants.
 
 | Operation | Parameters | Returns | Notes |
 |-----------|------------|---------|-------|
-| `init` | `connection` (`DisplayConnection`, `busy=None`), `width`, `height`, `x_offset=None`, `y_offset=None`, `rotation=0`, `invert`, `bgr` | — | Defaults come from the chip; runs the initialization skeleton |
+| `init` | `connection` (`DisplayConnection`, `busy=None`), `width`, `height`, `x_offset=None`, `y_offset=None`, `rotation=0`, `invert`, `bgr`, `mirror_x=False` | — | Defaults come from the chip; runs the initialization skeleton |
 | `width` / `height` | — | `int` | Logical size at the current rotation |
 | `fill` | `color` | — | Whole screen |
 | `fill_rect` | `x, y, w, h, color` | — | Clipped to the screen; empty result sends nothing |
@@ -142,7 +142,7 @@ Framework packaging (UIFlow, Node-RED) must bundle the base file with each chip 
 
 ## Notes for the sibling chips
 
-- ILI parts are typically wired BGR and several need no inversion: these are chip defaults, not base changes.
+- ILI parts are typically wired BGR and several need no inversion: these are chip defaults. Several also need `mirror_x`.
 - ILI9488 sets `PixelFormat.RGB666` and `COLMOD 0x66`.
 - Chips with other RAM sizes only change `RAM_WIDTH` / `RAM_HEIGHT` (the ST7735 per panel preset); the offset table above still applies.
 - libsigrokdecode already ships an `st7735` decoder, so the ST7735 decoder has the id `periph_st7735`.
