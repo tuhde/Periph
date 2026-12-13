@@ -53,6 +53,33 @@ add_chip() { # <category> <name>; the name is a case-insensitive substring
     [[ "$k" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]*$ ]] || { cpp_everything=1; return; }
     [ -n "${chip_seen[$k]:-}" ] || { chip_seen[$k]=1; chips+=("$k"); }
 }
+# A chip source may be shared (a base class or helper header such as
+# MipiDcsTft.h), so follow the #include chain within cpp/src/chips and add every
+# chip on it that has apps. A file that leads to no app builds everything.
+app_paths=""
+add_chip_source() { # <path under cpp/src/chips>
+    local -a queue=("$1")
+    local -A seen=()
+    local file rest cat name i found=0 inc
+    [ -n "$app_paths" ] || app_paths="$(git ls-files 'cpp/examples/*' 'cpp/tests/*')"
+    case "$1" in *.cpp) queue+=("${1%.cpp}.h") ;; esac
+    for ((i = 0; i < ${#queue[@]}; i++)); do
+        file="${queue[i]}"
+        [ -z "${seen[$file]:-}" ] || continue
+        seen[$file]=1
+        rest="${file#cpp/src/chips/}"; cat="${rest%%/*}"; name="${rest##*/}"; name="${name%%.*}"
+        if grep -qiF -- "/$cat/$name" <<<"$app_paths"; then
+            found=1; add_chip "$cat" "$name"
+        fi
+        case "$file" in
+            *.h)
+                while IFS= read -r inc; do
+                    [ -n "$inc" ] && queue+=("$inc")
+                done < <(git grep -lE "#include[[:space:]]+\"([^\"]*/)?${file##*/}\"" -- cpp/src/chips || true) ;;
+        esac
+    done
+    [ "$found" = 1 ] || cpp_everything=1
+}
 mark() { local j; for j in "$@"; do need[$j]=1; done; }
 plat_jobs() { # <cpp platform dir name> -> jobs
     case "$1" in
@@ -86,8 +113,7 @@ while IFS= read -r f; do
 
         # --- C++ ------------------------------------------------------------
         cpp/src/chips/*/*)
-            rest="${f#cpp/src/chips/}"; cat="${rest%%/*}"; name="${rest#*/}"
-            mark arduino-checks "${CPP_JOBS[@]}"; add_chip "$cat" "${name%%.*}" ;;
+            mark arduino-checks "${CPP_JOBS[@]}"; add_chip_source "$f" ;;
         cpp/src/discovery/*)
             mark arduino-checks "${CPP_JOBS[@]}"; add_chip discovery "" ;;
         cpp/README.md|cpp/keywords.txt|cpp/src/Periph.h|cpp/library.properties)
@@ -114,6 +140,8 @@ while IFS= read -r f; do
             mark "${CPP_JOBS[@]}"; add_chip "${rest%%/*}" "${name%_spi}" ;;
         cpp/tests/*/*)  # other shared file inside a test category dir
             rest="${f#cpp/tests/}"; mark "${CPP_JOBS[@]}"; add_chip "${rest%%/*}" "" ;;
+        cpp/scripts/generate-*|cpp/scripts/generate_*)  # write checked-in files; no build runs them
+            mark arduino-checks ;;
         cpp/src/connection/*|cpp/src/storage/*|cpp/CMakeLists.txt|cpp/zephyr/*|cpp/boards/*|cpp/scripts/*|cpp/test_arduino_examples.sh)
             mark arduino-checks "${CPP_JOBS[@]}"; cpp_everything=1 ;;
         cpp/*)  # manual hardware scripts, probes, configs: nothing to build

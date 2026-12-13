@@ -122,7 +122,7 @@ so CI has two scopes (logic: `scripts/ci/changed.sh`, called from
 
 | Trigger | Scope |
 |---|---|
-| Pull request / push to `main` | **Reduced.** Jobs whose inputs did not change are skipped (docs, `specs/`, `datasheets/`, wiki: nothing runs). C++ jobs build only the chips named in the diff plus one chip per transport from `scripts/ci/smoke.txt`. Changes to shared C++ code (`connection/`, `storage/`, build scripts), the CI definition, or any unrecognised path run everything. |
+| Pull request / push to `main` | **Reduced.** Jobs whose inputs did not change are skipped (docs, `specs/`, `datasheets/`, wiki: nothing runs). C++ jobs build only the chips named in the diff plus one chip per transport from `scripts/ci/smoke.txt`. A change to a shared chip file (a base class or helper header under `cpp/src/chips/`) builds every chip that includes it; the README / keyword / header generators in `cpp/scripts/` trigger only the Arduino checks. Changes to shared C++ code (`connection/`, `storage/`, build scripts), the CI definition, or any unrecognised path run everything. |
 | Manual run (`gh workflow run ci.yml --ref main`; GitLab: Run pipeline) | **Full.** Everything, not narrowed to the diff. |
 
 Locally, `scripts/ci/run.sh <job>` runs everything unless `PERIPH_CI_BASE=<sha>` is set;
