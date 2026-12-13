@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}
 
 import it.uhde.periph.connection.I2CConnection;
 import it.uhde.periph.chips.power.Ade7953Full;

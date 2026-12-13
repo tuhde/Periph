@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-groovy:1.7.0
+//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}
 
 // Alarm clock: checks whether the clock survived (voltage-low flag), sets it
 // from the host time if not, prints the time for 10 s, arms an alarm for the

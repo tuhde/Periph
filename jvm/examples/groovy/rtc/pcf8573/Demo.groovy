@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-groovy:1.7.0
+//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}
 
 // Minute alarm clock: checks whether the clock survived a power failure
 // (POWF) and sets it from the host time if not, prints the time every second

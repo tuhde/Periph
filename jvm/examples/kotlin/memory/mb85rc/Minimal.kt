@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //KOTLIN 2.0+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.2.1
-//DEPS it.uhde:periph-kotlin:1.2.1
+//DEPS it.uhde:periph-kotlin:${periph.version:RELEASE}
 
 import it.uhde.periph.connection.I2CConnection
 import it.uhde.periph.chips.memory.MB85RCMinimal

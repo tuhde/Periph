@@ -1,8 +1,7 @@
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.7.0
-//DEPS it.uhde:periph-kotlin:1.7.0
+//DEPS it.uhde:periph-kotlin:${periph.version:RELEASE}
 
 // Scheduling core of a battery-backed logger: reseeds the clock after a
 // power loss, checks the coin cell, then wakes on an hourly alarm to print

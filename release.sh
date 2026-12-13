@@ -6,8 +6,7 @@
 #
 # What this script does:
 #   1. Stamps <version> in pyproject.toml, library.properties, Cargo.toml,
-#      jvm/pom.xml (+ each child module's <parent> version), JVM JBang
-#      //DEPS lines under jvm/examples and jvm/tests, all package.json
+#      jvm/pom.xml (+ each child module's <parent> version), all package.json
 #      files (+ regenerated package-lock.json), and INSTALL.md
 #   2. Regenerates python/README.md (python/scripts/generate-readme.js),
 #      rust/periph/README.md (rust/scripts/generate-readme.js), and
@@ -79,7 +78,6 @@ sed('rust/periph/Cargo.toml', r'^version = ".*"', f'version = "{version}"')
 # JVM: first <version> element only (the parent POM version)
 pom = root / 'jvm/pom.xml'
 pom_text = pom.read_text()
-old_jvm_version = re.search(r'<version>([^<]+)</version>', pom_text).group(1)
 pom.write_text(re.sub(r'<version>[^<]+</version>', f'<version>{version}</version>',
                        pom_text, count=1))
 print('  jvm/pom.xml')
@@ -91,21 +89,6 @@ for module in jvm_modules:
         r'(?s)(<parent>.*?<version>)[^<]+(</version>.*?</parent>)',
         lambda m: f'{m.group(1)}{version}{m.group(2)}')
 print(f'  jvm/*/pom.xml  ({len(jvm_modules)} child modules)')
-
-# JVM: JBang example/test scripts pin //DEPS it.uhde:periph-<module>:<version>
-jbang_files = sorted((root / 'jvm/examples').rglob('*')) + sorted((root / 'jvm/tests').rglob('*'))
-jbang_pattern = re.compile(
-    r'(//DEPS it\.uhde:periph-(?:connection|java|kotlin|groovy):)' + re.escape(old_jvm_version))
-jbang_touched = 0
-for f in jbang_files:
-    if not f.is_file():
-        continue
-    text = f.read_text()
-    new_text = jbang_pattern.sub(rf'\g<1>{version}', text)
-    if new_text != text:
-        f.write_text(new_text)
-        jbang_touched += 1
-print(f'  jvm/examples/**, jvm/tests/**  ({jbang_touched} //DEPS files)')
 
 # Node.js: all package.json files under nodejs/packages/
 pkg_files = sorted((root / 'nodejs/packages').glob('*/package.json'))
@@ -164,8 +147,6 @@ git add \
     jvm/periph-java/pom.xml \
     jvm/periph-kotlin/pom.xml \
     jvm/periph-groovy/pom.xml \
-    jvm/examples \
-    jvm/tests \
     nodejs/package-lock.json \
     INSTALL.md \
     STATS.md \

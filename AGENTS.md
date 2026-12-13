@@ -1224,12 +1224,13 @@ All JVM examples are standalone JBang scripts. Use these headers exactly:
 ///usr/bin/env jbang "$0" "$@" ; exit $?
 //JAVA 22+
 //JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
-//DEPS it.uhde:periph-connection:1.0-SNAPSHOT
-//DEPS it.uhde:periph-java:1.0-SNAPSHOT        // or periph-kotlin / periph-groovy
+//DEPS it.uhde:periph-java:${periph.version:RELEASE}        // or periph-kotlin / periph-groovy
 ```
 
-For Kotlin examples, the JBang shebang and dependency lines are identical; file extension is `.kt`.  
-For Groovy examples, same headers but `.groovy` extension and `//DEPS it.uhde:periph-groovy:1.0-SNAPSHOT`.
+For Kotlin examples, the headers are the same with `periph-kotlin`; file extension is `.kt`.  
+For Groovy examples, same headers but `.groovy` extension and `//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}`.
+
+One `//DEPS` line is enough: each language artifact pulls in `periph-connection`. Never write a version number there.
 
 Resource management:
 
