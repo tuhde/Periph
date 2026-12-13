@@ -1,6 +1,6 @@
 # Shared Spec: MIPI DCS colour TFT base
 
-**Used by:** `specs/display/st7789.md`; `specs/display/st7735.md`; `specs/display/ili9341.md`; `specs/display/gc9a01.md`; `specs/display/st7796s.md`; intended for ILI9488 (#910)
+**Used by:** `specs/display/st7789.md`; `specs/display/st7735.md`; `specs/display/ili9341.md`; `specs/display/gc9a01.md`; `specs/display/st7796s.md`; `specs/display/ili9488.md`
 **Transport:** `DisplayConnection` with pixel-stream mode (`specs/transport_display.md`)
 **Category:** `display`
 
