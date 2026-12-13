@@ -1,6 +1,6 @@
 # Shared Spec: MIPI DCS colour TFT base
 
-**Used by:** `specs/display/st7789.md`; intended for ST7735 (#906), ILI9341 (#907), GC9A01 (#908), ST7796S (#909) and ILI9488 (#910)
+**Used by:** `specs/display/st7789.md`; `specs/display/st7735.md`; intended for ILI9341 (#907), GC9A01 (#908), ST7796S (#909) and ILI9488 (#910)
 **Transport:** `DisplayConnection` with pixel-stream mode (`specs/transport_display.md`)
 **Category:** `display`
 
@@ -38,7 +38,7 @@ A command byte is sent with D/C# low, its parameters with D/C# high (`send_comma
 
 ## Geometry, rotation and panel offsets
 
-A panel is often smaller than the controller RAM, so its visible pixels start at an offset. Four values describe it, all given for **rotation 0** (`MADCTL` MY = MX = MV = 0): visible `width`, `height`, and `x_offset`, `y_offset` (RAM column and row of the top-left visible pixel). The chip spec supplies the RAM size `RAM_WIDTH` × `RAM_HEIGHT` and the default offsets. `width + x_offset ≤ RAM_WIDTH` and `height + y_offset ≤ RAM_HEIGHT`, else a value error.
+A panel is often smaller than the controller RAM, so its visible pixels start at an offset. Four values describe it, all given for **rotation 0** (`MADCTL` MY = MX = MV = 0): visible `width`, `height`, and `x_offset`, `y_offset` (RAM column and row of the top-left visible pixel). The chip spec supplies the RAM size `RAM_WIDTH` × `RAM_HEIGHT` and the default offsets; a chip whose RAM size depends on the module (ST7735, set by its GM pins) sets it per instance. `width + x_offset ≤ RAM_WIDTH` and `height + y_offset ≤ RAM_HEIGHT`, else a value error.
 
 `rotation` is 0–3 (clockwise quarter turns). With `W`, `H`, `x0`, `y0` the rotation-0 values and `RW`, `RH` the RAM size:
 
@@ -144,5 +144,5 @@ Framework packaging (UIFlow, Node-RED) must bundle the base file with each chip 
 
 - ILI parts are typically wired BGR and several need no inversion: these are chip defaults, not base changes.
 - ILI9488 sets `PixelFormat.RGB666` and `COLMOD 0x66`.
-- Chips with other RAM sizes only change `RAM_WIDTH` / `RAM_HEIGHT`; the offset table above still applies.
-- libsigrokdecode already ships an `st7735` decoder, so the ST7735 decoder needs the `periph_` prefix.
+- Chips with other RAM sizes only change `RAM_WIDTH` / `RAM_HEIGHT` (the ST7735 per panel preset); the offset table above still applies.
+- libsigrokdecode already ships an `st7735` decoder, so the ST7735 decoder has the id `periph_st7735`.
