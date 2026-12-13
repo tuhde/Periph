@@ -221,6 +221,7 @@ Each chip exposes two classes:
 | SSD1681 | Display driver | `periph/src/chips/display/ssd1681` |
 | ST25DV | RFID/NFC | `periph/src/chips/rfid/st25dv` |
 | ST7036 | Display driver | `periph/src/chips/display/st7036` |
+| ST7735 | Display driver | `periph/src/chips/display/st7735` |
 | ST7789 | Display driver | `periph/src/chips/display/st7789` |
 | STDS75 | Temperature sensor | `periph/src/chips/temperature/stds75` |
 | TCA9554 | IO expander | `periph/src/chips/io_expander/tca9554` |

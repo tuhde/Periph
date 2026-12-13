@@ -60,17 +60,21 @@ function color565(r, g, b) {
  * @param {number} [options.rotation=0] - 0..3, clockwise quarter turns.
  * @param {boolean} [options.invert=false] - INVON (true) or INVOFF (false) during initialisation.
  * @param {boolean} [options.bgr=false] - Set the BGR bit of MADCTL.
+ * @param {number} [options.ramWidth] - Controller RAM columns; default the class constant RAM_WIDTH.
+ * @param {number} [options.ramHeight] - Controller RAM rows; default the class constant RAM_HEIGHT.
  * @throws {RangeError} The panel does not fit into the controller RAM, or rotation is not 0..3.
  */
 class MipiTftMinimal {
-    constructor(connection, { width, height, xOffset = null, yOffset = null, rotation = 0, invert = false, bgr = false }) {
-        const chip = this.constructor;
+    constructor(connection, { width, height, xOffset = null, yOffset = null, rotation = 0, invert = false, bgr = false,
+                              ramWidth = null, ramHeight = null }) {
+        this._ramWidth = ramWidth ?? this.constructor.RAM_WIDTH;
+        this._ramHeight = ramHeight ?? this.constructor.RAM_HEIGHT;
         const [defaultX, defaultY] = this._defaultOffsets(width, height);
         const x0 = xOffset ?? defaultX;
         const y0 = yOffset ?? defaultY;
         if (!(width >= 1 && height >= 1 && x0 >= 0 && y0 >= 0
-              && width + x0 <= chip.RAM_WIDTH && height + y0 <= chip.RAM_HEIGHT)) {
-            throw new RangeError(`panel does not fit into the ${chip.RAM_WIDTH} x ${chip.RAM_HEIGHT} controller RAM`);
+              && width + x0 <= this._ramWidth && height + y0 <= this._ramHeight)) {
+            throw new RangeError(`panel does not fit into the ${this._ramWidth} x ${this._ramHeight} controller RAM`);
         }
         this._conn = connection;
         this._panelWidth = width;
@@ -93,7 +97,7 @@ class MipiTftMinimal {
 
     /** Offsets used when none are given: the panel is centred in the RAM. */
     _defaultOffsets(width, height) {
-        return [Math.floor((this.constructor.RAM_WIDTH - width) / 2), Math.floor((this.constructor.RAM_HEIGHT - height) / 2)];
+        return [Math.floor((this._ramWidth - width) / 2), Math.floor((this._ramHeight - height) / 2)];
     }
 
     /** Vendor commands sent during initialisation; none in the base. */
@@ -122,8 +126,8 @@ class MipiTftMinimal {
     _applyRotation(rotation) {
         if (![0, 1, 2, 3].includes(rotation)) throw new RangeError('rotation must be 0..3');
         const w = this._panelWidth, h = this._panelHeight, x0 = this._x0, y0 = this._y0;
-        const restX = this.constructor.RAM_WIDTH - w - x0;
-        const restY = this.constructor.RAM_HEIGHT - h - y0;
+        const restX = this._ramWidth - w - x0;
+        const restY = this._ramHeight - h - y0;
         this._rotation = rotation;
         [this._width, this._height, this._col, this._row] = [
             [w, h, x0, y0], [h, w, y0, restX], [w, h, restX, restY], [h, w, restY, x0],
@@ -419,7 +423,7 @@ const MipiTftFullOps = (Base) => class extends Base {
         const tfa = this._y0 + top;
         this._scrollTop = top;
         this._scrollRows = rows;
-        await this._command16(CMD.VSCRDEF, tfa, rows, this.constructor.RAM_HEIGHT - tfa - rows);
+        await this._command16(CMD.VSCRDEF, tfa, rows, this._ramHeight - tfa - rows);
     }
 
     /**
