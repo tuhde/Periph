@@ -65,3 +65,6 @@ pub mod ssd1309;
 pub use ssd1309::{Ssd1309Minimal, Ssd1309Full};
 pub mod ssd1312;
 pub use ssd1312::{Ssd1312Minimal, Ssd1312Full};
+pub mod mipi_dcs_tft;
+pub mod st7789;
+pub use st7789::{St7789Minimal, St7789Full};
