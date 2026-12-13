@@ -617,6 +617,18 @@
       "datasheet": "datasheets/comms/rda5807m.pdf"
     },
     {
+      "id": "si4703",
+      "name": "Si4702/03",
+      "category": "comms",
+      "addresses": [
+        "0x10"
+      ],
+      "id_probe": null,
+      "probe_safety": "write_sensitive",
+      "driver": null,
+      "datasheet": "datasheets/comms/si4703.pdf"
+    },
+    {
       "id": "bu9796",
       "name": "BU9796",
       "category": "display",
