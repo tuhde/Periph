@@ -49,42 +49,25 @@ const spiVariant = (connection, boosters) => ({ bus: new SpiOledBus(connection, 
 const i2cVariant = (connection) => ({ bus: new I2cOledBus(connection), boosters: BOOSTERS_ST7567 });
 
 /**
- * ST7565R 132 x 65 LCD controller-driver — minimal interface (4-wire SPI).
- *
- * Drives a monochrome LCD (typically a 128 x 64 module such as the EA DOGM128) through a display
- * connection. All drawing goes into a framebuffer of width * height / 8 bytes (page-major, bit 0 =
- * top pixel of the page); `show()` sends it page by page. The chip cannot be read. The LCD drive
- * voltage is V0 = regulationRatio * (99 + contrast) / 162 * 2.1 V. The constructor starts the
- * initialisation; every method that talks to the chip waits for it, and `ready()` resolves when done.
- *
- * @param {object} connection - DisplayConnection (4-wire, D/C = A0, RES = RSTB).
- * @param {number} [width=128] - Visible columns, 1..132.
- * @param {number} [height=64] - Rows, a multiple of 8 and at most 64.
- * @param {number} [columnOffset=4] - First SEG output wired to the panel.
- * @param {number} [bias=9] - LCD bias, 7 or 9.
- * @param {number} [regulationRatio=6.5] - 3.0..6.5 in steps of 0.5.
- * @param {number} [contrast=22] - Electronic volume 0..63.
- * @param {number} [booster=4] - Booster level 4, 5 or 6; must match the capacitor wiring.
- * @param {boolean} [segReverse=false] - Reverse the SEG direction.
- * @param {boolean} [comReverse=true] - Reverse the COM direction.
- * @param {object} [variant] - Internal: transport and booster table used by the subclasses.
+ * Framebuffer, settings cache, column mapping and initialization of the ST7565 command set family
+ * (also the base of the uc1701 module). Not used directly. Subclasses may override `_checkDrive`,
+ * `_driveCommands`, `_refreshExtra` and `_resetWaitMs`; `state` holds their own fields, which must
+ * exist before the initialisation starts.
  */
-class ST7565Minimal {
-    constructor(connection, width = 128, height = 64, columnOffset = 4, bias = 9, regulationRatio = 6.5, contrast = 22,
-                booster = 4, segReverse = false, comReverse = true, variant = null) {
-        const { bus, boosters } = variant || spiVariant(connection, BOOSTERS_ST7565);
+class ST756xCore {
+    constructor(bus, width, height, columnOffset, bias, ratioCode, contrast, segReverse, comReverse, state = {}) {
         if (!(width >= 1 && width <= WIDTH)) throw new RangeError('width must be 1..132');
         if (!(height >= 8 && height <= HEIGHT && height % 8 === 0)) throw new RangeError('height must be a multiple of 8, 8..64');
         if (!(columnOffset >= 0 && columnOffset + width <= WIDTH)) throw new RangeError('columnOffset + width must be at most 132');
+        Object.assign(this, state);
         this._bus = bus;
-        this._boosters = boosters;
         this.width = width;
         this.height = height;
         this._offset = columnOffset;
         this._bias = checkBias(bias);
-        this._rr = checkRatio(regulationRatio);
+        this._rr = ratioCode;
         this._contrast = checkContrast(contrast);
-        this._booster = this._checkBooster(booster);
+        this._checkDrive(this._rr, this._contrast);
         this._segReverse = !!segReverse;
         this._comReverse = !!comReverse;
         this._mx = this._segReverse;
@@ -97,8 +80,6 @@ class ST7565Minimal {
         this._displayOn = false;
         this._sleeping = false;
         this._power = 0x07;
-        this._nLine = 0;
-        this._highPower = false;
         this._ready = this._initSequence();
         this._ready.catch(() => {}); // surfaced through ready() and the first awaited call
     }
@@ -111,12 +92,19 @@ class ST7565Minimal {
 
     // ---- internals -------------------------------------------------------------------------
 
-    _checkBooster(level) {
-        if (this._boosters[level] === undefined) {
-            throw new RangeError(`booster must be one of ${Object.keys(this._boosters).join(', ')}`);
-        }
-        return level;
+    /** Hook: reject a ratio / contrast combination the chip must not be driven with. */
+    _checkDrive() {}
+
+    /** Hook: the LCD drive settings as one command stream. */
+    _driveCommands() {
+        return [_CMD_RATIO | this._rr, _CMD_VOLUME, this._contrast];
     }
+
+    /** Hook: settings outside the common stream that a software reset may lose. */
+    async _refreshExtra() {}
+
+    /** Hook: wait after the hardware reset, in milliseconds. */
+    get _resetWaitMs() { return 1; }
 
     _command(...values) {
         return this._bus.writeCommands(Buffer.from(values));
@@ -143,9 +131,7 @@ class ST7565Minimal {
             _CMD_START_LINE | this._startLine,
             _CMD_INVERT | (this._invert ? 1 : 0),
             _CMD_ALL_ON | (this._allOn || this._sleeping ? 1 : 0),
-            _CMD_BOOSTER, this._boosters[this._booster],
-            _CMD_RATIO | this._rr,
-            _CMD_VOLUME, this._contrast];
+            ...this._driveCommands()];
     }
 
     /** Reset, setup stream, power circuits, 100 ms, RAM clear, display on. */
@@ -154,7 +140,7 @@ class ST7565Minimal {
             await this._command(_CMD_RESET);
         } else {
             await this._bus.hardwareReset();
-            await sleepMs(1);
+            await sleepMs(this._resetWaitMs);
         }
         await this._command(_CMD_DISPLAY, ...this._settingCommands());
         await this._command(_CMD_POWER | 0x04, _CMD_POWER | 0x06, _CMD_POWER | 0x07);
@@ -197,13 +183,64 @@ class ST7565Minimal {
 }
 
 /**
- * ST7565R LCD controller-driver — full interface (4-wire SPI).
+ * ST7565R 132 x 65 LCD controller-driver — minimal interface (4-wire SPI).
  *
- * Extends ST7565Minimal with drawing primitives, the icon line, contrast and drive settings, power
- * control, sleep, invert, all-on test, flip, hardware scroll, periodic refresh and raw commands.
- * Every setting sent is cached. Constructor arguments are those of ST7565Minimal.
+ * Drives a monochrome LCD (typically a 128 x 64 module such as the EA DOGM128) through a display
+ * connection. All drawing goes into a framebuffer of width * height / 8 bytes (page-major, bit 0 =
+ * top pixel of the page); `show()` sends it page by page. The chip cannot be read. The LCD drive
+ * voltage is V0 = regulationRatio * (99 + contrast) / 162 * 2.1 V. The constructor starts the
+ * initialisation; every method that talks to the chip waits for it, and `ready()` resolves when done.
+ *
+ * @param {object} connection - DisplayConnection (4-wire, D/C = A0, RES = RSTB).
+ * @param {number} [width=128] - Visible columns, 1..132.
+ * @param {number} [height=64] - Rows, a multiple of 8 and at most 64.
+ * @param {number} [columnOffset=4] - First SEG output wired to the panel.
+ * @param {number} [bias=9] - LCD bias, 7 or 9.
+ * @param {number} [regulationRatio=6.5] - 3.0..6.5 in steps of 0.5.
+ * @param {number} [contrast=22] - Electronic volume 0..63.
+ * @param {number} [booster=4] - Booster level 4, 5 or 6; must match the capacitor wiring.
+ * @param {boolean} [segReverse=false] - Reverse the SEG direction.
+ * @param {boolean} [comReverse=true] - Reverse the COM direction.
+ * @param {object} [variant] - Internal: transport and booster table used by the subclasses.
  */
-class ST7565Full extends ST7565Minimal {
+class ST7565Minimal extends ST756xCore {
+    constructor(connection, width = 128, height = 64, columnOffset = 4, bias = 9, regulationRatio = 6.5, contrast = 22,
+                booster = 4, segReverse = false, comReverse = true, variant = null) {
+        const { bus, boosters } = variant || spiVariant(connection, BOOSTERS_ST7565);
+        const ratioCode = checkRatio(regulationRatio);
+        if (boosters[booster] === undefined) {
+            throw new RangeError(`booster must be one of ${Object.keys(boosters).join(', ')}`);
+        }
+        super(bus, width, height, columnOffset, bias, ratioCode, contrast, segReverse, comReverse,
+              { _boosters: boosters, _booster: booster, _nLine: 0, _highPower: false });
+    }
+
+    _checkBooster(level) {
+        if (this._boosters[level] === undefined) {
+            throw new RangeError(`booster must be one of ${Object.keys(this._boosters).join(', ')}`);
+        }
+        return level;
+    }
+
+    _driveCommands() {
+        return [_CMD_BOOSTER, this._boosters[this._booster], ...super._driveCommands()];
+    }
+
+    async _refreshExtra() {
+        if (this._nLine) await this._command(0x85, this._nLine - 1);
+        if (this._highPower) await this._command(0xFF, 0x6B, 0xFE);
+    }
+}
+
+/**
+ * Mixin with the Full-interface methods shared by the family.
+ * @param {typeof ST756xCore} Base - A Minimal class.
+ * @returns {typeof ST756xCore} The class extended with the Full methods.
+ */
+const withFull = (Base) => class extends Base {
+    /** Hook: wait after the software reset of `refresh()`, in milliseconds. */
+    get _refreshWaitMs() { return 0; }
+
     // ---- framebuffer -----------------------------------------------------------------------
 
     /**
@@ -286,20 +323,11 @@ class ST7565Full extends ST7565Minimal {
      * @returns {Promise<void>}
      */
     async setContrast(value) {
-        this._contrast = checkContrast(value);
+        checkContrast(value);
+        this._checkDrive(this._rr, value);
+        this._contrast = value;
         await this._ready;
         await this._command(_CMD_VOLUME, value);
-    }
-
-    /**
-     * Set the voltage regulator resistor ratio (coarse contrast).
-     * @param {number} ratio - 3.0..6.5 in steps of 0.5.
-     * @returns {Promise<void>}
-     */
-    async setRegulationRatio(ratio) {
-        this._rr = checkRatio(ratio);
-        await this._ready;
-        await this._command(_CMD_RATIO | this._rr);
     }
 
     /** Set the LCD bias. @param {number} bias - 7 (1/7) or 9 (1/9). @returns {Promise<void>} */
@@ -307,17 +335,6 @@ class ST7565Full extends ST7565Minimal {
         this._bias = checkBias(bias);
         await this._ready;
         await this._command(this._biasCommand());
-    }
-
-    /**
-     * Set the booster level.
-     * @param {number} level - ST7565: 4, 5 or 6 (must match the capacitor wiring). ST7567: 4 or 5.
-     * @returns {Promise<void>}
-     */
-    async setBooster(level) {
-        this._booster = this._checkBooster(level);
-        await this._ready;
-        await this._command(_CMD_BOOSTER, this._boosters[level]);
     }
 
     /**
@@ -399,9 +416,9 @@ class ST7565Full extends ST7565Minimal {
     async refresh() {
         await this._ready;
         await this._command(_CMD_RESET);
+        if (this._refreshWaitMs) await sleepMs(this._refreshWaitMs);
         await this._command(...this._settingCommands());
-        if (this._nLine) await this._command(0x85, this._nLine - 1);
-        if (this._highPower) await this._command(0xFF, 0x6B, 0xFE);
+        await this._refreshExtra();
         await this._command(_CMD_POWER | this._power);
         await this.show();
         await this._command(_CMD_DISPLAY | (this._displayOn ? 1 : 0));
@@ -411,6 +428,37 @@ class ST7565Full extends ST7565Minimal {
     async sendCommand(...bytes) {
         await this._ready;
         await this._command(...bytes);
+    }
+};
+
+/**
+ * ST7565R LCD controller-driver — full interface (4-wire SPI).
+ *
+ * Extends ST7565Minimal with drawing primitives, the icon line, contrast and drive settings, power
+ * control, sleep, invert, all-on test, flip, hardware scroll, periodic refresh and raw commands.
+ * Every setting sent is cached. Constructor arguments are those of ST7565Minimal.
+ */
+class ST7565Full extends withFull(ST7565Minimal) {
+    /**
+     * Set the voltage regulator resistor ratio (coarse contrast).
+     * @param {number} ratio - 3.0..6.5 in steps of 0.5.
+     * @returns {Promise<void>}
+     */
+    async setRegulationRatio(ratio) {
+        this._rr = checkRatio(ratio);
+        await this._ready;
+        await this._command(_CMD_RATIO | this._rr);
+    }
+
+    /**
+     * Set the booster level.
+     * @param {number} level - ST7565: 4, 5 or 6 (must match the capacitor wiring). ST7567: 4 or 5.
+     * @returns {Promise<void>}
+     */
+    async setBooster(level) {
+        this._booster = this._checkBooster(level);
+        await this._ready;
+        await this._command(_CMD_BOOSTER, this._boosters[level]);
     }
 }
 
@@ -526,6 +574,6 @@ class ST7567SpiFull extends ST7567Full {
     }
 }
 
-module.exports = {
+module.exports = { ST756xCore, withFull, sleepMs, spiVariant,
     ST7565Minimal, ST7565Full, ST7567Minimal, ST7567Full, ST7567SpiMinimal, ST7567SpiFull, WIDTH, HEIGHT, SPI_CHUNK,
 };

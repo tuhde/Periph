@@ -1,0 +1,30 @@
+///usr/bin/env jbang "$0" "$@" ; exit $?
+//JAVA 22+
+//JAVA_OPTIONS --enable-native-access=ALL-UNNAMED
+//DEPS it.uhde:periph-groovy:${periph.version:RELEASE}
+
+import it.uhde.periph.connection.DisplayConnection
+import it.uhde.periph.connection.SysfsOutputPin
+import it.uhde.periph.connection.WireMode
+import it.uhde.periph.chips.display.UC1701Minimal
+
+// UC1701 minimal example: 102 x 64 monochrome LCD (EA DOGS102) on a Raspberry Pi.
+// Wiring: SDA=GPIO10 (SPI0 MOSI), SCK=GPIO11, CS0=GPIO8 (CE0), CD=GPIO25, RST=GPIO17.
+// Minimal use: a border and a diagonal on the 102 x 64 panel.
+
+def connection = DisplayConnection.hardware(0, 0, 4_000_000, new SysfsOutputPin(25), new SysfsOutputPin(17), null, WireMode.SIMPLEX) // open display connection, (bus, device, speedHz, dc, res, busy=null, wireMode)
+def lcd = new UC1701Minimal(connection) // construct driver, (connection) → UC1701Minimal
+                                        // width 102, height 64, column offset 30, bias 9, ratio 7, contrast 16
+
+lcd.clear() // clear framebuffer, () → void
+for (int x = 0; x < 102; x++) {
+    lcd.setPixel(x, 0) // set pixel, (x 0..101, y 0..63, on=true) → void
+    lcd.setPixel(x, 63) // set pixel, (x 0..101, y 0..63, on=true) → void
+    lcd.setPixel(x, x.intdiv(2)) // set pixel, (x 0..101, y 0..63, on=true) → void
+}
+for (int y = 0; y < 64; y++) {
+    lcd.setPixel(0, y) // set pixel, (x 0..101, y 0..63, on=true) → void
+    lcd.setPixel(101, y) // set pixel, (x 0..101, y 0..63, on=true) → void
+}
+lcd.show() // send framebuffer to the display, () → void
+connection.close() // close the connection, () → void

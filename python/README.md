@@ -260,6 +260,7 @@ Each chip exposes two classes:
 | TSL2561 | Light sensor | Two-channel ambient light sensor |
 | TSL2591 | Light sensor | High-dynamic-range ambient light sensor |
 | UC1611S | Display driver | Graphic LCD controller-driver |
+| UC1701 | Display driver | UC1701x 132 x 65 LCD controller-driver — minimal interface (4-wire SPI). |
 | UC8159 | Display driver | Seven-colour e-paper controller |
 | UC8176 | Display driver | Black/white e-paper controller |
 | UC8179 | Display driver | Black/white/red e-paper controller |

@@ -110,6 +110,8 @@ BOOSTER = {0x00: '4x', 0x01: '5x', 0x03: '6x'}
 class _Core:
     """Command table, RAM tracker and annotations shared by the SPI and I2C decoders."""
 
+    _cmd_info = staticmethod(cmd_info)   # the uc1701 decoder narrows this per chip
+
     def put(self, ss, es, out, data):
         if out == self.out_ann and data[0] != ANN_WARNING:
             data = [data[0], _with_short(data[1])]
@@ -225,7 +227,7 @@ class _Core:
         self.pend = None
         if len(args) < need:
             self._warn(pss, es, 'Missing argument byte for command 0x%02X' % code)
-        info = cmd_info(code)
+        info = self._cmd_info(code)
         text = self._decode_cmd(code, args)
         raw = '0x%02X' % code + ''.join(' 0x%02X' % a for a in args)
         self._ann(pss, es, ANN_CMD, '%s: %s' % (raw, text), text, info[1] if info else 'Command')
@@ -244,7 +246,7 @@ class _Core:
             if len(args) >= need:
                 self._flush_cmd(es)
             return
-        info = cmd_info(b)
+        info = self._cmd_info(b)
         if info is None and not (self.extension and b in (0x6B, 0x64)):
             self._ann(ss, es, ANN_CMD, 'Unknown command 0x%02X' % b, '0x%02X?' % b, '?')
             self._warn(ss, es, 'Unknown command 0x%02X' % b)
@@ -326,7 +328,8 @@ class Decoder(_Core, srd.Decoder):
                 self._flush_run()
                 self._command_byte(value, ss, es)
         elif ptype == 'IDLE':
-            self._end_payload(ss)
+            # The drivers send every command byte in its own CS window, so a pending argument survives CS high.
+            self._flush_run()
         elif ptype == 'RESET':
             if data[1]:
                 self.res_ss = ss
@@ -334,6 +337,7 @@ class Decoder(_Core, srd.Decoder):
                 self._ann(self.res_ss, ss, ANN_STATUS, 'RES low', 'RES')
                 self.res_ss = None
                 self.extension = False
+                self.pend = None
         elif ptype == 'DATA':           # spi: ('DATA', mosi, miso) - A0 is not known
             mosi = data[1]
             if mosi is not None:

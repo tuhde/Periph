@@ -4,9 +4,14 @@
 #include "../../connection/Connection.h"
 #include "MonoOledBase.h"
 
-/** @brief Common base of the ST7565 / ST7567 LCD drivers: commands, settings cache and column mapping.
+/** @brief Chip of the ST7565 command set family; selects the few points where they differ. */
+enum class ST756xVariant : uint8_t { ST7565, ST7567, UC1701, NT7534 };
+
+/** @brief Common base of the ST7565 command set family (ST7565 / ST7567 here, UC1701 / NT7534 in
+ *  UC1701.h): commands, settings cache and column mapping.
  *
- *  Not used directly; see ST7565Minimal (SPI), ST7567Minimal (I²C) and ST7567SpiMinimal (SPI).
+ *  Not used directly; see ST7565Minimal (SPI), ST7567Minimal (I²C), ST7567SpiMinimal (SPI) and
+ *  UC1701Minimal / NT7534Minimal (SPI).
  *
  *  All drawing goes into a framebuffer of `width * height / 8` bytes (page-major, bit 0 = top
  *  pixel of the page; 1056 bytes at the maximum size) that lives inside the object; show() sends it
@@ -15,7 +20,7 @@
  *
  *  No heap allocation, no exceptions; invalid arguments are reported through valid().
  */
-class ST7565Core {
+class ST756xCore {
 public:
     static constexpr uint16_t WIDTH  = 132;
     static constexpr uint16_t HEIGHT = 64;
@@ -36,7 +41,8 @@ public:
     static constexpr uint8_t CMD_PAGE       = 0xB0;   // | page
     static constexpr uint8_t CMD_COM        = 0xC0;   // | (reversed << 3)
     static constexpr uint8_t CMD_RESET      = 0xE2;
-    static constexpr uint8_t CMD_BOOSTER    = 0xF8;   // + level
+    static constexpr uint8_t CMD_BOOSTER    = 0xF8;   // + level (ST7565 / ST7567)
+    static constexpr uint8_t CMD_APC0       = 0xFA;   // + TC << 7 | 0x10 | WA (UC1701 only)
 
     /** @brief True when the constructor arguments were valid. */
     bool valid() const { return _valid; }
@@ -59,9 +65,9 @@ public:
     void show();
 
 protected:
-    ST7565Core(MonoOledBus& bus, bool is_st7567, uint16_t width, uint16_t height, uint8_t column_offset,
-               uint8_t bias, float regulation_ratio, uint8_t contrast, uint8_t booster,
-               bool seg_reverse, bool com_reverse);
+    /** @param rr Regulation ratio code 0..7; any other value marks the object invalid. */
+    ST756xCore(MonoOledBus& bus, ST756xVariant variant, uint16_t width, uint16_t height, uint8_t column_offset,
+               uint8_t bias, uint8_t rr, uint8_t contrast, uint8_t booster, bool seg_reverse, bool com_reverse);
 
     void _sleep_ms(uint32_t ms);
     void _command(const uint8_t* bytes, size_t len);
@@ -71,15 +77,19 @@ protected:
     void _show_page(uint8_t page);
     uint8_t _ram_column() const;
     uint8_t _bias_command() const;
+    /** @brief False if the ratio / contrast combination exceeds the UC1701 VLCD limit. */
+    bool _drive_ok(uint8_t rr, uint8_t contrast) const;
     /** @brief Booster command argument, or 0xFF when the chip has no such level. */
     uint8_t _booster_code(uint8_t level) const;
     /** @brief Send every cached setting (not display on/off and power control) as one stream. */
     void _send_settings();
-    /** @brief Convert a regulation ratio to RR; false if it is not 3.0..6.5 in steps of 0.5. */
-    static bool _ratio_code(float ratio, uint8_t& code);
+    /** @brief Append the LCD drive settings (booster, ratio, volume, APC0) of the chip; returns the length. */
+    size_t _drive_stream(uint8_t* out) const;
+    /** @brief RR of a regulation ratio 3.0..6.5 in steps of 0.5, or 0xFF. */
+    static uint8_t _ratio_code(float ratio);
 
     MonoOledBus&    _bus;
-    bool            _is_st7567;
+    ST756xVariant   _variant;
     bool            _valid;
     uint16_t        _width;
     uint16_t        _height;
@@ -101,6 +111,7 @@ protected:
     uint8_t         _power;
     uint8_t         _n_line;
     bool            _high_power;
+    uint8_t         _apc0;
     uint8_t         _fb[WIDTH * (HEIGHT / 8)];
     MonoFramebuffer _canvas;
 
@@ -109,7 +120,7 @@ private:
 };
 
 /** @brief Methods of the Full classes: drawing, icon line, LCD drive, power, orientation, scroll, refresh. */
-class ST7565FullCore : public ST7565Core {
+class ST756xFullCore : public ST756xCore {
 public:
     /** @brief Return a framebuffer pixel; out-of-range coordinates read as false. */
     bool get_pixel(int16_t x, int16_t y) const;
@@ -138,16 +149,10 @@ public:
     bool write_icons(const uint8_t* columns, size_t len);
 
     /** @brief Set the electronic volume (fine contrast), 0..63. Note that the OLED drivers use 0..255.
-     *  @return False if out of range. */
+     *  @return False if out of range (UC1701: also above the VLCD limit of the current ratio). */
     bool set_contrast(uint8_t value);
-    /** @brief Set the regulator resistor ratio (coarse contrast), 3.0..6.5 in steps of 0.5.
-     *  @return False if out of range. */
-    bool set_regulation_ratio(float ratio);
     /** @brief Set the LCD bias, 7 (1/7) or 9 (1/9). @return False otherwise. */
     bool set_bias(uint8_t bias);
-    /** @brief Set the booster level: ST7565 4, 5 or 6 (must match the capacitor wiring), ST7567 4 or 5.
-     *  @return False if the chip has no such level. */
-    bool set_booster(uint8_t level);
     /** @brief Switch the internal booster, regulator and follower, for external LCD supplies. */
     void set_power(bool booster, bool regulator, bool follower);
     /** @brief Switch the display on or off (RAM and settings are kept). */
@@ -170,7 +175,23 @@ public:
     void send_command(const uint8_t* bytes, size_t len);
 
 protected:
-    using ST7565Core::ST7565Core;
+    using ST756xCore::ST756xCore;
+    /** @brief Send ratio code 0..7; false if out of range or above the VLCD limit. */
+    bool _set_ratio_code(uint8_t rr);
+};
+
+/** @brief ST7565 / ST7567 additions of the Full classes: float regulation ratio and booster level. */
+class ST7565FullCore : public ST756xFullCore {
+public:
+    /** @brief Set the regulator resistor ratio (coarse contrast), 3.0..6.5 in steps of 0.5.
+     *  @return False if out of range. */
+    bool set_regulation_ratio(float ratio);
+    /** @brief Set the booster level: ST7565 4, 5 or 6 (must match the capacitor wiring), ST7567 4 or 5.
+     *  @return False if the chip has no such level. */
+    bool set_booster(uint8_t level);
+
+protected:
+    using ST756xFullCore::ST756xFullCore;
 };
 
 /** @brief ST7567-only methods of the Full classes (ST7567A silicon). */
@@ -190,7 +211,7 @@ namespace st7565_detail {
 template <typename CONN>
 struct SpiBusHolder {
     explicit SpiBusHolder(CONN& connection) : spi_bus(connection) {}
-    MonoOledSpiBus<CONN, ST7565Core::WIDTH> spi_bus;
+    MonoOledSpiBus<CONN, ST756xCore::WIDTH> spi_bus;
 };
 struct I2cBusHolder {
     explicit I2cBusHolder(Connection& connection) : i2c_bus(&connection) {}
@@ -207,7 +228,7 @@ struct I2cBusHolder {
  *  @tparam CONN Display connection class.
  */
 template <typename CONN>
-class ST7565Minimal : private st7565_detail::SpiBusHolder<CONN>, public ST7565Core {
+class ST7565Minimal : private st7565_detail::SpiBusHolder<CONN>, public ST756xCore {
 public:
     /** @brief Construct the driver and run the initialization sequence (about 100 ms).
      *  @param connection       Display connection.
@@ -226,7 +247,7 @@ public:
                            uint8_t contrast = 22, uint8_t booster = 4, bool seg_reverse = false,
                            bool com_reverse = true)
         : st7565_detail::SpiBusHolder<CONN>(connection),
-          ST7565Core(this->spi_bus, false, width, height, column_offset, bias, regulation_ratio, contrast,
+          ST756xCore(this->spi_bus, ST756xVariant::ST7565, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast,
                      booster, seg_reverse, com_reverse) {}
 };
 
@@ -244,7 +265,7 @@ public:
                         uint8_t contrast = 22, uint8_t booster = 4, bool seg_reverse = false,
                         bool com_reverse = true)
         : st7565_detail::SpiBusHolder<CONN>(connection),
-          ST7565FullCore(this->spi_bus, false, width, height, column_offset, bias, regulation_ratio, contrast,
+          ST7565FullCore(this->spi_bus, ST756xVariant::ST7565, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast,
                          booster, seg_reverse, com_reverse) {}
 };
 
@@ -253,7 +274,7 @@ public:
  *  There is no reset line on I²C: initialization starts with a software reset, and RSTB must be tied
  *  to a board reset or RC circuit. The plain ST7567 has no I²C interface; use ST7567SpiMinimal.
  */
-class ST7567Minimal : private st7565_detail::I2cBusHolder, public ST7565Core {
+class ST7567Minimal : private st7565_detail::I2cBusHolder, public ST756xCore {
 public:
     /** @brief Construct the driver and run the initialization sequence (about 100 ms).
      *  Arguments as for ST7565Minimal; booster is 4 or 5. */
@@ -262,7 +283,7 @@ public:
                            uint8_t contrast = 32, uint8_t booster = 4, bool seg_reverse = false,
                            bool com_reverse = true)
         : st7565_detail::I2cBusHolder(connection),
-          ST7565Core(i2c_bus, true, width, height, column_offset, bias, regulation_ratio, contrast, booster,
+          ST756xCore(i2c_bus, ST756xVariant::ST7567, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast, booster,
                      seg_reverse, com_reverse) {}
 };
 
@@ -277,7 +298,7 @@ public:
                         uint8_t contrast = 32, uint8_t booster = 4, bool seg_reverse = false,
                         bool com_reverse = true)
         : st7565_detail::I2cBusHolder(connection),
-          ST7567FullCore(i2c_bus, true, width, height, column_offset, bias, regulation_ratio, contrast, booster,
+          ST7567FullCore(i2c_bus, ST756xVariant::ST7567, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast, booster,
                          seg_reverse, com_reverse) {}
 };
 
@@ -288,14 +309,14 @@ public:
  *  @tparam CONN Display connection class.
  */
 template <typename CONN>
-class ST7567SpiMinimal : private st7565_detail::SpiBusHolder<CONN>, public ST7565Core {
+class ST7567SpiMinimal : private st7565_detail::SpiBusHolder<CONN>, public ST756xCore {
 public:
     explicit ST7567SpiMinimal(CONN& connection, uint16_t width = 128, uint16_t height = 64,
                               uint8_t column_offset = 0, uint8_t bias = 9, float regulation_ratio = 5.0f,
                               uint8_t contrast = 32, uint8_t booster = 4, bool seg_reverse = false,
                               bool com_reverse = true)
         : st7565_detail::SpiBusHolder<CONN>(connection),
-          ST7565Core(this->spi_bus, true, width, height, column_offset, bias, regulation_ratio, contrast,
+          ST756xCore(this->spi_bus, ST756xVariant::ST7567, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast,
                      booster, seg_reverse, com_reverse) {}
 };
 
@@ -313,6 +334,6 @@ public:
                            uint8_t contrast = 32, uint8_t booster = 4, bool seg_reverse = false,
                            bool com_reverse = true)
         : st7565_detail::SpiBusHolder<CONN>(connection),
-          ST7567FullCore(this->spi_bus, true, width, height, column_offset, bias, regulation_ratio, contrast,
+          ST7567FullCore(this->spi_bus, ST756xVariant::ST7567, width, height, column_offset, bias, _ratio_code(regulation_ratio), contrast,
                          booster, seg_reverse, com_reverse) {}
 };

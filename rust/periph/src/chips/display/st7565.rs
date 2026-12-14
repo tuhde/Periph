@@ -19,6 +19,9 @@
 //! pixel of the page, no heap); `show` sends it page by page. The LCD drive voltage is
 //! `V0 = regulation_ratio * (99 + contrast) / 162 * 2.1 V`; a blank or solid black screen usually means that
 //! these two values or the bias do not suit the panel.
+//!
+//! [`St756xCore`] and [`St756xFull`] hold everything the ST7565 command set family shares; the
+//! [`uc1701`](super::uc1701) module builds on them too.
 
 use core::ops::{Deref, DerefMut};
 
@@ -53,7 +56,8 @@ const CMD_DISPLAY: u8 = 0xAE; // | on
 const CMD_PAGE: u8 = 0xB0; // | page
 const CMD_COM: u8 = 0xC0; // | (reversed << 3)
 const CMD_RESET: u8 = 0xE2;
-const CMD_BOOSTER: u8 = 0xF8; // + level
+const CMD_BOOSTER: u8 = 0xF8; // + level (ST7565 / ST7567)
+const CMD_APC0: u8 = 0xFA; // + TC << 7 | 0x10 | WA (UC1701 only)
 
 /// Constructor settings of the ST7565 / ST7567 drivers.
 ///
@@ -113,21 +117,56 @@ fn ratio_code(ratio: f32) -> Option<u8> {
     (error < 0.001 && error > -0.001).then_some(whole)
 }
 
-fn booster_code(level: u8, st7567: bool) -> Option<u8> {
+
+fn booster_code(level: u8, variant: Variant) -> Option<u8> {
     match level {
         4 => Some(0x00),
         5 => Some(0x01),
-        6 if !st7567 => Some(0x03),
+        6 if variant != Variant::St7567 => Some(0x03),
         _ => None,
     }
 }
 
-/// ST7565 minimal driver — a monochrome framebuffer LCD of up to 132 x 64 pixels.
+/// Chip of the family; selects the few points where they differ.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) enum Variant {
+    St7565,
+    St7567,
+    Uc1701,
+    Nt7534,
+}
+
+/// Arguments of [`St756xCore::create`].
+pub(super) struct Init {
+    pub width: usize,
+    pub height: usize,
+    pub column_offset: u8,
+    pub bias: u8,
+    /// Regulation ratio code 0..=7.
+    pub rr: u8,
+    pub contrast: u8,
+    pub booster: u8,
+    pub seg_reverse: bool,
+    pub com_reverse: bool,
+}
+
+/// False if the ratio / contrast combination exceeds the UC1701 VLCD limit.
+fn drive_ok(variant: Variant, rr: u8, contrast: u8) -> bool {
+    match (variant, rr) {
+        (Variant::Uc1701, 5) => contrast <= 62,
+        (Variant::Uc1701, 6) => contrast <= 48,
+        (Variant::Uc1701, 7) => contrast <= 37,
+        _ => true,
+    }
+}
+
+/// Framebuffer, settings cache, column mapping and initialisation of the ST7565 command set family.
 ///
-/// See the [module documentation](self).
-pub struct St7565Minimal<B> {
-    bus: B,
-    st7567: bool,
+/// Not constructed directly; the Minimal drivers of this module and of [`uc1701`](super::uc1701)
+/// dereference to it.
+pub struct St756xCore<B> {
+    pub(super) bus: B,
+    variant: Variant,
     width: usize,
     height: usize,
     pages: u8,
@@ -146,50 +185,31 @@ pub struct St7565Minimal<B> {
     display_on: bool,
     sleeping: bool,
     power: u8,
-    n_line: u8,
+    pub(super) n_line: u8,
     high_power: bool,
+    pub(super) apc0: u8,
     canvas: MonoFramebuffer,
 }
 
-impl<DB: DisplayBus> St7565Minimal<SpiBus<DB, SPI_CHUNK>> {
-    /// Create an ST7565 driver on a 4-wire SPI display connection and initialise the panel (about 100 ms).
-    ///
-    /// # Arguments
-    ///
-    /// * `connection` – [`DisplayBus`] (CS, D/C = A0, RES = RSTB, no BUSY).
-    /// * `config`     – Settings, usually [`Config::st7565`].
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidArgument`] for a setting out of range, [`Error::Bus`] when a transfer fails.
-    pub fn new_spi(connection: DB, config: Config) -> Result<Self, Error<DB::Error>> {
-        Self::with_bus(SpiBus { conn: connection }, config, false)
-    }
-
-    /// Release the display connection.
-    pub fn release_spi(self) -> DB {
-        self.bus.conn
-    }
-}
-
-impl<B: Transport> St7565Minimal<B> {
-    fn with_bus(bus: B, config: Config, st7567: bool) -> Result<Self, Error<B::Error>> {
-        let Config { width, height, column_offset, bias, regulation_ratio, contrast, booster, seg_reverse, com_reverse } =
-            config;
-        let rr = ratio_code(regulation_ratio).ok_or(Error::InvalidArgument)?;
+impl<B: Transport> St756xCore<B> {
+    /// Validate the settings and run the initialisation sequence.
+    pub(super) fn create(bus: B, variant: Variant, init: Init) -> Result<Self, Error<B::Error>> {
+        let Init { width, height, column_offset, bias, rr, contrast, booster, seg_reverse, com_reverse } = init;
         if !(1..=WIDTH).contains(&width)
             || !(8..=HEIGHT).contains(&height)
             || height % 8 != 0
             || column_offset as usize + width > WIDTH
             || (bias != 7 && bias != 9)
+            || rr > 7
             || contrast > 63
-            || booster_code(booster, st7567).is_none()
+            || !drive_ok(variant, rr, contrast)
+            || booster_code(booster, variant).is_none()
         {
             return Err(Error::InvalidArgument);
         }
         let mut d = Self {
             bus,
-            st7567,
+            variant,
             width,
             height,
             pages: (height / 8) as u8,
@@ -210,6 +230,7 @@ impl<B: Transport> St7565Minimal<B> {
             power: 0x07,
             n_line: 0,
             high_power: false,
+            apc0: 0x90,
             canvas: MonoFramebuffer::new(width, height),
         };
         d.init_sequence()?;
@@ -256,7 +277,7 @@ impl<B: Transport> St7565Minimal<B> {
 
     // ---- internals ------------------------------------------------------------------------
 
-    fn command(&mut self, bytes: &[u8]) -> Result<(), Error<B::Error>> {
+    pub(super) fn command(&mut self, bytes: &[u8]) -> Result<(), Error<B::Error>> {
         self.bus.write_commands(bytes).map_err(Error::Bus)
     }
 
@@ -281,21 +302,40 @@ impl<B: Transport> St7565Minimal<B> {
         self.write_page(page, column, &buf[..w])
     }
 
-    /// The cached settings as one command stream, without display on/off and power control.
-    fn settings(&self) -> [u8; 11] {
-        [
+    /// Append the LCD drive settings (booster, ratio, volume, APC0) of the chip; returns the length.
+    fn drive_stream(&self, out: &mut [u8]) -> usize {
+        let mut n = 0;
+        let mut push = |b: u8| {
+            out[n] = b;
+            n += 1;
+        };
+        if matches!(self.variant, Variant::St7565 | Variant::St7567) {
+            push(CMD_BOOSTER);
+            push(booster_code(self.booster, self.variant).unwrap_or(0));
+        }
+        push(CMD_RATIO | self.rr);
+        push(CMD_VOLUME);
+        push(self.contrast);
+        if self.variant == Variant::Uc1701 {
+            push(CMD_APC0);
+            push(self.apc0);
+        }
+        n
+    }
+
+    /// The cached settings as one command stream, without display on/off and power control, and its length.
+    fn settings(&self) -> ([u8; 13], usize) {
+        let mut out = [0u8; 13];
+        out[..6].copy_from_slice(&[
             CMD_BIAS | (self.bias == 7) as u8,
             CMD_SEG | self.mx as u8,
             CMD_COM | ((self.my as u8) << 3),
             CMD_START_LINE | self.start_line,
             CMD_INVERT | self.invert as u8,
             CMD_ALL_ON | (self.all_on || self.sleeping) as u8,
-            CMD_BOOSTER,
-            booster_code(self.booster, self.st7567).unwrap_or(0),
-            CMD_RATIO | self.rr,
-            CMD_VOLUME,
-            self.contrast,
-        ]
+        ]);
+        let n = self.drive_stream(&mut out[6..]);
+        (out, 6 + n)
     }
 
     /// Reset, setup stream, power circuits, 100 ms, RAM clear, display on.
@@ -305,11 +345,12 @@ impl<B: Transport> St7565Minimal<B> {
             self.command(&[CMD_RESET])?;
         } else {
             self.bus.hardware_reset().map_err(Error::Bus)?;
-            self.bus.delay_ms(1);
+            self.bus.delay_ms(if self.variant == Variant::Uc1701 { 120 } else { 1 });
         }
-        let mut setup = [CMD_DISPLAY; 12];
-        setup[1..].copy_from_slice(&self.settings());
-        self.command(&setup)?;
+        let (settings, n) = self.settings();
+        let mut setup = [CMD_DISPLAY; 14];
+        setup[1..=n].copy_from_slice(&settings[..n]);
+        self.command(&setup[..=n])?;
         self.command(&[CMD_POWER | 0x04, CMD_POWER | 0x06, CMD_POWER | 0x07])?;
         self.bus.delay_ms(100);
         let zeros = [0u8; WIDTH];
@@ -321,38 +362,92 @@ impl<B: Transport> St7565Minimal<B> {
     }
 }
 
-/// ST7565 full driver — extends [`St7565Minimal`] (reachable through `Deref`) with drawing primitives, the icon
-/// line, contrast and drive settings, power control, sleep, invert, all-on test, flip, hardware scroll, periodic
-/// refresh and raw commands. Every setting sent is cached, because nothing can be read back.
-pub struct St7565Full<B> {
-    inner: St7565Minimal<B>,
+/// ST7565 minimal driver — a monochrome framebuffer LCD of up to 132 x 64 pixels. The drawing methods are those
+/// of [`St756xCore`] (reachable through `Deref`).
+///
+/// See the [module documentation](self).
+pub struct St7565Minimal<B> {
+    inner: St756xCore<B>,
 }
 
-impl<B> Deref for St7565Full<B> {
-    type Target = St7565Minimal<B>;
+impl<B> Deref for St7565Minimal<B> {
+    type Target = St756xCore<B>;
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
-impl<B> DerefMut for St7565Full<B> {
+impl<B> DerefMut for St7565Minimal<B> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.inner
     }
 }
 
-impl<DB: DisplayBus> St7565Full<SpiBus<DB, SPI_CHUNK>> {
-    /// Create an ST7565 driver on a 4-wire SPI display connection; see [`St7565Minimal::new_spi`].
+impl<DB: DisplayBus> St7565Minimal<SpiBus<DB, SPI_CHUNK>> {
+    /// Create an ST7565 driver on a 4-wire SPI display connection and initialise the panel (about 100 ms).
+    ///
+    /// # Arguments
+    ///
+    /// * `connection` – [`DisplayBus`] (CS, D/C = A0, RES = RSTB, no BUSY).
+    /// * `config`     – Settings, usually [`Config::st7565`].
     ///
     /// # Errors
     ///
     /// [`Error::InvalidArgument`] for a setting out of range, [`Error::Bus`] when a transfer fails.
     pub fn new_spi(connection: DB, config: Config) -> Result<Self, Error<DB::Error>> {
-        Ok(Self { inner: St7565Minimal::new_spi(connection, config)? })
+        Self::with_bus(SpiBus { conn: connection }, config, Variant::St7565)
+    }
+
+    /// Release the display connection.
+    pub fn release_spi(self) -> DB {
+        self.inner.bus.conn
     }
 }
 
-impl<B: Transport> St7565Full<B> {
+impl<B: Transport> St7565Minimal<B> {
+    fn with_bus(bus: B, config: Config, variant: Variant) -> Result<Self, Error<B::Error>> {
+        let Config { width, height, column_offset, bias, regulation_ratio, contrast, booster, seg_reverse, com_reverse } =
+            config;
+        let rr = ratio_code(regulation_ratio).ok_or(Error::InvalidArgument)?;
+        let init = Init { width, height, column_offset, bias, rr, contrast, booster, seg_reverse, com_reverse };
+        Ok(Self { inner: St756xCore::create(bus, variant, init)? })
+    }
+}
+
+/// The Full methods shared by the family: drawing primitives, the icon line, contrast and bias, power control,
+/// sleep, invert, all-on test, flip, hardware scroll, periodic refresh and raw commands. Every setting sent is
+/// cached, because nothing can be read back.
+pub struct St756xFull<B> {
+    inner: St756xCore<B>,
+}
+
+impl<B> Deref for St756xFull<B> {
+    type Target = St756xCore<B>;
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+impl<B> DerefMut for St756xFull<B> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.inner
+    }
+}
+
+impl<B: Transport> St756xFull<B> {
+    pub(super) fn new(inner: St756xCore<B>) -> Self {
+        Self { inner }
+    }
+
+    /// Cache and send ratio code 0..=7; rejected if the contrast exceeds the VLCD limit of the ratio.
+    pub(super) fn set_ratio_code(&mut self, rr: u8) -> Result<(), Error<B::Error>> {
+        if rr > 7 || !drive_ok(self.variant, rr, self.contrast) {
+            return Err(Error::InvalidArgument);
+        }
+        self.inner.rr = rr;
+        self.command(&[CMD_RATIO | rr])
+    }
+
     // ---- framebuffer ----------------------------------------------------------------------
 
     /// Return a framebuffer pixel; out-of-range coordinates read as `false`.
@@ -417,18 +512,11 @@ impl<B: Transport> St7565Full<B> {
 
     /// Set the electronic volume (fine contrast), 0..=63. Note that the OLED drivers use 0..=255.
     pub fn set_contrast(&mut self, value: u8) -> Result<(), Error<B::Error>> {
-        if value > 63 {
+        if value > 63 || !drive_ok(self.variant, self.rr, value) {
             return Err(Error::InvalidArgument);
         }
         self.inner.contrast = value;
         self.command(&[CMD_VOLUME, value])
-    }
-
-    /// Set the regulator resistor ratio (coarse contrast), 3.0..=6.5 in steps of 0.5.
-    pub fn set_regulation_ratio(&mut self, ratio: f32) -> Result<(), Error<B::Error>> {
-        let rr = ratio_code(ratio).ok_or(Error::InvalidArgument)?;
-        self.inner.rr = rr;
-        self.command(&[CMD_RATIO | rr])
     }
 
     /// Set the LCD bias, 7 (1/7) or 9 (1/9).
@@ -438,13 +526,6 @@ impl<B: Transport> St7565Full<B> {
         }
         self.inner.bias = bias;
         self.command(&[CMD_BIAS | (bias == 7) as u8])
-    }
-
-    /// Set the booster level: ST7565 4, 5 or 6 (must match the capacitor wiring), ST7567 4 or 5.
-    pub fn set_booster(&mut self, level: u8) -> Result<(), Error<B::Error>> {
-        let code = booster_code(level, self.st7567).ok_or(Error::InvalidArgument)?;
-        self.inner.booster = level;
-        self.command(&[CMD_BOOSTER, code])
     }
 
     /// Switch the internal booster, regulator and follower, for external LCD supplies.
@@ -510,8 +591,11 @@ impl<B: Transport> St7565Full<B> {
     /// Datasheet-recommended periodic refresh: software reset, every cached setting and power control, the picture.
     pub fn refresh(&mut self) -> Result<(), Error<B::Error>> {
         self.command(&[CMD_RESET])?;
-        let settings = self.settings();
-        self.command(&settings)?;
+        if matches!(self.variant, Variant::Uc1701 | Variant::Nt7534) {
+            self.inner.bus.delay_ms(10);
+        }
+        let (settings, n) = self.settings();
+        self.command(&settings[..n])?;
         if self.n_line != 0 {
             let lines = self.n_line;
             self.command(&[0x85, lines - 1])?;
@@ -529,6 +613,51 @@ impl<B: Transport> St7565Full<B> {
     /// Send raw bytes as one command stream.
     pub fn send_command(&mut self, bytes: &[u8]) -> Result<(), Error<B::Error>> {
         self.command(bytes)
+    }
+}
+
+/// ST7565 full driver — the methods of [`St756xFull`] and of [`St756xCore`] (both reachable through `Deref`),
+/// plus the float regulation ratio and the booster level.
+pub struct St7565Full<B> {
+    inner: St756xFull<B>,
+}
+
+impl<B> Deref for St7565Full<B> {
+    type Target = St756xFull<B>;
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+impl<B> DerefMut for St7565Full<B> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.inner
+    }
+}
+
+impl<DB: DisplayBus> St7565Full<SpiBus<DB, SPI_CHUNK>> {
+    /// Create an ST7565 driver on a 4-wire SPI display connection; see [`St7565Minimal::new_spi`].
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidArgument`] for a setting out of range, [`Error::Bus`] when a transfer fails.
+    pub fn new_spi(connection: DB, config: Config) -> Result<Self, Error<DB::Error>> {
+        Ok(Self { inner: St756xFull::new(St7565Minimal::new_spi(connection, config)?.inner) })
+    }
+}
+
+impl<B: Transport> St7565Full<B> {
+    /// Set the regulator resistor ratio (coarse contrast), 3.0..=6.5 in steps of 0.5.
+    pub fn set_regulation_ratio(&mut self, ratio: f32) -> Result<(), Error<B::Error>> {
+        let rr = ratio_code(ratio).ok_or(Error::InvalidArgument)?;
+        self.inner.set_ratio_code(rr)
+    }
+
+    /// Set the booster level: ST7565 4, 5 or 6 (must match the capacitor wiring), ST7567 4 or 5.
+    pub fn set_booster(&mut self, level: u8) -> Result<(), Error<B::Error>> {
+        let code = booster_code(level, self.variant).ok_or(Error::InvalidArgument)?;
+        self.inner.inner.booster = level;
+        self.command(&[CMD_BOOSTER, code])
     }
 }
 
@@ -582,7 +711,7 @@ impl<DB: DisplayBus> St7567Minimal<SpiBus<DB, SPI_CHUNK>> {
 
 impl<B: Transport> St7567Minimal<B> {
     fn with_bus(bus: B, config: Config) -> Result<Self, Error<B::Error>> {
-        Ok(Self { inner: St7565Minimal::with_bus(bus, config, true)? })
+        Ok(Self { inner: St7565Minimal::with_bus(bus, config, Variant::St7567)? })
     }
 }
 
@@ -636,7 +765,8 @@ impl<DB: DisplayBus> St7567Full<SpiBus<DB, SPI_CHUNK>> {
 
 impl<B: Transport> St7567Full<B> {
     fn with_bus(bus: B, config: Config) -> Result<Self, Error<B::Error>> {
-        Ok(Self { inner: St7565Full { inner: St7565Minimal::with_bus(bus, config, true)? } })
+        let core = St7565Minimal::with_bus(bus, config, Variant::St7567)?.inner;
+        Ok(Self { inner: St7565Full { inner: St756xFull::new(core) } })
     }
 
     /// Set N-line inversion over 1..=32 lines, 0 = frame inversion (ST7567A only).
@@ -644,7 +774,7 @@ impl<B: Transport> St7567Full<B> {
         if lines > 32 {
             return Err(Error::InvalidArgument);
         }
-        self.inner.inner.n_line = lines;
+        self.inner.inner.inner.n_line = lines;
         if lines > 0 {
             self.command(&[0x85, lines - 1])
         } else {
@@ -654,7 +784,7 @@ impl<B: Transport> St7567Full<B> {
 
     /// Switch the high-power mode through the extension command set (ST7567A only).
     pub fn set_high_power(&mut self, on: bool) -> Result<(), Error<B::Error>> {
-        self.inner.inner.high_power = on;
+        self.inner.inner.inner.high_power = on;
         self.command(&[0xFF, if on { 0x6B } else { 0x64 }, 0xFE])
     }
 }
@@ -818,7 +948,7 @@ mod tests {
         }
         tx.push(Tx::write(A, vec![0x00, 0xAF]));
         let chip = St7567Minimal::new(I2cMock::new(&tx), A, NoopDelay::new(), Config::st7567()).unwrap();
-        let mut i2c = chip.inner.bus.i2c;
+        let mut i2c = chip.inner.inner.bus.i2c;
         i2c.done();
     }
 

@@ -80,5 +80,7 @@ pub mod ili9488;
 pub use ili9488::{Ili9488Minimal, Ili9488Full};
 pub mod st7565;
 pub use st7565::{St7565Full, St7565Minimal, St7567Full, St7567Minimal};
+pub mod uc1701;
+pub use uc1701::{Nt7534Full, Nt7534Minimal, Uc1701Full, Uc1701Minimal};
 pub mod pcd8544;
 pub use pcd8544::{Pcd8544Full, Pcd8544Minimal};
