@@ -242,6 +242,7 @@ Each chip exposes two classes:
 | ST7036 | Display driver | Character LCD controller |
 | ST7735 | Display driver | TFT controller |
 | ST7789 | Display driver | TFT controller |
+| ST7796S | Display driver | TFT controller |
 | STDS75 | Temperature sensor | Digital temperature sensor |
 | TCA9554 | IO expander | 8-bit I/O expander (I²C / SMBus) |
 | TEA5767 | Comms | Single-chip FM stereo radio |

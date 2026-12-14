@@ -1,0 +1,128 @@
+// ST7796S complete example: 320 x 480 TFT module, Raspberry Pi Pico SDK (Pico / Pico W)
+// Wiring: SDA=GP19 (SPI0 TX), SCL=GP18, CS=GP17, DC=GP20, RES=GP21, BL=GP22.
+// Every Full method of the driver.
+#include <stdio.h>
+#include <hardware/spi.h>
+#include <hardware/gpio.h>
+#include <pico/stdlib.h>
+#include "DisplayConnectionPicoSDK.h"
+#include "OutputPinPicoSDK.h"
+#include "InputPinPicoSDK.h"
+#include "ST7796S.h"
+
+#define DELAY_MS(ms) sleep_ms(ms)
+#define PRINT printf
+#define NOW_MS() to_ms_since_boot(get_absolute_time())
+
+static void run(ST7796SFull<DisplayConnectionPicoSDK>& tft) {
+    static uint16_t sprite[256];
+    static uint16_t row[120];
+    static const uint8_t positive[14] = {0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B};
+    static const uint8_t negative[14] = {0xE0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2B, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B};
+
+    PRINT("%u x %u\n", tft.width(), tft.height());          // Logical size, () → uint16_t
+    tft.fill(tft.BLACK);                                    // Fill screen, (color) → void
+    tft.fill_rect(10, 10, 60, 40, tft.RED);                 // Fill rectangle, (x, y, w, h, color) → void
+                                                            // clipped to the screen; fully off screen sends nothing
+    tft.draw_pixel(5, 5, tft.WHITE);                        // Set one pixel, (x, y, color) → void
+    tft.draw_hline(0, 60, 320, tft.YELLOW);                 // Horizontal line, (x, y, length, color) → void
+    tft.draw_vline(160, 0, 480, tft.CYAN);                  // Vertical line, (x, y, length, color) → void
+    tft.draw_line(0, 0, 319, 479, tft.GREEN);               // Line, (x0, y0, x1, y1, color) → void
+                                                            // Bresenham, straight runs are sent as one window
+    tft.draw_rect(80, 80, 80, 60, tft.MAGENTA);             // Rectangle, (x, y, w, h, color, fill=false) → void
+    tft.draw_rect(90, 90, 60, 40, tft.color565(255, 128, 0), true);  // Filled rectangle, (x, y, w, h, color, fill=false) → void
+                                                            // color565 packs (r, g, b) → uint16_t RGB565
+    for (uint16_t i = 0; i < 256; i++) sprite[i] = ((i / 16 + i % 16) & 1) ? tft.WHITE : tft.BLUE;
+    tft.blit(20, 200, 16, 16, sprite, 256);                 // Copy bitmap, (x, y, w, h, data, len) → bool
+                                                            // big-endian bytes or 16-bit values
+
+    for (uint16_t x = 0; x < 120; x++) row[x] = tft.color565(x * 2, x * 2, x * 2);
+    tft.begin_pixels(60, 240, 120, 16);                     // Open memory write, (x, y, w, h) → bool
+                                                            // window must lie inside the screen
+    for (uint8_t i = 0; i < 16; i++) tft.write_pixels(row, 120);  // Append pixels, (data, len) → void
+    tft.end_pixels();                                       // Close memory write, () → void
+    DELAY_MS(2000);
+
+    tft.set_rotation(1);                                    // Orientation, (rotation 0..3) → void
+                                                            // MADCTL; the screen is not redrawn
+    tft.fill_rect(0, 0, 40, 20, tft.RED);                   // Fill rectangle, (x, y, w, h, color) → void
+    tft.set_rotation(0);                                    // Orientation, (rotation 0..3) → void
+    tft.set_color_order(false);                             // Colour order, (bgr) → void
+    DELAY_MS(1000);
+    tft.set_color_order(true);                              // Colour order, (bgr) → void
+    tft.set_inversion(true);                                // Inversion, (on) → void
+    DELAY_MS(1000);
+    tft.set_inversion(false);                               // Inversion, (on) → void
+
+    tft.set_scroll_area(20, 20);                            // Scroll areas, (top=0, bottom=0) → void
+                                                            // fixed rows at top and bottom; rotation 0 only
+    for (int offset = 0; offset <= 440; offset += 4) {
+        tft.scroll(offset);                                 // Scroll, (offset) → void
+        DELAY_MS(10);
+    }
+    tft.scroll_off();                                       // Leave scroll mode, () → void
+
+    tft.set_partial_area(120, 359);                         // Partial area, (first_row, last_row) → void
+    DELAY_MS(1000);
+    tft.partial_off();                                      // Normal mode, () → void
+    tft.set_idle(true);                                     // Idle mode (8 colours), (on) → void
+    DELAY_MS(1000);
+    tft.set_idle(false);                                    // Idle mode (8 colours), (on) → void
+    tft.set_tearing(true, false);                           // TE output, (on, hblank=false) → void
+    tft.set_tearing(false);                                 // TE output, (on, hblank=false) → void
+    tft.set_gamma_curve(1);                                 // Gamma curve, (curve) → void
+                                                            // not supported: the ST7796S has no gamma curves, does nothing
+
+    tft.set_brightness(128);                                // Display brightness, (value 0..255) → void
+                                                            // only visible if the backlight is driven from the PWM output
+    tft.set_content_adaptive(1);                            // Adaptive brightness, (mode 0..3) → void
+    tft.set_frame_rate(10, 16, 0);                          // Frame rate, (frs=10, rtna=16, diva=0) → void
+                                                            // 60 Hz; unlocks and locks the command set
+    tft.set_dot_inversion(1);                               // Drive inversion, (dots 0, 1, 2) → void
+    tft.set_power_control(6);                               // Grayscale voltage, (vrh 0..39) → void
+    tft.set_gate_voltages(2, 5);                            // Gate voltages, (vghs 0..7, vgls 0..7) → void
+    tft.set_vcom(24);                                       // VCOM level, (vcmp 0..63) → void
+    tft.set_vcom_offset(0);                                 // VCOM offset, (offset -32..31) → void
+    tft.set_gamma_table(positive, negative);                // Gamma tables, (positive 14 B, negative 14 B) → void
+
+    uint8_t id[3];
+    if (tft.read_id(id)) {                                  // Read ID bytes, (id[3]) → bool
+        PRINT("ID %02X %02X %02X\n", id[0], id[1], id[2]);  // needs a half-duplex wire mode
+    } else {
+        PRINT("read_id needs a half-duplex wire mode\n");
+    }
+
+    tft.display_off();                                      // Blank display, () → void
+    tft.display_on();                                       // Show display, () → void
+    tft.set_backlight(false);                               // Backlight, (on) → void
+    tft.set_backlight(true);                                // Backlight, (on) → void
+    tft.send_command(0x13);                                 // Raw command, (cmd, params=nullptr, len=0) → void
+    tft.sleep();                                            // Sleep, () → void
+    DELAY_MS(1000);
+    tft.wake();                                             // Wake, () → void
+    PRINT("done\n");
+}
+
+int main(void) {
+    stdio_init_all();
+    sleep_ms(2000);
+
+    spi_init(spi0, 15 * 1000 * 1000);
+    gpio_set_function(18, GPIO_FUNC_SPI);   // SCK
+    gpio_set_function(19, GPIO_FUNC_SPI);   // MOSI
+
+    OutputPinPicoSDK cs(17);                  // Create CS# pin, (gpio)
+    OutputPinPicoSDK dc(20);                  // Create D/C# pin, (gpio)
+    OutputPinPicoSDK res(21);                 // Create RES# pin, (gpio)
+    OutputPinPicoSDK bl(22);                  // Create backlight pin, (gpio)
+
+    DisplayConnectionPicoSDK connection(spi0, &cs, &dc, &res, nullptr);   // Create display connection, (spi, cs, dc, res, busy, wireMode=kSimplex)
+    connection.setBacklightPin(&bl);          // Attach backlight, (bl)
+    static ST7796SFull<DisplayConnectionPicoSDK> tft(connection);  // Create ST7796S driver, (connection, rotation=0, mirror_x=true, invert=false, bgr=true)
+    if (!tft.valid()) {
+        PRINT("ST7796S init failed (check wiring)\n");
+        return 1;
+    }
+    run(tft);
+    return 0;
+}

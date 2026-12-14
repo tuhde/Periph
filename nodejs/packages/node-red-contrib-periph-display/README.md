@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, ST7796S, UC1611S, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (36):** BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, UC1611S, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (37):** BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, ST7796S, UC1611S, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -82,6 +82,8 @@ npm install node-red-contrib-periph-display
 | `st7735` | input | Draws on an ST7735 colour TFT (up to 132 x 162) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no show . |
 | `st7789-device` | config | SPI bus and device index for a ST7789 |
 | `st7789` | input | Draws on an ST7789 colour TFT (up to 240 x 320) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no show . |
+| `st7796s-device` | config | SPI bus and device index for a ST7796S |
+| `st7796s` | input | Draws on an ST7796S colour TFT (320 x 480) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no show . |
 | `uc1611s-device` | config | I²C bus and address for an UC1611S |
 | `uc1611s` | input | Draws on a UC1611s graphic LCD (EA DOGXL240-7, 240 x 128, black/white) over I2C or 4-wire SPI. On I2C the chip has two addresses, command ( 0x38 + 2n ) and data (one higher); the node opens both. On SPI the node needs the SPI bus / chip-select device and the GPIO lines for CD (D/C) and RST; the module must be strapped for 4-wire SPI (BM0 = D13 = VSS), and payload.status is not available. The module runs from 3.3 V only. |
 | `uc8159-device` | config | SPI bus and device index for an UC8159 |

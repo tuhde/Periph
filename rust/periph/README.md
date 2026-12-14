@@ -236,6 +236,7 @@ Each chip exposes two structs:
 | ST7036 | Display driver | Character LCD controller (EA DOGM081 / DOGM162 / DOGM163). |
 | ST7735 | Display driver | Colour TFT controller (up to 132 x 162, 4-wire SPI). |
 | ST7789 | Display driver | Colour TFT controller (up to 240 x 320, 4-wire SPI). |
+| ST7796S | Display driver | Colour TFT controller (320 x 480, 4-wire SPI). |
 | STDS75 | Temperature sensor | Digital temperature sensor and thermal watchdog (STMicroelectronics). |
 | TCA9554 | IO expander | 8-bit I/O expander (TI), I²C / SMBus. |
 | TEA5767 | Comms | Single-chip FM stereo radio (NXP). |
