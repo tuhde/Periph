@@ -145,15 +145,20 @@ protected:
      *
      * @param x_offset RAM column of the first visible pixel, or -1 to centre the panel.
      * @param y_offset RAM row of the first visible pixel, or -1 to centre the panel.
+     * @param mirror_x Flip the MX bit of MADCTL in every rotation; only for panels centred
+     *                 on the RAM width, else the driver is invalid.
      */
     MipiTftMinimal(CONN& connection, const MipiTftConfig& config, uint16_t width, uint16_t height,
-                   int16_t x_offset, int16_t y_offset, uint8_t rotation, bool bgr)
+                   int16_t x_offset, int16_t y_offset, uint8_t rotation, bool bgr,
+                   bool mirror_x = false)
         : _connection(connection), _config(config), _panel_width(width), _panel_height(height),
-          _x0(0), _y0(0), _width(0), _height(0), _col(0), _row(0), _rotation(0), _bgr(bgr), _valid(false) {
+          _x0(0), _y0(0), _width(0), _height(0), _col(0), _row(0), _rotation(0), _bgr(bgr),
+          _mirror_x(mirror_x), _valid(false) {
         int32_t x0 = x_offset < 0 ? (static_cast<int32_t>(config.ram_width) - width) / 2 : x_offset;
         int32_t y0 = y_offset < 0 ? (static_cast<int32_t>(config.ram_height) - height) / 2 : y_offset;
         if (width < 1 || height < 1 || x0 < 0 || y0 < 0 || rotation > 3
                 || x0 + width > config.ram_width || y0 + height > config.ram_height
+                || (mirror_x && 2 * x0 + width != config.ram_width)
                 || !connection.valid()) {
             return;
         }
@@ -202,7 +207,8 @@ protected:
 
     void send_madctl() {
         static const uint8_t bits[4] = {0x00, 0x60, 0xC0, 0xA0};
-        command1(CMD_MADCTL, static_cast<uint8_t>(bits[_rotation] | (_bgr ? 0x08 : 0)));
+        uint8_t value = static_cast<uint8_t>(bits[_rotation] ^ (_mirror_x ? 0x40 : 0));
+        command1(CMD_MADCTL, static_cast<uint8_t>(value | (_bgr ? 0x08 : 0)));
     }
 
     void command(uint8_t cmd) {
@@ -280,6 +286,7 @@ protected:
     uint16_t      _row;
     uint8_t       _rotation;
     bool          _bgr;
+    bool          _mirror_x;
     bool          _valid;
 };
 
