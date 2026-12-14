@@ -83,6 +83,7 @@
 #include "chips/display/ILI9488.h"
 #include "chips/display/MipiDcsTft.h"
 #include "chips/display/MonoOledBase.h"
+#include "chips/display/PCD8544.h"
 #include "chips/display/PCF2116.h"
 #include "chips/display/PCF8566.h"
 #include "chips/display/PCF8576.h"

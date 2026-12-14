@@ -1,0 +1,120 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcd8544-device', {
+        category: 'config',
+        defaults: {
+            name:            { value: '' },
+            spiBus:          { value: '0', validate: RED.validators.number() },
+            spiDevice:       { value: '0', validate: RED.validators.number() },
+            gpioChip:        { value: '0', validate: RED.validators.number() },
+            dcPin:           { value: '25', validate: RED.validators.number() },
+            resPin:          { value: '17', validate: RED.validators.number() },
+            contrast:        { value: '60', required: true, validate: RED.validators.number() },
+            bias:            { value: '3', required: true, validate: RED.validators.number() },
+            tempCoefficient: { value: '0', required: true, validate: RED.validators.number() }
+        },
+        label: function() { return this.name || 'PCD8544'; }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcd8544-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCD8544">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-spiBus"><i class="fa fa-microchip"></i> SPI bus / device</label>
+        <input type="number" id="node-config-input-spiBus" min="0" style="width:70px"> /
+        <input type="number" id="node-config-input-spiDevice" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dcPin">D/C line</label>
+        <input type="number" id="node-config-input-dcPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resPin">RES line</label>
+        <input type="number" id="node-config-input-resPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-contrast">Contrast (0..90)</label>
+        <input type="number" id="node-config-input-contrast" min="0" max="90" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bias">Bias (0..7)</label>
+        <input type="number" id="node-config-input-bias" min="0" max="7" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-tempCoefficient">Temp. coefficient</label>
+        <input type="number" id="node-config-input-tempCoefficient" min="0" max="3" style="width:70px">
+    </div>
+</script>
+
+<!-- Flow node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcd8544', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:     { value: '' },
+            device:   { value: '', type: 'pcd8544-device', required: true },
+            autoShow: { value: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'PCD8544'; },
+        paletteLabel: 'PCD8544'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcd8544">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCD8544">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-autoShow">Auto-show</label>
+        <input type="checkbox" id="node-input-autoShow" style="width:auto; vertical-align:top">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcd8544">
+    <p>Draws on an 84 x 48 monochrome LCD with a PCD8544 controller (Nokia 3310 / 5110 modules) over SPI. The node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. Logic is 2.7 to 3.3 V.</p>
+    <p>Drawing commands change a framebuffer; with <em>Auto-show</em> the framebuffer is sent after every message that draws, otherwise send <code>{ show: true }</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the framebuffer.</dd>
+        <dt>payload.pixel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, on }</code>: set or clear one pixel.</dd>
+        <dt>payload.line <span class="property-type">object</span></dt>
+        <dd><code>{ x0, y0, x1, y1, on }</code>: a line.</dd>
+        <dt>payload.rect <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, w, h, on, fill }</code>: a rectangle outline or filled.</dd>
+        <dt>payload.bitmap <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, columns: [..], heightPages }</code>: column bytes, 8 pixels per byte, bit 0 = top; <code>y</code> a multiple of 8.</dd>
+        <dt>payload.contrast <span class="property-type">number</span></dt>
+        <dd>LCD voltage VOP, 0..90.</dd>
+        <dt>payload.invert <span class="property-type">boolean</span></dt>
+        <dd>Invert the displayed image.</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on, or blank.</dd>
+        <dt>payload.show <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> sends the framebuffer to the display.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>None: the controller cannot be read.</p>
+
+    <h3>Details</h3>
+    <p>A blank screen usually means the contrast is too low, a solid black one that it is too high; adjust the contrast first, then the bias.</p>
+</script>
