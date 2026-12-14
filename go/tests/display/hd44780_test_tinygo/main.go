@@ -1,0 +1,70 @@
+//go:build tinygo
+
+// HD44780 hardware test — TinyGo / Raspberry Pi Pico W.
+//
+// Flashed to a Pico W connected to a HD44780 on I2C1 (GP4 = SDA, GP5 = SCL).
+// Prints PASS/FAIL per check and ends with the standard ===DONE: ... === line.
+package main
+
+import (
+	"fmt"
+	"machine"
+
+	"github.com/tuhde/Periph/go/periph/chips/display"
+	"github.com/tuhde/Periph/go/periph/connection"
+)
+
+func main() {
+	i2c := machine.I2C1
+	if err := i2c.Configure(machine.I2CConfig{
+		SDA:       machine.GP4,
+		SCL:       machine.GP5,
+		Frequency: 100_000,
+	}); err != nil {
+		fmt.Printf("FAIL i2c_configure: %v\n", err)
+		fmt.Println("===DONE: 0 passed, 1 failed===")
+		return
+	}
+
+	conn := connection.NewI2CConnection(i2c, 0x27, nil, nil)
+
+	passed, failed := 0, 0
+	check := func(label string, cond bool) {
+		if cond {
+			fmt.Println("PASS", label)
+			passed++
+		} else {
+			fmt.Println("FAIL", label)
+			failed++
+		}
+	}
+
+	// The driver is write-only: every call must complete without a bus error (a NACK is an
+	// error); the display is judged by eye.
+	link := connection.NewPCF8574CharLcdConnection(conn)
+	lcd, err := display.NewHD44780Full(link, 16, 2, display.HD44780RomA00, false)
+	if err != nil {
+		fmt.Println("FAIL new:", err)
+		fmt.Println("===DONE: 0 passed, 1 failed===")
+		return
+	}
+	check("text", lcd.Clear() == nil &&
+		lcd.PrintAt(0, 0, "HD44780 test") == nil &&
+		lcd.SetCursor(30, 5) == nil && // out of range, ignored
+		lcd.Write("21\u00b0C") == nil &&
+		lcd.WriteChar(0x41) == nil &&
+		lcd.Home() == nil)
+	check("display_control", lcd.Display(true) == nil &&
+		lcd.Cursor(true, true) == nil && lcd.Cursor(false, false) == nil &&
+		lcd.SetEntryMode(true, false) == nil &&
+		lcd.ShiftDisplay(true) == nil && lcd.ShiftDisplay(false) == nil &&
+		lcd.ShiftCursor(true) == nil && lcd.ShiftCursor(false) == nil &&
+		lcd.SetDDRAMAddress(0x10) == nil && lcd.Home() == nil)
+	heart := []byte{0x00, 0x0A, 0x1F, 0x1F, 0x0E, 0x04, 0x00, 0x00}
+	check("custom_char_and_raw", lcd.CreateChar(0, heart) == nil && lcd.SetCursor(0, 1) == nil &&
+		lcd.WriteChar(0) == nil && lcd.Backlight(false) == nil && lcd.Backlight(true) == nil &&
+		lcd.SendCommand(0x0C) == nil && lcd.SendData(0x2A) == nil)
+	check("create_char_invalid_index", lcd.CreateChar(8, heart) != nil)
+
+	fmt.Printf("===DONE: %d passed, %d failed===\n", passed, failed)
+}
