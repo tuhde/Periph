@@ -301,6 +301,10 @@
       "github:tuhde/Periph/python/periph/chips/display/st7036.py"
     ],
     [
+      "periph/chips/display/st7565.py",
+      "github:tuhde/Periph/python/periph/chips/display/st7565.py"
+    ],
+    [
       "periph/chips/display/st7735.py",
       "github:tuhde/Periph/python/periph/chips/display/st7735.py"
     ],

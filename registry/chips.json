@@ -853,7 +853,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "st7565",
       "datasheet": "datasheets/display/st7567a.pdf"
     },
     {

@@ -1,0 +1,790 @@
+{
+  "category": "ST7565",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_ST7565_LANGUAGES = {\n  \"CUSTOM_ST7565_INIT\": {\n    \"en\": \"%1 init chip %2 I2C address (0 = SPI) %3 SPI or I2C bus %4 SCK %5 MOSI %6 CS %7 D/C %8 RES %9 column offset %10\"\n  },\n  \"CUSTOM_ST7565_CLEAR\": {\n    \"en\": \"%1 clear framebuffer\"\n  },\n  \"CUSTOM_ST7565_SET_PIXEL\": {\n    \"en\": \"%1 set pixel x %2 y %3 on (1/0) %4\"\n  },\n  \"CUSTOM_ST7565_SHOW\": {\n    \"en\": \"%1 show (send framebuffer)\"\n  },\n  \"CUSTOM_ST7565_GET_PIXEL\": {\n    \"en\": \"%1 framebuffer pixel x %2 y %3\"\n  },\n  \"CUSTOM_ST7565_FILL\": {\n    \"en\": \"%1 fill framebuffer on (1/0) %2\"\n  },\n  \"CUSTOM_ST7565_DRAW_LINE\": {\n    \"en\": \"%1 line x0 %2 y0 %3 x1 %4 y1 %5 on (1/0) %6\"\n  },\n  \"CUSTOM_ST7565_DRAW_RECT\": {\n    \"en\": \"%1 rectangle x %2 y %3 w %4 h %5 on (1/0) %6 filled (1/0) %7\"\n  },\n  \"CUSTOM_ST7565_BLIT\": {\n    \"en\": \"%1 bitmap x %2 y %3 column bytes (list) %4 height in pages %5\"\n  },\n  \"CUSTOM_ST7565_SHOW_PAGE\": {\n    \"en\": \"%1 show page (0..7) %2\"\n  },\n  \"CUSTOM_ST7565_WRITE_ICONS\": {\n    \"en\": \"%1 write icon line column bytes (list) %2\"\n  },\n  \"CUSTOM_ST7565_SET_CONTRAST\": {\n    \"en\": \"%1 set contrast (0..63) %2\"\n  },\n  \"CUSTOM_ST7565_SET_REGULATION_RATIO\": {\n    \"en\": \"%1 set regulation ratio (3.0..6.5) %2\"\n  },\n  \"CUSTOM_ST7565_SET_BIAS\": {\n    \"en\": \"%1 set bias (7/9) %2\"\n  },\n  \"CUSTOM_ST7565_SET_BOOSTER\": {\n    \"en\": \"%1 set booster level (4/5/6) %2\"\n  },\n  \"CUSTOM_ST7565_SET_POWER\": {\n    \"en\": \"%1 power circuits booster (1/0) %2 regulator (1/0) %3 follower (1/0) %4\"\n  },\n  \"CUSTOM_ST7565_SET_DISPLAY\": {\n    \"en\": \"%1 display on (1/0) %2\"\n  },\n  \"CUSTOM_ST7565_SLEEP\": {\n    \"en\": \"%1 sleep\"\n  },\n  \"CUSTOM_ST7565_WAKE\": {\n    \"en\": \"%1 wake\"\n  },\n  \"CUSTOM_ST7565_SET_INVERT\": {\n    \"en\": \"%1 invert (1/0) %2\"\n  },\n  \"CUSTOM_ST7565_SET_ALL_ON\": {\n    \"en\": \"%1 all pixels on (1/0) %2\"\n  },\n  \"CUSTOM_ST7565_SET_FLIP\": {\n    \"en\": \"%1 flip horizontal (1/0) %2 vertical (1/0) %3\"\n  },\n  \"CUSTOM_ST7565_SET_START_LINE\": {\n    \"en\": \"%1 scroll: start line (0..63) %2\"\n  },\n  \"CUSTOM_ST7565_REFRESH\": {\n    \"en\": \"%1 refresh controller\"\n  },\n  \"CUSTOM_ST7565_SEND_COMMAND\": {\n    \"en\": \"%1 send command byte %2\"\n  },\n  \"CUSTOM_ST7565_SET_N_LINE\": {\n    \"en\": \"%1 N-line inversion, ST7567A only lines (0..32) %2\"\n  },\n  \"CUSTOM_ST7565_SET_HIGH_POWER\": {\n    \"en\": \"%1 high power, ST7567A only (1/0) %2\"\n  }\n};\n\nconst initType = 'custom_st7565_init';\nBlockly.BlockRegExpList['custom_st7565'] = {\n  regexp: new RegExp(/^custom_st7565_/),\n  code: \"from ST7565 import ST7565\",\n  initBlockType: initType,\n  categoryId: 'custom_st7565',\n}\nBlockly.utils.registerLanguages(CUSTOM_ST7565_LANGUAGES)\n\nBlockly.Msg.CUSTOM_ST7565_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_ST7565 = 'ST7565'\n\nBlockly.utils.getcustom_st7565Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['st7565_0', 'st7565_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_st7565_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_st7565Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'st7565_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'chip'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'sck'\n        },\n        {\n          'type': 'input_value',\n          'name': 'mosi'\n        },\n        {\n          'type': 'input_value',\n          'name': 'cs'\n        },\n        {\n          'type': 'input_value',\n          'name': 'dc'\n        },\n        {\n          'type': 'input_value',\n          'name': 'res'\n        },\n        {\n          'type': 'input_value',\n          'name': 'column_offset'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var chip = Blockly.Python.valueToCode(block, 'chip', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var sck = Blockly.Python.valueToCode(block, 'sck', Blockly.Python.ORDER_FUNCTION_CALL);\n  var mosi = Blockly.Python.valueToCode(block, 'mosi', Blockly.Python.ORDER_FUNCTION_CALL);\n  var cs = Blockly.Python.valueToCode(block, 'cs', Blockly.Python.ORDER_FUNCTION_CALL);\n  var dc = Blockly.Python.valueToCode(block, 'dc', Blockly.Python.ORDER_FUNCTION_CALL);\n  var res = Blockly.Python.valueToCode(block, 'res', Blockly.Python.ORDER_FUNCTION_CALL);\n  var column_offset = Blockly.Python.valueToCode(block, 'column_offset', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = ST7565(${chip}, ${address}, ${bus}, ${sck}, ${mosi}, ${cs}, ${dc}, ${res}, ${column_offset})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_pixel(${x}, ${y}, ${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_show\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SHOW,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_show\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.show()\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_get_pixel\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_GET_PIXEL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_get_pixel\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n\n  return [`${varname}.get_pixel(${x}, ${y})`, Blockly.Python.ORDER_NONE]\n}\n\nBlockly.Blocks[\"custom_st7565_fill\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_FILL,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_fill\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.fill(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_draw_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_DRAW_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'x1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y1'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_draw_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x0 = Blockly.Python.valueToCode(block, 'x0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y0 = Blockly.Python.valueToCode(block, 'y0', Blockly.Python.ORDER_FUNCTION_CALL);\n  var x1 = Blockly.Python.valueToCode(block, 'x1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y1 = Blockly.Python.valueToCode(block, 'y1', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_line(${x0}, ${y0}, ${x1}, ${y1}, ${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_draw_rect\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_DRAW_RECT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'w'\n        },\n        {\n          'type': 'input_value',\n          'name': 'h'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n        {\n          'type': 'input_value',\n          'name': 'filled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_draw_rect\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var w = Blockly.Python.valueToCode(block, 'w', Blockly.Python.ORDER_FUNCTION_CALL);\n  var h = Blockly.Python.valueToCode(block, 'h', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  var filled = Blockly.Python.valueToCode(block, 'filled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.draw_rect(${x}, ${y}, ${w}, ${h}, ${enabled}, ${filled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_blit\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_BLIT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'x'\n        },\n        {\n          'type': 'input_value',\n          'name': 'y'\n        },\n        {\n          'type': 'input_value',\n          'name': 'columns'\n        },\n        {\n          'type': 'input_value',\n          'name': 'height_pages'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_blit\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_FUNCTION_CALL);\n  var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_FUNCTION_CALL);\n  var columns = Blockly.Python.valueToCode(block, 'columns', Blockly.Python.ORDER_FUNCTION_CALL);\n  var height_pages = Blockly.Python.valueToCode(block, 'height_pages', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.blit(${x}, ${y}, ${columns}, ${height_pages})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_show_page\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SHOW_PAGE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'page'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_show_page\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var page = Blockly.Python.valueToCode(block, 'page', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.show_page(${page})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_write_icons\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_WRITE_ICONS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'columns'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_write_icons\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var columns = Blockly.Python.valueToCode(block, 'columns', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_icons(${columns})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_contrast\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_CONTRAST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_contrast\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_contrast(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_regulation_ratio\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_REGULATION_RATIO,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'ratio'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_regulation_ratio\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var ratio = Blockly.Python.valueToCode(block, 'ratio', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_regulation_ratio(${ratio})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_bias\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_BIAS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'bias'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_bias\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bias = Blockly.Python.valueToCode(block, 'bias', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_bias(${bias})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_booster\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_BOOSTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_booster\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_booster(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_power\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_POWER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'booster'\n        },\n        {\n          'type': 'input_value',\n          'name': 'regulator'\n        },\n        {\n          'type': 'input_value',\n          'name': 'follower'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_power\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var booster = Blockly.Python.valueToCode(block, 'booster', Blockly.Python.ORDER_FUNCTION_CALL);\n  var regulator = Blockly.Python.valueToCode(block, 'regulator', Blockly.Python.ORDER_FUNCTION_CALL);\n  var follower = Blockly.Python.valueToCode(block, 'follower', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_power(${booster}, ${regulator}, ${follower})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_display(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_sleep\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SLEEP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_sleep\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.sleep()\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_wake\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_WAKE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_wake\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.wake()\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_invert\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_INVERT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_invert\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_invert(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_all_on\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_ALL_ON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_all_on\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_all_on(${enabled})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_flip\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_FLIP,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'horizontal'\n        },\n        {\n          'type': 'input_value',\n          'name': 'vertical'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_flip\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var horizontal = Blockly.Python.valueToCode(block, 'horizontal', Blockly.Python.ORDER_FUNCTION_CALL);\n  var vertical = Blockly.Python.valueToCode(block, 'vertical', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_flip(${horizontal}, ${vertical})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_start_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_START_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'line'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_start_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var line = Blockly.Python.valueToCode(block, 'line', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_start_line(${line})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_refresh\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_REFRESH,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_refresh\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.refresh()\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_send_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SEND_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'command'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_send_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var command = Blockly.Python.valueToCode(block, 'command', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.send_command(${command})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_n_line\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_N_LINE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'lines'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_n_line\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var lines = Blockly.Python.valueToCode(block, 'lines', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_n_line(${lines})\\n`\n}\n\nBlockly.Blocks[\"custom_st7565_set_high_power\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7565_SET_HIGH_POWER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7565Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enabled'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7565_set_high_power\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enabled = Blockly.Python.valueToCode(block, 'enabled', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_high_power(${enabled})\\n`\n}\n",
+    "toolbox": "\n<category name=\"ST7565\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_st7565\">\n<title text=\"ST7565\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_st7565_init\">\n  <value name=\"chip\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">7565</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n  <value name=\"sck\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">18</field>\n    </shadow>\n  </value>\n  <value name=\"mosi\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">19</field>\n    </shadow>\n  </value>\n  <value name=\"cs\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">17</field>\n    </shadow>\n  </value>\n  <value name=\"dc\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">20</field>\n    </shadow>\n  </value>\n  <value name=\"res\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">21</field>\n    </shadow>\n  </value>\n  <value name=\"column_offset\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_clear\"/><block type=\"custom_st7565_set_pixel\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_show\"/><block type=\"custom_st7565_get_pixel\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_fill\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_draw_line\">\n  <value name=\"x0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y0\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"x1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y1\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_draw_rect\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"w\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"h\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"filled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_blit\">\n  <value name=\"x\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"y\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"columns\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"height_pages\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_show_page\">\n  <value name=\"page\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_write_icons\">\n  <value name=\"columns\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_contrast\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_regulation_ratio\">\n  <value name=\"ratio\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_bias\">\n  <value name=\"bias\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_booster\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_power\">\n  <value name=\"booster\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"regulator\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"follower\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_display\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_sleep\"/><block type=\"custom_st7565_wake\"/><block type=\"custom_st7565_set_invert\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_all_on\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_flip\">\n  <value name=\"horizontal\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"vertical\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_start_line\">\n  <value name=\"line\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_refresh\"/><block type=\"custom_st7565_send_command\">\n  <value name=\"command\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_n_line\">\n  <value name=\"lines\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7565_set_high_power\">\n  <value name=\"enabled\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_st7565",
+    "block_type": [
+      "custom_st7565___init__",
+      "custom_st7565_clear",
+      "custom_st7565_set_pixel",
+      "custom_st7565_show",
+      "custom_st7565_get_pixel",
+      "custom_st7565_fill",
+      "custom_st7565_draw_line",
+      "custom_st7565_draw_rect",
+      "custom_st7565_blit",
+      "custom_st7565_show_page",
+      "custom_st7565_write_icons",
+      "custom_st7565_set_contrast",
+      "custom_st7565_set_regulation_ratio",
+      "custom_st7565_set_bias",
+      "custom_st7565_set_booster",
+      "custom_st7565_set_power",
+      "custom_st7565_set_display",
+      "custom_st7565_sleep",
+      "custom_st7565_wake",
+      "custom_st7565_set_invert",
+      "custom_st7565_set_all_on",
+      "custom_st7565_set_flip",
+      "custom_st7565_set_start_line",
+      "custom_st7565_refresh",
+      "custom_st7565_send_command",
+      "custom_st7565_set_n_line",
+      "custom_st7565_set_high_power"
+    ]
+  },
+  "data": {
+    "name": "ST7565",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "ST7565",
+      "time": "2026-12-14",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from machine import SPI, Pin\nfrom periph.connection.display_micropython import DisplayConnection\nfrom periph.connection.output_pin import MicroPythonOutputPin\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.st7565 import ST7565Full, ST7567Full, ST7567SpiFull",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init chip %2 I2C address (0 = SPI) %3 SPI or I2C bus %4 SCK %5 MOSI %6 CS %7 D/C %8 RES %9 column offset %10"
+        },
+        "params": [
+          {
+            "name": "chip",
+            "type": "int",
+            "default": "7565",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "sck",
+            "type": "int",
+            "default": "18",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "mosi",
+            "type": "int",
+            "default": "19",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "cs",
+            "type": "int",
+            "default": "17",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "dc",
+            "type": "int",
+            "default": "20",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "res",
+            "type": "int",
+            "default": "21",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "column_offset",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        options = {}\n        if column_offset >= 0:\n            options['column_offset'] = column_offset\n        if address:\n            self._driver = ST7567Full(I2CConnection(address, bus=bus), **options)\n            return\n        spi = SPI(bus, baudrate=4000000, polarity=0, phase=0, sck=Pin(sck), mosi=Pin(mosi))\n        connection = DisplayConnection(spi, MicroPythonOutputPin(cs), MicroPythonOutputPin(dc),\n                                       MicroPythonOutputPin(res), None)\n        cls = ST7567SpiFull if chip == 7567 else ST7565Full\n        self._driver = cls(connection, **options)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear framebuffer"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_pixel",
+        "note": {},
+        "label": {
+          "en": "%1 set pixel x %2 y %3 on (1/0) %4"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_pixel(x, y, bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "show",
+        "note": {},
+        "label": {
+          "en": "%1 show (send framebuffer)"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.show()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "get_pixel",
+        "note": {},
+        "label": {
+          "en": "%1 framebuffer pixel x %2 y %3"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        return self._driver.get_pixel(x, y)",
+        "ast_return": {
+          "code": "self._driver.get_pixel(x, y)",
+          "id": "bool"
+        },
+        "doc_return": null
+      },
+      {
+        "name": "fill",
+        "note": {},
+        "label": {
+          "en": "%1 fill framebuffer on (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.fill(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_line",
+        "note": {},
+        "label": {
+          "en": "%1 line x0 %2 y0 %3 x1 %4 y1 %5 on (1/0) %6"
+        },
+        "params": [
+          {
+            "name": "x0",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y0",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "x1",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y1",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_line(x0, y0, x1, y1, bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "draw_rect",
+        "note": {},
+        "label": {
+          "en": "%1 rectangle x %2 y %3 w %4 h %5 on (1/0) %6 filled (1/0) %7"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "w",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "h",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "filled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.draw_rect(x, y, w, h, bool(enabled), bool(filled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "blit",
+        "note": {},
+        "label": {
+          "en": "%1 bitmap x %2 y %3 column bytes (list) %4 height in pages %5"
+        },
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "columns",
+            "type": "list",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "height_pages",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.blit(x, y, bytes(columns), height_pages)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "show_page",
+        "note": {},
+        "label": {
+          "en": "%1 show page (0..7) %2"
+        },
+        "params": [
+          {
+            "name": "page",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.show_page(page)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_icons",
+        "note": {},
+        "label": {
+          "en": "%1 write icon line column bytes (list) %2"
+        },
+        "params": [
+          {
+            "name": "columns",
+            "type": "list",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_icons(bytes(columns))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_contrast",
+        "note": {},
+        "label": {
+          "en": "%1 set contrast (0..63) %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_contrast(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_regulation_ratio",
+        "note": {},
+        "label": {
+          "en": "%1 set regulation ratio (3.0..6.5) %2"
+        },
+        "params": [
+          {
+            "name": "ratio",
+            "type": "float",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_regulation_ratio(ratio)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_bias",
+        "note": {},
+        "label": {
+          "en": "%1 set bias (7/9) %2"
+        },
+        "params": [
+          {
+            "name": "bias",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_bias(bias)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_booster",
+        "note": {},
+        "label": {
+          "en": "%1 set booster level (4/5/6) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_booster(level)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_power",
+        "note": {},
+        "label": {
+          "en": "%1 power circuits booster (1/0) %2 regulator (1/0) %3 follower (1/0) %4"
+        },
+        "params": [
+          {
+            "name": "booster",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "regulator",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "follower",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_power(bool(booster), bool(regulator), bool(follower))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_display(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "sleep",
+        "note": {},
+        "label": {
+          "en": "%1 sleep"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.sleep()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "wake",
+        "note": {},
+        "label": {
+          "en": "%1 wake"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.wake()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_invert",
+        "note": {},
+        "label": {
+          "en": "%1 invert (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_invert(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_all_on",
+        "note": {},
+        "label": {
+          "en": "%1 all pixels on (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_all_on(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_flip",
+        "note": {},
+        "label": {
+          "en": "%1 flip horizontal (1/0) %2 vertical (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "horizontal",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "vertical",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_flip(bool(horizontal), bool(vertical))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_start_line",
+        "note": {},
+        "label": {
+          "en": "%1 scroll: start line (0..63) %2"
+        },
+        "params": [
+          {
+            "name": "line",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_start_line(line)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "refresh",
+        "note": {},
+        "label": {
+          "en": "%1 refresh controller"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.refresh()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "send_command",
+        "note": {},
+        "label": {
+          "en": "%1 send command byte %2"
+        },
+        "params": [
+          {
+            "name": "command",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.send_command(command)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_n_line",
+        "note": {},
+        "label": {
+          "en": "%1 N-line inversion, ST7567A only lines (0..32) %2"
+        },
+        "params": [
+          {
+            "name": "lines",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_n_line(lines)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_high_power",
+        "note": {},
+        "label": {
+          "en": "%1 high power, ST7567A only (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "enabled",
+            "type": "int",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_high_power(bool(enabled))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "st7565"
+  },
+  "pyCode": "\"\"\"\nfile     ST7565\ntime     2026-12-14\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom machine import SPI, Pin\nfrom periph.connection.display_micropython import DisplayConnection\nfrom periph.connection.output_pin import MicroPythonOutputPin\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.st7565 import ST7565Full, ST7567Full, ST7567SpiFull\n\n\nclass ST7565:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, chip: int = 7565, address: int = 0, bus: int = 2, sck: int = 18, mosi: int = 19, cs: int = 17, dc: int = 20, res: int = 21, column_offset: int = -1):\n        \"\"\"\n        label:\n            en: '%1 init chip %2 I2C address (0 = SPI) %3 SPI or I2C bus %4 SCK %5 MOSI %6 CS %7 D/C %8 RES %9 column offset %10'\n        params:\n            chip:\n                name: chip\n                type: int\n                default: '7565'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n            bus:\n                name: bus\n                type: int\n                default: '2'\n                field: number\n            sck:\n                name: sck\n                type: int\n                default: '18'\n                field: number\n            mosi:\n                name: mosi\n                type: int\n                default: '19'\n                field: number\n            cs:\n                name: cs\n                type: int\n                default: '17'\n                field: number\n            dc:\n                name: dc\n                type: int\n                default: '20'\n                field: number\n            res:\n                name: res\n                type: int\n                default: '21'\n                field: number\n            column_offset:\n                name: column_offset\n                type: int\n                default: '-1'\n                field: number\n        \"\"\"\n        options = {}\n        if column_offset >= 0:\n            options['column_offset'] = column_offset\n        if address:\n            self._driver = ST7567Full(I2CConnection(address, bus=bus), **options)\n            return\n        spi = SPI(bus, baudrate=4000000, polarity=0, phase=0, sck=Pin(sck), mosi=Pin(mosi))\n        connection = DisplayConnection(spi, MicroPythonOutputPin(cs), MicroPythonOutputPin(dc),\n                                       MicroPythonOutputPin(res), None)\n        cls = ST7567SpiFull if chip == 7567 else ST7565Full\n        self._driver = cls(connection, **options)\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear framebuffer'\n        \"\"\"\n        self._driver.clear()\n\n    def set_pixel(self, x: int, y: int, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 set pixel x %2 y %3 on (1/0) %4'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_pixel(x, y, bool(enabled))\n\n    def show(self):\n        \"\"\"\n        label:\n            en: '%1 show (send framebuffer)'\n        \"\"\"\n        self._driver.show()\n\n    def get_pixel(self, x: int, y: int) -> bool:\n        \"\"\"\n        label:\n            en: '%1 framebuffer pixel x %2 y %3'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n        \"\"\"\n        return self._driver.get_pixel(x, y)\n\n    def fill(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 fill framebuffer on (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.fill(bool(enabled))\n\n    def draw_line(self, x0: int, y0: int, x1: int, y1: int, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 line x0 %2 y0 %3 x1 %4 y1 %5 on (1/0) %6'\n        params:\n            x0:\n                name: x0\n                type: int\n                field: number\n            y0:\n                name: y0\n                type: int\n                field: number\n            x1:\n                name: x1\n                type: int\n                field: number\n            y1:\n                name: y1\n                type: int\n                field: number\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.draw_line(x0, y0, x1, y1, bool(enabled))\n\n    def draw_rect(self, x: int, y: int, w: int, h: int, enabled: int, filled: int):\n        \"\"\"\n        label:\n            en: '%1 rectangle x %2 y %3 w %4 h %5 on (1/0) %6 filled (1/0) %7'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            w:\n                name: w\n                type: int\n                field: number\n            h:\n                name: h\n                type: int\n                field: number\n            enabled:\n                name: enabled\n                type: int\n                field: number\n            filled:\n                name: filled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.draw_rect(x, y, w, h, bool(enabled), bool(filled))\n\n    def blit(self, x: int, y: int, columns: list, height_pages: int):\n        \"\"\"\n        label:\n            en: '%1 bitmap x %2 y %3 column bytes (list) %4 height in pages %5'\n        params:\n            x:\n                name: x\n                type: int\n                field: number\n            y:\n                name: y\n                type: int\n                field: number\n            columns:\n                name: columns\n                type: list\n                field: number\n            height_pages:\n                name: height_pages\n                type: int\n                field: number\n        \"\"\"\n        self._driver.blit(x, y, bytes(columns), height_pages)\n\n    def show_page(self, page: int):\n        \"\"\"\n        label:\n            en: '%1 show page (0..7) %2'\n        params:\n            page:\n                name: page\n                type: int\n                field: number\n        \"\"\"\n        self._driver.show_page(page)\n\n    def write_icons(self, columns: list):\n        \"\"\"\n        label:\n            en: '%1 write icon line column bytes (list) %2'\n        params:\n            columns:\n                name: columns\n                type: list\n                field: number\n        \"\"\"\n        self._driver.write_icons(bytes(columns))\n\n    def set_contrast(self, value: int):\n        \"\"\"\n        label:\n            en: '%1 set contrast (0..63) %2'\n        params:\n            value:\n                name: value\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_contrast(value)\n\n    def set_regulation_ratio(self, ratio: float):\n        \"\"\"\n        label:\n            en: '%1 set regulation ratio (3.0..6.5) %2'\n        params:\n            ratio:\n                name: ratio\n                type: float\n                field: number\n        \"\"\"\n        self._driver.set_regulation_ratio(ratio)\n\n    def set_bias(self, bias: int):\n        \"\"\"\n        label:\n            en: '%1 set bias (7/9) %2'\n        params:\n            bias:\n                name: bias\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_bias(bias)\n\n    def set_booster(self, level: int):\n        \"\"\"\n        label:\n            en: '%1 set booster level (4/5/6) %2'\n        params:\n            level:\n                name: level\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_booster(level)\n\n    def set_power(self, booster: int, regulator: int, follower: int):\n        \"\"\"\n        label:\n            en: '%1 power circuits booster (1/0) %2 regulator (1/0) %3 follower (1/0) %4'\n        params:\n            booster:\n                name: booster\n                type: int\n                field: number\n            regulator:\n                name: regulator\n                type: int\n                field: number\n            follower:\n                name: follower\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_power(bool(booster), bool(regulator), bool(follower))\n\n    def set_display(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 display on (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_display(bool(enabled))\n\n    def sleep(self):\n        \"\"\"\n        label:\n            en: '%1 sleep'\n        \"\"\"\n        self._driver.sleep()\n\n    def wake(self):\n        \"\"\"\n        label:\n            en: '%1 wake'\n        \"\"\"\n        self._driver.wake()\n\n    def set_invert(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 invert (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_invert(bool(enabled))\n\n    def set_all_on(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 all pixels on (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_all_on(bool(enabled))\n\n    def set_flip(self, horizontal: int, vertical: int):\n        \"\"\"\n        label:\n            en: '%1 flip horizontal (1/0) %2 vertical (1/0) %3'\n        params:\n            horizontal:\n                name: horizontal\n                type: int\n                field: number\n            vertical:\n                name: vertical\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_flip(bool(horizontal), bool(vertical))\n\n    def set_start_line(self, line: int):\n        \"\"\"\n        label:\n            en: '%1 scroll: start line (0..63) %2'\n        params:\n            line:\n                name: line\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_start_line(line)\n\n    def refresh(self):\n        \"\"\"\n        label:\n            en: '%1 refresh controller'\n        \"\"\"\n        self._driver.refresh()\n\n    def send_command(self, command: int):\n        \"\"\"\n        label:\n            en: '%1 send command byte %2'\n        params:\n            command:\n                name: command\n                type: int\n                field: number\n        \"\"\"\n        self._driver.send_command(command)\n\n    def set_n_line(self, lines: int):\n        \"\"\"\n        label:\n            en: '%1 N-line inversion, ST7567A only lines (0..32) %2'\n        params:\n            lines:\n                name: lines\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_n_line(lines)\n\n    def set_high_power(self, enabled: int):\n        \"\"\"\n        label:\n            en: '%1 high power, ST7567A only (1/0) %2'\n        params:\n            enabled:\n                name: enabled\n                type: int\n                field: number\n        \"\"\"\n        self._driver.set_high_power(bool(enabled))\n",
+  "version": "alpha2"
+}

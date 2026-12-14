@@ -437,7 +437,7 @@ static constexpr ChipEntry kChips[] = {
     {"ssd1315", "ssd1315", true, false, kAddr_ssd1315, 2, nullptr},
     {"ssd1327", nullptr, true, false, kAddr_ssd1327, 2, nullptr},
     {"st7032", nullptr, true, false, kAddr_st7032, 1, nullptr},
-    {"st7567", nullptr, true, false, kAddr_st7567, 4, nullptr},
+    {"st7567", "st7565", true, false, kAddr_st7567, 4, nullptr},
     {"uc1611s", "uc1611s", true, false, kAddr_uc1611s, 8, nullptr},
     {"am2315", "am2315", true, false, kAddr_am2315, 1, nullptr},
     {"am2320", "am2320", true, false, kAddr_am2320, 1, nullptr},

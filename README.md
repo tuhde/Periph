@@ -306,8 +306,8 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | ST25DV | Dynamic NFC/RFID Type 5 tag with 4/16/64 Kbit EEPROM, I²C, mailbox and GPO (ST25DV04K/16K/64K) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7032 | LCD character display controller (16×2 / 8×2, I²C COG modules) |  |  |  |  |  |  |  |  |
 | ST7036 | LCD character display controller (16×2, DOG series) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ST7565 | LCD graphic display controller (128×64, monochrome) |  |  |  |  |  |  |  |  |
-| ST7567 | LCD graphic display controller (128×64, monochrome) |  |  |  |  |  |  |  |  |
+| ST7565 | LCD graphic display controller (128×64, monochrome) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| ST7567 | LCD graphic display controller (128×64, monochrome) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7735 | TFT LCD display controller (128×160, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7789 | TFT LCD display controller (240×320, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7796S | TFT LCD display controller (320×480, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

@@ -104,6 +104,7 @@
 #include "chips/display/SSD1680.h"
 #include "chips/display/SSD1681.h"
 #include "chips/display/ST7036.h"
+#include "chips/display/ST7565.h"
 #include "chips/display/ST7735.h"
 #include "chips/display/ST7789.h"
 #include "chips/display/ST7796S.h"
