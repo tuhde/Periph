@@ -93,6 +93,7 @@ Each chip exposes two classes:
 | ES8311 | ADC/DAC | `periph/src/chips/adc_dac/es8311` |
 | FXAS21002C | Gyroscope | `periph/src/chips/gyroscope/fxas21002c` |
 | FXOS8700 | Accelerometer | `periph/src/chips/accelerometer/fxos8700` |
+| GC9A01 | Display driver | `periph/src/chips/display/gc9a01` |
 | HDC1008 | Humidity sensor | `periph/src/chips/humidity/hdc1008` |
 | HDC1080 | Humidity sensor | `periph/src/chips/humidity/hdc1080` |
 | HMC5883L | Magnetometer | `periph/src/chips/magnetometer/hmc5883l` |

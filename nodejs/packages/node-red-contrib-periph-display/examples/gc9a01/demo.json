@@ -1,0 +1,149 @@
+[
+    {
+        "id": "gc9a01_tab",
+        "type": "tab",
+        "label": "GC9A01 demo",
+        "disabled": false,
+        "info": "Round 240 x 240 GC9A01 module on SPI0 (DC = GPIO25, RES = GPIO17, BL = GPIO24). The first inject draws a changing coloured ring and a pixel pattern inside the circle every second, the second turns the picture by 90 degrees and refills the screen, the third toggles the backlight."
+    },
+    {
+        "id": "gc9a01_tick",
+        "type": "inject",
+        "z": "gc9a01_tab",
+        "name": "every second",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "once": true,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "gc9a01_draw"
+            ]
+        ],
+        "onceDelay": "1"
+    },
+    {
+        "id": "gc9a01_draw",
+        "type": "function",
+        "z": "gc9a01_tab",
+        "name": "ring and pixels",
+        "func": "const t = context.get('t') || 0;\ncontext.set('t', t + 1);\nconst hue = [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]];\nconst out = [];\n// ring of short chords, radius 100 around the centre\nfor (let i = 0; i < 24; i++) {\n    const a = i * Math.PI / 12;\n    const b = (i + 1) * Math.PI / 12;\n    out.push({ payload: { line: { x0: Math.round(120 + 100 * Math.cos(a)), y0: Math.round(120 + 100 * Math.sin(a)), x1: Math.round(120 + 100 * Math.cos(b)), y1: Math.round(120 + 100 * Math.sin(b)), color: hue[t % hue.length] } } });\n}\nfor (let i = 0; i < 32; i++) {\n    out.push({ payload: { pixel: { x: 40 + i * 5, y: 110 + ((t + i) % 8) * 3, color: hue[(t + i) % hue.length] } } });\n}\nreturn [out];",
+        "outputs": 1,
+        "x": 370,
+        "y": 80,
+        "wires": [
+            [
+                "gc9a01_node"
+            ]
+        ]
+    },
+    {
+        "id": "gc9a01_rot_inject",
+        "type": "inject",
+        "z": "gc9a01_tab",
+        "name": "next rotation",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "gc9a01_rot"
+            ]
+        ]
+    },
+    {
+        "id": "gc9a01_rot",
+        "type": "function",
+        "z": "gc9a01_tab",
+        "name": "rotate and refill",
+        "func": "const r = ((context.get('r') || 0) + 1) % 4;\ncontext.set('r', r);\nreturn [[{ payload: { rotation: r } }, { payload: { fill: [0, 0, 64] } }]];",
+        "outputs": 1,
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "gc9a01_node"
+            ]
+        ]
+    },
+    {
+        "id": "gc9a01_bl_inject",
+        "type": "inject",
+        "z": "gc9a01_tab",
+        "name": "toggle backlight",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "gc9a01_bl"
+            ]
+        ]
+    },
+    {
+        "id": "gc9a01_bl",
+        "type": "function",
+        "z": "gc9a01_tab",
+        "name": "backlight on / off",
+        "func": "const on = !context.get('off');\ncontext.set('off', on);\nreturn { payload: { backlight: !on } };",
+        "outputs": 1,
+        "x": 370,
+        "y": 240,
+        "wires": [
+            [
+                "gc9a01_node"
+            ]
+        ]
+    },
+    {
+        "id": "gc9a01-device-1",
+        "type": "gc9a01-device",
+        "name": "GC9A01",
+        "spiBus": "0",
+        "spiDevice": "0",
+        "clock": "10000000",
+        "gpioChip": "0",
+        "dcPin": "25",
+        "resPin": "17",
+        "blPin": "24",
+        "rotation": "0",
+        "mirror": true,
+        "invert": true,
+        "bgr": true
+    },
+    {
+        "id": "gc9a01_node",
+        "type": "gc9a01",
+        "z": "gc9a01_tab",
+        "name": "TFT",
+        "device": "gc9a01-device-1",
+        "x": 600,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    }
+]
