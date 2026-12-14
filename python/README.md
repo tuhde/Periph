@@ -111,6 +111,7 @@ Each chip exposes two classes:
 | ES8311 | ADC/DAC | Bring-up for voice playback and recording. |
 | FXAS21002C | Gyroscope | Three-axis MEMS gyroscope |
 | FXOS8700 | Accelerometer | Acceleration and magnetic field. |
+| GC9A01 | Display driver | TFT controller |
 | HDC1008 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |
 | HDC1080 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |
 | HMC5883L | Magnetometer | 3-axis magnetometer |

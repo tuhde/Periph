@@ -1,0 +1,128 @@
+//go:build linux && !tinygo
+
+// GC9A01 complete example — Linux host (Raspberry Pi).
+//
+// Round 240 x 240 TFT module. Every method of the Full driver.
+// Wiring: SDA=GPIO10 (SPI0 MOSI), SCL=GPIO11, CS=GPIO8 (CE0), DC=GPIO25, RES=GPIO17, BL=GPIO24.
+package main
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/tuhde/Periph/go/periph/chips/display"
+	"github.com/tuhde/Periph/go/periph/connection"
+)
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+	dc, err := connection.NewGpioOutputPin(25) // Create D/C# pin, (line=25) → (*GpioOutputPin, error)
+	must(err)
+	res, err := connection.NewGpioOutputPin(17) // Create RES# pin, (line=17) → (*GpioOutputPin, error)
+	must(err)
+	bl, err := connection.NewGpioOutputPin(24) // Create backlight pin, (line=24) → (*GpioOutputPin, error)
+	must(err)
+	conn, err := connection.NewDisplayConnectionHardwareSPI(0, 0, 10_000_000, dc, res, nil, connection.WireModeSimplex) // Create display connection, (bus, device, speedHz, dc, res, busy=nil, wireMode)
+	must(err)
+	must(conn.SetBacklightPin(bl))                               // Attach backlight, (pin) → error
+	tft, err := display.NewGC9A01Full(conn, 0, true, true, true) // Create GC9A01 driver, (conn, rotation, mirrorX, invert, bgr) → (*GC9A01Full, error)
+	must(err)
+
+	fmt.Println(tft.Width(), "x", tft.Height())        // Logical size, () → int
+	must(tft.Fill(display.TFTBlack))                   // Fill screen, (color) → error
+	must(tft.FillRect(60, 40, 60, 40, display.TFTRed)) // Fill rectangle, (x, y, w, h, color) → error
+	// clipped to the screen; fully off screen sends nothing
+	must(tft.DrawPixel(120, 30, display.TFTWhite))         // Set one pixel, (x, y, color) → error
+	must(tft.DrawHLine(20, 90, 200, display.TFTYellow))    // Horizontal line, (x, y, length, color) → error
+	must(tft.DrawVLine(120, 20, 200, display.TFTCyan))     // Vertical line, (x, y, length, color) → error
+	must(tft.DrawLine(40, 40, 199, 199, display.TFTGreen)) // Line, (x0, y0, x1, y1, color) → error
+	// Bresenham, straight runs are sent as one window
+	must(tft.DrawRect(80, 80, 80, 60, display.TFTMagenta, false)) // Rectangle, (x, y, w, h, color, fill) → error
+	orange := display.TFTColor565(255, 128, 0)                    // Pack RGB888, (r, g, b) → uint16 RGB565
+	must(tft.DrawRect(90, 90, 60, 40, orange, true))              // Filled rectangle, (x, y, w, h, color, fill) → error
+
+	sprite := make([]uint16, 256)
+	for i := range sprite {
+		sprite[i] = display.TFTBlue
+		if (i/16+i%16)&1 != 0 {
+			sprite[i] = display.TFTWhite
+		}
+	}
+	must(tft.Blit16(60, 170, 16, 16, sprite)) // Copy bitmap, (x, y, w, h, pixels) → error
+	// Blit() takes big-endian bytes
+	must(tft.Blit(90, 170, 2, 2, []byte{0xF8, 0x00, 0x07, 0xE0, 0x00, 0x1F, 0xFF, 0xFF})) // Copy bitmap, (x, y, w, h, data) → error
+
+	row := make([]uint16, 120)
+	for x := range row {
+		row[x] = display.TFTColor565(uint8(x*2), uint8(x*2), uint8(x*2))
+	}
+	must(tft.BeginPixels(60, 190, 120, 16)) // Open memory write, (x, y, w, h) → error
+	// window must lie inside the screen
+	for i := 0; i < 15; i++ {
+		must(tft.WritePixels16(row)) // Append pixels, (pixels) → error
+	}
+	must(tft.WritePixels(make([]byte, 240))) // Append pixels, (data) → error
+	must(tft.EndPixels())                    // Close memory write, () → error
+	time.Sleep(2 * time.Second)
+
+	must(tft.SetRotation(1)) // Orientation, (rotation 0..3) → error
+	// MADCTL; the screen is not redrawn
+	must(tft.FillRect(0, 0, 40, 20, display.TFTRed)) // Fill rectangle, (x, y, w, h, color) → error
+	must(tft.SetRotation(0))                         // Orientation, (rotation 0..3) → error
+	must(tft.SetColorOrder(false))                   // Colour order, (bgr) → error
+	time.Sleep(time.Second)
+	must(tft.SetColorOrder(true)) // Colour order, (bgr) → error
+	must(tft.SetInversion(false)) // Inversion, (on) → error
+	time.Sleep(time.Second)
+	must(tft.SetInversion(true)) // Inversion, (on) → error
+
+	must(tft.SetScrollArea(20, 20)) // Scroll areas, (top, bottom) → error
+	// fixed rows at top and bottom; rotation 0 only
+	for offset := 0; offset <= 200; offset += 4 {
+		must(tft.Scroll(offset)) // Scroll, (offset) → error
+		time.Sleep(10 * time.Millisecond)
+	}
+	must(tft.ScrollOff()) // Leave scroll mode, () → error
+
+	must(tft.SetPartialArea(60, 179)) // Partial area, (firstRow, lastRow) → error
+	time.Sleep(time.Second)
+	must(tft.PartialOff())  // Normal mode, () → error
+	must(tft.SetIdle(true)) // Idle mode (8 colours), (on) → error
+	time.Sleep(time.Second)
+	must(tft.SetIdle(false))                     // Idle mode (8 colours), (on) → error
+	must(tft.SetTearing(true, false))            // TE output, (on, hblank) → error
+	must(tft.SetTearing(false, false))           // TE output, (on, hblank) → error
+	if err := tft.SetGammaCurve(1); err != nil { // Gamma curve, (curve) → error
+		fmt.Println("SetGammaCurve:", err) // not supported: the GC9A01 has no gamma curves
+	}
+
+	must(tft.SetBrightness(128)) // Display brightness, (value 0..255) → error
+	// only visible if the backlight is driven from LEDPWM
+	must(tft.SetDotInversion(2))          // Drive inversion, (dots 0, 1, 2, 4, 8) → error
+	must(tft.SetDotInversion(4))          // Drive inversion, (dots 0, 1, 2, 4, 8) → error
+	must(tft.SetPowerControl(19, 19, 34)) // Grayscale voltages, (vreg1a 0..127, vreg1b 0..127, vrh 0..63) → error
+	positive := [12]byte{0x45, 0x09, 0x08, 0x08, 0x26, 0x2A, 0x43, 0x70, 0x72, 0x36, 0x37, 0x6F}
+	negative := [12]byte{0x45, 0x09, 0x08, 0x08, 0x26, 0x2A, 0x43, 0x70, 0x72, 0x36, 0x37, 0x6F}
+	must(tft.SetGammaTable(positive, negative)) // Gamma tables, (positive 12 B, negative 12 B) → error
+
+	if id, err := tft.ReadID(); err == nil { // Read ID bytes, () → ([3]byte, error)
+		fmt.Printf("ID % X\n", id)
+	} else {
+		fmt.Println("ReadID needs a half-duplex wire mode:", err)
+	}
+
+	must(tft.DisplayOff())           // Blank display, () → error
+	must(tft.DisplayOn())            // Show display, () → error
+	must(tft.SetBacklight(false))    // Backlight, (on) → error
+	must(tft.SetBacklight(true))     // Backlight, (on) → error
+	must(tft.SendCommand(0x13, nil)) // Raw command, (cmd, params) → error
+	must(tft.Sleep())                // Sleep, () → error
+	time.Sleep(time.Second)
+	must(tft.Wake()) // Wake, () → error
+	must(conn.Close())
+}

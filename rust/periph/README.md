@@ -105,6 +105,7 @@ Each chip exposes two structs:
 | ES8311 | ADC/DAC | Low-power mono audio codec, I²C control port (Everest Semiconductor). |
 | FXAS21002C | Gyroscope | Three-axis MEMS gyroscope (NXP). |
 | FXOS8700 | Accelerometer | 6-axis e-compass: 14-bit accelerometer + 16-bit magnetometer (NXP). |
+| GC9A01 | Display driver | Colour TFT controller (240 x 240 round panel, 4-wire SPI). |
 | HDC1008 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |
 | HDC1080 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |
 | HMC5883L | Magnetometer | 3-axis anisotropic magnetoresistive magnetometer (Honeywell). |
