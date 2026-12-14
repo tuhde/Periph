@@ -78,6 +78,7 @@
 #include "chips/display/IL0398.h"
 #include "chips/display/IL3820.h"
 #include "chips/display/IL91874.h"
+#include "chips/display/ILI9341.h"
 #include "chips/display/MipiDcsTft.h"
 #include "chips/display/MonoOledBase.h"
 #include "chips/display/PCF2116.h"

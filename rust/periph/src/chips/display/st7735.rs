@@ -147,6 +147,7 @@ impl<B: DisplayBus> St7735Minimal<B> {
             rotation,
             invert: invert.unwrap_or(preset.invert),
             bgr: bgr.unwrap_or(preset.bgr),
+            mirror_x: false,
         };
         let tft = MipiTftMinimal::new(bus, config, geometry, |bus| {
             for (command, params) in INIT {

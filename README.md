@@ -191,7 +191,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | IL0398 | E-paper display controller (400×300, B/W) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | IL3820 | E-paper display controller (240×320, B/W) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | IL91874 | E-paper display controller (320×300, B/W/R) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ILI9341 | TFT LCD display controller (240×320, RGB565) |  |  |  |  |  |  |  |  |
+| ILI9341 | TFT LCD display controller (240×320, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ILI9488 | TFT LCD display controller (320×480, RGB666) |  |  |  |  |  |  |  |  |
 | INA219 | Power monitor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | INA226 | Power monitor | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

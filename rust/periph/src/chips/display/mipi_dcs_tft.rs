@@ -93,6 +93,9 @@ pub struct MipiTftPanel {
     pub invert: bool,
     /// Set the BGR bit of MADCTL.
     pub bgr: bool,
+    /// Flip the MX bit of MADCTL in every rotation; only for panels centred on
+    /// the RAM width.
+    pub mirror_x: bool,
 }
 
 /// Error type of the MIPI DCS TFT drivers.
@@ -152,6 +155,9 @@ impl<B: DisplayBus> MipiTftMinimal<B> {
         {
             return Err(Error::InvalidSize);
         }
+        if panel.mirror_x && 2 * panel.x_offset as u32 + panel.width as u32 != config.ram_width as u32 {
+            return Err(Error::InvalidSize);
+        }
         if panel.rotation > 3 {
             return Err(Error::InvalidArgument);
         }
@@ -189,7 +195,8 @@ impl<B: DisplayBus> MipiTftMinimal<B> {
     }
 
     fn send_madctl(&mut self) -> Result<(), Error<B::Error>> {
-        let value = ROTATION_BITS[self.panel.rotation as usize] | if self.panel.bgr { 0x08 } else { 0 };
+        let bits = ROTATION_BITS[self.panel.rotation as usize] ^ if self.panel.mirror_x { 0x40 } else { 0 };
+        let value = bits | if self.panel.bgr { 0x08 } else { 0 };
         self.bus.send_command(CMD_MADCTL, &[value])?;
         Ok(())
     }

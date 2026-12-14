@@ -74,6 +74,7 @@ abstract class MipiTftMinimal {
     @PackageScope final int yOffset
     @PackageScope int rotation
     @PackageScope boolean bgr
+    private final boolean mirrorX
     @PackageScope int width
     @PackageScope int height
     private int col
@@ -95,9 +96,18 @@ abstract class MipiTftMinimal {
 
     @PackageScope MipiTftMinimal(DisplayConn connection, Config config, int width, int height,
                    int xOffset, int yOffset, int rotation, boolean invert, boolean bgr) throws IOException {
+        this(connection, config, width, height, xOffset, yOffset, rotation, invert, bgr, false)
+    }
+
+    /** As above; {@code mirrorX} flips the MX bit of MADCTL, for panels centred on the RAM width. */
+    @PackageScope MipiTftMinimal(DisplayConn connection, Config config, int width, int height, int xOffset,
+                   int yOffset, int rotation, boolean invert, boolean bgr, boolean mirrorX) throws IOException {
         if (width < 1 || height < 1 || xOffset < 0 || yOffset < 0
                 || xOffset + width > config.ramWidth || yOffset + height > config.ramHeight) {
             throw new IllegalArgumentException("panel does not fit the controller RAM")
+        }
+        if (mirrorX && 2 * xOffset + width != config.ramWidth) {
+            throw new IllegalArgumentException("mirrorX needs a panel centred on the RAM width")
         }
         checkRotation(rotation)
         this.connection = connection
@@ -107,6 +117,7 @@ abstract class MipiTftMinimal {
         this.xOffset = xOffset
         this.yOffset = yOffset
         this.bgr = bgr
+        this.mirrorX = mirrorX
         applyRotation(rotation)
         connection.setBacklight(false)
         connection.reset()
@@ -165,7 +176,7 @@ abstract class MipiTftMinimal {
     }
 
     @PackageScope void sendMadctl() throws IOException {
-        command(CMD_MADCTL, ROTATION_BITS[rotation] | (bgr ? 0x08 : 0))
+        command(CMD_MADCTL, (ROTATION_BITS[rotation] ^ (mirrorX ? 0x40 : 0)) | (bgr ? 0x08 : 0))
     }
 
     @PackageScope void setWindow(int x, int y, int w, int h) throws IOException {

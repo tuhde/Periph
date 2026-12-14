@@ -131,6 +131,7 @@ Each chip exposes two classes:
 | IL0398 | Display driver | Black/white e-paper controller |
 | IL3820 | Display driver | Black/white e-paper controller |
 | IL91874 | Display driver | Black/white e-paper controller |
+| ILI9341 | Display driver | TFT controller |
 | INA219 | Power monitor | 26V, 12-bit current/voltage/power monitor |
 | INA226 | Power monitor | 36V, 16-bit current/voltage/power monitor |
 | INA260 | Power monitor | 36V, 16-bit current/voltage/power monitor with integrated shunt |

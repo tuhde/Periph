@@ -33,6 +33,10 @@
       "github:tuhde/Periph/python/periph/chips/display/il91874.py"
     ],
     [
+      "periph/chips/display/ili9341.py",
+      "github:tuhde/Periph/python/periph/chips/display/ili9341.py"
+    ],
+    [
       "periph/chips/display/mipi_dcs_tft.py",
       "github:tuhde/Periph/python/periph/chips/display/mipi_dcs_tft.py"
     ],

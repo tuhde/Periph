@@ -98,6 +98,7 @@ impl<B: DisplayBus> St7789Minimal<B> {
             rotation,
             invert,
             bgr,
+            mirror_x: false,
         };
         Ok(Self { tft: MipiTftMinimal::new(bus, CONFIG, panel, |_| Ok(()))? })
     }
