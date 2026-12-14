@@ -184,6 +184,7 @@ Each chip exposes two structs:
 | PCA9539 | IO expander | 16-bit I/O expander (NXP), I²C / SMBus. |
 | PCA9541 | Other | 2-to-1 I²C-bus master selector (NXP). |
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller (NXP Semiconductors). |
+| PCD8544 | Display driver | 48 x 84 monochrome dot-matrix LCD controller-driver (Nokia 3310 / 5110 displays). |
 | PCF2116 | Display driver | Character LCD controller/driver (NXP / Philips PCF2116 / PCF2114 family). |
 | PCF85063A | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8523 | RTC | Low-power I²C real-time clock and calendar (NXP). |
