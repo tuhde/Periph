@@ -112,6 +112,7 @@ Each chip exposes two classes:
 | FXAS21002C | Gyroscope | Three-axis MEMS gyroscope |
 | FXOS8700 | Accelerometer | Acceleration and magnetic field. |
 | GC9A01 | Display driver | TFT controller |
+| HD44780 | Display driver | Character LCD (and SPLC780D, AiP31068, RW1063) |
 | HDC1008 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |
 | HDC1080 | Humidity sensor | Minimal interface: one call reads temperature and humidity. |
 | HMC5883L | Magnetometer | 3-axis magnetometer |

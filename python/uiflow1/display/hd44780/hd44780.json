@@ -1,0 +1,332 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "hd44780_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init HD44780, I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "link (0=PCF8574, 1=native I2C)",
+          "type": "label"
+        },
+        {
+          "name": "_link",
+          "type": "number"
+        },
+        {
+          "name": "columns",
+          "type": "label"
+        },
+        {
+          "name": "_columns",
+          "type": "number"
+        },
+        {
+          "name": "rows",
+          "type": "label"
+        },
+        {
+          "name": "_rows",
+          "type": "number"
+        },
+        {
+          "name": "ROM (A00/A02)",
+          "type": "label"
+        },
+        {
+          "name": "_rom",
+          "type": "string"
+        },
+        {
+          "name": "tall font (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_tall_font",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 clear display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_home",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 return home",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_set_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 set cursor col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_write",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 write text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_write_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 write character code",
+          "type": "label"
+        },
+        {
+          "name": "_code",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_print_at",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 print col",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 display on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 cursor on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_show",
+          "type": "number"
+        },
+        {
+          "name": "blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_backlight",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 backlight on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_set_entry_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 entry mode increment (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_increment",
+          "type": "number"
+        },
+        {
+          "name": "shift display (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_shift",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_shift_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 shift cursor right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_shift_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 shift display right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_set_ddram_address",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 set DDRAM address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_create_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 define character",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        },
+        {
+          "name": "rows (comma separated)",
+          "type": "label"
+        },
+        {
+          "name": "_pattern",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_send_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 send command",
+          "type": "label"
+        },
+        {
+          "name": "_byte",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "hd44780_send_data",
+      "type": "execute",
+      "params": [
+        {
+          "name": "HD44780 send data",
+          "type": "label"
+        },
+        {
+          "name": "_byte",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

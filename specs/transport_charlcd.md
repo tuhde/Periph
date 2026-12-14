@@ -103,9 +103,9 @@ A PCF8574 powers up with all outputs high (E and R/W included), so the PCF8574 l
 
 Implemented together with `specs/display/hd44780.md`, in every language:
 
-- [ ] `CharLcdConnection` base / trait / interface
-- [ ] `PCF8574CharLcdConnection`
-- [ ] `ParallelCharLcdConnection`
-- [ ] `I2CCharLcdConnection`
-- [ ] Mock connection
-- [ ] Unit tests of the three links against the I²C mock and recording output pins: exact byte / pin sequences, the RS-change byte, `reset_interface` nibbles and waits, backlight bit preserved across writes
+- [x] `CharLcdConnection` base / trait / interface
+- [x] `PCF8574CharLcdConnection`
+- [x] `ParallelCharLcdConnection`
+- [x] `I2CCharLcdConnection`
+- [x] Mock connection
+- [x] Unit tests of the three links against the I²C mock and recording output pins: exact byte / pin sequences, the RS-change byte, `reset_interface` nibbles and waits, backlight bit preserved across writes

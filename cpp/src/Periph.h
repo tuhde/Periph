@@ -5,6 +5,7 @@
 #pragma once
 
 // Connections
+#include "connection/CharLcdConnection.h"
 #include "connection/Connection.h"
 #include "connection/Crc.h"
 #include "connection/DHTxxConnection.h"
@@ -13,12 +14,15 @@
 #include "connection/HUB75Connection.h"
 #include "connection/HUB75ConnectionArduino.h"
 #include "connection/HX711Connection.h"
+#include "connection/I2CCharLcdConnection.h"
 #include "connection/I2CConnection.h"
 #include "connection/InputPin.h"
 #include "connection/InputPinArduino.h"
 #include "connection/NeoPixelConnection.h"
 #include "connection/OutputPin.h"
 #include "connection/OutputPinArduino.h"
+#include "connection/PCF8574CharLcdConnection.h"
+#include "connection/ParallelCharLcdConnection.h"
 #include "connection/Register.h"
 #include "connection/RegisterConnection.h"
 #include "connection/SMBusConnection.h"
@@ -74,6 +78,7 @@
 #include "chips/display/BU9796.h"
 #include "chips/display/EpdDraw.h"
 #include "chips/display/GC9A01.h"
+#include "chips/display/HD44780.h"
 #include "chips/display/IL0373.h"
 #include "chips/display/IL0376F.h"
 #include "chips/display/IL0398.h"

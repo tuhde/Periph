@@ -1,0 +1,170 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('hd44780-device', {
+        category: 'config',
+        defaults: {
+            name:     { value: '' },
+            link:     { value: 'pcf8574' },
+            bus:      { value: '1', validate: RED.validators.number() },
+            address:  { value: '0x27' },
+            columns:  { value: '16', required: true, validate: RED.validators.number() },
+            rows:     { value: '2', required: true },
+            rom:      { value: 'A00', required: true },
+            gpioChip: { value: '0' },
+            rsPin:    { value: '25' },
+            ePin:     { value: '24' },
+            d4Pin:    { value: '23' },
+            d5Pin:    { value: '17' },
+            d6Pin:    { value: '27' },
+            d7Pin:    { value: '22' },
+            blPin:    { value: '' }
+        },
+        label: function() {
+            return this.name || (this.link === 'parallel' ? 'HD44780 @ GPIO' : 'HD44780 @ ' + this.address);
+        },
+        oneditprepare: function() {
+            function show() {
+                const parallel = $('#node-config-input-link').val() === 'parallel';
+                $('.hd44780-i2c').toggle(!parallel);
+                $('.hd44780-gpio').toggle(parallel);
+            }
+            $('#node-config-input-link').on('change', show);
+            show();
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="hd44780-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="HD44780">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-link">Link</label>
+        <select id="node-config-input-link" style="width:220px">
+            <option value="pcf8574">PCF8574 I²C backpack</option>
+            <option value="native">Native I²C (AiP31068, RW1063)</option>
+            <option value="parallel">4-bit parallel GPIO</option>
+        </select>
+    </div>
+    <div class="form-row hd44780-i2c">
+        <label for="node-config-input-bus">I²C bus</label>
+        <input type="number" id="node-config-input-bus" style="width:80px">
+    </div>
+    <div class="form-row hd44780-i2c">
+        <label for="node-config-input-address">I²C address</label>
+        <input type="text" id="node-config-input-address" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-rsPin">RS line</label>
+        <input type="number" id="node-config-input-rsPin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-ePin">E line</label>
+        <input type="number" id="node-config-input-ePin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-d4Pin">D4 line</label>
+        <input type="number" id="node-config-input-d4Pin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-d5Pin">D5 line</label>
+        <input type="number" id="node-config-input-d5Pin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-d6Pin">D6 line</label>
+        <input type="number" id="node-config-input-d6Pin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-d7Pin">D7 line</label>
+        <input type="number" id="node-config-input-d7Pin" style="width:80px">
+    </div>
+    <div class="form-row hd44780-gpio">
+        <label for="node-config-input-blPin">Backlight line</label>
+        <input type="number" id="node-config-input-blPin" style="width:80px">
+    </div>
+    <div class="form-row ">
+        <label for="node-config-input-columns">Columns</label>
+        <input type="number" id="node-config-input-columns" style="width:80px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rows">Rows</label>
+        <select id="node-config-input-rows" style="width:80px">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rom">ROM variant</label>
+        <select id="node-config-input-rom" style="width:160px">
+            <option value="A00">A00 (Japanese)</option>
+            <option value="A02">A02 (European)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Display node -->
+<script type="text/javascript">
+    RED.nodes.registerType('hd44780', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'hd44780-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'HD44780'; },
+        paletteLabel: 'HD44780'
+    });
+</script>
+
+<script type="text/html" data-template-name="hd44780">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="HD44780">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="hd44780">
+    <p>Writes text on an HD44780 character LCD (16x2, 20x4, ...; also SPLC780D, AiP31068, RW1063) through a PCF8574 I²C backpack, the controller's own I²C interface or a 4-bit parallel GPIO bus.</p>
+    <p>Keys may be combined; they are applied in the order clear, home, char, display, backlight, cursor, text, shift. Characters the ROM variant does not have become <code>?</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>Text written at the cursor.</dd>
+        <dt>payload.text <span class="property-type">string</span></dt>
+        <dd>Text to write; with <code>payload.col</code> and <code>payload.row</code> the cursor is moved first.</dd>
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the display.</dd>
+        <dt>payload.home <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> returns the cursor and a shifted display to the home position.</dd>
+        <dt>payload.cursor <span class="property-type">object</span></dt>
+        <dd><code>{ on, blink, col, row }</code>: show or hide the cursor and blinking; with <code>col</code> / <code>row</code> the cursor is moved.</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on or off (the text is kept).</dd>
+        <dt>payload.backlight <span class="property-type">boolean</span></dt>
+        <dd>Backlight on or off (not on the native I²C link).</dd>
+        <dt>payload.shift <span class="property-type">string</span></dt>
+        <dd><code>"left"</code> or <code>"right"</code>: shift the whole display one position.</dd>
+        <dt>payload.char <span class="property-type">object</span></dt>
+        <dd><code>{ index, rows }</code>: define custom character 0..7 from 8 row patterns of 5 bits (bit 4 = leftmost pixel). It is shown by the character code <code>index</code>, e.g. <code>"\u0000"</code> in a text.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>The input message, unchanged, after the display was updated.</p>
+
+    <h3>Configuration</h3>
+    <p>Link, I²C bus and address (backpack 0x27 or 0x3F, AiP31068 0x3E, RW1063 0x3C..0x3F) or GPIO line numbers, columns, rows and ROM variant are set in the <b>hd44780-device</b> config node. Contrast is the trimmer on the module: a blank or solid-block display is almost always contrast.</p>
+</script>

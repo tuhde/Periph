@@ -181,6 +181,10 @@
       "github:tuhde/Periph/python/periph/chips/display/gc9a01.py"
     ],
     [
+      "periph/chips/display/hd44780.py",
+      "github:tuhde/Periph/python/periph/chips/display/hd44780.py"
+    ],
+    [
       "periph/chips/display/il0373.py",
       "github:tuhde/Periph/python/periph/chips/display/il0373.py"
     ],
@@ -951,6 +955,22 @@
     [
       "periph/connection/base.py",
       "github:tuhde/Periph/python/periph/connection/base.py"
+    ],
+    [
+      "periph/connection/charlcd_base.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_base.py"
+    ],
+    [
+      "periph/connection/charlcd_i2c.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_i2c.py"
+    ],
+    [
+      "periph/connection/charlcd_parallel.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_parallel.py"
+    ],
+    [
+      "periph/connection/charlcd_pcf8574.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_pcf8574.py"
     ],
     [
       "periph/connection/crc.py",

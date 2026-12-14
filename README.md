@@ -26,6 +26,7 @@ A multi-language library of drivers for peripheral chips — sensors, actuators,
 | HX711 (2-wire bit-bang) | Implemented |
 | DHTxx (single-wire bit-bang) | Implemented |
 | HUB75 (RGB LED matrix panels) | Implemented; hardware-tested with C++ on the Pico 2 only |
+| Character LCD (HD44780 RS + byte: PCF8574 backpack, 4-bit parallel, native I²C) | Implemented |
 
 ## Structure
 
@@ -169,7 +170,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | FXAS21002C | 3-axis gyroscope (±250…±2000/±4000 dps, 800 Hz, FIFO, rate threshold) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | FXOS8700 | Accelerometer (3-axis) + magnetometer (3-axis) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | GC9A01 | TFT LCD display controller (240×240 round, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| HD44780 | LCD character display controller (16×2 / 20×4; PCF8574 backpack, parallel, AIP31068, SPLC780D, RW1063) |  |  |  |  |  |  |  |  |
+| HD44780 | LCD character display controller (16×2 / 20×4; PCF8574 backpack, parallel, AIP31068, SPLC780D, RW1063) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | HDC1008 | Humidity and temperature sensor (14-bit, heater, DRDYn) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | HDC1080 | Humidity and temperature sensor (14-bit, heater, ID registers) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | HDC1080 | Humidity and temperature sensor (14-bit, heater, ID registers) |  |  |  |  |  |  |  |  |

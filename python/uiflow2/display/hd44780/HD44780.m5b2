@@ -1,0 +1,509 @@
+{
+  "category": "HD44780",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_HD44780_LANGUAGES = {\n  \"CUSTOM_HD44780_INIT\": {\n    \"en\": \"%1 init bus %2 address %3 link (0=PCF8574 backpack, 1=native I2C) %4 columns %5 rows %6 ROM (A00/A02) %7 tall font (1/0) %8\"\n  },\n  \"CUSTOM_HD44780_CLEAR\": {\n    \"en\": \"%1 clear display\"\n  },\n  \"CUSTOM_HD44780_HOME\": {\n    \"en\": \"%1 return home\"\n  },\n  \"CUSTOM_HD44780_SET_CURSOR\": {\n    \"en\": \"%1 set cursor col %2 row %3\"\n  },\n  \"CUSTOM_HD44780_WRITE\": {\n    \"en\": \"%1 write text %2\"\n  },\n  \"CUSTOM_HD44780_WRITE_CHAR\": {\n    \"en\": \"%1 write character code %2\"\n  },\n  \"CUSTOM_HD44780_PRINT_AT\": {\n    \"en\": \"%1 print text %2 at col %3 row %4\"\n  },\n  \"CUSTOM_HD44780_DISPLAY\": {\n    \"en\": \"%1 display on (1) / off (0) %2\"\n  },\n  \"CUSTOM_HD44780_CURSOR\": {\n    \"en\": \"%1 cursor on (1) / off (0) %2 blink (1/0) %3\"\n  },\n  \"CUSTOM_HD44780_BACKLIGHT\": {\n    \"en\": \"%1 backlight on (1) / off (0) %2\"\n  },\n  \"CUSTOM_HD44780_SET_ENTRY_MODE\": {\n    \"en\": \"%1 entry mode increment (1/0) %2 shift display (1/0) %3\"\n  },\n  \"CUSTOM_HD44780_SHIFT_CURSOR\": {\n    \"en\": \"%1 shift cursor right (1) / left (0) %2\"\n  },\n  \"CUSTOM_HD44780_SHIFT_DISPLAY\": {\n    \"en\": \"%1 shift display right (1) / left (0) %2\"\n  },\n  \"CUSTOM_HD44780_SET_DDRAM_ADDRESS\": {\n    \"en\": \"%1 set DDRAM address %2\"\n  },\n  \"CUSTOM_HD44780_CREATE_CHAR\": {\n    \"en\": \"%1 define character %2 rows %3\"\n  },\n  \"CUSTOM_HD44780_SEND_COMMAND\": {\n    \"en\": \"%1 send command %2\"\n  },\n  \"CUSTOM_HD44780_SEND_DATA\": {\n    \"en\": \"%1 send data %2\"\n  }\n};\n\nconst initType = 'custom_hd44780_init';\nBlockly.BlockRegExpList['custom_hd44780'] = {\n  regexp: new RegExp(/^custom_hd44780_/),\n  code: \"from HD44780 import HD44780\",\n  initBlockType: initType,\n  categoryId: 'custom_hd44780',\n}\nBlockly.utils.registerLanguages(CUSTOM_HD44780_LANGUAGES)\n\nBlockly.Msg.CUSTOM_HD44780_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_HD44780 = 'HD44780'\n\nBlockly.utils.getcustom_hd44780Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['hd44780_0', 'hd44780_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_hd44780_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_hd44780Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'hd44780_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'link'\n        },\n        {\n          'type': 'input_value',\n          'name': 'columns'\n        },\n        {\n          'type': 'input_value',\n          'name': 'rows'\n        },\n        {\n          'type': 'input_value',\n          'name': 'rom'\n        },\n        {\n          'type': 'input_value',\n          'name': 'tall_font'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var link = Blockly.Python.valueToCode(block, 'link', Blockly.Python.ORDER_FUNCTION_CALL);\n  var columns = Blockly.Python.valueToCode(block, 'columns', Blockly.Python.ORDER_FUNCTION_CALL);\n  var rows = Blockly.Python.valueToCode(block, 'rows', Blockly.Python.ORDER_FUNCTION_CALL);\n  var rom = Blockly.Python.valueToCode(block, 'rom', Blockly.Python.ORDER_FUNCTION_CALL);\n  var tall_font = Blockly.Python.valueToCode(block, 'tall_font', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = HD44780(${bus}, ${address}, ${link}, ${columns}, ${rows}, ${rom}, ${tall_font})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_home\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_HOME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_home\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.home()\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_set_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SET_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_set_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_cursor(${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_write\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_WRITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_write\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write(${text})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_write_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_WRITE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'code'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_write_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var code = Blockly.Python.valueToCode(block, 'code', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_char(${code})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_print_at\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_PRINT_AT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_print_at\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.print_at(${text}, ${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.display(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'show'\n        },\n        {\n          'type': 'input_value',\n          'name': 'blink'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var show = Blockly.Python.valueToCode(block, 'show', Blockly.Python.ORDER_FUNCTION_CALL);\n  var blink = Blockly.Python.valueToCode(block, 'blink', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.cursor(${show}, ${blink})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_backlight\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_BACKLIGHT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_backlight\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.backlight(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_set_entry_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SET_ENTRY_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'increment'\n        },\n        {\n          'type': 'input_value',\n          'name': 'shift'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_set_entry_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var increment = Blockly.Python.valueToCode(block, 'increment', Blockly.Python.ORDER_FUNCTION_CALL);\n  var shift = Blockly.Python.valueToCode(block, 'shift', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_entry_mode(${increment}, ${shift})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_shift_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SHIFT_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_shift_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_cursor(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_shift_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SHIFT_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_shift_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_display(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_set_ddram_address\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SET_DDRAM_ADDRESS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_set_ddram_address\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ddram_address(${address})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_create_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_CREATE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n        {\n          'type': 'input_value',\n          'name': 'pattern'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_create_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  var pattern = Blockly.Python.valueToCode(block, 'pattern', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.create_char(${index}, ${pattern})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_send_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SEND_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_send_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var byte = Blockly.Python.valueToCode(block, 'byte', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.send_command(${byte})\\n`\n}\n\nBlockly.Blocks[\"custom_hd44780_send_data\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_HD44780_SEND_DATA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_hd44780Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_hd44780_send_data\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var byte = Blockly.Python.valueToCode(block, 'byte', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.send_data(${byte})\\n`\n}\n",
+    "toolbox": "\n<category name=\"HD44780\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_hd44780\">\n<title text=\"HD44780\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_hd44780_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">39</field>\n    </shadow>\n  </value>\n  <value name=\"link\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"columns\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n  <value name=\"rows\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n  <value name=\"rom\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\">A00</field>\n    </shadow>\n  </value>\n  <value name=\"tall_font\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_clear\"/><block type=\"custom_hd44780_home\"/><block type=\"custom_hd44780_set_cursor\">\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_write\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_write_char\">\n  <value name=\"code\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_print_at\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_display\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_cursor\">\n  <value name=\"show\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"blink\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_backlight\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_set_entry_mode\">\n  <value name=\"increment\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"shift\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_shift_cursor\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_shift_display\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_set_ddram_address\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_create_char\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"pattern\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\">0,0,0,0,0,0,0,0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_send_command\">\n  <value name=\"byte\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_hd44780_send_data\">\n  <value name=\"byte\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_hd44780",
+    "block_type": [
+      "custom_hd44780___init__",
+      "custom_hd44780_clear",
+      "custom_hd44780_home",
+      "custom_hd44780_set_cursor",
+      "custom_hd44780_write",
+      "custom_hd44780_write_char",
+      "custom_hd44780_print_at",
+      "custom_hd44780_display",
+      "custom_hd44780_cursor",
+      "custom_hd44780_backlight",
+      "custom_hd44780_set_entry_mode",
+      "custom_hd44780_shift_cursor",
+      "custom_hd44780_shift_display",
+      "custom_hd44780_set_ddram_address",
+      "custom_hd44780_create_char",
+      "custom_hd44780_send_command",
+      "custom_hd44780_send_data"
+    ]
+  },
+  "data": {
+    "name": "HD44780",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "HD44780",
+      "time": "2026-12-14",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.connection.charlcd_pcf8574 import PCF8574CharLcdConnection\nfrom periph.connection.charlcd_i2c import I2CCharLcdConnection\nfrom periph.chips.display.hd44780 import HD44780Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 address %3 link (0=PCF8574 backpack, 1=native I2C) %4 columns %5 rows %6 ROM (A00/A02) %7 tall font (1/0) %8"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "39",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "link",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "columns",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "rows",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "rom",
+            "type": "str",
+            "default": "A00",
+            "note": {}
+          },
+          {
+            "name": "tall_font",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        if link:\n            charlcd = I2CCharLcdConnection(connection)\n        else:\n            charlcd = PCF8574CharLcdConnection(connection)\n        self._driver = HD44780Full(charlcd, columns, rows, rom, bool(tall_font))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "home",
+        "note": {},
+        "label": {
+          "en": "%1 return home"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.home()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 set cursor col %2 row %3"
+        },
+        "params": [
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_cursor(col, row)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write",
+        "note": {},
+        "label": {
+          "en": "%1 write text %2"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write(text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_char",
+        "note": {},
+        "label": {
+          "en": "%1 write character code %2"
+        },
+        "params": [
+          {
+            "name": "code",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_char(code)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "print_at",
+        "note": {},
+        "label": {
+          "en": "%1 print text %2 at col %3 row %4"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.print_at(col, row, text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.display(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "cursor",
+        "note": {},
+        "label": {
+          "en": "%1 cursor on (1) / off (0) %2 blink (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "show",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "blink",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.cursor(bool(show), bool(blink))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "backlight",
+        "note": {},
+        "label": {
+          "en": "%1 backlight on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.backlight(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_entry_mode",
+        "note": {},
+        "label": {
+          "en": "%1 entry mode increment (1/0) %2 shift display (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "increment",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "shift",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_entry_mode(bool(increment), bool(shift))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 shift cursor right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_cursor(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_display",
+        "note": {},
+        "label": {
+          "en": "%1 shift display right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_display(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ddram_address",
+        "note": {},
+        "label": {
+          "en": "%1 set DDRAM address %2"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ddram_address(address)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "create_char",
+        "note": {},
+        "label": {
+          "en": "%1 define character %2 rows %3"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "pattern",
+            "type": "str",
+            "default": "0,0,0,0,0,0,0,0",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.create_char(index, [int(value) for value in pattern.split(',')])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "send_command",
+        "note": {},
+        "label": {
+          "en": "%1 send command %2"
+        },
+        "params": [
+          {
+            "name": "byte",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.send_command(byte)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "send_data",
+        "note": {},
+        "label": {
+          "en": "%1 send data %2"
+        },
+        "params": [
+          {
+            "name": "byte",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.send_data(byte)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "hd44780"
+  },
+  "pyCode": "\"\"\"\nfile     HD44780\ntime     2026-12-14\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.connection.charlcd_pcf8574 import PCF8574CharLcdConnection\nfrom periph.connection.charlcd_i2c import I2CCharLcdConnection\nfrom periph.chips.display.hd44780 import HD44780Full\n\n\nclass HD44780:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, address: int = 39, link: int = 0, columns: int = 16, rows: int = 2, rom: str = 'A00', tall_font: int = 0):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 address %3 link (0=PCF8574 backpack, 1=native I2C) %4 columns %5 rows %6 ROM (A00/A02) %7 tall font (1/0) %8'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '39'\n                field: number\n            link:\n                name: link\n                type: int\n                default: '0'\n                field: number\n            columns:\n                name: columns\n                type: int\n                default: '16'\n                field: number\n            rows:\n                name: rows\n                type: int\n                default: '2'\n                field: number\n            rom:\n                name: rom\n                type: str\n                default: 'A00'\n            tall_font:\n                name: tall_font\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        if link:\n            charlcd = I2CCharLcdConnection(connection)\n        else:\n            charlcd = PCF8574CharLcdConnection(connection)\n        self._driver = HD44780Full(charlcd, columns, rows, rom, bool(tall_font))\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear display'\n        \"\"\"\n        self._driver.clear()\n\n    def home(self):\n        \"\"\"\n        label:\n            en: '%1 return home'\n        \"\"\"\n        self._driver.home()\n\n    def set_cursor(self, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set cursor col %2 row %3'\n        params:\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_cursor(col, row)\n\n    def write(self, text: str):\n        \"\"\"\n        label:\n            en: '%1 write text %2'\n        params:\n            text:\n                name: text\n                type: str\n        \"\"\"\n        self._driver.write(text)\n\n    def write_char(self, code: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write character code %2'\n        params:\n            code:\n                name: code\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.write_char(code)\n\n    def print_at(self, text: str, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 print text %2 at col %3 row %4'\n        params:\n            text:\n                name: text\n                type: str\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.print_at(col, row, text)\n\n    def display(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 display on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.display(bool(enable))\n\n    def cursor(self, show: int = 0, blink: int = 0):\n        \"\"\"\n        label:\n            en: '%1 cursor on (1) / off (0) %2 blink (1/0) %3'\n        params:\n            show:\n                name: show\n                type: int\n                default: '0'\n                field: number\n            blink:\n                name: blink\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.cursor(bool(show), bool(blink))\n\n    def backlight(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 backlight on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.backlight(bool(enable))\n\n    def set_entry_mode(self, increment: int = 1, shift: int = 0):\n        \"\"\"\n        label:\n            en: '%1 entry mode increment (1/0) %2 shift display (1/0) %3'\n        params:\n            increment:\n                name: increment\n                type: int\n                default: '1'\n                field: number\n            shift:\n                name: shift\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_entry_mode(bool(increment), bool(shift))\n\n    def shift_cursor(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift cursor right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_cursor(bool(right))\n\n    def shift_display(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift display right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_display(bool(right))\n\n    def set_ddram_address(self, address: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set DDRAM address %2'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_ddram_address(address)\n\n    def create_char(self, index: int = 0, pattern: str = '0,0,0,0,0,0,0,0'):\n        \"\"\"\n        label:\n            en: '%1 define character %2 rows %3'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n            pattern:\n                name: pattern\n                type: str\n                default: '0,0,0,0,0,0,0,0'\n        \"\"\"\n        self._driver.create_char(index, [int(value) for value in pattern.split(',')])\n\n    def send_command(self, byte: int = 0):\n        \"\"\"\n        label:\n            en: '%1 send command %2'\n        params:\n            byte:\n                name: byte\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.send_command(byte)\n\n    def send_data(self, byte: int = 0):\n        \"\"\"\n        label:\n            en: '%1 send data %2'\n        params:\n            byte:\n                name: byte\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.send_data(byte)\n",
+  "version": "alpha2"
+}

@@ -649,7 +649,7 @@
       ],
       "id_probe": null,
       "probe_safety": "write_sensitive",
-      "driver": null,
+      "driver": "hd44780",
       "datasheet": "datasheets/display/hd44780.pdf"
     },
     {

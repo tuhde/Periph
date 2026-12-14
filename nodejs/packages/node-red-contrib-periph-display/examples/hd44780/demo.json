@@ -1,0 +1,124 @@
+[
+ {
+  "id": "hd44780_tab",
+  "type": "tab",
+  "label": "info",
+  "disabled": false,
+  "info": "Shows a clock and a seconds bar graph on a 16 x 2 HD44780 module behind a PCF8574 backpack on I2C bus 1 (address 0x27). A one-shot inject loads the five bar-graph characters into CGRAM; every second row 0 gets the time and row 1 the bar. Adjust the link, address, geometry and ROM variant in the device node. A blank display usually means the contrast trimmer needs turning."
+ },
+ {
+  "id": "hd44780_glyph_inject",
+  "type": "inject",
+  "z": "hd44780_tab",
+  "name": "load bar characters",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": true,
+  "onceDelay": "0.5",
+  "payload": "",
+  "payloadType": "date",
+  "x": 150,
+  "y": 80,
+  "wires": [
+   [
+    "hd44780_glyphs"
+   ]
+  ]
+ },
+ {
+  "id": "hd44780_glyphs",
+  "type": "function",
+  "z": "hd44780_tab",
+  "name": "bar characters",
+  "func": "for (let i = 0; i < 5; i++) {\n    const pattern = (0x1F << (4 - i)) & 0x1F;\n    node.send({ payload: { char: { index: i, rows: Array(8).fill(pattern) } } });\n}\nreturn null;",
+  "outputs": 1,
+  "x": 350,
+  "y": 80,
+  "wires": [
+   [
+    "hd44780_node"
+   ]
+  ]
+ },
+ {
+  "id": "hd44780_tick",
+  "type": "inject",
+  "z": "hd44780_tab",
+  "name": "every 1 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "1",
+  "once": true,
+  "onceDelay": "2",
+  "payload": "",
+  "payloadType": "date",
+  "x": 120,
+  "y": 160,
+  "wires": [
+   [
+    "hd44780_time",
+    "hd44780_bar"
+   ]
+  ]
+ },
+ {
+  "id": "hd44780_time",
+  "type": "function",
+  "z": "hd44780_tab",
+  "name": "row 0: time",
+  "func": "const t = new Date(msg.payload).toTimeString().slice(0, 8);\nreturn { payload: { text: 'Time ' + t + '   ', col: 0, row: 0 } };",
+  "outputs": 1,
+  "x": 330,
+  "y": 140,
+  "wires": [
+   [
+    "hd44780_node"
+   ]
+  ]
+ },
+ {
+  "id": "hd44780_bar",
+  "type": "function",
+  "z": "hd44780_tab",
+  "name": "row 1: seconds bar",
+  "func": "// 16 cells of 5 pixel columns = 80 steps for 60 seconds\nconst step = Math.round(new Date(msg.payload).getSeconds() * 80 / 59);\nlet bar = '\\u0004'.repeat(Math.floor(step / 5));\nif (step % 5) bar += String.fromCharCode(step % 5 - 1);\nreturn { payload: { text: bar.padEnd(16, ' '), col: 0, row: 1 } };",
+  "outputs": 1,
+  "x": 350,
+  "y": 200,
+  "wires": [
+   [
+    "hd44780_node"
+   ]
+  ]
+ },
+ {
+  "id": "hd44780-device-1",
+  "type": "hd44780-device",
+  "name": "HD44780",
+  "link": "pcf8574",
+  "bus": "1",
+  "address": "0x27",
+  "columns": "16",
+  "rows": "2",
+  "rom": "A00"
+ },
+ {
+  "id": "hd44780_node",
+  "type": "hd44780",
+  "z": "hd44780_tab",
+  "name": "LCD 16 x 2",
+  "device": "hd44780-device-1",
+  "x": 560,
+  "y": 140,
+  "wires": [
+   []
+  ]
+ }
+]

@@ -13,6 +13,22 @@
       "github:tuhde/Periph/python/periph/connection/base.py"
     ],
     [
+      "periph/connection/charlcd_base.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_base.py"
+    ],
+    [
+      "periph/connection/charlcd_i2c.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_i2c.py"
+    ],
+    [
+      "periph/connection/charlcd_parallel.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_parallel.py"
+    ],
+    [
+      "periph/connection/charlcd_pcf8574.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_pcf8574.py"
+    ],
+    [
       "periph/connection/crc.py",
       "github:tuhde/Periph/python/periph/connection/crc.py"
     ],
