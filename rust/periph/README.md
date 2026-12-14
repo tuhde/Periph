@@ -127,6 +127,7 @@ Each chip exposes two structs:
 | IL3820 | Display driver | Black/white e-paper controller, up to 240 x 320 pixels. |
 | IL91874 | Display driver | Black/white e-paper controller (up to 320 x 300; Waveshare 2.7inch |
 | ILI9341 | Display driver | Colour TFT controller (240 x 320, 4-wire SPI). |
+| ILI9488 | Display driver | Colour TFT controller (320 x 480, 4-wire SPI). |
 | INA219 | Power monitor | 26 V, 12-bit current/voltage/power monitor (Texas Instruments). |
 | INA226 | Power monitor | 36 V, 16-bit current/voltage/power monitor (Texas Instruments). |
 | INA260 | Power monitor | 36 V, 16-bit current/voltage/power monitor with integrated 2 mΩ shunt (Texas Instruments). |

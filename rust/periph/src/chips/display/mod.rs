@@ -76,3 +76,5 @@ pub mod gc9a01;
 pub use gc9a01::{Gc9a01Minimal, Gc9a01Full};
 pub mod st7796s;
 pub use st7796s::{St7796sMinimal, St7796sFull};
+pub mod ili9488;
+pub use ili9488::{Ili9488Minimal, Ili9488Full};
