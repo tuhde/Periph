@@ -1,0 +1,155 @@
+[
+  {
+    "id": "pcd8544_tab",
+    "type": "tab",
+    "label": "info",
+    "disabled": false,
+    "info": "Bounces a 4 x 4 ball inside a border on an 84 x 48 PCD8544 LCD (Nokia 5110 module) on SPI0 with D/C on GPIO 25 and RES on GPIO 17. An inject every 200 ms drives a function node that sends the cleared frame with its border and then the ball; further injects toggle the inverse display and switch the contrast. Auto-show is off, so each frame is sent once with show."
+  },
+  {
+    "id": "pcd8544_tick",
+    "type": "inject",
+    "z": "pcd8544_tab",
+    "name": "every 200 ms",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "0.2",
+    "once": true,
+    "onceDelay": "2",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "pcd8544_ball"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_ball",
+    "type": "function",
+    "z": "pcd8544_tab",
+    "name": "ball",
+    "func": "let s = context.get('s') || { x: 10, y: 8, dx: 3, dy: 2 };\ns.x += s.dx; s.y += s.dy;\nif (s.x < 2 || s.x > 78) { s.dx = -s.dx; s.x += 2 * s.dx; }\nif (s.y < 2 || s.y > 42) { s.dy = -s.dy; s.y += 2 * s.dy; }\ncontext.set('s', s);\nreturn [[\n    { payload: { clear: true, rect: { x: 0, y: 0, w: 84, h: 48 } } },\n    { payload: { rect: { x: s.x, y: s.y, w: 4, h: 4, fill: true }, show: true } }\n]];",
+    "outputs": 1,
+    "x": 330,
+    "y": 100,
+    "wires": [
+      [
+        "pcd8544_node"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_invert",
+    "type": "inject",
+    "z": "pcd8544_tab",
+    "name": "toggle invert",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "5",
+    "once": false,
+    "onceDelay": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 130,
+    "y": 180,
+    "wires": [
+      [
+        "pcd8544_invert_fn"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_invert_fn",
+    "type": "function",
+    "z": "pcd8544_tab",
+    "name": "flip invert state",
+    "func": "const on = !(context.get('inv') || false);\ncontext.set('inv', on);\nreturn { payload: { invert: on } };",
+    "outputs": 1,
+    "x": 330,
+    "y": 180,
+    "wires": [
+      [
+        "pcd8544_node"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_contrast",
+    "type": "inject",
+    "z": "pcd8544_tab",
+    "name": "contrast 70",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"contrast\":70}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 240,
+    "wires": [
+      [
+        "pcd8544_node"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_contrast_default",
+    "type": "inject",
+    "z": "pcd8544_tab",
+    "name": "contrast 60",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "once": false,
+    "onceDelay": "",
+    "payload": "{\"contrast\":60}",
+    "payloadType": "json",
+    "x": 130,
+    "y": 280,
+    "wires": [
+      [
+        "pcd8544_node"
+      ]
+    ]
+  },
+  {
+    "id": "pcd8544_node",
+    "type": "pcd8544",
+    "z": "pcd8544_tab",
+    "name": "PCD8544",
+    "device": "pcd8544_device",
+    "autoShow": false,
+    "x": 540,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "pcd8544_device",
+    "type": "pcd8544-device",
+    "name": "PCD8544",
+    "spiBus": "0",
+    "spiDevice": "0",
+    "gpioChip": "0",
+    "dcPin": "25",
+    "resPin": "17",
+    "contrast": "60",
+    "bias": "3",
+    "tempCoefficient": "0"
+  }
+]
