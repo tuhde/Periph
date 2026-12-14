@@ -1,0 +1,136 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7796s-device', {
+        category: 'config',
+        defaults: {
+            name:      { value: '' },
+            spiBus:    { value: '0', required: true, validate: RED.validators.number() },
+            spiDevice: { value: '0', required: true, validate: RED.validators.number() },
+            clock:     { value: '15000000', required: true, validate: RED.validators.number() },
+            gpioChip:  { value: '0', required: true, validate: RED.validators.number() },
+            dcPin:     { value: '25', required: true, validate: RED.validators.number() },
+            resPin:    { value: '17' },
+            blPin:     { value: '24' },
+            rotation:  { value: '0' },
+            mirror:    { value: true },
+            invert:    { value: false },
+            bgr:       { value: true }
+        },
+        label: function() {
+            return this.name || 'ST7796S';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="st7796s-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="ST7796S">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-spiBus"><i class="fa fa-microchip"></i> SPI bus</label>
+        <input type="number" id="node-config-input-spiBus" min="0" style="width:70px">
+        &nbsp;chip select <input type="number" id="node-config-input-spiDevice" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-clock">SPI clock (Hz)</label>
+        <input type="number" id="node-config-input-clock" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dcPin">D/C# line</label>
+        <input type="number" id="node-config-input-dcPin" min="0" style="width:90px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resPin">RES# line</label>
+        <input type="number" id="node-config-input-resPin" min="0" style="width:90px"> (empty: not wired)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-blPin">Backlight line</label>
+        <input type="number" id="node-config-input-blPin" min="0" style="width:90px"> (empty: not wired)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-rotation">Rotation</label>
+        <select id="node-config-input-rotation" style="width:90px">
+            <option value="0">0&deg;</option>
+            <option value="1">90&deg;</option>
+            <option value="2">180&deg;</option>
+            <option value="3">270&deg;</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-mirror">Mirror</label>
+        <input type="checkbox" id="node-config-input-mirror" style="width:auto"> needed by the common modules
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-invert">Inversion</label>
+        <input type="checkbox" id="node-config-input-invert" style="width:auto"> needed by IPS modules
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bgr">BGR panel</label>
+        <input type="checkbox" id="node-config-input-bgr" style="width:auto">
+    </div>
+</script>
+
+<!-- Draw node -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7796s', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'st7796s-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'ST7796S'; },
+        paletteLabel: 'ST7796S'
+    });
+</script>
+
+<script type="text/html" data-template-name="st7796s">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="ST7796S">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="st7796s">
+    <p>Draws on an ST7796S colour TFT (320 x 480) over SPI. Drawing goes straight to the display RAM; there is no framebuffer and no <code>show</code>.</p>
+    <p>The device configuration holds the SPI bus and chip select, the SPI clock, the D/C#, RES# and backlight GPIO lines, rotation, mirroring, inversion and BGR order.</p>
+    <p>A colour is <code>[r, g, b]</code> with 0..255 components, a <code>"#rrggbb"</code> string or an RGB565 integer. Several keys in one message run in the order below.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.fill <span class="property-type">colour</span></dt>
+        <dd>Fill the screen.</dd>
+        <dt>payload.pixel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, color }</code></dd>
+        <dt>payload.line / payload.rect <span class="property-type">object</span></dt>
+        <dd><code>{ x0, y0, x1, y1, color }</code> / <code>{ x, y, w, h, color, fill }</code></dd>
+        <dt>payload.bitmap <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, w, h, data }</code>: <code>data</code> is a Buffer of RGB565 pixels, high byte first.</dd>
+        <dt>payload.on / payload.backlight <span class="property-type">boolean</span></dt>
+        <dd>Display on/off, backlight on/off.</dd>
+        <dt>payload.rotation <span class="property-type">number</span></dt>
+        <dd>0..3, clockwise quarter turns. The screen is not redrawn.</dd>
+        <dt>payload.invert <span class="property-type">boolean</span></dt>
+        <dd>Raw controller inversion state.</dd>
+        <dt>payload.scroll <span class="property-type">object | false</span></dt>
+        <dd><code>{ offset, top, bottom }</code> scrolls the rows between the fixed areas (rotation 0 only); <code>false</code> leaves scroll mode.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>msg</dt>
+        <dd>The input message, passed on after the drawing has finished.</dd>
+    </dl>
+</script>
