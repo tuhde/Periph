@@ -53,6 +53,10 @@
       "github:tuhde/Periph/python/periph/chips/display/mono_oled.py"
     ],
     [
+      "periph/chips/display/pcd8544.py",
+      "github:tuhde/Periph/python/periph/chips/display/pcd8544.py"
+    ],
+    [
       "periph/chips/display/pcf2116.py",
       "github:tuhde/Periph/python/periph/chips/display/pcf2116.py"
     ],

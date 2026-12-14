@@ -190,6 +190,7 @@ Each chip exposes two classes:
 | PCA9539 | IO expander | 16-bit I/O expander (I²C / SMBus) |
 | PCA9541 | Other | Bus selector |
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller |
+| PCD8544 | Display driver | LCD controller-driver — minimal interface (4-wire SPI). |
 | PCF2116 | Display driver | Character LCD controller/driver |
 | PCF85063A | RTC | Low-power I2C real-time clock |
 | PCF8523 | RTC | Low-power I2C real-time clock |
