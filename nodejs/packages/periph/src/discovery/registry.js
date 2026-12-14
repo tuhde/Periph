@@ -52,7 +52,7 @@ const CHIPS = [
     {"id":"rda5807m","driver":"rda5807m","writeSensitive":true,"aliased":false,"addresses":[16],"probe":null},
     {"id":"si4703","driver":null,"writeSensitive":true,"aliased":false,"addresses":[16],"probe":null},
     {"id":"bu9796","driver":"bu9796","writeSensitive":true,"aliased":false,"addresses":[62],"probe":null},
-    {"id":"hd44780","driver":null,"writeSensitive":true,"aliased":false,"addresses":[60,61,62,63],"probe":null},
+    {"id":"hd44780","driver":"hd44780","writeSensitive":true,"aliased":false,"addresses":[60,61,62,63],"probe":null},
     {"id":"pcf2116","driver":"pcf2116","writeSensitive":true,"aliased":false,"addresses":[58,59],"probe":null},
     {"id":"pcf2119","driver":null,"writeSensitive":true,"aliased":false,"addresses":[58,59],"probe":null},
     {"id":"pcf8566","driver":"pcf8566","writeSensitive":true,"aliased":false,"addresses":[62,63],"probe":null},
