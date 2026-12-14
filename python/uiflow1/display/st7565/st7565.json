@@ -1,0 +1,572 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "st7565_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init ST7565/ST7567 LCD, chip (7565/7567)",
+          "type": "label"
+        },
+        {
+          "name": "_chip",
+          "type": "number"
+        },
+        {
+          "name": "I2C address (0 = SPI)",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "SPI or I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "SCK",
+          "type": "label"
+        },
+        {
+          "name": "_sck",
+          "type": "number"
+        },
+        {
+          "name": "MOSI",
+          "type": "label"
+        },
+        {
+          "name": "_mosi",
+          "type": "number"
+        },
+        {
+          "name": "CS",
+          "type": "label"
+        },
+        {
+          "name": "_cs",
+          "type": "number"
+        },
+        {
+          "name": "D/C",
+          "type": "label"
+        },
+        {
+          "name": "_dc",
+          "type": "number"
+        },
+        {
+          "name": "RES",
+          "type": "label"
+        },
+        {
+          "name": "_res",
+          "type": "number"
+        },
+        {
+          "name": "column offset (-1 = default)",
+          "type": "label"
+        },
+        {
+          "name": "_column_offset",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 clear framebuffer",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_pixel",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 set pixel x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_show",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 show (send framebuffer)",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7565_get_pixel",
+      "type": "value",
+      "params": [
+        {
+          "name": "ST7565 framebuffer pixel x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_fill",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 fill framebuffer on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_draw_line",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 line x0",
+          "type": "label"
+        },
+        {
+          "name": "_x0",
+          "type": "number"
+        },
+        {
+          "name": "y0",
+          "type": "label"
+        },
+        {
+          "name": "_y0",
+          "type": "number"
+        },
+        {
+          "name": "x1",
+          "type": "label"
+        },
+        {
+          "name": "_x1",
+          "type": "number"
+        },
+        {
+          "name": "y1",
+          "type": "label"
+        },
+        {
+          "name": "_y1",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_draw_rect",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 rectangle x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "w",
+          "type": "label"
+        },
+        {
+          "name": "_w",
+          "type": "number"
+        },
+        {
+          "name": "h",
+          "type": "label"
+        },
+        {
+          "name": "_h",
+          "type": "number"
+        },
+        {
+          "name": "on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        },
+        {
+          "name": "filled (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_filled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_blit",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 bitmap x",
+          "type": "label"
+        },
+        {
+          "name": "_x",
+          "type": "number"
+        },
+        {
+          "name": "y",
+          "type": "label"
+        },
+        {
+          "name": "_y",
+          "type": "number"
+        },
+        {
+          "name": "column bytes (list)",
+          "type": "label"
+        },
+        {
+          "name": "_columns",
+          "type": "number"
+        },
+        {
+          "name": "height in pages",
+          "type": "label"
+        },
+        {
+          "name": "_height_pages",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_show_page",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 show page (0..7)",
+          "type": "label"
+        },
+        {
+          "name": "_page",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_write_icons",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 write icon line column bytes (list)",
+          "type": "label"
+        },
+        {
+          "name": "_columns",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_contrast",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 set contrast (0..63)",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_regulation_ratio",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 set regulation ratio (3.0..6.5)",
+          "type": "label"
+        },
+        {
+          "name": "_ratio",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_bias",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 set bias (7/9)",
+          "type": "label"
+        },
+        {
+          "name": "_bias",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_booster",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 set booster level (4/5/6)",
+          "type": "label"
+        },
+        {
+          "name": "_level",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_power",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 power circuits booster (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_booster",
+          "type": "number"
+        },
+        {
+          "name": "regulator (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_regulator",
+          "type": "number"
+        },
+        {
+          "name": "follower (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_follower",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 display on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_sleep",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 sleep",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7565_wake",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 wake",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_invert",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 invert (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_all_on",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 all pixels on (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_flip",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 flip horizontal (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_horizontal",
+          "type": "number"
+        },
+        {
+          "name": "vertical (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_vertical",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_start_line",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 scroll: start line (0..63)",
+          "type": "label"
+        },
+        {
+          "name": "_line",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_refresh",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 refresh controller",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7565_send_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 send command byte",
+          "type": "label"
+        },
+        {
+          "name": "_command",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_n_line",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 N-line inversion, ST7567A only lines (0..32)",
+          "type": "label"
+        },
+        {
+          "name": "_lines",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7565_set_high_power",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7565 high power, ST7567A only (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_enabled",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

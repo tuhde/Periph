@@ -195,7 +195,7 @@ CHIPS = (
     {"id": "st7032", "driver": None, "write_sensitive": True, "aliased": False,
      "addresses": (0x3E,),
      "probe": None},
-    {"id": "st7567", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "st7567", "driver": "st7565", "write_sensitive": True, "aliased": False,
      "addresses": (0x3C, 0x3D, 0x3E, 0x3F,),
      "probe": None},
     {"id": "uc1611s", "driver": "uc1611s", "write_sensitive": True, "aliased": False,
