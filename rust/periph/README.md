@@ -106,6 +106,7 @@ Each chip exposes two structs:
 | FXAS21002C | Gyroscope | Three-axis MEMS gyroscope (NXP). |
 | FXOS8700 | Accelerometer | 6-axis e-compass: 14-bit accelerometer + 16-bit magnetometer (NXP). |
 | GC9A01 | Display driver | Colour TFT controller (240 x 240 round panel, 4-wire SPI). |
+| HD44780 | Display driver | Character LCD controller/driver (also SPLC780D, AiP31068, RW1063). |
 | HDC1008 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |
 | HDC1080 | Humidity sensor | Low-power digital humidity and temperature sensor (Texas Instruments). |
 | HMC5883L | Magnetometer | 3-axis anisotropic magnetoresistive magnetometer (Honeywell). |

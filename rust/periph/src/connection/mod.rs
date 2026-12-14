@@ -1,4 +1,5 @@
 pub mod connection;
+pub mod charlcd;
 pub mod crc;
 pub use connection::Connection;
 pub mod register;

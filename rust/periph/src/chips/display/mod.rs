@@ -84,3 +84,5 @@ pub mod uc1701;
 pub use uc1701::{Nt7534Full, Nt7534Minimal, Uc1701Full, Uc1701Minimal};
 pub mod pcd8544;
 pub use pcd8544::{Pcd8544Full, Pcd8544Minimal};
+pub mod hd44780;
+pub use hd44780::{Hd44780Full, Hd44780Minimal};
