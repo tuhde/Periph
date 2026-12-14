@@ -33,9 +33,12 @@ class MipiTftMinimal:
         rotation: 0..3, clockwise quarter turns.
         invert: Send INVON (True) or INVOFF (False) during initialisation.
         bgr: Set the BGR bit of MADCTL.
+        mirror_x: Flip the MX bit of MADCTL in every rotation, for modules that mount
+            the panel mirrored. Only for panels centred on the RAM width.
 
     Raises:
-        ValueError: The panel does not fit into the controller RAM, or rotation is not 0..3.
+        ValueError: The panel does not fit into the controller RAM, rotation is not 0..3,
+            or mirror_x is set for a panel that is not centred on the RAM width.
     """
 
     BLACK = 0x0000
@@ -97,7 +100,7 @@ class MipiTftMinimal:
         return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)
 
     def __init__(self, connection, width, height, x_offset=None, y_offset=None, rotation=0,
-                 invert=False, bgr=False):
+                 invert=False, bgr=False, mirror_x=False):
         default_x, default_y = self._default_offsets(width, height)
         if x_offset is None:
             x_offset = default_x
@@ -107,12 +110,15 @@ class MipiTftMinimal:
                 or width + x_offset > self.RAM_WIDTH or height + y_offset > self.RAM_HEIGHT):
             raise ValueError('panel does not fit into the %d x %d controller RAM'
                              % (self.RAM_WIDTH, self.RAM_HEIGHT))
+        if mirror_x and 2 * x_offset + width != self.RAM_WIDTH:
+            raise ValueError('mirror_x needs a panel centred on the RAM width')
         self._connection = connection
         self._panel_width = width
         self._panel_height = height
         self._x0 = x_offset
         self._y0 = y_offset
         self._bgr = bool(bgr)
+        self._mirror_x = bool(mirror_x)
         self._apply_rotation(rotation)
         self._init_sequence(bool(invert))
 
@@ -162,7 +168,8 @@ class MipiTftMinimal:
             self._width, self._height, self._col, self._row = h, w, rest_y, x0
 
     def _send_madctl(self):
-        value = self._ROTATION_BITS[self._rotation] | (0x08 if self._bgr else 0)
+        value = self._ROTATION_BITS[self._rotation] ^ (0x40 if self._mirror_x else 0)
+        value |= 0x08 if self._bgr else 0
         self._connection.send_command(self._MADCTL, bytes((value,)))
 
     def _command16(self, cmd, *values):
