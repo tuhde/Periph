@@ -47,6 +47,7 @@ abstract class MipiTftMinimal(
     rotation: Int,
     invert: Boolean,
     bgr: Boolean,
+    private val mirrorX: Boolean = false,
 ) {
 
     companion object {
@@ -108,6 +109,7 @@ abstract class MipiTftMinimal(
             panelWidth >= 1 && panelHeight >= 1 && xOffset >= 0 && yOffset >= 0 &&
                 xOffset + panelWidth <= config.ramWidth && yOffset + panelHeight <= config.ramHeight,
         ) { "panel does not fit the controller RAM" }
+        require(!mirrorX || 2 * xOffset + panelWidth == config.ramWidth) { "mirrorX needs a panel centred on the RAM width" }
         checkRotation(rotation)
         applyRotation(rotation)
         connection.setBacklight(false)
@@ -151,7 +153,10 @@ abstract class MipiTftMinimal(
         row = intArrayOf(yOffset, restX, restY, xOffset)[newRotation]
     }
 
-    internal fun sendMadctl() = command(CMD_MADCTL, ROTATION_BITS[rotation] or (if (bgr) 0x08 else 0))
+    internal fun sendMadctl() = command(
+        CMD_MADCTL,
+        (ROTATION_BITS[rotation] xor (if (mirrorX) 0x40 else 0)) or (if (bgr) 0x08 else 0),
+    )
 
     internal fun setWindow(x: Int, y: Int, w: Int, h: Int) {
         command16(CMD_CASET, x + col, x + col + w - 1)
