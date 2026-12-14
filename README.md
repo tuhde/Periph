@@ -310,7 +310,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | ST7567 | LCD graphic display controller (128×64, monochrome) |  |  |  |  |  |  |  |  |
 | ST7735 | TFT LCD display controller (128×160, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7789 | TFT LCD display controller (240×320, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| ST7796S | TFT LCD display controller (320×480, RGB565) |  |  |  |  |  |  |  |  |
+| ST7796S | TFT LCD display controller (320×480, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | STDS75 | Digital temperature sensor (9–12-bit, thermostat OS/INT, LM75-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | SX1272 / SX1273 | LoRa transceiver (860–1020 MHz, SPI) |  |  |  |  |  |  |  |  |
 | TCA9554 | IO expander (8-bit, internal pull-ups) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
