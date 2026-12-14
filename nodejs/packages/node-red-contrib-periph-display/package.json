@@ -1,7 +1,7 @@
 {
   "name": "node-red-contrib-periph-display",
   "version": "1.7.0",
-  "description": "Node-RED nodes for display driver chips: BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, ST7796S, UC1611S, UC8159, UC8176, UC8179, UC8276C",
+  "description": "Node-RED nodes for display driver chips: BU9796, GC9A01, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, ILI9488, ILI9488, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7036, ST7735, ST7789, ST7796S, UC1611S, UC8159, UC8176, UC8179, UC8276C",
   "keywords": [
     "node-red",
     "display",
@@ -45,8 +45,10 @@
     "st7789",
     "st7735",
     "ili9341",
+    "ili9488",
     "gc9a01",
-    "st7796s"
+    "st7796s",
+    "ili9488"
   ],
   "node-red": {
     "version": ">=3.0.0",
@@ -84,6 +86,7 @@
       "st7789": "nodes/st7789/st7789.js",
       "st7735": "nodes/st7735/st7735.js",
       "ili9341": "nodes/ili9341/ili9341.js",
+      "ili9488": "nodes/ili9488/ili9488.js",
       "gc9a01": "nodes/gc9a01/gc9a01.js",
       "st7796s": "nodes/st7796s/st7796s.js"
     }

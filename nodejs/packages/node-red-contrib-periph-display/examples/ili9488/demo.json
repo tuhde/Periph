@@ -1,0 +1,149 @@
+[
+    {
+        "id": "ili9488_tab",
+        "type": "tab",
+        "label": "ILI9488 demo",
+        "disabled": false,
+        "info": "320 x 480 ILI9488 module on SPI0 (DC = GPIO25, RES = GPIO17, BL = GPIO24). The first inject draws a changing coloured rectangle and a pixel pattern every second, the second turns the picture by 90 degrees and refills the screen, the third toggles the backlight."
+    },
+    {
+        "id": "ili9488_tick",
+        "type": "inject",
+        "z": "ili9488_tab",
+        "name": "every second",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "once": true,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "ili9488_draw"
+            ]
+        ],
+        "onceDelay": "1"
+    },
+    {
+        "id": "ili9488_draw",
+        "type": "function",
+        "z": "ili9488_tab",
+        "name": "rectangle and pixels",
+        "func": "const t = context.get('t') || 0;\ncontext.set('t', t + 1);\nconst hue = [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]];\nconst out = [{ payload: { rect: { x: 40, y: 40, w: 160, h: 80, color: hue[t % hue.length], fill: true } } }];\nfor (let i = 0; i < 32; i++) {\n    out.push({ payload: { pixel: { x: 40 + i * 5, y: 140 + ((t + i) % 8) * 3, color: hue[(t + i) % hue.length] } } });\n}\nreturn [out];",
+        "outputs": 1,
+        "x": 370,
+        "y": 80,
+        "wires": [
+            [
+                "ili9488_node"
+            ]
+        ]
+    },
+    {
+        "id": "ili9488_rot_inject",
+        "type": "inject",
+        "z": "ili9488_tab",
+        "name": "next rotation",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "ili9488_rot"
+            ]
+        ]
+    },
+    {
+        "id": "ili9488_rot",
+        "type": "function",
+        "z": "ili9488_tab",
+        "name": "rotate and refill",
+        "func": "const r = ((context.get('r') || 0) + 1) % 4;\ncontext.set('r', r);\nreturn [[{ payload: { rotation: r } }, { payload: { fill: [0, 0, 64] } }]];",
+        "outputs": 1,
+        "x": 370,
+        "y": 160,
+        "wires": [
+            [
+                "ili9488_node"
+            ]
+        ]
+    },
+    {
+        "id": "ili9488_bl_inject",
+        "type": "inject",
+        "z": "ili9488_tab",
+        "name": "toggle backlight",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "once": false,
+        "payload": "{}",
+        "payloadType": "json",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "ili9488_bl"
+            ]
+        ]
+    },
+    {
+        "id": "ili9488_bl",
+        "type": "function",
+        "z": "ili9488_tab",
+        "name": "backlight on / off",
+        "func": "const on = !context.get('off');\ncontext.set('off', on);\nreturn { payload: { backlight: !on } };",
+        "outputs": 1,
+        "x": 370,
+        "y": 240,
+        "wires": [
+            [
+                "ili9488_node"
+            ]
+        ]
+    },
+    {
+        "id": "ili9488-device-1",
+        "type": "ili9488-device",
+        "name": "ILI9488",
+        "spiBus": "0",
+        "spiDevice": "0",
+        "clock": "20000000",
+        "gpioChip": "0",
+        "dcPin": "25",
+        "resPin": "17",
+        "blPin": "24",
+        "rotation": "0",
+        "mirror": true,
+        "invert": false,
+        "bgr": true
+    },
+    {
+        "id": "ili9488_node",
+        "type": "ili9488",
+        "z": "ili9488_tab",
+        "name": "TFT",
+        "device": "ili9488-device-1",
+        "x": 600,
+        "y": 160,
+        "wires": [
+            []
+        ]
+    }
+]
