@@ -1,0 +1,173 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('uc1701-device', {
+        category: 'config',
+        defaults: {
+            name:         { value: '' },
+            chip:         { value: 'uc1701' },
+            spiBus:       { value: '0', validate: RED.validators.number() },
+            spiDevice:    { value: '0', validate: RED.validators.number() },
+            gpioChip:     { value: '0', validate: RED.validators.number() },
+            dcPin:        { value: '25', validate: RED.validators.number() },
+            resPin:       { value: '17', validate: RED.validators.number() },
+            width:        { value: '102', required: true, validate: RED.validators.number() },
+            height:       { value: '64', required: true, validate: RED.validators.number() },
+            columnOffset: { value: '30' },
+            bias:         { value: '9' },
+            ratio:        { value: '7' },
+            contrast:     { value: '16' },
+            segReverse:   { value: true },
+            comReverse:   { value: false }
+        },
+        label: function() {
+            return this.name || (this.chip === 'nt7534' ? 'NT7534' : 'UC1701');
+        },
+        oneditprepare: function() {
+            // Changing the chip loads that chip's defaults.
+            const defaults = {
+                uc1701: { width: 102, columnOffset: 30, ratio: 7, contrast: 16, segReverse: true, comReverse: false },
+                nt7534: { width: 128, columnOffset: 0, ratio: 4, contrast: 32, segReverse: false, comReverse: true }
+            };
+            $('#node-config-input-chip').on('change', function(event) {
+                if (!event.originalEvent) return;
+                const d = defaults[$(this).val()];
+                ['width', 'columnOffset', 'ratio', 'contrast'].forEach(function(key) {
+                    $('#node-config-input-' + key).val(d[key]);
+                });
+                $('#node-config-input-segReverse').prop('checked', d.segReverse);
+                $('#node-config-input-comReverse').prop('checked', d.comReverse);
+            });
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="uc1701-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="UC1701">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-chip">Chip</label>
+        <select id="node-config-input-chip" style="width:auto">
+            <option value="uc1701">UC1701</option>
+            <option value="nt7534">NT7534</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-spiBus"><i class="fa fa-microchip"></i> SPI bus / device</label>
+        <input type="number" id="node-config-input-spiBus" min="0" style="width:70px"> /
+        <input type="number" id="node-config-input-spiDevice" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-gpioChip">GPIO chip</label>
+        <input type="number" id="node-config-input-gpioChip" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-dcPin">D/C (A0) line</label>
+        <input type="number" id="node-config-input-dcPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-resPin">RES line</label>
+        <input type="number" id="node-config-input-resPin" min="0" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-width">Size</label>
+        <input type="number" id="node-config-input-width" min="1" max="132" style="width:70px"> x
+        <input type="number" id="node-config-input-height" min="8" max="64" step="8" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-columnOffset">Column offset</label>
+        <input type="number" id="node-config-input-columnOffset" min="0" max="131" placeholder="auto" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bias">Bias</label>
+        <select id="node-config-input-bias" style="width:auto">
+            <option value="9">1/9</option>
+            <option value="7">1/7</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-ratio">Resistor ratio</label>
+        <input type="number" id="node-config-input-ratio" min="0" max="7" step="1" placeholder="auto" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-contrast">Contrast</label>
+        <input type="number" id="node-config-input-contrast" min="0" max="63" placeholder="auto" style="width:70px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-segReverse">SEG reverse</label>
+        <input type="checkbox" id="node-config-input-segReverse" style="width:auto; vertical-align:top">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-comReverse">COM reverse</label>
+        <input type="checkbox" id="node-config-input-comReverse" style="width:auto; vertical-align:top">
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('uc1701', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:     { value: '' },
+            device: { value: '', type: 'uc1701-device', required: true },
+            autoShow: { value: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'UC1701'; },
+        paletteLabel: 'UC1701'
+    });
+</script>
+
+<script type="text/html" data-template-name="uc1701">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="UC1701">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-autoShow">Auto-show</label>
+        <input type="checkbox" id="node-input-autoShow" style="width:auto; vertical-align:top">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="uc1701">
+    <p>Draws on a monochrome LCD with a UC1701x (e.g. the 102 x 64 EA DOGS102) or NT7534 controller over 4-wire SPI. The node needs the SPI bus / chip-select device and the GPIO lines for D/C (A0, CD) and RES. Changing the chip loads that chip's size, column offset, resistor ratio, contrast and SEG/COM directions. The NT7534 defaults are not verified on a module. On the UC1701 the contrast is limited at resistor ratios 5, 6 and 7 (to 62, 48 and 37) to keep the LCD voltage under 11.5 V.</p>
+    <p>Drawing commands change a framebuffer; with <em>Auto-show</em> the framebuffer is sent after every message that draws, otherwise send <code>{ show: true }</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the framebuffer.</dd>
+        <dt>payload.pixel <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, on }</code>: set or clear one pixel.</dd>
+        <dt>payload.line <span class="property-type">object</span></dt>
+        <dd><code>{ x0, y0, x1, y1, on }</code>: a line.</dd>
+        <dt>payload.rect <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, w, h, on, fill }</code>: a rectangle outline or filled.</dd>
+        <dt>payload.bitmap <span class="property-type">object</span></dt>
+        <dd><code>{ x, y, columns: [..], heightPages }</code>: column bytes, 8 pixels per byte, bit 0 = top; <code>y</code> a multiple of 8.</dd>
+        <dt>payload.contrast <span class="property-type">number</span></dt>
+        <dd>Contrast (electronic volume) 0..63.</dd>
+        <dt>payload.invert <span class="property-type">boolean</span></dt>
+        <dd>Invert the displayed image.</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on, or off.</dd>
+        <dt>payload.scroll <span class="property-type">number</span></dt>
+        <dd>Display start line 0..63 (hardware vertical scroll).</dd>
+        <dt>payload.show <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> sends the framebuffer to the display.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>None: the controller cannot be read.</p>
+
+    <h3>Details</h3>
+    <p>A blank or solid black screen usually means that the resistor ratio, contrast or bias does not suit the panel.</p>
+</script>

@@ -4,6 +4,9 @@
 ``ST7567Full`` an ST7567A / ST7567S over I²C and ``ST7567SpiMinimal`` / ``ST7567SpiFull`` any
 ST7567 over 4-wire SPI. The chips share the command set; they differ in the constructor
 defaults, the booster levels and the two ST7567A-only methods.
+
+``_ST756xCore`` and ``_ST756xFullCore`` hold everything the ST7565 command set family shares and
+are also the base of the ``uc1701`` module (UC1701x / NT7534).
 """
 
 import time
@@ -11,44 +14,20 @@ import time
 from .mono_oled import I2cOledBus, SpiOledBus, MonoFramebuffer
 
 
-class ST7565Minimal:
-    """ST7565R 132 x 65 LCD controller-driver — minimal interface (4-wire SPI).
+class _ST756xCore:
+    """Framebuffer, settings cache, column mapping and initialization of the ST7565 command set family.
 
-    Drives a monochrome LCD (typically a 128 x 64 module such as the EA DOGM128) through a
-    ``DisplayConnection``. All drawing goes into a framebuffer of ``width * height / 8`` bytes
-    (page-major, bit 0 = top pixel of the page); ``show`` sends it page by page to the display
-    RAM. The chip cannot be read, so initialization cannot detect a missing display.
-
-    The LCD drive voltage is set by ``regulation_ratio`` (coarse) and ``contrast`` (fine):
-    V0 = regulation_ratio * (99 + contrast) / 162 * 2.1 V. A blank or solid black screen usually
-    means these two values or ``bias`` do not suit the panel.
-
-    Class attributes:
-        WIDTH, HEIGHT: Maximum size, 132 x 64.
-        I2C_CHUNK: Largest I²C write in bytes including the control byte.
-
-    Args:
-        connection: DisplayConnection (4-wire, D/C = A0, RES = RSTB, no BUSY), SPI mode 0.
-        width: Visible columns, 1..132 (default 128).
-        height: Rows, a multiple of 8 and at most 64 (default 64).
-        column_offset: First SEG output wired to the panel (default 4).
-        bias: LCD bias, 7 (1/7) or 9 (1/9, default).
-        regulation_ratio: Voltage regulator resistor ratio 3.0..6.5 in steps of 0.5 (default 6.5).
-        contrast: Electronic volume 0..63 (default 22).
-        booster: Booster level 4, 5 or 6 (default 4); must match the capacitor wiring.
-        seg_reverse: Reverse the SEG direction (default False).
-        com_reverse: Reverse the COM direction (default True).
-
-    Raises:
-        ValueError: If an argument is out of range.
+    Subclasses call ``_setup`` and may override the hooks ``_check_drive``, ``_drive_commands`` and
+    ``_refresh_extra``.
     """
 
     WIDTH = 132
     HEIGHT = 64
     I2C_CHUNK = 32
 
-    _BOOSTER = {4: 0x00, 5: 0x01, 6: 0x03}
     _ICON_PAGE = 8
+    _RESET_WAIT_MS = 1
+    _REFRESH_WAIT_MS = 0
 
     _CMD_DISPLAY = 0xAE       # | on
     _CMD_START_LINE = 0x40    # | line
@@ -66,13 +45,7 @@ class ST7565Minimal:
     _CMD_VOLUME = 0x81        # + EV
     _CMD_BOOSTER = 0xF8       # + level
 
-    def __init__(self, connection, width=128, height=64, column_offset=4, bias=9, regulation_ratio=6.5,
-                 contrast=22, booster=4, seg_reverse=False, com_reverse=True):
-        self._setup(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
-                    contrast, booster, seg_reverse, com_reverse)
-
-    def _setup(self, bus, width, height, column_offset, bias, regulation_ratio, contrast, booster,
-               seg_reverse, com_reverse):
+    def _setup(self, bus, width, height, column_offset, bias, ratio_code, contrast, seg_reverse, com_reverse):
         if not 1 <= width <= self.WIDTH:
             raise ValueError('width must be 1..132')
         if not 8 <= height <= self.HEIGHT or height % 8:
@@ -84,9 +57,9 @@ class ST7565Minimal:
         self.height = height
         self._offset = column_offset
         self._bias = self._check_bias(bias)
-        self._rr = self._check_ratio(regulation_ratio)
+        self._rr = ratio_code
         self._contrast = self._check_contrast(contrast)
-        self._booster = self._check_booster(booster)
+        self._check_drive(self._rr, self._contrast)
         self._seg_reverse = bool(seg_reverse)
         self._com_reverse = bool(com_reverse)
         self._mx = self._seg_reverse
@@ -99,8 +72,6 @@ class ST7565Minimal:
         self._display_on = False
         self._sleeping = False
         self._power = 0x07
-        self._n_line = 0
-        self._high_power = False
         self._init_sequence()
 
     # ---- internals -----------------------------------------------------------------------
@@ -116,21 +87,20 @@ class ST7565Minimal:
         return bias
 
     @staticmethod
-    def _check_ratio(ratio):
-        if not 3.0 <= ratio <= 6.5 or (ratio * 2) % 1:
-            raise ValueError('regulation_ratio must be 3.0..6.5 in steps of 0.5')
-        return int((ratio - 3.0) * 2)
-
-    @staticmethod
     def _check_contrast(value):
         if not 0 <= value <= 63:
             raise ValueError('contrast must be 0..63')
         return value
 
-    def _check_booster(self, level):
-        if level not in self._BOOSTER:
-            raise ValueError('booster must be one of {}'.format(sorted(self._BOOSTER)))
-        return level
+    def _check_drive(self, ratio_code, contrast):
+        """Hook: reject a ratio / contrast combination the chip must not be driven with."""
+
+    def _drive_commands(self):
+        """Hook: the LCD drive settings as one command stream."""
+        return (self._CMD_RATIO | self._rr, self._CMD_VOLUME, self._contrast)
+
+    def _refresh_extra(self):
+        """Hook: settings outside the common stream that a software reset may lose."""
 
     def _command(self, *values):
         """Send bytes as one command stream."""
@@ -153,10 +123,7 @@ class ST7565Minimal:
                 self._CMD_COM | (self._my << 3),
                 self._CMD_START_LINE | self._start_line,
                 self._CMD_INVERT | self._invert,
-                self._CMD_ALL_ON | (self._all_on or self._sleeping),
-                self._CMD_BOOSTER, self._BOOSTER[self._booster],
-                self._CMD_RATIO | self._rr,
-                self._CMD_VOLUME, self._contrast)
+                self._CMD_ALL_ON | (self._all_on or self._sleeping)) + self._drive_commands()
 
     def _init_sequence(self):
         """Reset, setup stream, power circuits, 100 ms, RAM clear, display on."""
@@ -164,7 +131,7 @@ class ST7565Minimal:
             self._command(self._CMD_RESET)
         else:
             self._bus.hardware_reset()
-            self._sleep_ms(1)
+            self._sleep_ms(self._RESET_WAIT_MS)
         self._command(self._CMD_DISPLAY, *self._setting_commands())
         self._command(self._CMD_POWER | 0x04, self._CMD_POWER | 0x06, self._CMD_POWER | 0x07)
         self._sleep_ms(100)
@@ -199,14 +166,8 @@ class ST7565Minimal:
             self._show_page(page)
 
 
-class ST7565Full(ST7565Minimal):
-    """ST7565R LCD controller-driver — full interface (4-wire SPI).
-
-    Extends ST7565Minimal with drawing primitives, the icon line, contrast and drive settings,
-    power control, sleep, invert, all-on test, flip, hardware scroll, periodic refresh and raw
-    commands. Every setting sent is cached, because nothing can be read back. Arguments of the
-    constructor are those of ``ST7565Minimal``.
-    """
+class _ST756xFullCore:
+    """Full-interface methods shared by the family; mixed into the ``*Full`` classes."""
 
     # ---- framebuffer ---------------------------------------------------------------------
 
@@ -302,20 +263,10 @@ class ST7565Full(ST7565Minimal):
         Raises:
             ValueError: If value is out of range.
         """
-        self._contrast = self._check_contrast(value)
+        self._check_contrast(value)
+        self._check_drive(self._rr, value)
+        self._contrast = value
         self._command(self._CMD_VOLUME, value)
-
-    def set_regulation_ratio(self, ratio):
-        """Set the voltage regulator resistor ratio (coarse contrast).
-
-        Args:
-            ratio: 3.0..6.5 in steps of 0.5.
-
-        Raises:
-            ValueError: If ratio is out of range.
-        """
-        self._rr = self._check_ratio(ratio)
-        self._command(self._CMD_RATIO | self._rr)
 
     def set_bias(self, bias):
         """Set the LCD bias.
@@ -328,18 +279,6 @@ class ST7565Full(ST7565Minimal):
         """
         self._bias = self._check_bias(bias)
         self._command(self._bias_command())
-
-    def set_booster(self, level):
-        """Set the booster level.
-
-        Args:
-            level: ST7565: 4, 5 or 6 (must match the capacitor wiring). ST7567: 4 or 5.
-
-        Raises:
-            ValueError: If the chip has no such level.
-        """
-        self._booster = self._check_booster(level)
-        self._command(self._CMD_BOOSTER, self._BOOSTER[level])
 
     def set_power(self, booster, regulator, follower):
         """Switch the internal power circuits, for external LCD supplies.
@@ -421,11 +360,10 @@ class ST7565Full(ST7565Minimal):
     def refresh(self):
         """Datasheet-recommended periodic refresh: software reset, every cached setting, the picture."""
         self._command(self._CMD_RESET)
+        if self._REFRESH_WAIT_MS:
+            self._sleep_ms(self._REFRESH_WAIT_MS)
         self._command(*self._setting_commands())
-        if self._n_line:
-            self._command(0x85, self._n_line - 1)
-        if self._high_power:
-            self._command(0xFF, 0x6B, 0xFE)
+        self._refresh_extra()
         self._command(self._CMD_POWER | self._power)
         self.show()
         self._command(self._CMD_DISPLAY | self._display_on)
@@ -437,6 +375,109 @@ class ST7565Full(ST7565Minimal):
             *values: Command and argument bytes.
         """
         self._command(*values)
+
+
+class ST7565Minimal(_ST756xCore):
+    """ST7565R 132 x 65 LCD controller-driver — minimal interface (4-wire SPI).
+
+    Drives a monochrome LCD (typically a 128 x 64 module such as the EA DOGM128) through a
+    ``DisplayConnection``. All drawing goes into a framebuffer of ``width * height / 8`` bytes
+    (page-major, bit 0 = top pixel of the page); ``show`` sends it page by page to the display
+    RAM. The chip cannot be read, so initialization cannot detect a missing display.
+
+    The LCD drive voltage is set by ``regulation_ratio`` (coarse) and ``contrast`` (fine):
+    V0 = regulation_ratio * (99 + contrast) / 162 * 2.1 V. A blank or solid black screen usually
+    means these two values or ``bias`` do not suit the panel.
+
+    Class attributes:
+        WIDTH, HEIGHT: Maximum size, 132 x 64.
+        I2C_CHUNK: Largest I²C write in bytes including the control byte.
+
+    Args:
+        connection: DisplayConnection (4-wire, D/C = A0, RES = RSTB, no BUSY), SPI mode 0.
+        width: Visible columns, 1..132 (default 128).
+        height: Rows, a multiple of 8 and at most 64 (default 64).
+        column_offset: First SEG output wired to the panel (default 4).
+        bias: LCD bias, 7 (1/7) or 9 (1/9, default).
+        regulation_ratio: Voltage regulator resistor ratio 3.0..6.5 in steps of 0.5 (default 6.5).
+        contrast: Electronic volume 0..63 (default 22).
+        booster: Booster level 4, 5 or 6 (default 4); must match the capacitor wiring.
+        seg_reverse: Reverse the SEG direction (default False).
+        com_reverse: Reverse the COM direction (default True).
+
+    Raises:
+        ValueError: If an argument is out of range.
+    """
+
+    _BOOSTER = {4: 0x00, 5: 0x01, 6: 0x03}
+    _CMD_BOOSTER = 0xF8       # + level
+
+    def __init__(self, connection, width=128, height=64, column_offset=4, bias=9, regulation_ratio=6.5,
+                 contrast=22, booster=4, seg_reverse=False, com_reverse=True):
+        self._setup_st756x(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
+                           contrast, booster, seg_reverse, com_reverse)
+
+    def _setup_st756x(self, bus, width, height, column_offset, bias, regulation_ratio, contrast, booster,
+                      seg_reverse, com_reverse):
+        ratio_code = self._check_ratio(regulation_ratio)
+        self._booster = self._check_booster(booster)
+        self._n_line = 0
+        self._high_power = False
+        self._setup(bus, width, height, column_offset, bias, ratio_code, contrast, seg_reverse, com_reverse)
+
+    @staticmethod
+    def _check_ratio(ratio):
+        if not 3.0 <= ratio <= 6.5 or (ratio * 2) % 1:
+            raise ValueError('regulation_ratio must be 3.0..6.5 in steps of 0.5')
+        return int((ratio - 3.0) * 2)
+
+    def _check_booster(self, level):
+        if level not in self._BOOSTER:
+            raise ValueError('booster must be one of {}'.format(sorted(self._BOOSTER)))
+        return level
+
+    def _drive_commands(self):
+        return (self._CMD_BOOSTER, self._BOOSTER[self._booster]) + super()._drive_commands()
+
+    def _refresh_extra(self):
+        if self._n_line:
+            self._command(0x85, self._n_line - 1)
+        if self._high_power:
+            self._command(0xFF, 0x6B, 0xFE)
+
+
+class ST7565Full(_ST756xFullCore, ST7565Minimal):
+    """ST7565R LCD controller-driver — full interface (4-wire SPI).
+
+    Extends ST7565Minimal with drawing primitives, the icon line, contrast and drive settings,
+    power control, sleep, invert, all-on test, flip, hardware scroll, periodic refresh and raw
+    commands. Every setting sent is cached, because nothing can be read back. Arguments of the
+    constructor are those of ``ST7565Minimal``.
+    """
+
+    def set_regulation_ratio(self, ratio):
+        """Set the voltage regulator resistor ratio (coarse contrast).
+
+        Args:
+            ratio: 3.0..6.5 in steps of 0.5.
+
+        Raises:
+            ValueError: If ratio is out of range.
+        """
+        self._rr = self._check_ratio(ratio)
+        self._command(self._CMD_RATIO | self._rr)
+
+    def set_booster(self, level):
+        """Set the booster level.
+
+        Args:
+            level: ST7565: 4, 5 or 6 (must match the capacitor wiring). ST7567: 4 or 5.
+
+        Raises:
+            ValueError: If the chip has no such level.
+        """
+        self._booster = self._check_booster(level)
+        self._command(self._CMD_BOOSTER, self._BOOSTER[level])
 
 
 class ST7567Minimal(ST7565Minimal):
@@ -466,7 +507,7 @@ class ST7567Minimal(ST7565Minimal):
 
     def __init__(self, connection, width=128, height=64, column_offset=0, bias=9, regulation_ratio=5.0,
                  contrast=32, booster=4, seg_reverse=False, com_reverse=True):
-        self._setup(I2cOledBus(connection, self.I2C_CHUNK), width, height, column_offset, bias,
+        self._setup_st756x(I2cOledBus(connection, self.I2C_CHUNK), width, height, column_offset, bias,
                     regulation_ratio, contrast, booster, seg_reverse, com_reverse)
 
 
@@ -481,7 +522,7 @@ class ST7567Full(ST7565Full):
 
     def __init__(self, connection, width=128, height=64, column_offset=0, bias=9, regulation_ratio=5.0,
                  contrast=32, booster=4, seg_reverse=False, com_reverse=True):
-        self._setup(I2cOledBus(connection, self.I2C_CHUNK), width, height, column_offset, bias,
+        self._setup_st756x(I2cOledBus(connection, self.I2C_CHUNK), width, height, column_offset, bias,
                     regulation_ratio, contrast, booster, seg_reverse, com_reverse)
 
     def set_n_line(self, lines):
@@ -525,7 +566,7 @@ class ST7567SpiMinimal(ST7567Minimal):
 
     def __init__(self, connection, width=128, height=64, column_offset=0, bias=9, regulation_ratio=5.0,
                  contrast=32, booster=4, seg_reverse=False, com_reverse=True):
-        self._setup(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
+        self._setup_st756x(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
                     contrast, booster, seg_reverse, com_reverse)
 
 
@@ -540,5 +581,5 @@ class ST7567SpiFull(ST7567Full):
 
     def __init__(self, connection, width=128, height=64, column_offset=0, bias=9, regulation_ratio=5.0,
                  contrast=32, booster=4, seg_reverse=False, com_reverse=True):
-        self._setup(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
+        self._setup_st756x(SpiOledBus(connection), width, height, column_offset, bias, regulation_ratio,
                     contrast, booster, seg_reverse, com_reverse)

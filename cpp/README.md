@@ -237,6 +237,7 @@ Each chip exposes two classes:
 | TSL2561 | Light sensor | `chips/light/TSL2561.h` |
 | Tsl2591 | Light sensor | `chips/light/Tsl2591.h` |
 | UC1611s | Display driver | `chips/display/UC1611s.h` |
+| UC1701 | Display driver | `chips/display/UC1701.h` |
 | Vcnl4040 | Light sensor | `chips/light/Vcnl4040.h` |
 | Vcnl4200 | Light sensor | `chips/light/Vcnl4200.h` |
 | Veml6070 | Light sensor | `chips/light/Veml6070.h` |
