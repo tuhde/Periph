@@ -132,6 +132,8 @@ Calibration	KEYWORD1
 CanFrame	KEYWORD1
 CardType	KEYWORD1
 ChannelState	KEYWORD1
+CharLcd4BitConnection	KEYWORD1
+CharLcdConnection	KEYWORD1
 Coefficient	KEYWORD1
 Coefficients	KEYWORD1
 CoilCurrents	KEYWORD1
@@ -182,6 +184,8 @@ GC9A01Full	KEYWORD1
 GC9A01Minimal	KEYWORD1
 GasIndexAlgorithm	KEYWORD1
 GlobalStatus	KEYWORD1
+HD44780Full	KEYWORD1
+HD44780Minimal	KEYWORD1
 HDC1008Full	KEYWORD1
 HDC1008Minimal	KEYWORD1
 HDC1080Full	KEYWORD1
@@ -228,6 +232,7 @@ HX711FullBase	KEYWORD1
 HX711Minimal	KEYWORD1
 HY3131Full	KEYWORD1
 HY3131Minimal	KEYWORD1
+I2CCharLcdConnection	KEYWORD1
 I2CConnection	KEYWORD1
 I2cBusHolder	KEYWORD1
 ICM20948Full	KEYWORD1
@@ -447,6 +452,7 @@ PCF8566Full	KEYWORD1
 PCF8566Minimal	KEYWORD1
 PCF8573Full	KEYWORD1
 PCF8573Minimal	KEYWORD1
+PCF8574CharLcdConnection	KEYWORD1
 PCF8574Full	KEYWORD1
 PCF8574Minimal	KEYWORD1
 PCF8575Full	KEYWORD1
@@ -467,8 +473,10 @@ PN532GeneralStatus	KEYWORD1
 PN532Minimal	KEYWORD1
 PN532Target	KEYWORD1
 Package	KEYWORD1
+ParallelCharLcdConnection	KEYWORD1
 Pca9685Full	KEYWORD1
 Pca9685Minimal	KEYWORD1
+Pins	KEYWORD1
 PixelFormat	KEYWORD1
 PowerFailTime	KEYWORD1
 Profile	KEYWORD1
@@ -760,6 +768,7 @@ aux_read_byte	KEYWORD2
 aux_write_byte	KEYWORD2
 available	KEYWORD2
 awake	KEYWORD2
+backlight	KEYWORD2
 badPixels	KEYWORD2
 band_limit_reached	KEYWORD2
 baseline	KEYWORD2
@@ -994,6 +1003,8 @@ default_address	KEYWORD2
 defaults	KEYWORD2
 delay	KEYWORD2
 delayMicros	KEYWORD2
+delay_ms	KEYWORD2
+delay_us	KEYWORD2
 deselect	KEYWORD2
 deviceId	KEYWORD2
 device_id	KEYWORD2
@@ -1312,6 +1323,7 @@ halve	KEYWORD2
 hardware_reset	KEYWORD2
 hardware_version	KEYWORD2
 hasControl	KEYWORD2
+has_backlight	KEYWORD2
 has_red	KEYWORD2
 hdop	KEYWORD2
 heading	KEYWORD2
@@ -1350,6 +1362,7 @@ init_rsoc	KEYWORD2
 intPin	KEYWORD2
 integrationTime	KEYWORD2
 interMeasurement	KEYWORD2
+interface_bits	KEYWORD2
 interruptThresholds	KEYWORD2
 interrupt_source	KEYWORD2
 interrupt_status	KEYWORD2
@@ -1867,6 +1880,7 @@ reset_algorithm	KEYWORD2
 reset_by_instruction	KEYWORD2
 reset_fifo	KEYWORD2
 reset_high_pass	KEYWORD2
+reset_interface	KEYWORD2
 reset_io	KEYWORD2
 reset_lpf	KEYWORD2
 reset_pin	KEYWORD2
@@ -3946,6 +3960,8 @@ RF_INTERRUPT	LITERAL1
 RF_PUT_MSG	LITERAL1
 RF_USER	LITERAL1
 RF_WRITE	LITERAL1
+ROM_A00	LITERAL1
+ROM_A02	LITERAL1
 ROWS	LITERAL1
 RX_GAIN_18_DB	LITERAL1
 RX_GAIN_23_DB	LITERAL1
