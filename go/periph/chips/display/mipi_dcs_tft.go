@@ -76,6 +76,8 @@ type mipiTFTPanel struct {
 	xOffset, yOffset int
 	rotation         int
 	invert, bgr      bool
+	// mirrorX flips the MX bit in every rotation; only for panels centred on the RAM width.
+	mirrorX bool
 }
 
 // MIPITFTMinimal is the minimal interface shared by the colour TFT controllers
@@ -99,6 +101,9 @@ type MIPITFTMinimal struct {
 func newMIPITFT(conn connection.DisplayConn, config mipiTFTConfig, panel mipiTFTPanel, initExtra func(connection.DisplayConn) error) (*MIPITFTMinimal, error) {
 	if panel.width < 1 || panel.height < 1 || panel.xOffset < 0 || panel.yOffset < 0 ||
 		panel.xOffset+panel.width > config.ramWidth || panel.yOffset+panel.height > config.ramHeight {
+		return nil, ErrTFTSize
+	}
+	if panel.mirrorX && 2*panel.xOffset+panel.width != config.ramWidth {
 		return nil, ErrTFTSize
 	}
 	if panel.rotation < 0 || panel.rotation > 3 {
@@ -154,6 +159,9 @@ func (d *MIPITFTMinimal) applyRotation(rotation int) {
 
 func (d *MIPITFTMinimal) sendMADCTL() error {
 	value := dcsRotationBits[d.panel.rotation]
+	if d.panel.mirrorX {
+		value ^= 0x40
+	}
 	if d.panel.bgr {
 		value |= 0x08
 	}
