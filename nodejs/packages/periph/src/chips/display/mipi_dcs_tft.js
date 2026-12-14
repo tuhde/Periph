@@ -60,13 +60,16 @@ function color565(r, g, b) {
  * @param {number} [options.rotation=0] - 0..3, clockwise quarter turns.
  * @param {boolean} [options.invert=false] - INVON (true) or INVOFF (false) during initialisation.
  * @param {boolean} [options.bgr=false] - Set the BGR bit of MADCTL.
+ * @param {boolean} [options.mirrorX=false] - Flip the MX bit of MADCTL in every rotation; only for
+ *   panels centred on the RAM width.
  * @param {number} [options.ramWidth] - Controller RAM columns; default the class constant RAM_WIDTH.
  * @param {number} [options.ramHeight] - Controller RAM rows; default the class constant RAM_HEIGHT.
- * @throws {RangeError} The panel does not fit into the controller RAM, or rotation is not 0..3.
+ * @throws {RangeError} The panel does not fit into the controller RAM, rotation is not 0..3, or mirrorX is set
+ *   for a panel that is not centred on the RAM width.
  */
 class MipiTftMinimal {
     constructor(connection, { width, height, xOffset = null, yOffset = null, rotation = 0, invert = false, bgr = false,
-                              ramWidth = null, ramHeight = null }) {
+                              mirrorX = false, ramWidth = null, ramHeight = null }) {
         this._ramWidth = ramWidth ?? this.constructor.RAM_WIDTH;
         this._ramHeight = ramHeight ?? this.constructor.RAM_HEIGHT;
         const [defaultX, defaultY] = this._defaultOffsets(width, height);
@@ -76,12 +79,16 @@ class MipiTftMinimal {
               && width + x0 <= this._ramWidth && height + y0 <= this._ramHeight)) {
             throw new RangeError(`panel does not fit into the ${this._ramWidth} x ${this._ramHeight} controller RAM`);
         }
+        if (mirrorX && 2 * x0 + width !== this._ramWidth) {
+            throw new RangeError('mirrorX needs a panel centred on the RAM width');
+        }
         this._conn = connection;
         this._panelWidth = width;
         this._panelHeight = height;
         this._x0 = x0;
         this._y0 = y0;
         this._bgr = !!bgr;
+        this._mirrorX = !!mirrorX;
         this._applyRotation(rotation);
         this._ready = this._initSequence(!!invert);
         this._ready.catch(() => {});   // surfaced by ready() and by every method
@@ -135,7 +142,8 @@ class MipiTftMinimal {
     }
 
     async _sendMadctl() {
-        await this._conn.sendCommand(CMD.MADCTL, [ROTATION_BITS[this._rotation] | (this._bgr ? 0x08 : 0)]);
+        const bits = ROTATION_BITS[this._rotation] ^ (this._mirrorX ? 0x40 : 0);
+        await this._conn.sendCommand(CMD.MADCTL, [bits | (this._bgr ? 0x08 : 0)]);
     }
 
     /** Send a command with 16-bit big-endian parameters. */
