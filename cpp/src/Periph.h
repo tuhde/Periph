@@ -105,6 +105,7 @@
 #include "chips/display/ST7036.h"
 #include "chips/display/ST7735.h"
 #include "chips/display/ST7789.h"
+#include "chips/display/ST7796S.h"
 #include "chips/display/UC1611s.h"
 #include "chips/display/UC8159.h"
 #include "chips/display/UC8176.h"
