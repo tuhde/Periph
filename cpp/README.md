@@ -177,6 +177,7 @@ Each chip exposes two classes:
 | PCA9539 | IO expander | `chips/io_expander/PCA9539.h` |
 | PCA9541 | Other | `chips/other/PCA9541.h` |
 | Pca9685 | LED driver | `chips/led/Pca9685.h` |
+| PCD8544 | Display driver | `chips/display/PCD8544.h` |
 | PCF2116 | Display driver | `chips/display/PCF2116.h` |
 | PCF85063A | RTC | `chips/rtc/PCF85063A.h` |
 | PCF8523 | RTC | `chips/rtc/PCF8523.h` |
