@@ -86,3 +86,5 @@ pub mod pcd8544;
 pub use pcd8544::{Pcd8544Full, Pcd8544Minimal};
 pub mod hd44780;
 pub use hd44780::{Hd44780Full, Hd44780Minimal};
+pub mod st7032;
+pub use st7032::{St7032Full, St7032Minimal};
