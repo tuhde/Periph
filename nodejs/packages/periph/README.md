@@ -176,6 +176,7 @@ Each chip exposes two classes:
 | PCA9685 | LED driver | `periph/src/chips/led/pca9685` |
 | PCD8544 | Display driver | `periph/src/chips/display/pcd8544` |
 | PCF2116 | Display driver | `periph/src/chips/display/pcf2116` |
+| PCF2119 | Display driver | `periph/src/chips/display/pcf2119` |
 | PCF85063A | RTC | `periph/src/chips/rtc/pcf85063a` |
 | PCF8523 | RTC | `periph/src/chips/rtc/pcf8523` |
 | PCF8563 | RTC | `periph/src/chips/rtc/pcf8563` |
