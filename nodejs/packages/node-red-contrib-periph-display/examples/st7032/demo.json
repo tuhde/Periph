@@ -1,0 +1,123 @@
+[
+ {
+  "id": "st7032_tab",
+  "type": "tab",
+  "label": "info",
+  "disabled": false,
+  "info": "Shows a clock and a seconds bar graph on a 2 x 16 ST7032 module (I2C bus 1, address 0x3E, 3.3 V). A one-shot inject loads the five bar-graph characters into CGRAM; every second row 0 gets the time and row 1 the bar. Adjust bus, address, geometry and supply in the device node. A blank display usually means the contrast needs changing."
+ },
+ {
+  "id": "st7032_glyph_inject",
+  "type": "inject",
+  "z": "st7032_tab",
+  "name": "load bar characters",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": true,
+  "onceDelay": "0.5",
+  "payload": "",
+  "payloadType": "date",
+  "x": 150,
+  "y": 80,
+  "wires": [
+   [
+    "st7032_glyphs"
+   ]
+  ]
+ },
+ {
+  "id": "st7032_glyphs",
+  "type": "function",
+  "z": "st7032_tab",
+  "name": "bar characters",
+  "func": "for (let i = 0; i < 5; i++) {\n    const pattern = (0x1F << (4 - i)) & 0x1F;\n    node.send({ payload: { char: { index: i, rows: Array(8).fill(pattern) } } });\n}\nreturn null;",
+  "outputs": 1,
+  "x": 350,
+  "y": 80,
+  "wires": [
+   [
+    "st7032_node"
+   ]
+  ]
+ },
+ {
+  "id": "st7032_tick",
+  "type": "inject",
+  "z": "st7032_tab",
+  "name": "every 1 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "1",
+  "once": true,
+  "onceDelay": "2",
+  "payload": "",
+  "payloadType": "date",
+  "x": 120,
+  "y": 160,
+  "wires": [
+   [
+    "st7032_time",
+    "st7032_bar"
+   ]
+  ]
+ },
+ {
+  "id": "st7032_time",
+  "type": "function",
+  "z": "st7032_tab",
+  "name": "row 0: time",
+  "func": "const t = new Date(msg.payload).toTimeString().slice(0, 8);\nreturn { payload: { text: 'Time ' + t + '   ', col: 0, row: 0 } };",
+  "outputs": 1,
+  "x": 330,
+  "y": 140,
+  "wires": [
+   [
+    "st7032_node"
+   ]
+  ]
+ },
+ {
+  "id": "st7032_bar",
+  "type": "function",
+  "z": "st7032_tab",
+  "name": "row 1: seconds bar",
+  "func": "// 16 cells of 5 pixel columns = 80 steps for 60 seconds\nconst step = Math.round(new Date(msg.payload).getSeconds() * 80 / 59);\nconst chars = Array(Math.floor(step / 5)).fill(4);\nif (step % 5) chars.push(step % 5 - 1);\nwhile (chars.length < 16) chars.push(0x20);\nreturn { payload: { col: 0, row: 1, cursor: { on: false, col: 0, row: 1 }, chars } };",
+  "outputs": 1,
+  "x": 350,
+  "y": 200,
+  "wires": [
+   [
+    "st7032_node"
+   ]
+  ]
+ },
+ {
+  "id": "st7032-device-1",
+  "type": "st7032-device",
+  "name": "ST7032",
+  "bus": "1",
+  "address": "0x3E",
+  "columns": "16",
+  "rows": "2",
+  "supply": "3v3"
+ },
+ {
+  "id": "st7032_node",
+  "type": "st7032",
+  "z": "st7032_tab",
+  "name": "LCD 16 x 2",
+  "device": "st7032-device-1",
+  "x": 560,
+  "y": 140,
+  "wires": [
+   []
+  ]
+ }
+]

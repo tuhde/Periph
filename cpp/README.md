@@ -223,6 +223,7 @@ Each chip exposes two classes:
 | SSD1315 | Display driver | `chips/display/SSD1315.h` |
 | SSD1327 | Display driver | `chips/display/SSD1327.h` |
 | St25dv | RFID/NFC | `chips/rfid/St25dv.h` |
+| ST7032 | Display driver | `chips/display/ST7032.h` |
 | ST7565 | Display driver | `chips/display/ST7565.h` |
 | ST7735 | Display driver | `chips/display/ST7735.h` |
 | STDS75 | Temperature sensor | `chips/temperature/STDS75.h` |
