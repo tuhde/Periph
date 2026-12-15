@@ -233,6 +233,7 @@ Each chip exposes two classes:
 | ST7789 | Display driver | `periph/src/chips/display/st7789` |
 | ST7796S | Display driver | `periph/src/chips/display/st7796s` |
 | STDS75 | Temperature sensor | `periph/src/chips/temperature/stds75` |
+| SX1272 | Comms | `periph/src/chips/comms/sx1272` |
 | TCA9554 | IO expander | `periph/src/chips/io_expander/tca9554` |
 | TEA5767 | Comms | `periph/src/chips/comms/tea5767` |
 | TMC2130 | Motor driver | `periph/src/chips/motor/tmc2130` |

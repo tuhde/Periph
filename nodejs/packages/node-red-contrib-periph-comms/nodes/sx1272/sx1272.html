@@ -1,0 +1,151 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('sx1272-device', {
+        category: 'config',
+        defaults: {
+            name:      { value: '' },
+            bus:       { value: '0', required: true, validate: RED.validators.number() },
+            device:    { value: '0', required: true, validate: RED.validators.number() },
+            variant:   { value: 'SX1272' },
+            frequency: { value: '868000000', required: true, validate: RED.validators.number() },
+            sf:        { value: '7' },
+            bandwidth: { value: '125' },
+            cr:        { value: '5' },
+            crc:       { value: true },
+            paBoost:   { value: 'pa_boost' },
+            power:     { value: '17' }
+        },
+        label: function() {
+            return this.name || 'SX1272';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="sx1272-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="SX1272">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> SPI bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/spidevBUS.DEVICE)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-device"><i class="fa fa-microchip"></i> SPI device (CS)</label>
+        <input type="number" id="node-config-input-device" min="0" style="width:80px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-variant">Variant</label>
+        <select id="node-config-input-variant" style="width:200px">
+            <option value="SX1272">SX1272 (SF ≤ 12)</option>
+            <option value="SX1273">SX1273 (SF ≤ 9)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-frequency">Frequency (Hz)</label>
+        <input type="number" id="node-config-input-frequency" min="860000000" max="1020000000" style="width:160px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-sf">Spreading Factor</label>
+        <input type="number" id="node-config-input-sf" min="6" max="12" style="width:60px"> &nbsp;(6–9 for SX1273; SF6 needs implicit header and is not offered here)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bandwidth">Bandwidth (kHz)</label>
+        <select id="node-config-input-bandwidth" style="width:100px">
+            <option value="125">125</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-cr">Coding Rate</label>
+        <select id="node-config-input-cr" style="width:100px">
+            <option value="5">4/5</option>
+            <option value="6">4/6</option>
+            <option value="7">4/7</option>
+            <option value="8">4/8</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-crc">CRC</label>
+        <input type="checkbox" id="node-config-input-crc" checked>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-paBoost">PA path</label>
+        <select id="node-config-input-paBoost" style="width:140px">
+            <option value="pa_boost">PA_BOOST</option>
+            <option value="rfo">RFO</option>
+        </select> &nbsp;(which pin reaches the antenna depends on the board)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-power">TX Power (dBm)</label>
+        <input type="number" id="node-config-input-power" min="-1" max="20" style="width:60px"> &nbsp;(−1 to +14 on RFO, +2 to +17 or +20 on PA_BOOST)
+    </div>
+</script>
+
+<!-- Read node -->
+<script type="text/javascript">
+    RED.nodes.registerType('sx1272', {
+        category: 'Peripheral',
+        color: '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'sx1272-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-signal',
+        label:   function() { return this.name || 'SX1272'; },
+        paletteLabel: 'SX1272'
+    });
+</script>
+
+<script type="text/html" data-template-name="sx1272">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="SX1272">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="sx1272">
+    <p>Sends and receives LoRa packets with the Semtech SX1272 / SX1273 transceiver (860–1020 MHz) over SPI.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload.command <span class="property-type">string</span></dt>
+        <dd><code>send</code>, <code>receive</code>, or <code>frequency</code>.</dd>
+        <dt>payload.data <span class="property-type">Buffer | string</span></dt>
+        <dd>For <code>send</code>: payload bytes (string is UTF-8 encoded); 1 to 255 bytes.</dd>
+        <dt>payload.timeout <span class="property-type">number</span></dt>
+        <dd>For <code>receive</code>: timeout in ms (default 1000).</dd>
+        <dt>payload.frequency <span class="property-type">number</span></dt>
+        <dd>For <code>frequency</code>: new carrier frequency in Hz (860 MHz to 1020 MHz).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload.sent <span class="property-type">boolean</span></dt>
+        <dd>True after a successful send; payload.bytes is the byte count.</dd>
+        <dt>payload.data <span class="property-type">Buffer</span></dt>
+        <dd>Received payload bytes; null on receive timeout or payload CRC error.</dd>
+        <dt>payload.rssi <span class="property-type">number</span></dt>
+        <dd>RSSI of the received packet in dBm, or null on timeout.</dd>
+        <dt>payload.snr <span class="property-type">number</span></dt>
+        <dd>SNR of the received packet in dB, or null on timeout.</dd>
+        <dt>payload.frequency <span class="property-type">number</span></dt>
+        <dd>Updated carrier frequency in Hz.</dd>
+    </dl>
+
+    <h3>Configuration</h3>
+    <p>Set the SPI bus and CS line (Linux <code>/dev/spidevBUS.DEVICE</code>), the chip
+    variant (SX1273 is capped at SF 9), the carrier frequency, the spreading factor,
+    bandwidth (125, 250 or 500 kHz), coding rate, CRC enable, the PA path and the TX power.
+    Which of RFO and PA_BOOST reaches the antenna depends on the board; the wrong choice gives
+    very short range without an error. The default +17 dBm exceeds the limit of some bands
+    (14 dBm ERP in most of the EU 863–870 MHz band): you are responsible for transmit power and
+    duty cycle.</p>
+</script>
