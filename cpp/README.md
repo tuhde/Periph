@@ -228,6 +228,7 @@ Each chip exposes two classes:
 | ST7565 | Display driver | `chips/display/ST7565.h` |
 | ST7735 | Display driver | `chips/display/ST7735.h` |
 | STDS75 | Temperature sensor | `chips/temperature/STDS75.h` |
+| SX1272 | Comms | `chips/comms/SX1272.h` |
 | TCA9554 | IO expander | `chips/io_expander/TCA9554.h` |
 | TEA5767 | Comms | `chips/comms/TEA5767.h` |
 | TMC2130 | Motor driver | `chips/motor/TMC2130.h` |
