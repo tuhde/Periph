@@ -68,7 +68,7 @@ var registry = []Chip{
 	{ID: "pcf8591", Driver: "pcf8591", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F}, Probe: nil},
 	{ID: "es8311", Driver: "es8311", WriteSensitive: false, Aliased: false, Addresses: []uint8{0x18, 0x19}, Probe: nil},
 	{ID: "rda5807m", Driver: "rda5807m", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x10}, Probe: nil},
-	{ID: "si4703", Driver: "", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x10}, Probe: nil},
+	{ID: "si4703", Driver: "si4703", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x10}, Probe: nil},
 	{ID: "bu9796", Driver: "bu9796", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x3E}, Probe: nil},
 	{ID: "hd44780", Driver: "hd44780", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x3C, 0x3D, 0x3E, 0x3F}, Probe: nil},
 	{ID: "pcf2116", Driver: "pcf2116", WriteSensitive: true, Aliased: false, Addresses: []uint8{0x3A, 0x3B}, Probe: nil},

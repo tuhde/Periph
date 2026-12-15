@@ -165,6 +165,10 @@
       "github:tuhde/Periph/python/periph/chips/comms/rfm9x.py"
     ],
     [
+      "periph/chips/comms/si4703.py",
+      "github:tuhde/Periph/python/periph/chips/comms/si4703.py"
+    ],
+    [
       "periph/chips/comms/sx1272.py",
       "github:tuhde/Periph/python/periph/chips/comms/sx1272.py"
     ],

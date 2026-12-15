@@ -1,0 +1,87 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "si4703_init",
+      "type": "execute",
+      "params": [
+        { "name": "Init Si4703", "type": "label" },
+        { "name": "I2C bus", "type": "label" },
+        { "name": "_bus", "type": "number" },
+        { "name": "address", "type": "label" },
+        { "name": "_address", "type": "number" },
+        { "name": "RST pin (-1 = already reset)", "type": "label" },
+        { "name": "_rst_pin", "type": "number" },
+        { "name": "initial frequency (MHz)", "type": "label" },
+        { "name": "_frequency_mhz", "type": "number" },
+        { "name": "initial volume (0-15)", "type": "label" },
+        { "name": "_volume", "type": "number" }
+      ]
+    },
+    {
+      "name": "si4703_set_frequency",
+      "type": "execute",
+      "params": [
+        { "name": "Si4703 tune to frequency (MHz)", "type": "label" },
+        { "name": "_frequency_mhz", "type": "number" }
+      ]
+    },
+    {
+      "name": "si4703_frequency",
+      "type": "value",
+      "params": [{ "name": "Si4703 current frequency (MHz)", "type": "label" }]
+    },
+    {
+      "name": "si4703_set_volume",
+      "type": "execute",
+      "params": [
+        { "name": "Si4703 set volume (0-15)", "type": "label" },
+        { "name": "_level", "type": "number" }
+      ]
+    },
+    {
+      "name": "si4703_mute",
+      "type": "execute",
+      "params": [
+        { "name": "Si4703 mute", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    },
+    {
+      "name": "si4703_seek",
+      "type": "value",
+      "params": [
+        { "name": "Si4703 seek next station (MHz, or None)", "type": "label" },
+        { "name": "seek up?", "type": "label" },
+        { "name": "_up", "type": "variable" }
+      ]
+    },
+    {
+      "name": "si4703_signal_strength",
+      "type": "value",
+      "params": [{ "name": "Si4703 signal strength (dBuV)", "type": "label" }]
+    },
+    {
+      "name": "si4703_is_stereo",
+      "type": "value",
+      "params": [{ "name": "Si4703 receiving stereo?", "type": "label" }]
+    },
+    {
+      "name": "si4703_set_mono",
+      "type": "execute",
+      "params": [
+        { "name": "Si4703 force mono", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    },
+    {
+      "name": "si4703_standby",
+      "type": "execute",
+      "params": [
+        { "name": "Si4703 standby", "type": "label" },
+        { "name": "_enable", "type": "variable" }
+      ]
+    }
+  ]
+}
