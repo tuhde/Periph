@@ -7446,6 +7446,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "si4703_complete"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "gpio-cdev",
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "si4703_demo"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "si4703_minimal"
+version = "0.1.0"
+dependencies = [
+ "embedded-hal 1.0.0",
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
+name = "si4703_test"
+version = "0.1.0"
+dependencies = [
+ "linux-embedded-hal",
+ "periph",
+]
+
+[[package]]
 name = "si7021_complete"
 version = "0.1.0"
 dependencies = [

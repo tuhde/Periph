@@ -226,6 +226,7 @@ Each chip exposes two classes:
 | SI1132 | Light sensor | UV index and ambient light sensor |
 | SI1133 | Light sensor | UV and ambient light sensor |
 | SI1145 | Light sensor | Proximity / UV / ambient light sensor |
+| SI4703 | Comms | Si4702/03 minimal driver: tune, set the volume, mute, seek. |
 | SI7021 | Humidity sensor | Humidity and temperature sensor |
 | SK6812RGBW | LED driver | Addressable RGBW LED strip |
 | SPL06 | Pressure sensor | SPL06-007 I²C barometric pressure and temperature sensor (Goertek) |

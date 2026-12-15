@@ -24,3 +24,6 @@ pub use tea5767::{
 
 pub mod sx1272;
 pub use sx1272::{Sx1272Minimal, Sx1272Full};
+
+pub mod si4703;
+pub use si4703::{Si4703Minimal, Si4703Full};
