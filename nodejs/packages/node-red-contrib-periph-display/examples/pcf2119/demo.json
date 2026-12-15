@@ -1,0 +1,107 @@
+[
+ {
+  "id": "pcf2119_tab",
+  "type": "tab",
+  "label": "info",
+  "disabled": false,
+  "info": "Shows a status display on a 2 x 16 PCF2119 character LCD with icons on I2C bus 1 (address 0x3A): row 0 shows the clock, row 1 a message, and the first icon blinks. A one-shot inject defines a degree-sign character in CGRAM and switches the icon on; the clock is refreshed every second. The internal LCD voltage generator is set to 5.0 V in the device node: clear the field if the module has an external VLCD supply. Replace the function node 'row 1 message' with a real source (e.g. a sensor flow)."
+ },
+ {
+  "id": "pcf2119_glyph_inject",
+  "type": "inject",
+  "z": "pcf2119_tab",
+  "name": "define glyph and icon",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "once": true,
+  "onceDelay": "1",
+  "payload": "{\"char\":{\"index\":8,\"rows\":[6,9,9,6,0,0,0,0]},\"icon\":0,\"on\":true}",
+  "payloadType": "json",
+  "x": 130,
+  "y": 80,
+  "wires": [
+   [
+    "pcf2119_node"
+   ]
+  ]
+ },
+ {
+  "id": "pcf2119_tick",
+  "type": "inject",
+  "z": "pcf2119_tab",
+  "name": "every 1 s",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "1",
+  "once": true,
+  "onceDelay": "2",
+  "payload": "",
+  "payloadType": "date",
+  "x": 120,
+  "y": 160,
+  "wires": [
+   [
+    "pcf2119_time",
+    "pcf2119_row1"
+   ]
+  ]
+ },
+ {
+  "id": "pcf2119_time",
+  "type": "function",
+  "z": "pcf2119_tab",
+  "name": "Time HH:MM:SS",
+  "func": "const t = new Date(msg.payload).toTimeString().slice(0, 8);\nreturn { payload: { text: 'Time ' + t, col: 0, row: 0 } };",
+  "outputs": 1,
+  "x": 320,
+  "y": 140,
+  "wires": [
+   [
+    "pcf2119_node"
+   ]
+  ]
+ },
+ {
+  "id": "pcf2119_row1",
+  "type": "function",
+  "z": "pcf2119_tab",
+  "name": "row 1 message",
+  "func": "const t = 21.5;\nreturn [{ payload: { text: 'Temp ' + t.toFixed(1), col: 0, row: 1 } },\n        { payload: { chars: [8] } },\n        { payload: { text: 'C  ' } }];",
+  "outputs": 1,
+  "x": 320,
+  "y": 200,
+  "wires": [
+   [
+    "pcf2119_node"
+   ]
+  ]
+ },
+ {
+  "id": "pcf2119-device-1",
+  "type": "pcf2119-device",
+  "name": "PCF2119",
+  "bus": "1",
+  "address": "3A",
+  "layout": "2lines",
+  "variant": "2119",
+  "charset": "A",
+  "vlcd": "5.0"
+ },
+ {
+  "id": "pcf2119_node",
+  "type": "pcf2119",
+  "z": "pcf2119_tab",
+  "name": "LCD 2 x 16",
+  "x": 540,
+  "y": 160,
+  "wires": [],
+  "device": "pcf2119-device-1"
+ }
+]

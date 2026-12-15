@@ -1,8 +1,8 @@
 # node-red-contrib-periph-display
 
-Node-RED nodes for display driver chips: BU9796, GC9A01, HD44780, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, ILI9488, PCD8544, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7032, ST7036, ST7565, ST7735, ST7789, ST7796S, UC1611S, UC1701, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
+Node-RED nodes for display driver chips: BU9796, GC9A01, HD44780, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, ILI9488, PCD8544, PCF2116, PCF2119, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7032, ST7036, ST7565, ST7735, ST7789, ST7796S, UC1611S, UC1701, UC8159, UC8176, UC8179, UC8276C — part of the [Periph](https://github.com/tuhde/Periph) library.
 
-**Supported chips (43):** BU9796, GC9A01, HD44780, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, ILI9488, PCD8544, PCF2116, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7032, ST7036, ST7565, ST7735, ST7789, ST7796S, UC1611S, UC1701, UC8159, UC8176, UC8179, UC8276C.
+**Supported chips (44):** BU9796, GC9A01, HD44780, IL0373, IL0376F, IL0398, IL3820, IL91874, ILI9341, ILI9488, PCD8544, PCF2116, PCF2119, PCF8566, PCF8576, PCF8577C, PCF8578, PCF8579, SH1106, SH1107, SSD1305, SSD1306, SSD1309, SSD1312, SSD1315, SSD1327, SSD1331, SSD1351, SSD1675A, SSD1677, SSD1680, SSD1681, ST7032, ST7036, ST7565, ST7735, ST7789, ST7796S, UC1611S, UC1701, UC8159, UC8176, UC8179, UC8276C.
 
 Each chip has a sensor/actuator node plus a shared `-device` config node that holds the bus settings. Importable example flows are in [`examples/`](https://github.com/tuhde/Periph/tree/main/nodejs/packages/node-red-contrib-periph-display/examples).
 
@@ -44,6 +44,8 @@ npm install node-red-contrib-periph-display
 | `pcd8544` | output | Draws on an 84 x 48 monochrome LCD with a PCD8544 controller (Nokia 3310 / 5110 modules) over SPI. The node needs the SPI bus / chip-select device and the GPIO lines for D/C and RES. Logic is 2.7 to 3.3 V. |
 | `pcf2116-device` | config | I²C bus and address for a PCF2116 |
 | `pcf2116` | output | Writes text on a PCF2116 / PCF2114 character LCD controller/driver (1 x 24, 2 x 12, 2 x 24 or 4 x 12 characters) over I²C. The driver is write-only: it waits the instruction times instead of reading the busy flag. |
+| `pcf2119-device` | config | I²C bus and address for a PCF2119 |
+| `pcf2119` | output | Writes text on a PCF2119 / PCF2113 character LCD controller/driver with icons (2 x 16 or 2 x 12 characters) over I²C. The driver is write-only: it waits the instruction times instead of reading the busy flag. |
 | `pcf8566-device` | config | I²C bus and address for a PCF8566 |
 | `pcf8566` | output | Shows digits on a 7-segment LCD driven by a PCF8566 24-segment LCD driver over I²C (1:4 multiplex, 1/3 bias, up to 12 digits). The chip is write-only, so the node has no output. |
 | `pcf8576-device` | config | I²C bus and address for a PCF8576 |

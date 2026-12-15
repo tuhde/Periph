@@ -1,0 +1,137 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf2119-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', required: true, validate: RED.validators.number() },
+            address: { value: '3A', required: true },
+            variant: { value: '2119', required: true },
+            charset: { value: 'A', required: true },
+            vlcd:    { value: '' },
+            layout:  { value: '2lines', required: true }
+        },
+        label: function() {
+            return this.name || ('PCF2119 @ 0x' + this.address + ' (bus ' + this.bus + ')');
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf2119-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="PCF2119">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:80px"> &nbsp;(Linux /dev/i2c-N)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-address">I²C address (hex)</label>
+        <select id="node-config-input-address" style="width:100px">
+            <option value="3A">0x3A (SA0 = VSS)</option>
+            <option value="3B">0x3B (SA0 = VDD)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-variant">Chip</label>
+        <select id="node-config-input-variant" style="width:200px">
+            <option value="2119" selected>PCF2119 (2 x 16, 160 icons)</option>
+            <option value="2113">PCF2113 (2 x 12, 120 icons)</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-charset">Character set</label>
+        <select id="node-config-input-charset" style="width:100px">
+            <option value="A" selected>A</option>
+            <option value="D">D</option>
+            <option value="E">E (PCF2113)</option>
+            <option value="F">F (PCF2119)</option>
+            <option value="I">I (PCF2119)</option>
+            <option value="R">R (PCF2119)</option>
+            <option value="S">S (PCF2119)</option>
+            <option value="W">W (PCF2113)</option>
+        </select>
+        &nbsp;(from the type number, e.g. PCF2119<b>R</b>U)
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-vlcd">Internal VLCD (V)</label>
+        <input type="text" id="node-config-input-vlcd" placeholder="empty = generator off" style="width:160px">
+    </div>
+    <div class="form-row">
+        <i class="fa fa-warning"></i> Leave empty with an external VLCD supply: switching the internal generator on against an
+        external supply damages the chip. Without an external supply the display stays blank until a voltage
+        (2.2 .. 6.5 V, e.g. 5.0) is given.
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-layout">Layout</label>
+        <select id="node-config-input-layout" style="width:200px">
+            <option value="2lines" selected>2 lines</option>
+            <option value="1line">1 line (double length)</option>
+            <option value="1line-mux9">1 line, MUX 1:9</option>
+        </select>
+    </div>
+</script>
+
+<!-- Display node -->
+<script type="text/javascript">
+    RED.nodes.registerType('pcf2119', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'pcf2119-device', required: true }
+        },
+        inputs:  1,
+        outputs: 0,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'PCF2119'; },
+        paletteLabel: 'PCF2119'
+    });
+</script>
+
+<script type="text/html" data-template-name="pcf2119">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="PCF2119">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="pcf2119">
+    <p>Writes text on a PCF2119 / PCF2113 character LCD controller/driver with icons (2 x 16 or 2 x 12 characters) over I²C. The driver is write-only: it waits the instruction times instead of reading the busy flag.</p>
+    <p>A string payload is written at the current cursor position. Characters other than ASCII <code>0x20..0x7E</code> become <code>?</code>.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>Text written at the cursor.</dd>
+        <dt>payload.text <span class="property-type">string</span></dt>
+        <dd>Text to write; with <code>payload.col</code> and <code>payload.row</code> the cursor is moved first.</dd>
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the display.</dd>
+        <dt>payload.home <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> returns the cursor and a shifted display to the home position.</dd>
+        <dt>payload.cursor <span class="property-type">object</span></dt>
+        <dd><code>{ on, blink, col, row }</code>: show or hide the cursor and blinking; with <code>col</code> / <code>row</code> the cursor is moved.</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on or off (the text is kept).</dd>
+        <dt>payload.shift <span class="property-type">string</span></dt>
+        <dd><code>"left"</code> or <code>"right"</code>: shift the whole display one position.</dd>
+        <dt>payload.char <span class="property-type">object</span></dt>
+        <dd><code>{ index, rows }</code>: define custom character 0..15 from 8 row patterns of 5 bits (bit 4 = leftmost pixel). Write it with <code>payload.chars</code>. Characters 0..3 (PCF2113: 0..2) double as icon patterns.</dd>
+        <dt>payload.chars <span class="property-type">array</span></dt>
+        <dd>Raw character codes written at the cursor (use 0..15 for custom characters).</dd>
+        <dt>payload.icon <span class="property-type">number</span></dt>
+        <dd>Icon 0..159 (PCF2113: 0..119) to switch with <code>payload.on</code> (default <code>true</code>); <code>payload.blink</code> makes it blink while the icon blink is enabled.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>None.</p>
+
+    <h3>Details</h3>
+    <p>I²C at 400 kHz at most, address 0x3A or 0x3B. The LCD voltage is generated on chip when an internal VLCD is configured (2.2 .. 6.5 V); with the field empty an external VLCD supply is assumed and the generator stays off. The PCF2119 needs an external reset on its POR pin.</p>
+</script>
