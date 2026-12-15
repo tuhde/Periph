@@ -16,7 +16,7 @@ Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-periph = "1.7.0"
+periph = "1.8.0"
 ```
 
 ## Example
