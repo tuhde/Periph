@@ -90,6 +90,7 @@
 #include "chips/display/MonoOledBase.h"
 #include "chips/display/PCD8544.h"
 #include "chips/display/PCF2116.h"
+#include "chips/display/PCF2119.h"
 #include "chips/display/PCF8566.h"
 #include "chips/display/PCF8576.h"
 #include "chips/display/PCF8577C.h"

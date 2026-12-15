@@ -422,7 +422,7 @@ static constexpr ChipEntry kChips[] = {
     {"bu9796", "bu9796", true, false, kAddr_bu9796, 1, nullptr},
     {"hd44780", "hd44780", true, false, kAddr_hd44780, 4, nullptr},
     {"pcf2116", "pcf2116", true, false, kAddr_pcf2116, 2, nullptr},
-    {"pcf2119", nullptr, true, false, kAddr_pcf2119, 2, nullptr},
+    {"pcf2119", "pcf2119", true, false, kAddr_pcf2119, 2, nullptr},
     {"pcf8566", "pcf8566", true, false, kAddr_pcf8566, 2, nullptr},
     {"pcf8576", "pcf8576", true, false, kAddr_pcf8576, 2, nullptr},
     {"pcf8577c", "pcf8577c", true, false, kAddr_pcf8577c, 1, nullptr},

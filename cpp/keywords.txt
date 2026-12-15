@@ -442,6 +442,8 @@ PCD8544FullCore	KEYWORD1
 PCD8544Minimal	KEYWORD1
 PCF2116Full	KEYWORD1
 PCF2116Minimal	KEYWORD1
+PCF2119Full	KEYWORD1
+PCF2119Minimal	KEYWORD1
 PCF85063AFull	KEYWORD1
 PCF85063AMinimal	KEYWORD1
 PCF8523Full	KEYWORD1
@@ -861,6 +863,7 @@ clear_faults	KEYWORD2
 clear_frame	KEYWORD2
 clear_gesture_fifo	KEYWORD2
 clear_gpio	KEYWORD2
+clear_icons	KEYWORD2
 clear_interrupt	KEYWORD2
 clear_min_max	KEYWORD2
 clear_overcurrent	KEYWORD2
@@ -2433,6 +2436,9 @@ set_hold_master	KEYWORD2
 set_humidity	KEYWORD2
 set_humidity_from_rh	KEYWORD2
 set_i2c_address	KEYWORD2
+set_icon	KEYWORD2
+set_icon_mode	KEYWORD2
+set_icon_vlcd	KEYWORD2
 set_idle	KEYWORD2
 set_iin_warn	KEYWORD2
 set_iir_filter	KEYWORD2
@@ -2575,6 +2581,7 @@ set_rsoc	KEYWORD2
 set_rx_mode	KEYWORD2
 set_sample_skip	KEYWORD2
 set_scale	KEYWORD2
+set_screen	KEYWORD2
 set_scroll_area	KEYWORD2
 set_scroll_horizontal	KEYWORD2
 set_scroll_line	KEYWORD2
@@ -2617,6 +2624,7 @@ set_tearing	KEYWORD2
 set_temp_coefficient	KEYWORD2
 set_temp_compensation	KEYWORD2
 set_temperature	KEYWORD2
+set_temperature_coefficient	KEYWORD2
 set_temperature_compensation	KEYWORD2
 set_temperature_config	KEYWORD2
 set_temperature_offset	KEYWORD2
@@ -2640,9 +2648,11 @@ set_vdd_regulator	KEYWORD2
 set_vdv	KEYWORD2
 set_vin_ov_warn	KEYWORD2
 set_vin_uv_warn	KEYWORD2
+set_vlcd	KEYWORD2
 set_voltage	KEYWORD2
 set_voltage_alert	KEYWORD2
 set_voltage_eeprom	KEYWORD2
+set_voltage_multiplier	KEYWORD2
 set_volume	KEYWORD2
 set_vout_uv_warn	KEYWORD2
 set_vref	KEYWORD2
@@ -3659,8 +3669,11 @@ KEY_B	LITERAL1
 KIND_PRESSURE	LITERAL1
 KIND_TEMPERATURE	LITERAL1
 LAYOUT_1X24	LITERAL1
+LAYOUT_1_LINE	LITERAL1
+LAYOUT_1_LINE_MUX9	LITERAL1
 LAYOUT_2X12	LITERAL1
 LAYOUT_2X24	LITERAL1
+LAYOUT_2_LINES	LITERAL1
 LAYOUT_4X12	LITERAL1
 LFPF_ODR_OVER_4	LITERAL1
 LFPF_ODR_OVER_9	LITERAL1
