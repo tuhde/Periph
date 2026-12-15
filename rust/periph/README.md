@@ -187,6 +187,7 @@ Each chip exposes two structs:
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller (NXP Semiconductors). |
 | PCD8544 | Display driver | 48 x 84 monochrome dot-matrix LCD controller-driver (Nokia 3310 / 5110 displays). |
 | PCF2116 | Display driver | Character LCD controller/driver (NXP / Philips PCF2116 / PCF2114 family). |
+| PCF2119 | Display driver | Character LCD controller/driver with icons (NXP / Philips). |
 | PCF85063A | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8523 | RTC | Low-power I²C real-time clock and calendar (NXP). |
 | PCF8563 | RTC | Real-time clock/calendar (NXP). |
