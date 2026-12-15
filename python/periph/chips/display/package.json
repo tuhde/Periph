@@ -141,6 +141,10 @@
       "github:tuhde/Periph/python/periph/chips/display/ssd1681.py"
     ],
     [
+      "periph/chips/display/st7032.py",
+      "github:tuhde/Periph/python/periph/chips/display/st7032.py"
+    ],
+    [
       "periph/chips/display/st7036.py",
       "github:tuhde/Periph/python/periph/chips/display/st7036.py"
     ],
@@ -195,6 +199,10 @@
     [
       "periph/connection/charlcd_base.py",
       "github:tuhde/Periph/python/periph/connection/charlcd_base.py"
+    ],
+    [
+      "periph/connection/charlcd_i2c.py",
+      "github:tuhde/Periph/python/periph/connection/charlcd_i2c.py"
     ],
     [
       "periph/connection/charlcd_pcf8574.py",

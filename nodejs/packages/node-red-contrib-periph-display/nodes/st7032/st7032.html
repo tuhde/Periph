@@ -1,0 +1,113 @@
+<!-- Config node: one instance per physical device -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7032-device', {
+        category: 'config',
+        defaults: {
+            name:    { value: '' },
+            bus:     { value: '1', validate: RED.validators.number() },
+            address: { value: '0x3E' },
+            columns: { value: '16', required: true },
+            rows:    { value: '2', required: true },
+            supply:  { value: '3v3' }
+        },
+        label: function() {
+            return this.name || 'ST7032 @ ' + this.address;
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="st7032-device">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="ST7032">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-bus"><i class="fa fa-microchip"></i> I²C bus</label>
+        <input type="number" id="node-config-input-bus" min="0" style="width:70px">
+        &nbsp;address <input type="text" id="node-config-input-address" style="width:80px">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-columns">Columns</label>
+        <select id="node-config-input-columns" style="width:auto">
+            <option value="8">8</option>
+            <option value="16">16</option>
+        </select>
+        &nbsp;rows
+        <select id="node-config-input-rows" style="width:auto">
+            <option value="1">1</option>
+            <option value="2">2</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-supply">Supply</label>
+        <select id="node-config-input-supply" style="width:auto">
+            <option value="3v3">3.3 V (booster on)</option>
+            <option value="5v">5 V (booster off)</option>
+        </select>
+    </div>
+</script>
+
+<!-- Display node -->
+<script type="text/javascript">
+    RED.nodes.registerType('st7032', {
+        category: 'Peripheral',
+        color:    '#C084FC',
+        defaults: {
+            name:   { value: '' },
+            device: { value: '', type: 'st7032-device', required: true }
+        },
+        inputs:  1,
+        outputs: 1,
+        icon:    'font-awesome/fa-television',
+        label:   function() { return this.name || 'ST7032'; },
+        paletteLabel: 'ST7032'
+    });
+</script>
+
+<script type="text/html" data-template-name="st7032">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="ST7032">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-microchip"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="st7032">
+    <p>Writes text on an ST7032 character LCD (for example the Newhaven NHD-C0216CiZ, 2 x 16, 3.3 V) over I²C at address 0x3E. The driver is write-only; there is no BUSY readback. A blank or solid display usually means the contrast needs changing (<code>payload.contrast</code>) or the booster capacitors are missing.</p>
+    <p>A string payload is written at the current cursor position. Characters other than ASCII <code>0x20..0x7D</code> become <code>?</code>; use <code>payload.chars</code> for raw codes.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt>
+        <dd>Text written at the cursor.</dd>
+        <dt>payload.clear <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> clears the display.</dd>
+        <dt>payload.home <span class="property-type">boolean</span></dt>
+        <dd><code>true</code> returns the cursor and a shifted display to the home position.</dd>
+        <dt>payload.text <span class="property-type">string</span></dt>
+        <dd>Text to write; with <code>payload.col</code> and <code>payload.row</code> the cursor is moved first.</dd>
+        <dt>payload.cursor <span class="property-type">object</span></dt>
+        <dd><code>{ on, blink, col, row }</code>: show or hide the cursor and blink block; with <code>col</code> / <code>row</code> the cursor is moved.</dd>
+        <dt>payload.contrast <span class="property-type">number</span></dt>
+        <dd>Contrast 0..63 (3.3 V preset 40).</dd>
+        <dt>payload.display <span class="property-type">boolean</span></dt>
+        <dd>Display on or off (the text is kept).</dd>
+        <dt>payload.doubleHeight <span class="property-type">boolean</span></dt>
+        <dd>Double-height font: one line of columns, only row 0 addressable.</dd>
+        <dt>payload.shift <span class="property-type">string</span></dt>
+        <dd><code>"left"</code> or <code>"right"</code>: shift the whole display one position.</dd>
+        <dt>payload.char <span class="property-type">object</span></dt>
+        <dd><code>{ index, rows }</code>: define custom character 0..7 from 8 row patterns of 5 bits (bit 4 = leftmost pixel). Write it with <code>payload.chars</code>.</dd>
+        <dt>payload.chars <span class="property-type">array</span></dt>
+        <dd>Raw character codes written at the cursor (use 0..7 for custom characters).</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <p>The input message, passed on after the display has been updated.</p>
+
+    <h3>Details</h3>
+    <p>Messages are handled one at a time per device. Supply: 3.3 V switches the voltage booster on; at 5 V it is off.</p>
+</script>

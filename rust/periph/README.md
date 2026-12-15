@@ -236,6 +236,7 @@ Each chip exposes two structs:
 | SSD1680 | Display driver | Black/white/red e-paper controller, up to 176 x 296 pixels. |
 | SSD1681 | Display driver | Black/white/red e-paper controller, up to 200 x 200 pixels. |
 | ST25DV | RFID/NFC | Dynamic NFC/RFID tag (STMicroelectronics). |
+| ST7032 | Display driver | Character LCD controller (I²C, 3.3 V COG modules such as the Newhaven |
 | ST7036 | Display driver | Character LCD controller (EA DOGM081 / DOGM162 / DOGM163). |
 | ST7565 | Display driver | 132 x 65 monochrome dot-matrix LCD controller-drivers (Sitronix). |
 | ST7735 | Display driver | Colour TFT controller (up to 132 x 162, 4-wire SPI). |

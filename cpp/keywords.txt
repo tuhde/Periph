@@ -600,6 +600,8 @@ ST25DVFull	KEYWORD1
 ST25DVMailboxStatus	KEYWORD1
 ST25DVMinimal	KEYWORD1
 ST25DVSource	KEYWORD1
+ST7032Full	KEYWORD1
+ST7032Minimal	KEYWORD1
 ST7036Full	KEYWORD1
 ST7036Minimal	KEYWORD1
 ST7565Full	KEYWORD1
@@ -2501,6 +2503,7 @@ set_one_shot	KEYWORD2
 set_oor_threshold	KEYWORD2
 set_orientation	KEYWORD2
 set_osc	KEYWORD2
+set_osc_frequency	KEYWORD2
 set_ot_fault	KEYWORD2
 set_ot_warn	KEYWORD2
 set_output_data_rate	KEYWORD2

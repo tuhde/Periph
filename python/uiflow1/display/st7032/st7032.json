@@ -1,0 +1,430 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "st7032_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init ST7032, I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "lines (1/2)",
+          "type": "label"
+        },
+        {
+          "name": "_lines",
+          "type": "number"
+        },
+        {
+          "name": "columns (8/16)",
+          "type": "label"
+        },
+        {
+          "name": "_columns",
+          "type": "number"
+        },
+        {
+          "name": "supply (0=3.3 V, 1=5 V)",
+          "type": "label"
+        },
+        {
+          "name": "_supply",
+          "type": "number"
+        },
+        {
+          "name": "contrast (-1=preset)",
+          "type": "label"
+        },
+        {
+          "name": "_contrast",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 clear display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7032_home",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 return home",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 set cursor col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_write",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 write text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "st7032_write_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 write character code",
+          "type": "label"
+        },
+        {
+          "name": "_code",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_print_at",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 print col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "st7032_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 display on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 cursor on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_show",
+          "type": "number"
+        },
+        {
+          "name": "blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_entry_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 entry mode increment (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_increment",
+          "type": "number"
+        },
+        {
+          "name": "shift display (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_shift",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_shift_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 shift cursor right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_shift_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 shift display right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_ddram_address",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 set DDRAM address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_contrast",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 set contrast (0..63)",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_booster",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 booster on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_follower",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 follower on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        },
+        {
+          "name": "ratio (0..7)",
+          "type": "label"
+        },
+        {
+          "name": "_ratio",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_bias",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 bias 1/4 (1) / 1/5 (0)",
+          "type": "label"
+        },
+        {
+          "name": "_quarter",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_osc_frequency",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 oscillator frequency (0..7)",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_create_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 define character",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        },
+        {
+          "name": "rows (comma separated)",
+          "type": "label"
+        },
+        {
+          "name": "_pattern",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "st7032_set_double_height",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 double height on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_icon",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 icon display on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_enable",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_write_icon",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 write icon RAM address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "value",
+          "type": "label"
+        },
+        {
+          "name": "_value",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_send_command",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 send command",
+          "type": "label"
+        },
+        {
+          "name": "_byte",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "st7032_send_data",
+      "type": "execute",
+      "params": [
+        {
+          "name": "ST7032 send data",
+          "type": "label"
+        },
+        {
+          "name": "_byte",
+          "type": "number"
+        }
+      ]
+    }
+  ]
+}

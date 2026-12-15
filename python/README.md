@@ -242,6 +242,7 @@ Each chip exposes two classes:
 | SSD1680 | Display driver | Black/white/red e-paper controller |
 | SSD1681 | Display driver | Black/white/red e-paper controller |
 | ST25DV | RFID/NFC | Dynamic NFC tag — minimal interface: user memory as a byte store. |
+| ST7032 | Display driver | Character LCD controller (I2C, 3.3 V) |
 | ST7036 | Display driver | Character LCD controller |
 | ST7565 | Display driver | ST7565R 132 x 65 LCD controller-driver — minimal interface (4-wire SPI). |
 | ST7735 | Display driver | TFT controller |
