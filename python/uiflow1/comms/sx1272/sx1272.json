@@ -1,0 +1,97 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "sx1272_init",
+      "type": "execute",
+      "params": [
+        { "name": "Init SX1272 (LoRa)", "type": "label" },
+        { "name": "SPI bus", "type": "label" },
+        { "name": "_bus", "type": "number" },
+        { "name": "CS pin", "type": "label" },
+        { "name": "_cs_pin", "type": "number" },
+        { "name": "frequency (Hz)", "type": "label" },
+        { "name": "_frequency_hz", "type": "number" }
+      ]
+    },
+    {
+      "name": "sx1272_send",
+      "type": "execute",
+      "params": [
+        { "name": "SX1272 send packet", "type": "label" },
+        { "name": "_data", "type": "variable" }
+      ]
+    },
+    {
+      "name": "sx1272_receive",
+      "type": "value",
+      "params": [
+        { "name": "SX1272 receive packet (hex, empty if none), timeout (ms)", "type": "label" },
+        { "name": "_timeout_ms", "type": "number" }
+      ]
+    },
+    {
+      "name": "sx1272_configure",
+      "type": "execute",
+      "params": [
+        { "name": "SX1272 configure LoRa: spreading factor", "type": "label" },
+        { "name": "_sf", "type": "number" },
+        { "name": "bandwidth (kHz: 125, 250, 500)", "type": "label" },
+        { "name": "_bandwidth_khz", "type": "number" },
+        { "name": "coding rate denominator", "type": "label" },
+        { "name": "_coding_rate", "type": "number" },
+        { "name": "CRC enabled?", "type": "label" },
+        { "name": "_crc", "type": "variable" }
+      ]
+    },
+    {
+      "name": "sx1272_set_frequency",
+      "type": "execute",
+      "params": [
+        { "name": "SX1272 set frequency (Hz)", "type": "label" },
+        { "name": "_frequency_hz", "type": "number" }
+      ]
+    },
+    {
+      "name": "sx1272_set_tx_power",
+      "type": "execute",
+      "params": [
+        { "name": "SX1272 set TX power (dBm)", "type": "label" },
+        { "name": "_power_dbm", "type": "number" },
+        { "name": "use PA_BOOST?", "type": "label" },
+        { "name": "_pa_boost", "type": "variable" }
+      ]
+    },
+    {
+      "name": "sx1272_channel_active",
+      "type": "value",
+      "params": [{ "name": "SX1272 channel active (CAD)", "type": "label" }]
+    },
+    {
+      "name": "sx1272_rssi",
+      "type": "value",
+      "params": [{ "name": "SX1272 channel RSSI (dBm)", "type": "label" }]
+    },
+    {
+      "name": "sx1272_last_packet_rssi",
+      "type": "value",
+      "params": [{ "name": "SX1272 last packet RSSI (dBm)", "type": "label" }]
+    },
+    {
+      "name": "sx1272_last_packet_snr",
+      "type": "value",
+      "params": [{ "name": "SX1272 last packet SNR (dB)", "type": "label" }]
+    },
+    {
+      "name": "sx1272_standby",
+      "type": "execute",
+      "params": [{ "name": "SX1272 standby", "type": "label" }]
+    },
+    {
+      "name": "sx1272_sleep",
+      "type": "execute",
+      "params": [{ "name": "SX1272 sleep", "type": "label" }]
+    }
+  ]
+}
