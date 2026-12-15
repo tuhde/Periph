@@ -313,7 +313,7 @@ import it.uhde.periph.chips.power.Ina226Minimal
 | ST7789 | TFT LCD display controller (240×320, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | ST7796S | TFT LCD display controller (320×480, RGB565) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | STDS75 | Digital temperature sensor (9–12-bit, thermostat OS/INT, LM75-compatible) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| SX1272 / SX1273 | LoRa transceiver (860–1020 MHz, SPI) |  |  |  |  |  |  |  |  |
+| SX1272 / SX1273 | LoRa transceiver (860–1020 MHz, SPI) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TCA9554 | IO expander (8-bit, internal pull-ups) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TEA5767 | FM stereo radio tuner (76–108 MHz, autonomous search, fixed 5-byte I²C protocol) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | TMC2130 | Stepper motor driver (Step/Dir, SPI, StallGuard2) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

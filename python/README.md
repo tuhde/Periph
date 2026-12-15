@@ -250,6 +250,7 @@ Each chip exposes two classes:
 | ST7789 | Display driver | TFT controller |
 | ST7796S | Display driver | TFT controller |
 | STDS75 | Temperature sensor | Digital temperature sensor |
+| SX1272 | Comms | Minimal driver: send and receive LoRa packets (SF 6-12). |
 | TCA9554 | IO expander | 8-bit I/O expander (I²C / SMBus) |
 | TEA5767 | Comms | Single-chip FM stereo radio |
 | TMC2130 | Motor driver | Trinamic TMC2130 stepper driver over SPI. |

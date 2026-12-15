@@ -74,6 +74,7 @@
 #include "chips/comms/MCP2515.h"
 #include "chips/comms/RDA5807M.h"
 #include "chips/comms/RFM9x.h"
+#include "chips/comms/SX1272.h"
 #include "chips/comms/TEA5767.h"
 #include "chips/display/BU9796.h"
 #include "chips/display/EpdDraw.h"
