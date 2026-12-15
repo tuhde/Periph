@@ -193,6 +193,7 @@ Each chip exposes two classes:
 | PCA9685 | LED driver | 16-channel, 12-bit PWM LED/servo controller |
 | PCD8544 | Display driver | LCD controller-driver — minimal interface (4-wire SPI). |
 | PCF2116 | Display driver | Character LCD controller/driver |
+| PCF2119 | Display driver | PCF2119x / PCF2113x character LCD controller/driver with icons |
 | PCF85063A | RTC | Low-power I2C real-time clock |
 | PCF8523 | RTC | Low-power I2C real-time clock |
 | PCF8563 | RTC | Real-time clock |
