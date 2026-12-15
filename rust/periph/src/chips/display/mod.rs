@@ -46,6 +46,8 @@ pub use uc1611s::{Uc1611sMinimal, Uc1611sFull};
 pub mod pcf8578;
 pub mod pcf2116;
 pub use pcf2116::{Pcf2116Minimal, Pcf2116Full};
+pub mod pcf2119;
+pub use pcf2119::{Pcf2119Minimal, Pcf2119Full};
 pub use pcf8578::{Pcf8578Minimal, Pcf8578Full};
 pub mod pcf8579;
 pub use pcf8579::{Pcf8579Minimal, Pcf8579Full};

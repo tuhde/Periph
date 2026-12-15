@@ -1,0 +1,724 @@
+{
+  "category": "PCF2119",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_PCF2119_LANGUAGES = {\n  \"CUSTOM_PCF2119_INIT\": {\n    \"en\": \"%1 init character set (A, D, E, F, I, R, S, W) %2 bus %3 address %4 chip (2119 / 2113) %5 internal VLCD in V (0 = generator off, external supply) %6\"\n  },\n  \"CUSTOM_PCF2119_CLEAR\": {\n    \"en\": \"%1 clear display\"\n  },\n  \"CUSTOM_PCF2119_HOME\": {\n    \"en\": \"%1 return home\"\n  },\n  \"CUSTOM_PCF2119_SET_CURSOR\": {\n    \"en\": \"%1 set cursor col %2 row %3\"\n  },\n  \"CUSTOM_PCF2119_WRITE\": {\n    \"en\": \"%1 write text %2\"\n  },\n  \"CUSTOM_PCF2119_WRITE_CHAR\": {\n    \"en\": \"%1 write character code %2\"\n  },\n  \"CUSTOM_PCF2119_PRINT_AT\": {\n    \"en\": \"%1 print text %2 at col %3 row %4\"\n  },\n  \"CUSTOM_PCF2119_CONFIGURE\": {\n    \"en\": \"%1 layout (0=2 lines, 1=1 line, 2=1 line MUX 1:9) %2\"\n  },\n  \"CUSTOM_PCF2119_DISPLAY\": {\n    \"en\": \"%1 display on (1) / off (0) %2\"\n  },\n  \"CUSTOM_PCF2119_CURSOR\": {\n    \"en\": \"%1 cursor on (1) / off (0) %2 blink (1/0) %3\"\n  },\n  \"CUSTOM_PCF2119_SET_ENTRY_MODE\": {\n    \"en\": \"%1 entry mode increment (1) / decrement (0) %2 shift (1/0) %3\"\n  },\n  \"CUSTOM_PCF2119_SHIFT_CURSOR\": {\n    \"en\": \"%1 shift cursor right (1) / left (0) %2\"\n  },\n  \"CUSTOM_PCF2119_SHIFT_DISPLAY\": {\n    \"en\": \"%1 shift display right (1) / left (0) %2\"\n  },\n  \"CUSTOM_PCF2119_SET_VLCD\": {\n    \"en\": \"%1 LCD voltage in V (0 = generator off) %2\"\n  },\n  \"CUSTOM_PCF2119_SET_ICON_VLCD\": {\n    \"en\": \"%1 icon LCD voltage in V (0 = generator off) %2\"\n  },\n  \"CUSTOM_PCF2119_SET_VOLTAGE_MULTIPLIER\": {\n    \"en\": \"%1 HV generator stages (2..4) %2\"\n  },\n  \"CUSTOM_PCF2119_SET_TEMPERATURE_COEFFICIENT\": {\n    \"en\": \"%1 temperature coefficient level (0..3) %2\"\n  },\n  \"CUSTOM_PCF2119_SET_ICON_MODE\": {\n    \"en\": \"%1 icons only (1/0) %2 icon blink (1/0) %3 direct mode (1/0, never with external VLCD) %4\"\n  },\n  \"CUSTOM_PCF2119_SET_ICON\": {\n    \"en\": \"%1 icon %2 on (1) / off (0) %3 blink (1/0) %4\"\n  },\n  \"CUSTOM_PCF2119_CLEAR_ICONS\": {\n    \"en\": \"%1 clear all icons\"\n  },\n  \"CUSTOM_PCF2119_SET_ORIENTATION\": {\n    \"en\": \"%1 mirror columns (1/0) %2 mirror rows (1/0) %3\"\n  },\n  \"CUSTOM_PCF2119_SET_SCREEN\": {\n    \"en\": \"%1 split-screen mirrored (1/0) %2\"\n  },\n  \"CUSTOM_PCF2119_CREATE_CHAR\": {\n    \"en\": \"%1 define character rows (comma separated) %2 as character %3\"\n  },\n  \"CUSTOM_PCF2119_WRITE_CHARS\": {\n    \"en\": \"%1 write character codes (comma separated) %2\"\n  },\n  \"CUSTOM_PCF2119_RESET_BY_INSTRUCTION\": {\n    \"en\": \"%1 re-initialise by instruction\"\n  },\n  \"CUSTOM_PCF2119_READ_BUSY\": {\n    \"en\": \"%1 busy flag (1 = busy)\"\n  }\n};\n\nconst initType = 'custom_pcf2119_init';\nBlockly.BlockRegExpList['custom_pcf2119'] = {\n  regexp: new RegExp(/^custom_pcf2119_/),\n  code: \"from PCF2119 import PCF2119\",\n  initBlockType: initType,\n  categoryId: 'custom_pcf2119',\n}\nBlockly.utils.registerLanguages(CUSTOM_PCF2119_LANGUAGES)\n\nBlockly.Msg.CUSTOM_PCF2119_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_PCF2119 = 'PCF2119'\n\nBlockly.utils.getcustom_pcf2119Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['pcf2119_0', 'pcf2119_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_pcf2119_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_pcf2119Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'pcf2119_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'charset'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'variant'\n        },\n        {\n          'type': 'input_value',\n          'name': 'vlcd'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var charset = Blockly.Python.valueToCode(block, 'charset', Blockly.Python.ORDER_FUNCTION_CALL);\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var variant = Blockly.Python.valueToCode(block, 'variant', Blockly.Python.ORDER_FUNCTION_CALL);\n  var vlcd = Blockly.Python.valueToCode(block, 'vlcd', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = PCF2119(${charset}, ${bus}, ${address}, ${variant}, ${vlcd})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_home\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_HOME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_home\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.home()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_cursor(${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_write\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_WRITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_write\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write(${text})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_write_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_WRITE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'code'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_write_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var code = Blockly.Python.valueToCode(block, 'code', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_char(${code})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_print_at\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_PRINT_AT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_print_at\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.print_at(${text}, ${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_configure\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_CONFIGURE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'layout'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_configure\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var layout = Blockly.Python.valueToCode(block, 'layout', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.configure(${layout})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.display(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'show'\n        },\n        {\n          'type': 'input_value',\n          'name': 'blink'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var show = Blockly.Python.valueToCode(block, 'show', Blockly.Python.ORDER_FUNCTION_CALL);\n  var blink = Blockly.Python.valueToCode(block, 'blink', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.cursor(${show}, ${blink})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_entry_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_ENTRY_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'increment'\n        },\n        {\n          'type': 'input_value',\n          'name': 'shift'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_entry_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var increment = Blockly.Python.valueToCode(block, 'increment', Blockly.Python.ORDER_FUNCTION_CALL);\n  var shift = Blockly.Python.valueToCode(block, 'shift', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_entry_mode(${increment}, ${shift})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_shift_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SHIFT_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_shift_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_cursor(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_shift_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SHIFT_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_shift_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_display(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_vlcd\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_VLCD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'volts'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_vlcd\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var volts = Blockly.Python.valueToCode(block, 'volts', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_vlcd(${volts})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_icon_vlcd\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_ICON_VLCD,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'volts'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_icon_vlcd\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var volts = Blockly.Python.valueToCode(block, 'volts', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_icon_vlcd(${volts})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_voltage_multiplier\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_VOLTAGE_MULTIPLIER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'stages'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_voltage_multiplier\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var stages = Blockly.Python.valueToCode(block, 'stages', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_voltage_multiplier(${stages})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_temperature_coefficient\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_TEMPERATURE_COEFFICIENT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'level'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_temperature_coefficient\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var level = Blockly.Python.valueToCode(block, 'level', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_temperature_coefficient(${level})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_icon_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_ICON_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'icons_only'\n        },\n        {\n          'type': 'input_value',\n          'name': 'blink'\n        },\n        {\n          'type': 'input_value',\n          'name': 'direct'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_icon_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var icons_only = Blockly.Python.valueToCode(block, 'icons_only', Blockly.Python.ORDER_FUNCTION_CALL);\n  var blink = Blockly.Python.valueToCode(block, 'blink', Blockly.Python.ORDER_FUNCTION_CALL);\n  var direct = Blockly.Python.valueToCode(block, 'direct', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_icon_mode(${icons_only}, ${blink}, ${direct})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_icon\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_ICON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n        {\n          'type': 'input_value',\n          'name': 'blink'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_icon\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  var blink = Blockly.Python.valueToCode(block, 'blink', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_icon(${index}, ${enable}, ${blink})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_clear_icons\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_CLEAR_ICONS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_clear_icons\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear_icons()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_orientation\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_ORIENTATION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mirror_columns'\n        },\n        {\n          'type': 'input_value',\n          'name': 'mirror_rows'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_orientation\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mirror_columns = Blockly.Python.valueToCode(block, 'mirror_columns', Blockly.Python.ORDER_FUNCTION_CALL);\n  var mirror_rows = Blockly.Python.valueToCode(block, 'mirror_rows', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_orientation(${mirror_columns}, ${mirror_rows})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_set_screen\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_SET_SCREEN,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'mirrored'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_set_screen\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var mirrored = Blockly.Python.valueToCode(block, 'mirrored', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_screen(${mirrored})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_create_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_CREATE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'pattern'\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_create_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var pattern = Blockly.Python.valueToCode(block, 'pattern', Blockly.Python.ORDER_FUNCTION_CALL);\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.create_char(${pattern}, ${index})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_write_chars\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_WRITE_CHARS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'codes'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_write_chars\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var codes = Blockly.Python.valueToCode(block, 'codes', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_chars(${codes})\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_reset_by_instruction\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_RESET_BY_INSTRUCTION,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_reset_by_instruction\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.reset_by_instruction()\\n`\n}\n\nBlockly.Blocks[\"custom_pcf2119_read_busy\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_PCF2119_READ_BUSY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_pcf2119Options\n        },\n      ],\n      'output': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_pcf2119_read_busy\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return [`${varname}.read_busy()`, Blockly.Python.ORDER_NONE]\n}\n",
+    "toolbox": "\n<category name=\"PCF2119\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_pcf2119\">\n<title text=\"PCF2119\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_pcf2119_init\">\n  <value name=\"charset\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">58</field>\n    </shadow>\n  </value>\n  <value name=\"variant\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2119</field>\n    </shadow>\n  </value>\n  <value name=\"vlcd\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_clear\"/><block type=\"custom_pcf2119_home\"/><block type=\"custom_pcf2119_set_cursor\">\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_write\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_write_char\">\n  <value name=\"code\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_print_at\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_configure\">\n  <value name=\"layout\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_display\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_cursor\">\n  <value name=\"show\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"blink\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_entry_mode\">\n  <value name=\"increment\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"shift\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_shift_cursor\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_shift_display\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_vlcd\">\n  <value name=\"volts\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_icon_vlcd\">\n  <value name=\"volts\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_voltage_multiplier\">\n  <value name=\"stages\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">4</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_temperature_coefficient\">\n  <value name=\"level\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_icon_mode\">\n  <value name=\"icons_only\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"blink\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"direct\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_icon\">\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"blink\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_clear_icons\"/><block type=\"custom_pcf2119_set_orientation\">\n  <value name=\"mirror_columns\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"mirror_rows\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_set_screen\">\n  <value name=\"mirrored\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_create_char\">\n  <value name=\"pattern\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">8</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_write_chars\">\n  <value name=\"codes\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block><block type=\"custom_pcf2119_reset_by_instruction\"/><block type=\"custom_pcf2119_read_busy\"/>\n</category>\n",
+    "toolboxitemid": "custom_pcf2119",
+    "block_type": [
+      "custom_pcf2119___init__",
+      "custom_pcf2119_clear",
+      "custom_pcf2119_home",
+      "custom_pcf2119_set_cursor",
+      "custom_pcf2119_write",
+      "custom_pcf2119_write_char",
+      "custom_pcf2119_print_at",
+      "custom_pcf2119_configure",
+      "custom_pcf2119_display",
+      "custom_pcf2119_cursor",
+      "custom_pcf2119_set_entry_mode",
+      "custom_pcf2119_shift_cursor",
+      "custom_pcf2119_shift_display",
+      "custom_pcf2119_set_vlcd",
+      "custom_pcf2119_set_icon_vlcd",
+      "custom_pcf2119_set_voltage_multiplier",
+      "custom_pcf2119_set_temperature_coefficient",
+      "custom_pcf2119_set_icon_mode",
+      "custom_pcf2119_set_icon",
+      "custom_pcf2119_clear_icons",
+      "custom_pcf2119_set_orientation",
+      "custom_pcf2119_set_screen",
+      "custom_pcf2119_create_char",
+      "custom_pcf2119_write_chars",
+      "custom_pcf2119_reset_by_instruction",
+      "custom_pcf2119_read_busy"
+    ]
+  },
+  "data": {
+    "name": "PCF2119",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "PCF2119",
+      "time": "2026-12-15",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf2119 import PCF2119Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init character set (A, D, E, F, I, R, S, W) %2 bus %3 address %4 chip (2119 / 2113) %5 internal VLCD in V (0 = generator off, external supply) %6"
+        },
+        "params": [
+          {
+            "name": "charset",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "address",
+            "type": "int",
+            "default": "58",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "variant",
+            "type": "int",
+            "default": "2119",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "vlcd",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF2119Full(connection, variant, charset if charset else 'A', vlcd if vlcd > 0 else None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "home",
+        "note": {},
+        "label": {
+          "en": "%1 return home"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.home()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 set cursor col %2 row %3"
+        },
+        "params": [
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_cursor(col, row)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write",
+        "note": {},
+        "label": {
+          "en": "%1 write text %2"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write(text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_char",
+        "note": {},
+        "label": {
+          "en": "%1 write character code %2"
+        },
+        "params": [
+          {
+            "name": "code",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_char(code)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "print_at",
+        "note": {},
+        "label": {
+          "en": "%1 print text %2 at col %3 row %4"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.print_at(col, row, text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "configure",
+        "note": {},
+        "label": {
+          "en": "%1 layout (0=2 lines, 1=1 line, 2=1 line MUX 1:9) %2"
+        },
+        "params": [
+          {
+            "name": "layout",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "2",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.configure(layout)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.display(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "cursor",
+        "note": {},
+        "label": {
+          "en": "%1 cursor on (1) / off (0) %2 blink (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "show",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "blink",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.cursor(bool(show), bool(blink))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_entry_mode",
+        "note": {},
+        "label": {
+          "en": "%1 entry mode increment (1) / decrement (0) %2 shift (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "increment",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "shift",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_entry_mode(bool(increment), bool(shift))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 shift cursor right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_cursor(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_display",
+        "note": {},
+        "label": {
+          "en": "%1 shift display right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_display(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_vlcd",
+        "note": {},
+        "label": {
+          "en": "%1 LCD voltage in V (0 = generator off) %2"
+        },
+        "params": [
+          {
+            "name": "volts",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_vlcd(volts if volts > 0 else None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_icon_vlcd",
+        "note": {},
+        "label": {
+          "en": "%1 icon LCD voltage in V (0 = generator off) %2"
+        },
+        "params": [
+          {
+            "name": "volts",
+            "type": "float",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_icon_vlcd(volts if volts > 0 else None)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_voltage_multiplier",
+        "note": {},
+        "label": {
+          "en": "%1 HV generator stages (2..4) %2"
+        },
+        "params": [
+          {
+            "name": "stages",
+            "type": "int",
+            "default": "4",
+            "note": {},
+            "field": "number",
+            "max": "4",
+            "min": "2"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_voltage_multiplier(stages)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_temperature_coefficient",
+        "note": {},
+        "label": {
+          "en": "%1 temperature coefficient level (0..3) %2"
+        },
+        "params": [
+          {
+            "name": "level",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number",
+            "max": "3",
+            "min": "0"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_temperature_coefficient(level)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_icon_mode",
+        "note": {},
+        "label": {
+          "en": "%1 icons only (1/0) %2 icon blink (1/0) %3 direct mode (1/0, never with external VLCD) %4"
+        },
+        "params": [
+          {
+            "name": "icons_only",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "blink",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "direct",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_icon_mode(bool(icons_only), bool(blink), bool(direct))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_icon",
+        "note": {},
+        "label": {
+          "en": "%1 icon %2 on (1) / off (0) %3 blink (1/0) %4"
+        },
+        "params": [
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "blink",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_icon(index, bool(enable), bool(blink))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear_icons",
+        "note": {},
+        "label": {
+          "en": "%1 clear all icons"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear_icons()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_orientation",
+        "note": {},
+        "label": {
+          "en": "%1 mirror columns (1/0) %2 mirror rows (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "mirror_columns",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "mirror_rows",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_orientation(bool(mirror_columns), bool(mirror_rows))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_screen",
+        "note": {},
+        "label": {
+          "en": "%1 split-screen mirrored (1/0) %2"
+        },
+        "params": [
+          {
+            "name": "mirrored",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_screen(bool(mirrored))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "create_char",
+        "note": {},
+        "label": {
+          "en": "%1 define character rows (comma separated) %2 as character %3"
+        },
+        "params": [
+          {
+            "name": "pattern",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "index",
+            "type": "int",
+            "default": "8",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.create_char(index, [int(v) for v in pattern.split(',')])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_chars",
+        "note": {},
+        "label": {
+          "en": "%1 write character codes (comma separated) %2"
+        },
+        "params": [
+          {
+            "name": "codes",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_chars(bytes(int(v) for v in codes.split(',')))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "reset_by_instruction",
+        "note": {},
+        "label": {
+          "en": "%1 re-initialise by instruction"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.reset_by_instruction()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "read_busy",
+        "note": {},
+        "label": {
+          "en": "%1 busy flag (1 = busy)"
+        },
+        "params": [],
+        "return": "int",
+        "source": "        return int(self._driver.read_busy()[0])",
+        "ast_return": {
+          "code": "int(self._driver.read_busy()[0])",
+          "id": "int"
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "pcf2119"
+  },
+  "pyCode": "\"\"\"\nfile     PCF2119\ntime     2026-12-15\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.chips.display.pcf2119 import PCF2119Full\n\n\nclass PCF2119:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, charset: str, bus: int = 0, address: int = 58, variant: int = 2119, vlcd: float = 0):\n        \"\"\"\n        label:\n            en: '%1 init character set (A, D, E, F, I, R, S, W) %2 bus %3 address %4 chip (2119 / 2113) %5 internal VLCD in V (0 = generator off, external supply) %6'\n        params:\n            charset:\n                name: charset\n                type: str\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            address:\n                name: address\n                type: int\n                default: '58'\n                field: number\n            variant:\n                name: variant\n                type: int\n                default: '2119'\n                field: number\n            vlcd:\n                name: vlcd\n                type: float\n                default: '0'\n                field: number\n        \"\"\"\n        connection = I2CConnection(address, bus=bus)\n        self._driver = PCF2119Full(connection, variant, charset if charset else 'A', vlcd if vlcd > 0 else None)\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear display'\n        \"\"\"\n        self._driver.clear()\n\n    def home(self):\n        \"\"\"\n        label:\n            en: '%1 return home'\n        \"\"\"\n        self._driver.home()\n\n    def set_cursor(self, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set cursor col %2 row %3'\n        params:\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_cursor(col, row)\n\n    def write(self, text: str):\n        \"\"\"\n        label:\n            en: '%1 write text %2'\n        params:\n            text:\n                name: text\n                type: str\n        \"\"\"\n        self._driver.write(text)\n\n    def write_char(self, code: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write character code %2'\n        params:\n            code:\n                name: code\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.write_char(code)\n\n    def print_at(self, text: str, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 print text %2 at col %3 row %4'\n        params:\n            text:\n                name: text\n                type: str\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.print_at(col, row, text)\n\n    def configure(self, layout: int = 0):\n        \"\"\"\n        label:\n            en: '%1 layout (0=2 lines, 1=1 line, 2=1 line MUX 1:9) %2'\n        params:\n            layout:\n                name: layout\n                type: int\n                default: '0'\n                field: number\n                max: '2'\n                min: '0'\n        \"\"\"\n        self._driver.configure(layout)\n\n    def display(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 display on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.display(bool(enable))\n\n    def cursor(self, show: int = 0, blink: int = 0):\n        \"\"\"\n        label:\n            en: '%1 cursor on (1) / off (0) %2 blink (1/0) %3'\n        params:\n            show:\n                name: show\n                type: int\n                default: '0'\n                field: number\n            blink:\n                name: blink\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.cursor(bool(show), bool(blink))\n\n    def set_entry_mode(self, increment: int = 1, shift: int = 0):\n        \"\"\"\n        label:\n            en: '%1 entry mode increment (1) / decrement (0) %2 shift (1/0) %3'\n        params:\n            increment:\n                name: increment\n                type: int\n                default: '1'\n                field: number\n            shift:\n                name: shift\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_entry_mode(bool(increment), bool(shift))\n\n    def shift_cursor(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift cursor right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_cursor(bool(right))\n\n    def shift_display(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift display right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_display(bool(right))\n\n    def set_vlcd(self, volts: float = 0):\n        \"\"\"\n        label:\n            en: '%1 LCD voltage in V (0 = generator off) %2'\n        params:\n            volts:\n                name: volts\n                type: float\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_vlcd(volts if volts > 0 else None)\n\n    def set_icon_vlcd(self, volts: float = 0):\n        \"\"\"\n        label:\n            en: '%1 icon LCD voltage in V (0 = generator off) %2'\n        params:\n            volts:\n                name: volts\n                type: float\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_icon_vlcd(volts if volts > 0 else None)\n\n    def set_voltage_multiplier(self, stages: int = 4):\n        \"\"\"\n        label:\n            en: '%1 HV generator stages (2..4) %2'\n        params:\n            stages:\n                name: stages\n                type: int\n                default: '4'\n                field: number\n                max: '4'\n                min: '2'\n        \"\"\"\n        self._driver.set_voltage_multiplier(stages)\n\n    def set_temperature_coefficient(self, level: int = 0):\n        \"\"\"\n        label:\n            en: '%1 temperature coefficient level (0..3) %2'\n        params:\n            level:\n                name: level\n                type: int\n                default: '0'\n                field: number\n                max: '3'\n                min: '0'\n        \"\"\"\n        self._driver.set_temperature_coefficient(level)\n\n    def set_icon_mode(self, icons_only: int = 0, blink: int = 0, direct: int = 0):\n        \"\"\"\n        label:\n            en: '%1 icons only (1/0) %2 icon blink (1/0) %3 direct mode (1/0, never with external VLCD) %4'\n        params:\n            icons_only:\n                name: icons_only\n                type: int\n                default: '0'\n                field: number\n            blink:\n                name: blink\n                type: int\n                default: '0'\n                field: number\n            direct:\n                name: direct\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_icon_mode(bool(icons_only), bool(blink), bool(direct))\n\n    def set_icon(self, index: int = 0, enable: int = 1, blink: int = 0):\n        \"\"\"\n        label:\n            en: '%1 icon %2 on (1) / off (0) %3 blink (1/0) %4'\n        params:\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n            blink:\n                name: blink\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_icon(index, bool(enable), bool(blink))\n\n    def clear_icons(self):\n        \"\"\"\n        label:\n            en: '%1 clear all icons'\n        \"\"\"\n        self._driver.clear_icons()\n\n    def set_orientation(self, mirror_columns: int = 0, mirror_rows: int = 0):\n        \"\"\"\n        label:\n            en: '%1 mirror columns (1/0) %2 mirror rows (1/0) %3'\n        params:\n            mirror_columns:\n                name: mirror_columns\n                type: int\n                default: '0'\n                field: number\n            mirror_rows:\n                name: mirror_rows\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_orientation(bool(mirror_columns), bool(mirror_rows))\n\n    def set_screen(self, mirrored: int = 0):\n        \"\"\"\n        label:\n            en: '%1 split-screen mirrored (1/0) %2'\n        params:\n            mirrored:\n                name: mirrored\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_screen(bool(mirrored))\n\n    def create_char(self, pattern: str, index: int = 8):\n        \"\"\"\n        label:\n            en: '%1 define character rows (comma separated) %2 as character %3'\n        params:\n            pattern:\n                name: pattern\n                type: str\n            index:\n                name: index\n                type: int\n                default: '8'\n                field: number\n        \"\"\"\n        self._driver.create_char(index, [int(v) for v in pattern.split(',')])\n\n    def write_chars(self, codes: str):\n        \"\"\"\n        label:\n            en: '%1 write character codes (comma separated) %2'\n        params:\n            codes:\n                name: codes\n                type: str\n        \"\"\"\n        self._driver.write_chars(bytes(int(v) for v in codes.split(',')))\n\n    def reset_by_instruction(self):\n        \"\"\"\n        label:\n            en: '%1 re-initialise by instruction'\n        \"\"\"\n        self._driver.reset_by_instruction()\n\n    def read_busy(self) -> int:\n        \"\"\"\n        label:\n            en: '%1 busy flag (1 = busy)'\n        \"\"\"\n        return int(self._driver.read_busy()[0])\n",
+  "version": "alpha2"
+}

@@ -180,6 +180,7 @@ Each chip exposes two classes:
 | Pca9685 | LED driver | `chips/led/Pca9685.h` |
 | PCD8544 | Display driver | `chips/display/PCD8544.h` |
 | PCF2116 | Display driver | `chips/display/PCF2116.h` |
+| PCF2119 | Display driver | `chips/display/PCF2119.h` |
 | PCF85063A | RTC | `chips/rtc/PCF85063A.h` |
 | PCF8523 | RTC | `chips/rtc/PCF8523.h` |
 | PCF8563 | RTC | `chips/rtc/PCF8563.h` |

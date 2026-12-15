@@ -65,6 +65,10 @@
       "github:tuhde/Periph/python/periph/chips/display/pcf2116.py"
     ],
     [
+      "periph/chips/display/pcf2119.py",
+      "github:tuhde/Periph/python/periph/chips/display/pcf2119.py"
+    ],
+    [
       "periph/chips/display/pcf8566.py",
       "github:tuhde/Periph/python/periph/chips/display/pcf8566.py"
     ],

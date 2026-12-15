@@ -1,0 +1,470 @@
+{
+  "category": "Periph",
+  "color": "#C084FC",
+  "blocks": [
+    {
+      "name": "pcf2119_init",
+      "type": "execute",
+      "params": [
+        {
+          "name": "Init PCF2119, I2C bus",
+          "type": "label"
+        },
+        {
+          "name": "_bus",
+          "type": "number"
+        },
+        {
+          "name": "address",
+          "type": "label"
+        },
+        {
+          "name": "_address",
+          "type": "number"
+        },
+        {
+          "name": "chip (2119 / 2113)",
+          "type": "label"
+        },
+        {
+          "name": "_variant",
+          "type": "number"
+        },
+        {
+          "name": "character set (A, D, E, F, I, R, S, W)",
+          "type": "label"
+        },
+        {
+          "name": "_charset",
+          "type": "string"
+        },
+        {
+          "name": "internal VLCD in V (0 = generator off, external supply)",
+          "type": "label"
+        },
+        {
+          "name": "_vlcd",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_clear",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 clear display",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_home",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 return home",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 set cursor col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_write",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 write text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_write_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 write character code",
+          "type": "label"
+        },
+        {
+          "name": "_code",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_print_at",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 print col",
+          "type": "label"
+        },
+        {
+          "name": "_col",
+          "type": "number"
+        },
+        {
+          "name": "row",
+          "type": "label"
+        },
+        {
+          "name": "_row",
+          "type": "number"
+        },
+        {
+          "name": "text",
+          "type": "label"
+        },
+        {
+          "name": "_text",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_configure",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 layout (0=2 lines, 1=1 line, 2=1 line MUX 1:9)",
+          "type": "label"
+        },
+        {
+          "name": "_layout",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 display on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 cursor on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        },
+        {
+          "name": "blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_entry_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 entry mode increment (1) / decrement (0)",
+          "type": "label"
+        },
+        {
+          "name": "_increment",
+          "type": "number"
+        },
+        {
+          "name": "shift (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_shift",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_shift_display",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 shift display right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_shift_cursor",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 shift cursor right (1) / left (0)",
+          "type": "label"
+        },
+        {
+          "name": "_right",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_vlcd",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 set LCD voltage in V (0 = generator off)",
+          "type": "label"
+        },
+        {
+          "name": "_volts",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_icon_vlcd",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 set icon LCD voltage in V (0 = generator off)",
+          "type": "label"
+        },
+        {
+          "name": "_volts",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_voltage_multiplier",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 HV generator stages (2..4)",
+          "type": "label"
+        },
+        {
+          "name": "_stages",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_temperature_coefficient",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 temperature coefficient level (0..3)",
+          "type": "label"
+        },
+        {
+          "name": "_level",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_icon_mode",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 icons only (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_icons_only",
+          "type": "number"
+        },
+        {
+          "name": "icon blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        },
+        {
+          "name": "direct mode (1/0, never with external VLCD)",
+          "type": "label"
+        },
+        {
+          "name": "_direct",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_icon",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 icon index",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        },
+        {
+          "name": "on (1) / off (0)",
+          "type": "label"
+        },
+        {
+          "name": "_on",
+          "type": "number"
+        },
+        {
+          "name": "blink (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_blink",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_clear_icons",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 clear all icons",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_orientation",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 mirror columns (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_columns",
+          "type": "number"
+        },
+        {
+          "name": "mirror rows (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_rows",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_set_screen",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 split-screen mirrored (1/0)",
+          "type": "label"
+        },
+        {
+          "name": "_mirrored",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_create_char",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 define character",
+          "type": "label"
+        },
+        {
+          "name": "_index",
+          "type": "number"
+        },
+        {
+          "name": "rows (comma separated)",
+          "type": "label"
+        },
+        {
+          "name": "_pattern",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_write_chars",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 write character codes (comma separated)",
+          "type": "label"
+        },
+        {
+          "name": "_codes",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_reset_by_instruction",
+      "type": "execute",
+      "params": [
+        {
+          "name": "PCF2119 re-initialise by instruction",
+          "type": "label"
+        }
+      ]
+    },
+    {
+      "name": "pcf2119_read_busy",
+      "type": "value",
+      "params": [
+        {
+          "name": "PCF2119 busy flag (1 = busy)",
+          "type": "label"
+        }
+      ]
+    }
+  ]
+}
