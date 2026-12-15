@@ -244,6 +244,7 @@ Each chip exposes two structs:
 | ST7789 | Display driver | Colour TFT controller (up to 240 x 320, 4-wire SPI). |
 | ST7796S | Display driver | Colour TFT controller (320 x 480, 4-wire SPI). |
 | STDS75 | Temperature sensor | Digital temperature sensor and thermal watchdog (STMicroelectronics). |
+| SX1272 | Comms | LoRa transceivers, 860–1020 MHz (Semtech). |
 | TCA9554 | IO expander | 8-bit I/O expander (TI), I²C / SMBus. |
 | TEA5767 | Comms | Single-chip FM stereo radio (NXP). |
 | TMC2130 | Motor driver | -- Trinamic TMC2130 stepper driver over SPI (Mode 3). |

@@ -21,3 +21,6 @@ pub mod tea5767;
 pub use tea5767::{
     TEA5767Minimal, TEA5767Full, Tea5767Error, Tea5767Status,
 };
+
+pub mod sx1272;
+pub use sx1272::{Sx1272Minimal, Sx1272Full};
