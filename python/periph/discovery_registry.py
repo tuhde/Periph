@@ -192,7 +192,7 @@ CHIPS = (
     {"id": "ssd1327", "driver": None, "write_sensitive": True, "aliased": False,
      "addresses": (0x3C, 0x3D,),
      "probe": None},
-    {"id": "st7032", "driver": None, "write_sensitive": True, "aliased": False,
+    {"id": "st7032", "driver": "st7032", "write_sensitive": True, "aliased": False,
      "addresses": (0x3E,),
      "probe": None},
     {"id": "st7567", "driver": "st7565", "write_sensitive": True, "aliased": False,

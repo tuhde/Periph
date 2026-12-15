@@ -1,0 +1,677 @@
+{
+  "category": "ST7032",
+  "color": "#C084FC",
+  "uiflow2": {
+    "jscode": "const CUSTOM_ST7032_LANGUAGES = {\n  \"CUSTOM_ST7032_INIT\": {\n    \"en\": \"%1 init bus %2 lines (1/2) %3 columns (8/16) %4 supply (0=3.3 V, 1=5 V) %5 contrast (-1=preset) %6\"\n  },\n  \"CUSTOM_ST7032_CLEAR\": {\n    \"en\": \"%1 clear display\"\n  },\n  \"CUSTOM_ST7032_HOME\": {\n    \"en\": \"%1 return home\"\n  },\n  \"CUSTOM_ST7032_SET_CURSOR\": {\n    \"en\": \"%1 set cursor col %2 row %3\"\n  },\n  \"CUSTOM_ST7032_WRITE\": {\n    \"en\": \"%1 write text %2\"\n  },\n  \"CUSTOM_ST7032_WRITE_CHAR\": {\n    \"en\": \"%1 write character code %2\"\n  },\n  \"CUSTOM_ST7032_PRINT_AT\": {\n    \"en\": \"%1 print text %2 at col %3 row %4\"\n  },\n  \"CUSTOM_ST7032_DISPLAY\": {\n    \"en\": \"%1 display on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7032_CURSOR\": {\n    \"en\": \"%1 cursor on (1) / off (0) %2 blink (1/0) %3\"\n  },\n  \"CUSTOM_ST7032_SET_ENTRY_MODE\": {\n    \"en\": \"%1 entry mode increment (1/0) %2 shift display (1/0) %3\"\n  },\n  \"CUSTOM_ST7032_SHIFT_CURSOR\": {\n    \"en\": \"%1 shift cursor right (1) / left (0) %2\"\n  },\n  \"CUSTOM_ST7032_SHIFT_DISPLAY\": {\n    \"en\": \"%1 shift display right (1) / left (0) %2\"\n  },\n  \"CUSTOM_ST7032_SET_DDRAM_ADDRESS\": {\n    \"en\": \"%1 set DDRAM address %2\"\n  },\n  \"CUSTOM_ST7032_SET_CONTRAST\": {\n    \"en\": \"%1 set contrast (0..63) %2\"\n  },\n  \"CUSTOM_ST7032_SET_BOOSTER\": {\n    \"en\": \"%1 booster on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7032_SET_FOLLOWER\": {\n    \"en\": \"%1 follower on (1) / off (0) %2 ratio (0..7) %3\"\n  },\n  \"CUSTOM_ST7032_SET_BIAS\": {\n    \"en\": \"%1 bias 1/4 (1) / 1/5 (0) %2\"\n  },\n  \"CUSTOM_ST7032_SET_OSC_FREQUENCY\": {\n    \"en\": \"%1 oscillator frequency (0..7) %2\"\n  },\n  \"CUSTOM_ST7032_CREATE_CHAR\": {\n    \"en\": \"%1 define character rows (comma separated) %2 as character %3\"\n  },\n  \"CUSTOM_ST7032_SET_DOUBLE_HEIGHT\": {\n    \"en\": \"%1 double height on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7032_ICON\": {\n    \"en\": \"%1 icon display on (1) / off (0) %2\"\n  },\n  \"CUSTOM_ST7032_WRITE_ICON\": {\n    \"en\": \"%1 write icon RAM address %2 value %3\"\n  },\n  \"CUSTOM_ST7032_SEND_COMMAND\": {\n    \"en\": \"%1 send command %2\"\n  },\n  \"CUSTOM_ST7032_SEND_DATA\": {\n    \"en\": \"%1 send data %2\"\n  }\n};\n\nconst initType = 'custom_st7032_init';\nBlockly.BlockRegExpList['custom_st7032'] = {\n  regexp: new RegExp(/^custom_st7032_/),\n  code: \"from ST7032 import ST7032\",\n  initBlockType: initType,\n  categoryId: 'custom_st7032',\n}\nBlockly.utils.registerLanguages(CUSTOM_ST7032_LANGUAGES)\n\nBlockly.Msg.CUSTOM_ST7032_HUE = '#C084FC'\nBlockly.Msg.CUSTOM_ST7032 = 'ST7032'\n\nBlockly.utils.getcustom_st7032Options = function() {\n  let options = [];\n  let list = Blockly.utils.getCustomNameList(initType);\n  for (let i = 0; i < list.length; i++) {\n    let value = list[i];\n    options.push([String(value), String(value)]);\n  }\n  if (options.length === 0) return [\n    ['st7032_0', 'st7032_0']\n  ];\n  return options;\n}\n\nBlockly.Blocks[\"custom_st7032_init\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_INIT,\n      'args0': [\n        // { 'type': 'field_dropdown', 'name': 'NAME', 'options': Blockly.utils.getcustom_st7032Options },\n        {\n          'type': 'field_input',\n          'name': 'NAME',\n          'text': 'st7032_0'\n        },\n        {\n          'type': 'input_value',\n          'name': 'bus'\n        },\n        {\n          'type': 'input_value',\n          'name': 'lines'\n        },\n        {\n          'type': 'input_value',\n          'name': 'columns'\n        },\n        {\n          'type': 'input_value',\n          'name': 'supply'\n        },\n        {\n          'type': 'input_value',\n          'name': 'contrast'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n      \"tool\": []\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_init\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var bus = Blockly.Python.valueToCode(block, 'bus', Blockly.Python.ORDER_FUNCTION_CALL);\n  var lines = Blockly.Python.valueToCode(block, 'lines', Blockly.Python.ORDER_FUNCTION_CALL);\n  var columns = Blockly.Python.valueToCode(block, 'columns', Blockly.Python.ORDER_FUNCTION_CALL);\n  var supply = Blockly.Python.valueToCode(block, 'supply', Blockly.Python.ORDER_FUNCTION_CALL);\n  var contrast = Blockly.Python.valueToCode(block, 'contrast', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname} = ST7032(${bus}, ${lines}, ${columns}, ${supply}, ${contrast})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_clear\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_CLEAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_clear\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.clear()\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_home\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_HOME,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_home\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n\n  return `${varname}.home()\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_cursor(${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_write\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_WRITE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_write\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write(${text})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_write_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_WRITE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'code'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_write_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var code = Blockly.Python.valueToCode(block, 'code', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_char(${code})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_print_at\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_PRINT_AT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'text'\n        },\n        {\n          'type': 'input_value',\n          'name': 'col'\n        },\n        {\n          'type': 'input_value',\n          'name': 'row'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_print_at\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var text = Blockly.Python.valueToCode(block, 'text', Blockly.Python.ORDER_FUNCTION_CALL);\n  var col = Blockly.Python.valueToCode(block, 'col', Blockly.Python.ORDER_FUNCTION_CALL);\n  var row = Blockly.Python.valueToCode(block, 'row', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.print_at(${text}, ${col}, ${row})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.display(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'show'\n        },\n        {\n          'type': 'input_value',\n          'name': 'blink'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var show = Blockly.Python.valueToCode(block, 'show', Blockly.Python.ORDER_FUNCTION_CALL);\n  var blink = Blockly.Python.valueToCode(block, 'blink', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.cursor(${show}, ${blink})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_entry_mode\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_ENTRY_MODE,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'increment'\n        },\n        {\n          'type': 'input_value',\n          'name': 'shift'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_entry_mode\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var increment = Blockly.Python.valueToCode(block, 'increment', Blockly.Python.ORDER_FUNCTION_CALL);\n  var shift = Blockly.Python.valueToCode(block, 'shift', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_entry_mode(${increment}, ${shift})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_shift_cursor\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SHIFT_CURSOR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_shift_cursor\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_cursor(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_shift_display\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SHIFT_DISPLAY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'right'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_shift_display\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var right = Blockly.Python.valueToCode(block, 'right', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.shift_display(${right})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_ddram_address\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_DDRAM_ADDRESS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_ddram_address\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_ddram_address(${address})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_contrast\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_CONTRAST,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_contrast\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_contrast(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_booster\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_BOOSTER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_booster\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_booster(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_follower\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_FOLLOWER,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n        {\n          'type': 'input_value',\n          'name': 'ratio'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_follower\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  var ratio = Blockly.Python.valueToCode(block, 'ratio', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_follower(${enable}, ${ratio})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_bias\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_BIAS,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'quarter'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_bias\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var quarter = Blockly.Python.valueToCode(block, 'quarter', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_bias(${quarter})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_osc_frequency\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_OSC_FREQUENCY,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_osc_frequency\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_osc_frequency(${value})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_create_char\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_CREATE_CHAR,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'pattern'\n        },\n        {\n          'type': 'input_value',\n          'name': 'index'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_create_char\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var pattern = Blockly.Python.valueToCode(block, 'pattern', Blockly.Python.ORDER_FUNCTION_CALL);\n  var index = Blockly.Python.valueToCode(block, 'index', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.create_char(${pattern}, ${index})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_set_double_height\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SET_DOUBLE_HEIGHT,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_set_double_height\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.set_double_height(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_icon\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_ICON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'enable'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_icon\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var enable = Blockly.Python.valueToCode(block, 'enable', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.icon(${enable})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_write_icon\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_WRITE_ICON,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'address'\n        },\n        {\n          'type': 'input_value',\n          'name': 'value'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_write_icon\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var address = Blockly.Python.valueToCode(block, 'address', Blockly.Python.ORDER_FUNCTION_CALL);\n  var value = Blockly.Python.valueToCode(block, 'value', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.write_icon(${address}, ${value})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_send_command\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SEND_COMMAND,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_send_command\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var byte = Blockly.Python.valueToCode(block, 'byte', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.send_command(${byte})\\n`\n}\n\nBlockly.Blocks[\"custom_st7032_send_data\"] = {\n  init: function() {\n    this.jsonInit(this._init());\n  },\n  _init: function() {\n    return {\n      'message0': Blockly.Msg.CUSTOM_ST7032_SEND_DATA,\n      'args0': [\n        {\n          'type': 'field_dropdown',\n          'name': 'NAME',\n          'options': Blockly.utils.getcustom_st7032Options\n        },\n        {\n          'type': 'input_value',\n          'name': 'byte'\n        },\n      ],\n      'previousStatement': null,\n      'nextStatement': null,\n      'inputsInline': true,\n      'colour': \"#C084FC\",\n    };\n  }\n}\n\nBlockly.Python[\"custom_st7032_send_data\"] = function(block) {\n  var varname = block.getFieldValue('NAME') || '_';\n  var byte = Blockly.Python.valueToCode(block, 'byte', Blockly.Python.ORDER_FUNCTION_CALL);\n  return `${varname}.send_data(${byte})\\n`\n}\n",
+    "toolbox": "\n<category name=\"ST7032\" colour=\"#C084FC\" hidden=\"true\" toolboxitemid=\"custom_st7032\">\n<title text=\"ST7032\" docsLink=\"https://github.com/tuhde/Periph\"></title>\n<block type=\"custom_st7032_init\">\n  <value name=\"bus\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"lines\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">2</field>\n    </shadow>\n  </value>\n  <value name=\"columns\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">16</field>\n    </shadow>\n  </value>\n  <value name=\"supply\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"contrast\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">-1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_clear\"/><block type=\"custom_st7032_home\"/><block type=\"custom_st7032_set_cursor\">\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_write\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_write_char\">\n  <value name=\"code\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_print_at\">\n  <value name=\"text\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"col\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"row\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_display\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_cursor\">\n  <value name=\"show\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"blink\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_entry_mode\">\n  <value name=\"increment\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"shift\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_shift_cursor\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_shift_display\">\n  <value name=\"right\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_ddram_address\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_contrast\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">40</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_booster\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_follower\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">1</field>\n    </shadow>\n  </value>\n  <value name=\"ratio\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">4</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_bias\">\n  <value name=\"quarter\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_osc_frequency\">\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">4</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_create_char\">\n  <value name=\"pattern\">\n    <shadow type=\"text\">\n      <field name=\"TEXT\"></field>\n    </shadow>\n  </value>\n  <value name=\"index\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_set_double_height\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_icon\">\n  <value name=\"enable\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_write_icon\">\n  <value name=\"address\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n  <value name=\"value\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_send_command\">\n  <value name=\"byte\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block><block type=\"custom_st7032_send_data\">\n  <value name=\"byte\">\n    <shadow type=\"math_number\">\n      <field name=\"NUM\">0</field>\n    </shadow>\n  </value>\n</block>\n</category>\n",
+    "toolboxitemid": "custom_st7032",
+    "block_type": [
+      "custom_st7032___init__",
+      "custom_st7032_clear",
+      "custom_st7032_home",
+      "custom_st7032_set_cursor",
+      "custom_st7032_write",
+      "custom_st7032_write_char",
+      "custom_st7032_print_at",
+      "custom_st7032_display",
+      "custom_st7032_cursor",
+      "custom_st7032_set_entry_mode",
+      "custom_st7032_shift_cursor",
+      "custom_st7032_shift_display",
+      "custom_st7032_set_ddram_address",
+      "custom_st7032_set_contrast",
+      "custom_st7032_set_booster",
+      "custom_st7032_set_follower",
+      "custom_st7032_set_bias",
+      "custom_st7032_set_osc_frequency",
+      "custom_st7032_create_char",
+      "custom_st7032_set_double_height",
+      "custom_st7032_icon",
+      "custom_st7032_write_icon",
+      "custom_st7032_send_command",
+      "custom_st7032_send_data"
+    ]
+  },
+  "data": {
+    "name": "ST7032",
+    "note": {
+      "en": ""
+    },
+    "details": {
+      "color": "#C084FC",
+      "link": "https://github.com/tuhde/Periph",
+      "image": "",
+      "category": "Custom"
+    },
+    "header": {
+      "file": "ST7032",
+      "time": "2026-12-15",
+      "author": "",
+      "email": "",
+      "license": "Apache License 2.0"
+    },
+    "assignments": [],
+    "example": "",
+    "source_internal": "",
+    "source_external": "from periph.connection.i2c_auto import I2CConnection\nfrom periph.connection.charlcd_i2c import I2CCharLcdConnection\nfrom periph.chips.display.st7032 import ST7032Full",
+    "members": [
+      {
+        "name": "__init__",
+        "note": {},
+        "label": {
+          "en": "%1 init bus %2 lines (1/2) %3 columns (8/16) %4 supply (0=3.3 V, 1=5 V) %5 contrast (-1=preset) %6"
+        },
+        "params": [
+          {
+            "name": "bus",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "lines",
+            "type": "int",
+            "default": "2",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "columns",
+            "type": "int",
+            "default": "16",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "supply",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "contrast",
+            "type": "int",
+            "default": "-1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        connection = I2CConnection(0x3E, bus=bus)\n        self._driver = ST7032Full(I2CCharLcdConnection(connection), lines, columns, supply, None if contrast < 0 else contrast)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "clear",
+        "note": {},
+        "label": {
+          "en": "%1 clear display"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.clear()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "home",
+        "note": {},
+        "label": {
+          "en": "%1 return home"
+        },
+        "params": [],
+        "return": "",
+        "source": "        self._driver.home()",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 set cursor col %2 row %3"
+        },
+        "params": [
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_cursor(col, row)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write",
+        "note": {},
+        "label": {
+          "en": "%1 write text %2"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write(text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_char",
+        "note": {},
+        "label": {
+          "en": "%1 write character code %2"
+        },
+        "params": [
+          {
+            "name": "code",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_char(code)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "print_at",
+        "note": {},
+        "label": {
+          "en": "%1 print text %2 at col %3 row %4"
+        },
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "col",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "row",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.print_at(col, row, text)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "display",
+        "note": {},
+        "label": {
+          "en": "%1 display on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.display(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "cursor",
+        "note": {},
+        "label": {
+          "en": "%1 cursor on (1) / off (0) %2 blink (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "show",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "blink",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.cursor(bool(show), bool(blink))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_entry_mode",
+        "note": {},
+        "label": {
+          "en": "%1 entry mode increment (1/0) %2 shift display (1/0) %3"
+        },
+        "params": [
+          {
+            "name": "increment",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "shift",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_entry_mode(bool(increment), bool(shift))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_cursor",
+        "note": {},
+        "label": {
+          "en": "%1 shift cursor right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_cursor(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "shift_display",
+        "note": {},
+        "label": {
+          "en": "%1 shift display right (1) / left (0) %2"
+        },
+        "params": [
+          {
+            "name": "right",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.shift_display(bool(right))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_ddram_address",
+        "note": {},
+        "label": {
+          "en": "%1 set DDRAM address %2"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_ddram_address(address)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_contrast",
+        "note": {},
+        "label": {
+          "en": "%1 set contrast (0..63) %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "default": "40",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_contrast(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_booster",
+        "note": {},
+        "label": {
+          "en": "%1 booster on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_booster(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_follower",
+        "note": {},
+        "label": {
+          "en": "%1 follower on (1) / off (0) %2 ratio (0..7) %3"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "1",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "ratio",
+            "type": "int",
+            "default": "4",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_follower(bool(enable), ratio)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_bias",
+        "note": {},
+        "label": {
+          "en": "%1 bias 1/4 (1) / 1/5 (0) %2"
+        },
+        "params": [
+          {
+            "name": "quarter",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_bias(bool(quarter))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_osc_frequency",
+        "note": {},
+        "label": {
+          "en": "%1 oscillator frequency (0..7) %2"
+        },
+        "params": [
+          {
+            "name": "value",
+            "type": "int",
+            "default": "4",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_osc_frequency(value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "create_char",
+        "note": {},
+        "label": {
+          "en": "%1 define character rows (comma separated) %2 as character %3"
+        },
+        "params": [
+          {
+            "name": "pattern",
+            "type": "str",
+            "note": {}
+          },
+          {
+            "name": "index",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.create_char(index, [int(v) for v in pattern.split(',')])",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "set_double_height",
+        "note": {},
+        "label": {
+          "en": "%1 double height on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.set_double_height(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "icon",
+        "note": {},
+        "label": {
+          "en": "%1 icon display on (1) / off (0) %2"
+        },
+        "params": [
+          {
+            "name": "enable",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.icon(bool(enable))",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "write_icon",
+        "note": {},
+        "label": {
+          "en": "%1 write icon RAM address %2 value %3"
+        },
+        "params": [
+          {
+            "name": "address",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          },
+          {
+            "name": "value",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.write_icon(address, value)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "send_command",
+        "note": {},
+        "label": {
+          "en": "%1 send command %2"
+        },
+        "params": [
+          {
+            "name": "byte",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.send_command(byte)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      },
+      {
+        "name": "send_data",
+        "note": {},
+        "label": {
+          "en": "%1 send data %2"
+        },
+        "params": [
+          {
+            "name": "byte",
+            "type": "int",
+            "default": "0",
+            "note": {},
+            "field": "number"
+          }
+        ],
+        "return": "",
+        "source": "        self._driver.send_data(byte)",
+        "ast_return": {
+          "code": null,
+          "id": null
+        },
+        "doc_return": null
+      }
+    ],
+    "python_file_name": "st7032"
+  },
+  "pyCode": "\"\"\"\nfile     ST7032\ntime     2026-12-15\nauthor\nemail\nlicense  Apache License 2.0\n\"\"\"\n\nfrom periph.connection.i2c_auto import I2CConnection\nfrom periph.connection.charlcd_i2c import I2CCharLcdConnection\nfrom periph.chips.display.st7032 import ST7032Full\n\n\nclass ST7032:\n    \"\"\"\n    note:\n        en: ''\n    details:\n        color: '#C084FC'\n        link: https://github.com/tuhde/Periph\n        image: ''\n        category: Custom\n    example: ''\n    \"\"\"\n\n    def __init__(self, bus: int = 0, lines: int = 2, columns: int = 16, supply: int = 0, contrast: int = -1):\n        \"\"\"\n        label:\n            en: '%1 init bus %2 lines (1/2) %3 columns (8/16) %4 supply (0=3.3 V, 1=5 V) %5 contrast (-1=preset) %6'\n        params:\n            bus:\n                name: bus\n                type: int\n                default: '0'\n                field: number\n            lines:\n                name: lines\n                type: int\n                default: '2'\n                field: number\n            columns:\n                name: columns\n                type: int\n                default: '16'\n                field: number\n            supply:\n                name: supply\n                type: int\n                default: '0'\n                field: number\n            contrast:\n                name: contrast\n                type: int\n                default: '-1'\n                field: number\n        \"\"\"\n        connection = I2CConnection(0x3E, bus=bus)\n        self._driver = ST7032Full(I2CCharLcdConnection(connection), lines, columns, supply, None if contrast < 0 else contrast)\n\n    def clear(self):\n        \"\"\"\n        label:\n            en: '%1 clear display'\n        \"\"\"\n        self._driver.clear()\n\n    def home(self):\n        \"\"\"\n        label:\n            en: '%1 return home'\n        \"\"\"\n        self._driver.home()\n\n    def set_cursor(self, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set cursor col %2 row %3'\n        params:\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_cursor(col, row)\n\n    def write(self, text: str):\n        \"\"\"\n        label:\n            en: '%1 write text %2'\n        params:\n            text:\n                name: text\n                type: str\n        \"\"\"\n        self._driver.write(text)\n\n    def write_char(self, code: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write character code %2'\n        params:\n            code:\n                name: code\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.write_char(code)\n\n    def print_at(self, text: str, col: int = 0, row: int = 0):\n        \"\"\"\n        label:\n            en: '%1 print text %2 at col %3 row %4'\n        params:\n            text:\n                name: text\n                type: str\n            col:\n                name: col\n                type: int\n                default: '0'\n                field: number\n            row:\n                name: row\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.print_at(col, row, text)\n\n    def display(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 display on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.display(bool(enable))\n\n    def cursor(self, show: int = 0, blink: int = 0):\n        \"\"\"\n        label:\n            en: '%1 cursor on (1) / off (0) %2 blink (1/0) %3'\n        params:\n            show:\n                name: show\n                type: int\n                default: '0'\n                field: number\n            blink:\n                name: blink\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.cursor(bool(show), bool(blink))\n\n    def set_entry_mode(self, increment: int = 1, shift: int = 0):\n        \"\"\"\n        label:\n            en: '%1 entry mode increment (1/0) %2 shift display (1/0) %3'\n        params:\n            increment:\n                name: increment\n                type: int\n                default: '1'\n                field: number\n            shift:\n                name: shift\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_entry_mode(bool(increment), bool(shift))\n\n    def shift_cursor(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift cursor right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_cursor(bool(right))\n\n    def shift_display(self, right: int = 1):\n        \"\"\"\n        label:\n            en: '%1 shift display right (1) / left (0) %2'\n        params:\n            right:\n                name: right\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.shift_display(bool(right))\n\n    def set_ddram_address(self, address: int = 0):\n        \"\"\"\n        label:\n            en: '%1 set DDRAM address %2'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_ddram_address(address)\n\n    def set_contrast(self, value: int = 40):\n        \"\"\"\n        label:\n            en: '%1 set contrast (0..63) %2'\n        params:\n            value:\n                name: value\n                type: int\n                default: '40'\n                field: number\n        \"\"\"\n        self._driver.set_contrast(value)\n\n    def set_booster(self, enable: int = 1):\n        \"\"\"\n        label:\n            en: '%1 booster on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n        \"\"\"\n        self._driver.set_booster(bool(enable))\n\n    def set_follower(self, enable: int = 1, ratio: int = 4):\n        \"\"\"\n        label:\n            en: '%1 follower on (1) / off (0) %2 ratio (0..7) %3'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '1'\n                field: number\n            ratio:\n                name: ratio\n                type: int\n                default: '4'\n                field: number\n        \"\"\"\n        self._driver.set_follower(bool(enable), ratio)\n\n    def set_bias(self, quarter: int = 0):\n        \"\"\"\n        label:\n            en: '%1 bias 1/4 (1) / 1/5 (0) %2'\n        params:\n            quarter:\n                name: quarter\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_bias(bool(quarter))\n\n    def set_osc_frequency(self, value: int = 4):\n        \"\"\"\n        label:\n            en: '%1 oscillator frequency (0..7) %2'\n        params:\n            value:\n                name: value\n                type: int\n                default: '4'\n                field: number\n        \"\"\"\n        self._driver.set_osc_frequency(value)\n\n    def create_char(self, pattern: str, index: int = 0):\n        \"\"\"\n        label:\n            en: '%1 define character rows (comma separated) %2 as character %3'\n        params:\n            pattern:\n                name: pattern\n                type: str\n            index:\n                name: index\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.create_char(index, [int(v) for v in pattern.split(',')])\n\n    def set_double_height(self, enable: int = 0):\n        \"\"\"\n        label:\n            en: '%1 double height on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.set_double_height(bool(enable))\n\n    def icon(self, enable: int = 0):\n        \"\"\"\n        label:\n            en: '%1 icon display on (1) / off (0) %2'\n        params:\n            enable:\n                name: enable\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.icon(bool(enable))\n\n    def write_icon(self, address: int = 0, value: int = 0):\n        \"\"\"\n        label:\n            en: '%1 write icon RAM address %2 value %3'\n        params:\n            address:\n                name: address\n                type: int\n                default: '0'\n                field: number\n            value:\n                name: value\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.write_icon(address, value)\n\n    def send_command(self, byte: int = 0):\n        \"\"\"\n        label:\n            en: '%1 send command %2'\n        params:\n            byte:\n                name: byte\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.send_command(byte)\n\n    def send_data(self, byte: int = 0):\n        \"\"\"\n        label:\n            en: '%1 send data %2'\n        params:\n            byte:\n                name: byte\n                type: int\n                default: '0'\n                field: number\n        \"\"\"\n        self._driver.send_data(byte)\n",
+  "version": "alpha2"
+}
