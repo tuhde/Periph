@@ -58,6 +58,9 @@ class LPS22DFMinimal:
     _STATUS_P_DA = 0x01
     _STATUS_T_DA = 0x02
 
+    # Polls (1 ms apart) before giving up: twice the 1 s period of the slowest ODR.
+    _DATA_READY_POLLS = 2000
+
     def __init__(self, connection):
         self._connection = connection
         if self._connection.read_reg(self._REG_WHO_AM_I, 1)[0] != self._CHIP_ID:
@@ -70,12 +73,18 @@ class LPS22DFMinimal:
         self._connection.write_reg(self._REG_CTRL_REG2, 0x08)
 
     def _wait_p_da(self):
-        while not (self._connection.read_reg(self._REG_STATUS, 1)[0] & self._STATUS_P_DA):
+        for _ in range(self._DATA_READY_POLLS):
+            if self._connection.read_reg(self._REG_STATUS, 1)[0] & self._STATUS_P_DA:
+                return
             time.sleep(0.001)
+        raise RuntimeError('LPS22DF: P_DA not set within 2 s')
 
     def _wait_t_da(self):
-        while not (self._connection.read_reg(self._REG_STATUS, 1)[0] & self._STATUS_T_DA):
+        for _ in range(self._DATA_READY_POLLS):
+            if self._connection.read_reg(self._REG_STATUS, 1)[0] & self._STATUS_T_DA:
+                return
             time.sleep(0.001)
+        raise RuntimeError('LPS22DF: T_DA not set within 2 s')
 
     def pressure(self):
         """Read absolute pressure.

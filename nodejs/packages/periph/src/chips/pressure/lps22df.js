@@ -26,6 +26,9 @@ const _REG_FIFO_PRESS_XL = 0x78;
 
 const _CHIP_ID = 0xB4;
 
+// Polls (1 ms apart) before giving up: twice the 1 s period of the slowest ODR.
+const _DATA_READY_POLLS = 2000;
+
 function _delay(ms) {
     const start = Date.now();
     while (Date.now() - start < ms) { /* spin */ }
@@ -61,19 +64,21 @@ class LPS22DFMinimal {
     }
 
     async _waitPDa() {
-        while (true) {
+        for (let i = 0; i < _DATA_READY_POLLS; i++) {
             const status = await this._conn.readReg(_REG_STATUS, 1);
             if (status[0] & 0x01) return;
             _delay(1);
         }
+        throw new Error('LPS22DF: P_DA not set within 2 s');
     }
 
     async _waitTDa() {
-        while (true) {
+        for (let i = 0; i < _DATA_READY_POLLS; i++) {
             const status = await this._conn.readReg(_REG_STATUS, 1);
             if (status[0] & 0x02) return;
             _delay(1);
         }
+        throw new Error('LPS22DF: T_DA not set within 2 s');
     }
 
     /**

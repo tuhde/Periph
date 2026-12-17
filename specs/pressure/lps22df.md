@@ -336,6 +336,7 @@ An indoor altimeter that detects elevation changes as small as a few centimetres
 - Power-up POR and factory calibration download: allow 5 ms before first communication
 - Software reset self-clear time: < 5 µs (poll SWRESET bit)
 - First sample available after enabling ODR: 1/ODR seconds (one full output period)
+- Data-ready waits (`pressure`, `temperature`, `oneshot`) are bounded: poll STATUS every 1 ms, at most 2000 times (twice the period of the slowest ODR), then report a timeout through the language's error mechanism (C++: NaN / `false`, also on a failed transfer)
 - BDU=1 and PRESS_OUT_H must be last byte read in a burst; otherwise the register bank can be updated mid-read at high ODR
 - VDD must remain below 0.7 V for at least 10 ms during power-off for correct POR on next power-up
 

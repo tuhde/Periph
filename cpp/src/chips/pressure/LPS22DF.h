@@ -21,7 +21,7 @@ public:
      *  Polls STATUS.P_DA then burst-reads PRESS_OUT_XL..H. Sign-extends the
      *  24-bit two's complement value and converts to pascals (4096 LSB/hPa).
      *
-     *  @return Pressure in pascals.
+     *  @return Pressure in pascals, or NAN if a transfer failed or no data was ready within 2 s.
      */
     float pressure();
 
@@ -30,7 +30,7 @@ public:
      *  Reads TEMP_OUT_L..H. Sign-extends the 16-bit two's complement value
      *  and converts to °C (100 LSB/°C).
      *
-     *  @return Temperature in degrees Celsius.
+     *  @return Temperature in degrees Celsius, or NAN if a transfer failed or no data was ready within 2 s.
      */
     float temperature();
 
@@ -61,8 +61,10 @@ protected:
 
     RegisterConnection& _connection;
 
-    void     _wait_p_da();
-    void     _wait_t_da();
+    /// Polls (1 ms apart) before a data-ready wait gives up: twice the 1 s period of the slowest ODR.
+    static constexpr uint16_t DATA_READY_POLLS = 2000;
+    bool     _wait_p_da();
+    bool     _wait_t_da();
 };
 
 /** @brief LPS22DF full interface — extends LPS22DFMinimal with configuration,
@@ -121,8 +123,9 @@ public:
     /** @brief Trigger a single measurement in power-down mode.
      *
      *  Sets ODR to power-down then sets ONESHOT=1; blocks until STATUS.P_DA=1.
+      @return false if a transfer failed or no data was ready within 2 s.
      */
-    void oneshot();
+    bool oneshot();
 
     /** @brief Compute altitude above sea level from the current pressure.
      *

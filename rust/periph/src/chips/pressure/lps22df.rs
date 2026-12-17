@@ -99,6 +99,24 @@ pub const LPS22DF_INT_PL: u8      = 0x02;
 /// Interrupt source: pressure-high event.
 pub const LPS22DF_INT_PH: u8      = 0x01;
 
+/// Polls (1 ms apart) before giving up: twice the 1 s period of the slowest ODR.
+const DATA_READY_POLLS: u16 = 2000;
+
+/// Error returned by the LPS22DF methods that wait for a measurement.
+#[derive(Debug)]
+pub enum Lps22dfError<E> {
+    /// The I²C transfer failed.
+    I2c(E),
+    /// STATUS.P_DA or STATUS.T_DA was not set in time.
+    Timeout,
+}
+
+impl<E> From<E> for Lps22dfError<E> {
+    fn from(e: E) -> Self {
+        Lps22dfError::I2c(e)
+    }
+}
+
 fn delay_ms(ms: u32) {
     #[cfg(feature = "std")]
     std::thread::sleep(std::time::Duration::from_millis(ms as u64));
@@ -132,22 +150,24 @@ impl<I2C: I2c> Lps22dfMinimal<I2C> {
         Ok(Self { i2c, addr })
     }
 
-    fn wait_p_da(&mut self) -> Result<(), I2C::Error> {
-        loop {
+    fn wait_p_da(&mut self) -> Result<(), Lps22dfError<I2C::Error>> {
+        for _ in 0..DATA_READY_POLLS {
             let mut status = [0u8; 1];
             register::read_register(&mut self.i2c, self.addr, REG_STATUS.into(), 1, &mut status)?;
             if status[0] & LPS22DF_STATUS_P_DA != 0 { return Ok(()); }
             delay_ms(1);
         }
+        Err(Lps22dfError::Timeout)
     }
 
-    fn wait_t_da(&mut self) -> Result<(), I2C::Error> {
-        loop {
+    fn wait_t_da(&mut self) -> Result<(), Lps22dfError<I2C::Error>> {
+        for _ in 0..DATA_READY_POLLS {
             let mut status = [0u8; 1];
             register::read_register(&mut self.i2c, self.addr, REG_STATUS.into(), 1, &mut status)?;
             if status[0] & LPS22DF_STATUS_T_DA != 0 { return Ok(()); }
             delay_ms(1);
         }
+        Err(Lps22dfError::Timeout)
     }
 
     /// Read absolute pressure.
@@ -156,7 +176,7 @@ impl<I2C: I2c> Lps22dfMinimal<I2C> {
     /// 24-bit two's complement value and converts to pascals (4096 LSB/hPa).
     ///
     /// Returns pressure in pascals.
-    pub fn pressure(&mut self) -> Result<f32, I2C::Error> {
+    pub fn pressure(&mut self) -> Result<f32, Lps22dfError<I2C::Error>> {
         self.wait_p_da()?;
         let mut raw = [0u8; 3];
         register::read_register(&mut self.i2c, self.addr, REG_PRESS_OUT_XL.into(), 1, &mut raw)?;
@@ -171,7 +191,7 @@ impl<I2C: I2c> Lps22dfMinimal<I2C> {
     /// two's complement value and converts to °C (100 LSB/°C).
     ///
     /// Returns temperature in degrees Celsius.
-    pub fn temperature(&mut self) -> Result<f32, I2C::Error> {
+    pub fn temperature(&mut self) -> Result<f32, Lps22dfError<I2C::Error>> {
         self.wait_t_da()?;
         let mut raw = [0u8; 2];
         register::read_register(&mut self.i2c, self.addr, REG_TEMP_OUT_L.into(), 1, &mut raw)?;
@@ -219,7 +239,7 @@ impl<I2C: I2c> Lps22dfFull<I2C> {
     }
 
     /// Trigger a single measurement in power-down mode.
-    pub fn oneshot(&mut self) -> Result<(), I2C::Error> {
+    pub fn oneshot(&mut self) -> Result<(), Lps22dfError<I2C::Error>> {
         register::write_register(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG1.into(), 1, &[0x00])?;
         register::write_register(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG2.into(), 1, &[0x08 | 0x01])?;
         self.inner.wait_p_da()
@@ -231,7 +251,7 @@ impl<I2C: I2c> Lps22dfFull<I2C> {
     /// * `sea_level_pa` — Reference sea-level pressure in pascals.
     ///
     /// Returns altitude in metres.
-    pub fn altitude(&mut self, sea_level_pa: f32) -> Result<f32, I2C::Error> {
+    pub fn altitude(&mut self, sea_level_pa: f32) -> Result<f32, Lps22dfError<I2C::Error>> {
         let p = self.inner.pressure()?;
         Ok(44330.0 * (1.0 - libm::powf(p / sea_level_pa, 1.0 / 5.255)))
     }
@@ -361,12 +381,12 @@ impl<I2C: I2c> Lps22dfFull<I2C> {
     }
 
     /// Read calibrated pressure.
-    pub fn pressure(&mut self) -> Result<f32, I2C::Error> {
+    pub fn pressure(&mut self) -> Result<f32, Lps22dfError<I2C::Error>> {
         self.inner.pressure()
     }
 
     /// Read temperature.
-    pub fn temperature(&mut self) -> Result<f32, I2C::Error> {
+    pub fn temperature(&mut self) -> Result<f32, Lps22dfError<I2C::Error>> {
         self.inner.temperature()
     }
 
@@ -473,5 +493,21 @@ mod tests {
         assert_eq!(sensor.interrupt_source().unwrap(), 0x87);
 
         sensor.inner.i2c.done();
+    }
+
+    #[test]
+    fn data_ready_timeout() {
+        let mut transactions = vec![
+            I2cTransaction::write_read(ADDR, vec![REG_WHO_AM_I], vec![0xB4]),
+            I2cTransaction::write(ADDR, vec![REG_CTRL_REG2, 0x04]),
+            I2cTransaction::write(ADDR, vec![REG_CTRL_REG1, (LPS22DF_ODR_10_HZ << 3) | LPS22DF_AVG_4]),
+            I2cTransaction::write(ADDR, vec![REG_CTRL_REG2, 0x08]),
+        ];
+        for _ in 0..DATA_READY_POLLS {
+            transactions.push(I2cTransaction::write_read(ADDR, vec![REG_STATUS], vec![0x00]));
+        }
+        let mut sensor = Lps22dfMinimal::new(I2cMock::new(&transactions), ADDR).unwrap();
+        assert!(matches!(sensor.pressure(), Err(Lps22dfError::Timeout)));
+        sensor.i2c.done();
     }
 }

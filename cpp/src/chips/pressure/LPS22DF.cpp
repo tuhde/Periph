@@ -41,37 +41,43 @@ LPS22DFMinimal::LPS22DFMinimal(RegisterConnection& connection)
     { uint8_t v = 0x08; _connection.write(REG_CTRL_REG2, &v, 1); }
 }
 
-void LPS22DFMinimal::_wait_p_da() {
-    while (true) {
+bool LPS22DFMinimal::_wait_p_da() {
+    for (uint16_t i = 0; i < DATA_READY_POLLS; i++) {
         uint8_t status = 0;
         _connection.read(REG_STATUS, &status, 1);
-        if (status & 0x01) return;  // P_DA
+        if (!_connection.ok()) return false;
+        if (status & 0x01) return true;  // P_DA
         delay_ms(1);
     }
+    return false;
 }
 
-void LPS22DFMinimal::_wait_t_da() {
-    while (true) {
+bool LPS22DFMinimal::_wait_t_da() {
+    for (uint16_t i = 0; i < DATA_READY_POLLS; i++) {
         uint8_t status = 0;
         _connection.read(REG_STATUS, &status, 1);
-        if (status & 0x02) return;  // T_DA
+        if (!_connection.ok()) return false;
+        if (status & 0x02) return true;  // T_DA
         delay_ms(1);
     }
+    return false;
 }
 
 float LPS22DFMinimal::pressure() {
-    _wait_p_da();
+    if (!_wait_p_da()) return NAN;
     uint8_t raw[3] = {0, 0, 0};
     _connection.read(REG_PRESS_OUT_XL, raw, 3);
+    if (!_connection.ok()) return NAN;
     int32_t value = (int32_t)raw[0] | ((int32_t)raw[1] << 8) | ((int32_t)raw[2] << 16);
     value = toSigned((uint32_t)value, 24);
     return (value / 4096.0f) * 100.0f;
 }
 
 float LPS22DFMinimal::temperature() {
-    _wait_t_da();
+    if (!_wait_t_da()) return NAN;
     uint8_t raw[2] = {0, 0};
     _connection.read(REG_TEMP_OUT_L, raw, 2);
+    if (!_connection.ok()) return NAN;
     int16_t value = (int16_t)((uint16_t)raw[0] | ((uint16_t)raw[1] << 8));
     return value / 100.0f;
 }
@@ -92,10 +98,12 @@ void LPS22DFFull::configure(uint8_t odr, uint8_t avg, bool en_lpfp, uint8_t lfpf
     { uint8_t v = ctrl2; _connection.write(REG_CTRL_REG2, &v, 1); }
 }
 
-void LPS22DFFull::oneshot() {
+bool LPS22DFFull::oneshot() {
     { uint8_t v = 0x00; _connection.write(REG_CTRL_REG1, &v, 1); }
+    if (!_connection.ok()) return false;
     { uint8_t v = 0x08 | 0x01; _connection.write(REG_CTRL_REG2, &v, 1); }
-    _wait_p_da();
+    if (!_connection.ok()) return false;
+    return _wait_p_da();
 }
 
 float LPS22DFFull::altitude(float sea_level_pa) {

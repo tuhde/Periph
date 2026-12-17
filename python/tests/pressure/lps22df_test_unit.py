@@ -269,5 +269,16 @@ src = sensor.interrupt_source()
 check_true('interrupt_source_none', not src['boot_on'] and not src['ia'] and not src['ph'] and not src['pl'])
 
 
+# --- STATUS stays 0: the data-ready wait gives up (#966) ---
+connection.set_register(LPS22DFFull._REG_STATUS, 0x00)
+sensor._DATA_READY_POLLS = 5
+for name, fn in (('pressure', sensor.pressure), ('temperature', sensor.temperature), ('oneshot', sensor.oneshot)):
+    try:
+        fn()
+        check_true(name + '_timeout', False)
+    except RuntimeError as e:
+        check_true(name + '_timeout', 'not set within' in str(e))
+
+
 print('===DONE: {} passed, {} failed==='.format(passed, failed))
 sys.exit(0 if failed == 0 else 1)
