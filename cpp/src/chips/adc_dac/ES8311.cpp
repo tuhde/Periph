@@ -72,9 +72,10 @@ ES8311Minimal::ES8311Minimal(RegisterConnection& connection, uint32_t mclk_hz,
     : _connection(connection), _mclk_hz(mclk_hz), _fs(sample_rate_hz), _dvdd(dvdd_volts) {
     uint8_t clk[4];
     if (!_solve_clock(mclk_hz, sample_rate_hz, clk)) {
-        // Repo convention for a failed construction (see MPU6050Minimal): the
-        // Python port raises ValueError for an MCLK / fs pair without dividers.
-        abort();
+        // Reported through initialized(); the Python port raises ValueError for
+        // an MCLK / fs pair without dividers.
+        _initialized = false;
+        return;
     }
     _soft_reset();
     _write_reg(REG_CLK1, 0x3F);

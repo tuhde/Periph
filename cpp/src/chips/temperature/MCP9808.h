@@ -11,7 +11,7 @@
  *  A0/A1/A2 strap pins.
  *
  *  The constructor checks MANUFACTURER_ID (0x0054) and the DEVICE_ID byte
- *  (0x04) and calls abort() on a mismatch (exceptions are disabled on every
+ *  (0x04) and sets initialized() to false on a mismatch (exceptions are disabled on every
  *  C++ target in this repo), so construct it only after the bus is started.
  *  No register is written: the POR default (continuous conversion at
  *  0.0625 °C resolution, Alert output disabled) already serves the primary
@@ -20,6 +20,18 @@
  *  @param connection RegisterConnection (I²C or SMBus) pointing at the device.
  */
 class MCP9808Minimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     /** @brief Default 7-bit I²C address (A0 = A1 = A2 = GND). Valid range 0x18–0x1F. */
     static constexpr uint8_t I2C_ADDRESS = 0x18;

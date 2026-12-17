@@ -61,8 +61,8 @@ static const uint8_t REG_EEPROM3   = 0x08;
 using Mode = TMP117Full::Mode;
 
 int main() {
-    // Identity check passes and writes nothing. (A mismatch calls abort(),
-    // which a single-process unit test cannot observe without dying.)
+    // Identity check passes and writes nothing.
+    // (A mismatch is covered by tests/conformance/init_failure_test_unit.)
     WordMock mock;
     {
         TMP117Minimal sensor(mock);

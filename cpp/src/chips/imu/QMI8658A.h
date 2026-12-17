@@ -17,7 +17,7 @@
  * - FIFO bypass (data-ready active), all INT pins high-Z, engines off
  *
  * Configuration registers (CTRL1–CTRL9, CAL1–CAL4) are always written one
- * register per transaction. The constructor aborts if WHO_AM_I does not read
+ * register per transaction. initialized() is false if WHO_AM_I does not read
  * 0x05. I3C and 3-wire SPI are out of scope.
  *
  * @param connection   RegisterConnection (I²C at 0x6B with SA0 = GND / 0x6A
@@ -25,6 +25,18 @@
  *                     0x80 and no multi-byte bit) pointing at the device.
  */
 class QMI8658AMinimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     QMI8658AMinimal(RegisterConnection& connection);
 

@@ -42,7 +42,8 @@ BMA180Minimal::BMA180Minimal(RegisterConnection& connection)
     uint8_t chip_id = _read_reg(REG_CHIP_ID);
     if ((chip_id & CHIP_ID_MASK) != CHIP_ID_VALUE) {
         (void)chip_id;
-        abort();
+        _initialized = false;
+        return;
     }
 
     // Unlock image registers (0x20-0x3B) by setting ee_w = 1.
@@ -98,6 +99,7 @@ uint8_t BMA180Minimal::_nearest_bandwidth(uint16_t bandwidth_hz) {
 }
 
 void BMA180Minimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _read_burst(REG_ACC_X_LSB, raw, 6);
     // 14-bit two's complement; bit 1 of each LSB is 0, bit 0 is new_data.
@@ -136,6 +138,7 @@ void BMA180Full::_read_raw_counts(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void BMA180Full::read_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     _read_raw_counts(x, y, z);
 }
 
@@ -192,6 +195,7 @@ void BMA180Full::set_resolution(uint8_t bits) {
 }
 
 float BMA180Full::read_temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t raw = _read_reg(REG_TEMP);
     int8_t s = (raw < 128) ? (int8_t)raw : (int8_t)(raw - 256);
     return 25.0f + ((float)s - 2.0f) * 0.5f;
@@ -516,7 +520,8 @@ void BMA180Full::soft_reset() {
     uint8_t chip_id = _read_reg(REG_CHIP_ID);
     if ((chip_id & CHIP_ID_MASK) != CHIP_ID_VALUE) {
         (void)chip_id;
-        abort();
+        _initialized = false;
+        return;
     }
     uint8_t ctrl0 = _read_reg(REG_CTRL_REG0);
     ctrl0 |= CTRL_REG0_EE_W;
@@ -533,6 +538,7 @@ void BMA180Full::soft_reset() {
 }
 
 bool BMA180Full::self_test() {
+    if (!_initialized) { return false; }
     uint8_t ctrl0 = _read_reg(REG_CTRL_REG0);
     _write_reg(REG_CTRL_REG0, ctrl0 | CTRL_REG0_ST0);
     _delay_ms(10);

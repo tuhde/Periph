@@ -1,4 +1,5 @@
 #include "QMI8658A.h"
+#include <math.h>
 
 #include <stdlib.h>
 
@@ -66,7 +67,8 @@ void QMI8658AMinimal::_reset_and_configure() {
     DELAY_MS(15);
     _r1(REG_RESET_STATUS);                   // 0x80 after reset, informational
     if (_r1(REG_WHO_AM_I) != WHO_AM_I_VALUE) {
-        abort();
+        _initialized = false;
+        return;
     }
     _ctrl1 = 0x40; _ctrl7 = 0x03; _ctrl8 = 0x80;
     _fifo_ctrl = 0; _fifo_wtm = 0; _sync = false;
@@ -94,10 +96,12 @@ void QMI8658AMinimal::_vec(uint8_t reg, float sens, float scale, float& x, float
 }
 
 void QMI8658AMinimal::accel(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     _vec(REG_AX_L, _accel_sens, G_MS2, x, y, z);
 }
 
 void QMI8658AMinimal::gyro(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     _vec(REG_GX_L, _gyro_sens, DEG2RAD, x, y, z);
 }
 
@@ -168,18 +172,21 @@ void QMI8658AFull::_read_data(uint8_t reg, uint8_t* buf, size_t len) {
 }
 
 void QMI8658AFull::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t b[6];
     _read_data(REG_AX_L, b, 6);
     x = le16(b); y = le16(b + 2); z = le16(b + 4);
 }
 
 void QMI8658AFull::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t b[6];
     _read_data(REG_GX_L, b, 6);
     x = le16(b); y = le16(b + 2); z = le16(b + 4);
 }
 
 void QMI8658AFull::read_all(float accel[3], float gyro[3], float& temp_c) {
+    if (!_initialized) { for (int i_ = 0; i_ < 3; i_++) accel[i_] = gyro[i_] = NAN; temp_c = NAN; return; }
     uint8_t b[14];
     _read_data(REG_TEMP_L, b, 14);
     temp_c = le16(b) / 256.0f;
@@ -190,6 +197,7 @@ void QMI8658AFull::read_all(float accel[3], float gyro[3], float& temp_c) {
 }
 
 float QMI8658AFull::temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t b[2];
     _read_data(REG_TEMP_L, b, 2);
     return le16(b) / 256.0f;
@@ -279,6 +287,7 @@ uint16_t QMI8658AFull::fifo_count() {
 }
 
 uint16_t QMI8658AFull::read_fifo(uint8_t* buf, uint16_t len) {
+    if (!_initialized) { return 0; }
     uint16_t total = fifo_count();
     uint16_t n = len < total ? len : total;
     if (n == 0) return 0;
@@ -477,6 +486,7 @@ bool QMI8658AFull::_self_test(uint8_t ctrl_reg, uint8_t saved, float scale, floa
 }
 
 bool QMI8658AFull::self_test_accel(float xyz[3]) {
+    if (!_initialized) { return false; }
     float g[3];
     _self_test(REG_CTRL2, static_cast<uint8_t>((_accel_fs << 4) | _accel_odr), 2048.0f, g);
     bool pass = true;
@@ -488,6 +498,7 @@ bool QMI8658AFull::self_test_accel(float xyz[3]) {
 }
 
 bool QMI8658AFull::self_test_gyro(float xyz[3]) {
+    if (!_initialized) { return false; }
     float d[3];
     _self_test(REG_CTRL3, static_cast<uint8_t>((_gyro_fs << 4) | _gyro_odr), 16.0f, d);
     bool pass = true;

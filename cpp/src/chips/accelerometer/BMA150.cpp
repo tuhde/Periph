@@ -30,7 +30,8 @@ BMA150Minimal::BMA150Minimal(RegisterConnection& connection)
     if ((chip_id & CHIP_ID_MASK) != CHIP_ID_VALUE) {
         // Identity check failed — wrong chip / wrong address / wiring problem.
         (void)chip_id;
-        abort();
+        _initialized = false;
+        return;
     }
 
     // Set range/bandwidth preserving factory calibration bits 7:5 of
@@ -62,6 +63,7 @@ void BMA150Minimal::_delay_ms(uint32_t ms) {
 }
 
 void BMA150Minimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _read_burst(REG_ACC_X_LSB, raw, 6);
     // Per axis: raw = (MSB << 2) | (LSB >> 6), 0..1023 unsigned,
@@ -100,6 +102,7 @@ void BMA150Full::_read_raw_counts(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void BMA150Full::read_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     _read_raw_counts(x, y, z);
 }
 
@@ -143,6 +146,7 @@ void BMA150Full::set_bandwidth(uint16_t bandwidth_hz) {
 }
 
 float BMA150Full::read_temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t raw = _read_reg(REG_TEMP);
     return (float)raw * 0.5f - 30.0f;
 }
@@ -338,6 +342,7 @@ void BMA150Full::soft_reset() {
 }
 
 bool BMA150Full::self_test() {
+    if (!_initialized) { return false; }
     uint8_t ctrl = _read_reg(REG_CTRL);
     _write_reg(REG_CTRL, ctrl | 0x04);
     delay(100);

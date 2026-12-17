@@ -17,7 +17,7 @@
  *  ID check, 2V8 I/O mode, reference SPADs, default tuning, GPIO1 = new
  *  sample ready active low, ~33 ms timing budget, VHV + phase reference
  *  calibration) and leaves the chip idle; construct it only after the bus
- *  is started. It calls abort() if the model ID is not 0xEE or an init poll
+ *  is started. initialized() is false if the model ID is not 0xEE or an init poll
  *  times out (exceptions are disabled on every C++ target in this repo).
  *  If the connection has an enPin (XSHUT), it is driven high first.
  *
@@ -34,6 +34,18 @@
  *  @param connection Configured I²C connection pointing at the device.
  */
 class VL53L0XMinimal : public VL53Base {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     /** @brief Expected IDENTIFICATION_MODEL_ID. */
     static constexpr uint8_t MODEL_ID = 0xEE;

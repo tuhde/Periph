@@ -57,8 +57,8 @@ static const uint8_t REG_CONFIG = 0x01;
 static const uint8_t REG_TA     = 0x05;
 
 int main() {
-    // Identity check passes and writes nothing. (A mismatch calls abort(),
-    // which a single-process unit test cannot observe without dying.)
+    // Identity check passes and writes nothing.
+    // (A mismatch is covered by tests/conformance/init_failure_test_unit.)
     {
         WordMock mock;
         MCP9808Minimal sensor(mock);

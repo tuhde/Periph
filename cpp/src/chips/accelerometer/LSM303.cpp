@@ -95,6 +95,7 @@ uint8_t LSM303Minimal::_magReadReg(uint8_t reg) {
 }
 
 void LSM303Minimal::init() {
+    _initialized = true;
     // Boot download of the factory trim values.
     delay(5);
 
@@ -102,7 +103,8 @@ void LSM303Minimal::init() {
     _magRead(REG_IRA_M, identity, 3);
     if (identity[0] != MAG_ID_A || identity[1] != MAG_ID_B || identity[2] != MAG_ID_C) {
         // Identity check failed — wrong chip / wrong address / wiring problem.
-        abort();
+        _initialized = false;
+        return;
     }
 
     // Accelerometer: known state for the high-pass filter, the interrupt
@@ -191,12 +193,14 @@ void LSM303Minimal::_magGains(float& xy, float& z) const {
 }
 
 void LSM303Minimal::readAcceleration(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _accelRead(REG_OUT_X_L_A, raw, 6);
     _convertAccel(raw, x, y, z);
 }
 
 void LSM303Minimal::readMagnetic(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _magRead(REG_OUT_X_H_M, raw, 6);
     int16_t rx, ry, rz;
@@ -297,6 +301,7 @@ void LSM303Full::powerDown() {
 }
 
 void LSM303Full::readAccelerationRaw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t raw[6];
     _accelRead(REG_OUT_X_L_A, raw, 6);
     _convertAccelRaw(raw, x, y, z);
@@ -347,6 +352,7 @@ uint8_t LSM303Full::fifoLevel() {
 }
 
 uint8_t LSM303Full::readFifo(float* out, uint8_t maxCount) {
+    if (!_initialized) { return 0; }
     uint8_t level = fifoLevel();
     if (level > maxCount) level = maxCount;
     for (uint8_t i = 0; i < level; i++) {
@@ -518,6 +524,7 @@ bool LSM303Full::setMagMode(uint8_t mode) {
 }
 
 void LSM303Full::readMagneticRaw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t raw[6];
     _magRead(REG_OUT_X_H_M, raw, 6);
     _reorderMag(raw, x, y, z);
@@ -546,6 +553,7 @@ void LSM303Full::enableTemperature(bool enabled) {
 }
 
 float LSM303Full::readTemperatureDelta() {
+    if (!_initialized) { return NAN; }
     if (!_tempEnabled) enableTemperature(true);
     uint8_t raw[2];
     _magRead(REG_TEMP_OUT_H_M, raw, 2);
@@ -560,6 +568,7 @@ float LSM303Full::_wrapDegrees(float degrees) const {
 }
 
 float LSM303Full::heading(bool tiltCompensate) {
+    if (!_initialized) { return NAN; }
     float mx, my, mz;
     readMagnetic(mx, my, mz);
     if (!tiltCompensate) {

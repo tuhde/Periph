@@ -1,4 +1,5 @@
 #include "MCP9808.h"
+#include <math.h>
 #include "../../connection/Register.h"
 #include <stdlib.h>
 
@@ -17,10 +18,9 @@ bool nearlyEqual(float a, float b) {
 MCP9808Minimal::MCP9808Minimal(RegisterConnection& connection) : _connection(connection) {
     if (_readReg(REG_MFR_ID) != MANUFACTURER_ID ||
         (uint8_t)(_readReg(REG_DEVICE_ID) >> 8) != DEVICE_ID) {
-        // Identity check failed — wrong chip / wrong address / wiring problem.
-        // abort() rather than throwing: exceptions are disabled per platform
-        // convention in this repo.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 }
 
@@ -36,6 +36,7 @@ void MCP9808Minimal::_writeReg(uint8_t reg, uint16_t value) {
 }
 
 float MCP9808Minimal::readTemperature() {
+    if (!_initialized) { return NAN; }
     int16_t raw = (int16_t)(_readReg(REG_TA) & 0x1FFF);
     raw = toSigned((uint32_t)raw, 13);
     return (float)raw / 16.0f;

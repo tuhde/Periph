@@ -49,10 +49,10 @@ ADXL345Minimal::ADXL345Minimal(RegisterConnection& connection)
     _read_reg(REG_DEVID, &devid, 1);
     if (devid != DEVID_VALUE) {
         // Identity check failed — wrong chip / wrong address / wiring problem.
-        // Use abort() rather than throwing (exceptions are disabled per
-        // platform convention in this repo).
+        // Reported through initialized(); exceptions are disabled in this repo.
         (void)devid;
-        abort();
+        _initialized = false;
+        return;
     }
 
     // Per datasheet: allow at least one ODR period before reading data.
@@ -76,6 +76,7 @@ int16_t ADXL345Minimal::_decode_signed(const uint8_t* p) {
 }
 
 void ADXL345Minimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _read_reg(REG_DATAX0, raw, 6);
     int16_t rx = _decode_signed(&raw[0]);
@@ -242,6 +243,7 @@ uint8_t ADXL345Full::fifo_count() {
 }
 
 uint8_t ADXL345Full::read_fifo(float* x_buf, float* y_buf, float* z_buf, uint8_t max_samples) {
+    if (!_initialized) { return 0; }
     uint8_t n = fifo_count();
     if (n > max_samples) n = max_samples;
     for (uint8_t i = 0; i < n; i++) {

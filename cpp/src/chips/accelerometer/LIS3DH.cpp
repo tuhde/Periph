@@ -48,7 +48,8 @@ LIS3DHMinimal::LIS3DHMinimal(RegisterConnection& connection)
     uint8_t chip_id = _read_reg(REG_WHO_AM_I);
     if (chip_id != WHO_AM_I_VALUE) {
         // Identity check failed — wrong chip / wrong address / wiring problem.
-        abort();
+        _initialized = false;
+        return;
     }
 
     // Step 3: no soft reset — put the control registers in a known state.
@@ -114,6 +115,7 @@ uint32_t LIS3DHMinimal::_settle_ms() const {
 }
 
 void LIS3DHMinimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _read_burst(REG_OUT_X_L, raw, 6);
     float scale = _sensitivity_g();
@@ -217,6 +219,7 @@ void LIS3DHFull::power_down() {
 }
 
 void LIS3DHFull::read_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t raw[6];
     _read_burst(REG_OUT_X_L, raw, 6);
     x = _decode_axis(raw[0], raw[1]);
@@ -233,6 +236,7 @@ uint8_t LIS3DHFull::read_status() {
 }
 
 int16_t LIS3DHFull::read_temperature_delta() {
+    if (!_initialized) { return 0; }
     // Enable ADC_EN + TEMP_EN on first use; wait one ODR period for the
     // first conversion.
     uint8_t cfg = _read_reg(REG_TEMP_CFG);
@@ -245,6 +249,7 @@ int16_t LIS3DHFull::read_temperature_delta() {
 }
 
 float LIS3DHFull::read_adc(uint8_t channel) {
+    if (!_initialized) { return NAN; }
     if (channel < 1 || channel > 3) abort();
     if (channel == 3 && (_read_reg(REG_TEMP_CFG) & 0x40)) abort();  // TEMP_EN = 1
     uint8_t base = (uint8_t)(REG_OUT_ADC1_L + (channel - 1) * 2);
@@ -293,6 +298,7 @@ uint8_t LIS3DHFull::fifo_level() {
 }
 
 uint8_t LIS3DHFull::read_fifo(float* x_buf, float* y_buf, float* z_buf, uint8_t max_samples) {
+    if (!_initialized) { return 0; }
     if (!x_buf || !y_buf || !z_buf || max_samples == 0) return 0;
     uint8_t level = fifo_level();
     uint8_t n = level < max_samples ? level : max_samples;
@@ -560,6 +566,7 @@ void LIS3DHFull::_self_test_average(LIS3DHFull& chip, int16_t* out, uint8_t samp
 }
 
 bool LIS3DHFull::self_test(uint8_t mode) {
+    if (!_initialized) { return false; }
     if (mode != 1 && mode != 2) abort();
     uint8_t saved_ctrl1 = _read_reg(REG_CTRL_REG1);
     uint8_t saved_ctrl4 = _read_reg(REG_CTRL_REG4);

@@ -47,7 +47,8 @@ ICM20948Minimal::ICM20948Minimal(RegisterConnection& connection)
     _select_bank(0, true);
     uint8_t who = _rd1(0, REG_WHO_AM_I);
     if (who != WHO_AM_I_VALUE) {
-        abort();
+        _initialized = false;
+        return;
     }
     _wr1(0, REG_PWR_MGMT_1, 0x80);      // DEVICE_RESET
     DELAY_MS(100);
@@ -103,6 +104,7 @@ void ICM20948Minimal::_write_accel_config() {
 }
 
 void ICM20948Minimal::accel(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _rd(0, REG_ACCEL_XOUT_H, buf, 6);
     float sens = ACCEL_SENSITIVITY[_accel_fs];
@@ -112,6 +114,7 @@ void ICM20948Minimal::accel(float& x, float& y, float& z) {
 }
 
 void ICM20948Minimal::gyro(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _rd(0, REG_GYRO_XOUT_H, buf, 6);
     float sens = GYRO_SENSITIVITY[_gyro_fs];
@@ -144,18 +147,21 @@ void ICM20948Full::_lp_resume() {
 }
 
 void ICM20948Full::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _rd(0, REG_ACCEL_XOUT_H, buf, 6);
     x = be16(buf); y = be16(buf + 2); z = be16(buf + 4);
 }
 
 void ICM20948Full::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _rd(0, REG_GYRO_XOUT_H, buf, 6);
     x = be16(buf); y = be16(buf + 2); z = be16(buf + 4);
 }
 
 void ICM20948Full::read_all(float accel[3], float gyro[3], float& temp_c) {
+    if (!_initialized) { for (int i_ = 0; i_ < 3; i_++) accel[i_] = gyro[i_] = NAN; temp_c = NAN; return; }
     uint8_t buf[14];
     _rd(0, REG_ACCEL_XOUT_H, buf, 14);
     float a_sens = ACCEL_SENSITIVITY[_accel_fs];
@@ -168,6 +174,7 @@ void ICM20948Full::read_all(float accel[3], float gyro[3], float& temp_c) {
 }
 
 float ICM20948Full::temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t buf[2];
     _rd(0, REG_TEMP_OUT_H, buf, 2);
     return be16(buf) / 333.87f + 21.0f;
@@ -339,6 +346,7 @@ bool ICM20948Full::_mag_block(uint8_t* block) {
 }
 
 bool ICM20948Full::mag(float& x, float& y, float& z) {
+    if (!_initialized) { return false; }
     uint8_t b[9];
     if (!_mag_block(b)) return false;
     if (b[8] & 0x08) return false;       // HOFL
@@ -349,6 +357,7 @@ bool ICM20948Full::mag(float& x, float& y, float& z) {
 }
 
 bool ICM20948Full::mag_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { return false; }
     uint8_t b[9];
     if (!_mag_block(b)) return false;
     x = le16(b + 1); y = le16(b + 3); z = le16(b + 5);
@@ -387,6 +396,7 @@ uint16_t ICM20948Full::fifo_count() {
 }
 
 uint16_t ICM20948Full::read_fifo(uint8_t* buf, uint16_t len) {
+    if (!_initialized) { return 0; }
     uint16_t available = fifo_count();
     uint16_t count = len < available ? len : available;
     uint16_t done = 0;

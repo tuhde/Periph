@@ -1,5 +1,4 @@
 #include "Apds9930.h"
-#include <assert.h>
 
 #ifdef __linux__
 #include <unistd.h>
@@ -26,7 +25,10 @@ APDS9930Minimal::APDS9930Minimal(RegisterConnection& connection)
     : _connection(connection) {
     DELAY_MS(6);
     uint8_t id = _read_reg(REG_ID);
-    assert(id == 0x39);
+    if (id != 0x39) {
+        _initialized = false;
+        return;
+    }
     { uint8_t v = 0x00; _connection.write(cmd_write(REG_ENABLE), &v, 1); }
     { uint8_t v = ATIME_DEFAULT; _connection.write(cmd_write(REG_ATIME), &v, 1); }
     { uint8_t v = PTIME_DEFAULT; _connection.write(cmd_write(REG_PTIME), &v, 1); }

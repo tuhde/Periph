@@ -54,7 +54,8 @@ void BMP085Minimal::_read_calibration() {
         _mb  == 0 || (uint16_t)_mb == 0xFFFF ||
         _mc  == 0 || (uint16_t)_mc == 0xFFFF ||
         _md  == 0 || (uint16_t)_md == 0xFFFF) {
-        abort();
+        _initialized = false;
+        return;
     }
 }
 
@@ -122,6 +123,7 @@ int32_t BMP085Minimal::_compensate_pressure(int32_t up) {
 }
 
 float BMP085Minimal::temperature() {
+    if (!_initialized) { return NAN; }
     uint16_t ut = _read_raw_temp();
     int32_t b5 = _compensate_temp(ut);
     // Datasheet formula is T = ((B5+8) >> 4) / 10.0 - an integer right-shift
@@ -132,6 +134,7 @@ float BMP085Minimal::temperature() {
 }
 
 float BMP085Minimal::pressure() {
+    if (!_initialized) { return NAN; }
     uint16_t ut = _read_raw_temp();
     int32_t b5 = _compensate_temp(ut);
     (void)b5;
@@ -156,11 +159,13 @@ void BMP085Full::set_oversampling(uint8_t oss) {
 }
 
 float BMP085Full::altitude(float sea_level_pa) {
+    if (!_initialized) { return NAN; }
     float p = pressure();
     return 44330.0f * (1.0f - powf(p / sea_level_pa, 0.1903f));
 }
 
 float BMP085Full::sea_level_pressure(float altitude_m) {
+    if (!_initialized) { return NAN; }
     float p = pressure();
     return p / powf(1.0f - ((float)altitude_m / 44330.0f), 5.255f);
 }

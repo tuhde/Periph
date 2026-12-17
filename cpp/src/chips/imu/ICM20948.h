@@ -18,12 +18,24 @@
  * - Clock auto (CLKSEL = 1), all six axes and the temperature sensor on
  * - FIFO, DMP, I²C master and all interrupts off
  *
- * The constructor aborts if WHO_AM_I does not read 0xEA.
+ * initialized() is false if WHO_AM_I does not read 0xEA.
  *
  * @param connection   RegisterConnection (I²C or SMBus) pointing at the device
  *                     (address 0x68 with AD0 = GND, 0x69 with AD0 = VDDIO).
  */
 class ICM20948Minimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     ICM20948Minimal(RegisterConnection& connection);
 

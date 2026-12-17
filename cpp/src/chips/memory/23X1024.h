@@ -12,7 +12,7 @@
  * Default configuration:
  * - Sequential mode (MODE register = 0x40), written and read back at
  *   construction; a mismatch (floating/missing MISO, wrong SPI mode, chip
- *   stuck in SDI/SQI mode) aborts.
+ *   stuck in SDI/SQI mode) sets initialized() to false.
  * - Full 128 KiB addressable; SDI/SQI bus modes are never used.
  *
  * Every transaction is one instruction byte, a 24-bit big-endian address and
@@ -23,6 +23,18 @@
  * @param connection SPI Connection (Mode 0, MSB first, CS managed by the connection).
  */
 class SRAM23X1024Minimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     static constexpr uint32_t SIZE = 131072;
 

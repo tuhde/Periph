@@ -25,7 +25,7 @@ SRAM23X1024Minimal::SRAM23X1024Minimal(Connection& connection) : _connection(con
 
 void SRAM23X1024Minimal::_init() {
     _write_mode(0x40);  // Sequential (power-on default, written for idempotency)
-    if (_read_mode() != 0x40) abort();
+    if (_read_mode() != 0x40) { _initialized = false; return; }
 }
 
 uint8_t SRAM23X1024Minimal::_read_mode() {
@@ -58,6 +58,7 @@ void SRAM23X1024Minimal::_write_raw(uint32_t address, const uint8_t* data, size_
 }
 
 uint8_t SRAM23X1024Minimal::read_byte(uint32_t address) {
+    if (!_initialized) { return 0; }
     if (address >= SIZE) abort();
     uint8_t value = 0;
     _read_raw(address, &value, 1);
@@ -65,6 +66,7 @@ uint8_t SRAM23X1024Minimal::read_byte(uint32_t address) {
 }
 
 void SRAM23X1024Minimal::write_byte(uint32_t address, uint8_t value) {
+    if (!_initialized) { return; }
     if (address >= SIZE) abort();
     _write_raw(address, &value, 1);
 }
@@ -82,6 +84,7 @@ size_t SRAM23X1024Full::_chunk_len(uint32_t address, size_t remaining) const {
 }
 
 void SRAM23X1024Full::read(uint32_t address, uint8_t* buf, size_t length) {
+    if (!_initialized) { memset(buf, 0, length); return; }
     if (length > SIZE || address > SIZE - length) abort();
     while (length > 0) {
         size_t n = _chunk_len(address, length);
@@ -91,6 +94,7 @@ void SRAM23X1024Full::read(uint32_t address, uint8_t* buf, size_t length) {
 }
 
 void SRAM23X1024Full::write(uint32_t address, const uint8_t* data, size_t length) {
+    if (!_initialized) { return; }
     if (length > SIZE || address > SIZE - length) abort();
     while (length > 0) {
         size_t n = _chunk_len(address, length);
@@ -100,6 +104,7 @@ void SRAM23X1024Full::write(uint32_t address, const uint8_t* data, size_t length
 }
 
 void SRAM23X1024Full::fill(uint32_t address, size_t length, uint8_t value) {
+    if (!_initialized) { return; }
     if (length > SIZE || address > SIZE - length) abort();
     uint8_t block[PAGE_SIZE];
     memset(block, value, sizeof(block));
@@ -114,7 +119,7 @@ void SRAM23X1024Full::fill(uint32_t address, size_t length, uint8_t value) {
 void SRAM23X1024Full::set_mode(uint8_t mode) {
     if (mode != MODE_BYTE && mode != MODE_PAGE && mode != MODE_SEQUENTIAL) abort();
     _write_mode(mode);
-    if (_read_mode() != mode) abort();
+    if (_read_mode() != mode) { _initialized = false; return; }
     _mode = mode;
 }
 

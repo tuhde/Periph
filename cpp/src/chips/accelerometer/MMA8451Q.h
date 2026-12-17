@@ -19,15 +19,25 @@
  *   -# write CTRL_REG1 = 0x19 (DR = 011 → 100 Hz, ACTIVE = 1);
  *   -# wait 2/ODR + 2 ms for the STANDBY → ACTIVE turn-on.
  *
- *  The WHO_AM_I check aborts on a mismatch (exceptions are disabled on every
- *  C++ target in this repo, so abort() is the failure convention used by the
- *  other C++ chip drivers — see BMA150 and MCP9808). Construct the driver
+ *  A WHO_AM_I mismatch sets initialized() to false. Construct the driver
  *  only once the bus is up.
  *
  *  @param connection Configured RegisterConnection (I²C, SMBus, or SPI) pointing
  *                    at the device (I²C address 0x1C or 0x1D).
  */
 class MMA8451QMinimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     explicit MMA8451QMinimal(RegisterConnection& connection);
 
