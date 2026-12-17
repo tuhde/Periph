@@ -1063,3 +1063,6 @@ func (d *ICM20948Full) Reset() error {
 	d.magEnabled = false
 	return nil
 }
+
+// MagEnabled reports whether the magnetometer has been enabled with EnableMag.
+func (d *ICM20948Full) MagEnabled() bool { return d.magEnabled }

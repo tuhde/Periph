@@ -76,6 +76,7 @@ func main() {
 	// writes the 15-bit offsets back unchanged
 
 	must(chip.EnableMag()) // Enable magnetometer, () → error
+	println("mag enabled:", chip.MagEnabled())  // Check whether the magnetometer is enabled, () → bool
 	// starts the I²C master and reads the AK09916 block continuously
 	mx, my, mz, err := chip.Mag() // Read 3-axis magnetic field, () → (float32, float32, float32 µT, error)
 	// converts raw counts at 0.15 µT/LSB; errors on HOFL

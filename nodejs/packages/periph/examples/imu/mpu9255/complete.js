@@ -29,6 +29,7 @@ async function main() {
                                                         // converts raw temp register: raw/333.87 + 21.0
 
     await imu.enableMag(16, 6);                                      // Initialize magnetometer, (bits=16, mode=6) → void
+    console.log('mag enabled:', imu.magEnabled);  // Check whether the magnetometer is enabled, () → bool
                                                         // reads ASA calibration, sets 16-bit 100 Hz continuous mode
     const [mx, my, mz] = await imu.mag();                            // Read 3-axis magnetic field, () → [number, number, number] µT
                                                         // applies factory ASA calibration and sensitivity scaling

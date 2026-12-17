@@ -474,6 +474,11 @@ class ICM20948Full(ICM20948Minimal):
         self._select_bank(0)
         self._slv4_wait()
 
+    @property
+    def mag_enabled(self):
+        """bool: Whether the magnetometer has been enabled with enable_mag()."""
+        return self._mag_enabled
+
     def enable_mag(self):
         """Enable the AK09916 magnetometer via the I²C master.
 

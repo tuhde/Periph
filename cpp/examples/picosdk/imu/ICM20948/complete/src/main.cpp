@@ -55,6 +55,7 @@ int main(void) {
                                                   // writes the 15-bit offsets back unchanged
 
     bool mag_ok = imu.enable_mag();               // Enable magnetometer, () → bool
+    printf("mag enabled: %d\n", (int)imu.mag_enabled());  // Check whether the magnetometer is enabled, () → bool
                                                   // starts the I²C master and reads the AK09916 block continuously
     float mx = 0, my = 0, mz = 0;
     imu.mag(mx, my, mz);                          // Read 3-axis magnetic field, (float&, float&, float&) → bool µT

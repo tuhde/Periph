@@ -43,7 +43,9 @@ class MPU9250Full @JvmOverloads constructor(
         private const val MAG_SENSITIVITY_16BIT = 0.15
     }
 
-    private var magEnabled = false
+    /** Whether the magnetometer has been enabled with [enableMag]. */
+    var magEnabled = false
+        private set
     private var magBits = 16
     private var magScaleX = 1.0
     private var magScaleY = 1.0

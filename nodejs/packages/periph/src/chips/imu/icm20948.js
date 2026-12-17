@@ -504,6 +504,11 @@ class ICM20948Full extends ICM20948Minimal {
         await this._slv4Wait();
     }
 
+    /** Whether the magnetometer has been enabled with enableMag(). @type {boolean} */
+    get magEnabled() {
+        return this._magEnabled;
+    }
+
     /**
      * Enable the AK09916 magnetometer via the I²C master. Resets the
      * magnetometer, verifies `WIA2` == 0x09, selects continuous measurement 4

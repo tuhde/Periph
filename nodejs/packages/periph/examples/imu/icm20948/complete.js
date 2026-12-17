@@ -48,6 +48,7 @@ async function main() {
                                                                  // writes the 15-bit offsets back unchanged
 
     await imu.enableMag();                                       // Enable magnetometer, () → void
+    console.log('mag enabled:', imu.magEnabled);  // Check whether the magnetometer is enabled, () → bool
                                                                  // starts the I²C master and reads the AK09916 block continuously
     const [mx, my, mz] = await imu.mag();                        // Read 3-axis magnetic field, () → [number, number, number] µT
                                                                  // converts raw counts at 0.15 µT/LSB; rejects on HOFL

@@ -355,6 +355,15 @@ public class ICM20948Full extends ICM20948Minimal {
     }
 
     /**
+     * Whether the magnetometer has been enabled with {@code enableMag}.
+     *
+     * @return true while the magnetometer is enabled
+     */
+    public boolean magEnabled() {
+        return magEnabled;
+    }
+
+    /**
      * Enable the AK09916 magnetometer via the I²C master. Resets the magnetometer, verifies
      * {@code WIA2} == 0x09, selects continuous measurement 4 (100 Hz) and configures slave 0 to
      * copy the 9-byte {@code ST1..ST2} block to {@code EXT_SLV_SENS_DATA_00..08} continuously.

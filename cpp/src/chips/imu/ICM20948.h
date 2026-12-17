@@ -207,6 +207,10 @@ public:
     /** @brief Write the 15-bit accelerometer offset codes. */
     void set_accel_offset(int16_t x, int16_t y, int16_t z);
 
+    /** @brief Whether the magnetometer has been enabled with enable_mag().
+     *  @return true while the magnetometer is enabled. */
+    bool mag_enabled() const { return _mag_enabled; }
+
     /** @brief Enable the AK09916 magnetometer via the I²C master.
      *  Resets the magnetometer, verifies WIA2 == 0x09, selects continuous
      *  measurement 4 (100 Hz) and configures slave 0 to copy the 9-byte

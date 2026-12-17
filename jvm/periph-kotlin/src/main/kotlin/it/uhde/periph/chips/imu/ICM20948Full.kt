@@ -55,7 +55,9 @@ open class ICM20948Full @JvmOverloads constructor(connection: RegisterConnection
         val tempC: Double
     )
 
-    private var magEnabled = false
+    /** Whether the magnetometer has been enabled with [enableMag]. */
+    var magEnabled = false
+        private set
     private var intActiveLow = false
     private var callback: IntConsumer? = null
     private var intPin: InputPin? = null

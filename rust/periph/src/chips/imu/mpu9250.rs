@@ -209,6 +209,11 @@ impl<I2C: I2c> Mpu9250Full<I2C> {
         Ok(raw as f32 / 333.87 + 21.0)
     }
 
+    /// Whether the magnetometer has been enabled with `enable_mag`.
+    pub fn mag_enabled(&self) -> bool {
+        self.mag_enabled
+    }
+
     /// Initialize AK8963 magnetometer via I²C bypass mode.
     ///
     /// # Arguments

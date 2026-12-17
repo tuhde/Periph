@@ -62,6 +62,7 @@ fn main() {
 
     // Enable magnetometer, (delay) → Result
     imu.enable_mag(&mut delay).expect("enable mag");
+    println!("mag enabled: {}", imu.mag_enabled());  // Check whether the magnetometer is enabled, () → bool
     // starts the I²C master and reads the AK09916 block continuously
     // Read 3-axis magnetic field, () → Result<(f32, f32, f32)> µT
     let (mx, my, mz) = imu.mag().expect("read mag");

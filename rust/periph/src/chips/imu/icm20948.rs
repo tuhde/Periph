@@ -493,6 +493,11 @@ impl<I2C: I2c> Icm20948Full<I2C> {
         self.slv4_wait(delay)
     }
 
+    /// Whether the magnetometer has been enabled with `enable_mag`.
+    pub fn mag_enabled(&self) -> bool {
+        self.mag_enabled
+    }
+
     /// Enable the AK09916 magnetometer via the I²C master.
     ///
     /// Resets the magnetometer, verifies `WIA2` == `0x09`, selects continuous measurement 4

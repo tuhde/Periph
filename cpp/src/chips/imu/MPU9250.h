@@ -123,6 +123,10 @@ public:
      */
     float temperature();
 
+    /** @brief Whether the magnetometer has been enabled with enable_mag().
+     *  @return true while the magnetometer is enabled. */
+    bool mag_enabled() const { return _mag_enabled; }
+
     /** @brief Initialize AK8963 magnetometer via I²C bypass mode.
      *  @param bits  Output resolution, 14 or 16.
      *  @param mode  Operation mode (1=single, 2=8 Hz continuous, 6=100 Hz continuous).

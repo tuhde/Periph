@@ -502,3 +502,5 @@ func (d *MPU9255Full) MotionDetected() (bool, error) {
 	}
 	return s&0x40 != 0, nil
 }
+// MagEnabled reports whether the magnetometer has been enabled with EnableMag.
+func (d *MPU9255Full) MagEnabled() bool { return d.magEnabled }

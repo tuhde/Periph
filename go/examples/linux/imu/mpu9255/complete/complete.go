@@ -105,6 +105,7 @@ func main() {
 	if err := chip.EnableMag(16, 6); err != nil { // Initialise magnetometer, (bits=14|16, mode=1|2|6) → error
 		panic(err)
 	}
+	println("mag enabled:", chip.MagEnabled())  // Check whether the magnetometer is enabled, () → bool
 	// 16-bit, 100 Hz continuous measurement mode 2
 
 	mx, my, mz, err := chip.Mag() // Read 3-axis magnetic field, () → (float32 µT, float32 µT, float32 µT, error)

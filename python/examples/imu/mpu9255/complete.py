@@ -24,6 +24,7 @@ t = imu.temperature()                                     # Read die temperature
                                                            # converts raw temp register: raw/333.87 + 21.0
 
 imu.enable_mag(bits=16, mode=6)                           # Initialize magnetometer, (bits=16, mode=6) → None
+print('mag enabled:', imu.mag_enabled)  # Check whether the magnetometer is enabled, () → bool
                                                            # reads ASA calibration, sets 16-bit 100 Hz continuous mode
 mx, my, mz = imu.mag()                                    # Read 3-axis magnetic field, () → (float, float, float) µT
                                                            # applies factory ASA calibration and sensitivity scaling
