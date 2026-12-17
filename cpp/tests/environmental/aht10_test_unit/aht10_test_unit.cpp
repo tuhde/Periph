@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include "I2CConnectionMock.h"
 #include "AHT10.h"
@@ -89,6 +90,30 @@ int main() {
     c2.queueRead({0x00});
     AHT10Full s2(c2);
     check_true(writesContain(c2, {(uint8_t)0xBA}), "init_retry_reset");
+
+    // Failed transfers (#965): no measurement is reported, outputs stay untouched.
+    {
+        float t = 1.0f, h = 2.0f;
+        connection.failNextWrites(1);
+        check_true(!sensor.read(t, h) && t == 1.0f && h == 2.0f, "read_trigger_fails");
+        connection.failNextReads(1);
+        check_true(!sensor.read(t, h) && t == 1.0f && h == 2.0f, "read_data_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.temperature()), "temperature_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.humidity()), "humidity_fails");
+        uint32_t a = 1, b = 2;
+        connection.failNextWrites(1);
+        check_true(!sensor.read_raw(a, b) && a == 1 && b == 2, "read_raw_trigger_fails");
+        connection.failNextReads(1);
+        check_true(!sensor.read_raw(a, b) && a == 1 && b == 2, "read_raw_data_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.read_temperature()), "read_temperature_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.read_humidity()), "read_humidity_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.dew_point()), "dew_point_fails");
+    }
 
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;

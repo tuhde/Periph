@@ -1,5 +1,6 @@
 #include "AHT21.h"
 #include "../../connection/Crc.h"
+#include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members; required
 // before C++17 (AVR Arduino builds as C++11), redundant but valid after.
@@ -55,8 +56,12 @@ uint8_t AHT21Minimal::_read_status() {
     return buf;
 }
 
-void AHT21Minimal::_read_raw(uint8_t* buf, uint8_t len) {
+bool AHT21Minimal::_measure(uint8_t* buf, uint8_t len) {
+    _connection.write(CMD_TRIGGER, 3);
+    if (!_connection.ok()) return false;
+    periph_delay_ms(80);
     _connection.read(buf, len);
+    return _connection.ok();
 }
 
 void AHT21Minimal::_decode(const uint8_t* buf, float& temperature_c, float& humidity_pct) {
@@ -68,22 +73,19 @@ void AHT21Minimal::_decode(const uint8_t* buf, float& temperature_c, float& humi
 
 float AHT21Minimal::temperature() {
     float t, h;
-    read(t, h);
-    return t;
+    return read(t, h) ? t : NAN;
 }
 
 float AHT21Minimal::humidity() {
     float t, h;
-    read(t, h);
-    return h;
+    return read(t, h) ? h : NAN;
 }
 
-void AHT21Minimal::read(float& temperature_c, float& humidity_pct) {
-    _connection.write(CMD_TRIGGER, 3);
-    periph_delay_ms(80);
+bool AHT21Minimal::read(float& temperature_c, float& humidity_pct) {
     uint8_t buf[6];
-    _read_raw(buf, 6);
+    if (!_measure(buf, 6)) return false;
     _decode(buf, temperature_c, humidity_pct);
+    return true;
 }
 
 // AHT21Full
@@ -92,10 +94,8 @@ AHT21Full::AHT21Full(Connection& connection)
     : AHT21Minimal(connection) {}
 
 bool AHT21Full::read_with_crc(float& temperature_c, float& humidity_pct) {
-    _connection.write(CMD_TRIGGER, 3);
-    periph_delay_ms(80);
     uint8_t buf[7];
-    _read_raw(buf, 7);
+    if (!_measure(buf, 7)) return false;
     _decode(buf, temperature_c, humidity_pct);
     return _crc8(buf, 6) == buf[6];
 }

@@ -54,9 +54,12 @@ uint8_t AHT10Minimal::_read_status() {
 
 bool AHT10Minimal::_measure(uint8_t* buf) {
     _connection.write(CMD_TRIGGER, 3);
+    if (!_connection.ok()) return false;
     periph_delay_ms(80);  // conversion takes > 75 ms
     for (uint8_t waited = 0; ; waited += 10) {
         _connection.read(buf, 6);
+        // A failed read is zero-filled, which would look like a cleared BUSY bit.
+        if (!_connection.ok()) return false;
         if (!(buf[0] & STATUS_BUSY)) return true;
         if (waited >= 200) return false;
         periph_delay_ms(10);
@@ -76,14 +79,12 @@ void AHT10Minimal::_convert(uint32_t raw_rh, uint32_t raw_t, float& temperature_
 
 float AHT10Minimal::temperature() {
     float t, h;
-    read(t, h);
-    return t;
+    return read(t, h) ? t : NAN;
 }
 
 float AHT10Minimal::humidity() {
     float t, h;
-    read(t, h);
-    return h;
+    return read(t, h) ? h : NAN;
 }
 
 bool AHT10Minimal::read(float& temperature_c, float& humidity_pct) {
@@ -135,7 +136,8 @@ void AHT10Full::soft_reset() {
 
 float AHT10Full::dew_point() {
     float t, h;
-    if (!read(t, h) || h <= 0.0f) return -50.0f;
+    if (!read(t, h)) return NAN;
+    if (h <= 0.0f) return -50.0f;
     float gamma = logf(h / 100.0f) + 17.62f * t / (243.12f + t);
     return 243.12f * gamma / (17.62f - gamma);
 }

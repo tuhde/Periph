@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include "I2CConnectionMock.h"
 #include "AHT21.h"
@@ -72,6 +73,23 @@ int main() {
 
     connection.queueRead({0x00});
     check_true(sensor.is_busy() == false, "is_busy_false");
+
+    // Failed transfers (#965): no measurement is reported, outputs stay untouched.
+    {
+        float t = 1.0f, h = 2.0f;
+        connection.failNextWrites(1);
+        check_true(!sensor.read(t, h) && t == 1.0f && h == 2.0f, "read_trigger_fails");
+        connection.failNextReads(1);
+        check_true(!sensor.read(t, h) && t == 1.0f && h == 2.0f, "read_data_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.temperature()), "temperature_fails");
+        connection.failNextReads(1);
+        check_true(isnan(sensor.humidity()), "humidity_fails");
+        connection.failNextWrites(1);
+        check_true(!sensor.read_with_crc(t, h) && t == 1.0f && h == 2.0f, "read_with_crc_trigger_fails");
+        connection.failNextReads(1);
+        check_true(!sensor.read_with_crc(t, h) && t == 1.0f && h == 2.0f, "read_with_crc_data_fails");
+    }
 
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;
