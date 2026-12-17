@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * Shared implementation for the ADS111x (ADS1113 / ADS1114 / ADS1115, 16-bit) and
  * ADS101x (ADS1013 / ADS1014, 12-bit, via ADS101xBase) ΔΣ ADCs.
@@ -105,7 +107,7 @@ class ADS111xBase {
         const deadline = Date.now() + 2 * wait + 50;
         await sleep(wait);
         while (!((await this._readReg(REG_CONFIG)) & OS)) {
-            if (Date.now() > deadline) throw new Error(`${this._family} conversion timeout`);
+            if (Date.now() > deadline) throw new TimeoutError(`${this._family} conversion timeout`);
             await sleep(0.5);
         }
         return toSigned16(await this._readReg(REG_CONVERSION)) >> this._shift;

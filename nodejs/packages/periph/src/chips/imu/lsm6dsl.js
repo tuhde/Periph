@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_FUNC_CFG_ACCESS = 0x01;
 const _REG_FIFO_CTRL1 = 0x06;
 const _REG_FIFO_CTRL2 = 0x07;
@@ -160,7 +162,7 @@ class LSM6DSLMinimal {
         await this._conn.writeReg(_REG_CTRL3_C, 0x01);   // SW_RESET
         const deadline = Date.now() + 100;
         while ((await this._conn.readReg(_REG_CTRL3_C, 1))[0] & 0x01) {
-            if (Date.now() > deadline) throw new Error('LSM6DSL soft reset did not complete');
+            if (Date.now() > deadline) throw new TimeoutError('LSM6DSL soft reset did not complete');
             await _sleep(1);
         }
         await _sleep(35);
@@ -783,7 +785,7 @@ class LSM6DSLFull extends LSM6DSLMinimal {
     async _waitSample(mask) {
         const deadline = Date.now() + 500;
         while (!((await this._r1(_REG_STATUS)) & mask)) {
-            if (Date.now() > deadline) throw new Error('LSM6DSL timeout waiting for data');
+            if (Date.now() > deadline) throw new TimeoutError('LSM6DSL timeout waiting for data');
             await _sleep(1);
         }
     }

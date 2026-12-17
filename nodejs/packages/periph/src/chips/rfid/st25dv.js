@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * ST25DV04K / ST25DV16K / ST25DV64K dynamic NFC/RFID tag driver.
  *
@@ -123,7 +125,7 @@ class ST25DVMinimal {
 
     async _commit(conn) {
         if (!(await this._ackPoll(conn, _WRITE_TIMEOUT_MS))) {
-            throw new Error('ST25DV write cycle did not complete');
+            throw new TimeoutError('ST25DV write cycle did not complete');
         }
     }
 

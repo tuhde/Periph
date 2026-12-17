@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const CMD = 0xA0;
 const CMD_FORCE_INT = 0xE4;
 const CMD_CLEAR_ALS = 0xE6;
@@ -180,7 +182,7 @@ class TSL2591Minimal {
             if ((await this._readByte(REG_STATUS)) & STATUS_AVALID) return;
             await _wait(POLL_MS);
         }
-        throw new Error('TSL2591: timeout waiting for AVALID');
+        throw new TimeoutError('TSL2591: timeout waiting for AVALID');
     }
 
     async _readChannels() {

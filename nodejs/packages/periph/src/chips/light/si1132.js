@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID = 0x00;
 const _REG_SEQ_ID = 0x02;
 const _REG_INT_CFG = 0x03;
@@ -107,7 +109,7 @@ class Si1132Minimal {
             if ((resp & 0x0F) !== before) return;
             await _sleep(1);
         }
-        throw new Error('Si1132 command timeout');
+        throw new TimeoutError('Si1132 command timeout');
     }
 
     async _command(cmd) {
@@ -131,7 +133,7 @@ class Si1132Minimal {
     async _waitReady() {
         let waited = 0;
         while (!((await this._readReg(_REG_IRQ_STATUS)) & _IRQ_ALS_INT)) {
-            if (waited >= _TIMEOUT_MS) throw new Error('Si1132 measurement timeout');
+            if (waited >= _TIMEOUT_MS) throw new TimeoutError('Si1132 measurement timeout');
             await _sleep(1);
             waited++;
         }

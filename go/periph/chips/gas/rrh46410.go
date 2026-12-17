@@ -9,6 +9,7 @@ package gas
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -56,7 +57,7 @@ var (
 	// ErrRRH46410Checksum is returned when a response checksum is wrong.
 	ErrRRH46410Checksum = errors.New("rrh46410: response checksum error")
 	// ErrRRH46410Timeout is returned when the module or a new sample does not arrive in time.
-	ErrRRH46410Timeout = errors.New("rrh46410: timeout")
+	ErrRRH46410Timeout = periph.NewTimeoutError("rrh46410: timeout")
 	// ErrRRH46410ProductID is returned by Init when the product ID is not 0x2310.
 	ErrRRH46410ProductID = errors.New("rrh46410: unexpected product ID")
 	// ErrRRH46410Argument is returned for an argument out of range.

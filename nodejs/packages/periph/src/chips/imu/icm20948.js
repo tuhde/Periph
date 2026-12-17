@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_WHO_AM_I       = 0x00;
 const _REG_USER_CTRL      = 0x03;
 const _REG_LP_CONFIG      = 0x05;
@@ -464,7 +466,7 @@ class ICM20948Full extends ICM20948Minimal {
             if (status & 0x40) return;
             await _sleep(1);
         }
-        throw new Error('ICM20948 auxiliary I2C transfer timed out');
+        throw new TimeoutError('ICM20948 auxiliary I2C transfer timed out');
     }
 
     /**

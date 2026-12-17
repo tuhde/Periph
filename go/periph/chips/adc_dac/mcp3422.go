@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -24,7 +25,7 @@ const MCP3422I2CAddress uint8 = 0x68
 // Errors returned by the MCP3422 driver.
 var (
 	// ErrMCP3422Timeout means a conversion did not finish within twice its nominal time plus 10 ms.
-	ErrMCP3422Timeout = errors.New("mcp3422: conversion did not finish")
+	ErrMCP3422Timeout = periph.NewTimeoutError("mcp3422: conversion did not finish")
 	// ErrMCP3422Resolution is returned for a resolution other than 12, 14, 16 or 18.
 	ErrMCP3422Resolution = errors.New("mcp3422: resolution must be 12, 14, 16 or 18")
 	// ErrMCP3422Gain is returned for a gain other than 1, 2, 4 or 8.

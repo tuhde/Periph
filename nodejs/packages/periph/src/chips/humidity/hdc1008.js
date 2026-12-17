@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_TEMPERATURE = 0x00;
 const _REG_HUMIDITY = 0x01;
 const _REG_CONFIG = 0x02;
@@ -61,7 +63,7 @@ class HDC1008Minimal {
                 await _sleep(1);       // read header NACKed: not ready yet
             }
         }
-        throw new Error(`${this.constructor.NAME} measurement did not complete`);
+        throw new TimeoutError(`${this.constructor.NAME} measurement did not complete`);
     }
 
     async _setMode(sequence) {

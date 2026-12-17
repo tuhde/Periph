@@ -2,6 +2,7 @@ package temperature
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -68,8 +69,8 @@ const (
 
 // Errors returned by the MLX90632 driver.
 var (
-	ErrMLX90632Timeout     = errors.New("MLX90632: new-data timeout")
-	ErrMLX90632EEPROMBusy  = errors.New("MLX90632: EEPROM busy timeout")
+	ErrMLX90632Timeout     = periph.NewTimeoutError("MLX90632: new-data timeout")
+	ErrMLX90632EEPROMBusy  = periph.NewTimeoutError("MLX90632: EEPROM busy timeout")
 	ErrMLX90632Argument    = errors.New("MLX90632: argument out of range")
 	ErrMLX90632EEPROMGuard = errors.New("MLX90632: EEPROM write not allowed (pass allowEEPROMWrite=true)")
 	ErrMLX90632Protected   = errors.New("MLX90632: WriteRegister refuses the EEPROM region 0x2400-0x24FF")

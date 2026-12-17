@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -27,7 +28,7 @@ const (
 var ErrHTU21DFCRC = errors.New("htu21df: CRC mismatch")
 
 // ErrHTU21DFTimeout is returned when the result is not ready within 100 ms.
-var ErrHTU21DFTimeout = errors.New("htu21df: measurement did not complete")
+var ErrHTU21DFTimeout = periph.NewTimeoutError("htu21df: measurement did not complete")
 
 // ErrHTU21DFResolution is returned by SetResolution for a value outside 0-3.
 var ErrHTU21DFResolution = errors.New("htu21df: resolution must be 0-3")

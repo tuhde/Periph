@@ -1,5 +1,6 @@
 'use strict';
 
+const { asTimeout } = require('../../errors');
 const { crc8 } = require('../../connection/crc');
 
 /*
@@ -111,7 +112,7 @@ class SPS30Minimal {
             if (await this._isReady()) return;
             await this._delay(POLL_MS);
         }
-        throw new SPS30Error('SPS30 data-ready timeout (is the measurement started?)');
+        throw asTimeout(new SPS30Error('SPS30 data-ready timeout (is the measurement started?)'));
     }
 
     async _readValues() {

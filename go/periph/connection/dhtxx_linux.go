@@ -7,6 +7,7 @@ package connection
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 )
 
@@ -48,9 +49,9 @@ func NewDHTxxConnection(dataLine, dataOutLine int, enPin OutputPin) (*DHTxxConne
 	}
 	return &DHTxxConnection{
 		connectionBase: connectionBase{enPin: enPin},
-		dataLine:        dataLine,
-		dataOut:         dataOutLine,
-		twoPin:          dataOutLine >= 0,
+		dataLine:       dataLine,
+		dataOut:        dataOutLine,
+		twoPin:         dataOutLine >= 0,
 	}, nil
 }
 
@@ -110,7 +111,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 			break // LOW detected
 		}
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("dhtxx: timeout waiting for response LOW")
+			return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for response LOW")
 		}
 		time.Sleep(time.Microsecond)
 	}
@@ -125,7 +126,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 			break
 		}
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("dhtxx: timeout waiting for response HIGH")
+			return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for response HIGH")
 		}
 		time.Sleep(time.Microsecond)
 	}
@@ -146,7 +147,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 					break
 				}
 				if time.Now().After(deadline) {
-					return nil, fmt.Errorf("dhtxx: timeout waiting for bit HIGH")
+					return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for bit HIGH")
 				}
 				time.Sleep(time.Microsecond)
 			}
@@ -162,7 +163,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 					break
 				}
 				if time.Now().After(deadline) {
-					return nil, fmt.Errorf("dhtxx: timeout waiting for bit LOW")
+					return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for bit LOW")
 				}
 				time.Sleep(time.Microsecond)
 			}

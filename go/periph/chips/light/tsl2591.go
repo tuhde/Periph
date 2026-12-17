@@ -18,6 +18,7 @@ package light
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -97,7 +98,7 @@ var (
 var ErrTSL2591ID = errors.New("tsl2591: unexpected device ID")
 
 // ErrTSL2591Timeout is returned when STATUS.AVALID does not come up within one integration time.
-var ErrTSL2591Timeout = errors.New("tsl2591: timeout waiting for AVALID")
+var ErrTSL2591Timeout = periph.NewTimeoutError("tsl2591: timeout waiting for AVALID")
 
 // ErrTSL2591Argument is returned for an out-of-range argument.
 var ErrTSL2591Argument = errors.New("tsl2591: argument out of range")

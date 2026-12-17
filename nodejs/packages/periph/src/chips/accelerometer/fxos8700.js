@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * FXOS8700CQ 6-axis e-compass driver — 14-bit accelerometer + 16-bit
  * magnetometer (NXP).
@@ -462,7 +464,7 @@ const _FXOS8700FullMixin = (Base) => class extends Base {
             }
             await _delayMs(1);
         }
-        throw new Error('FXOS8700 did not enter STANDBY');
+        throw new TimeoutError('FXOS8700 did not enter STANDBY');
     }
 
     /**
@@ -978,7 +980,7 @@ const _FXOS8700FullMixin = (Base) => class extends Base {
         }
         if (!done) {
             await this._end(was);
-            throw new Error('magnetic one-shot measurement timed out');
+            throw new TimeoutError('magnetic one-shot measurement timed out');
         }
         const value = await this.readMag();
         await this._end(was);

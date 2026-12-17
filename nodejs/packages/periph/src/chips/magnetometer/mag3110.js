@@ -9,6 +9,7 @@
  * start at OUT_X_MSB (0x01), big-endian X, Y, Z.
  */
 
+const { asTimeout } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const REG_DR_STATUS = 0x00;
@@ -85,7 +86,7 @@ class MAG3110Minimal {
     async _waitReady() {
         for (let waited = 0; ; waited++) {
             if ((await this._read(REG_DR_STATUS))[0] & DR_ZYXDR) return;
-            if (waited >= this._timeoutMs) throw new MAG3110Error('MAG3110 data-ready timeout');
+            if (waited >= this._timeoutMs) throw asTimeout(new MAG3110Error('MAG3110 data-ready timeout'));
             await this._delay(1);
         }
     }
@@ -319,7 +320,7 @@ class MAG3110Full extends MAG3110Minimal {
         await this._writeCtrl2(CTRL2_MAG_RST);
         for (let waited = 0; ; waited++) {
             if (!((await this._read(REG_CTRL_REG2))[0] & CTRL2_MAG_RST)) return;
-            if (waited >= TIMEOUT_MS) throw new MAG3110Error('MAG3110 sensor reset timeout');
+            if (waited >= TIMEOUT_MS) throw asTimeout(new MAG3110Error('MAG3110 sensor reset timeout'));
             await this._delay(1);
         }
     }

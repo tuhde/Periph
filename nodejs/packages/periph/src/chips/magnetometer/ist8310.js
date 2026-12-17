@@ -9,6 +9,7 @@
  * and is unverified on hardware.
  */
 
+const { asTimeout } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const REG_WAI = 0x00;
@@ -79,7 +80,7 @@ class IST8310Minimal {
         await this._conn.writeReg(REG_CNTL1, CNTL1_SINGLE);
         for (let waited = 0; ; waited++) {
             if ((await this._read(REG_STAT1))[0] & STAT1_DRDY) break;
-            if (waited >= TIMEOUT_MS) throw new IST8310Error('IST8310 measurement timeout');
+            if (waited >= TIMEOUT_MS) throw asTimeout(new IST8310Error('IST8310 measurement timeout'));
             await this._delay(1);
         }
         const d = await this._read(REG_DATAX_L, 6);

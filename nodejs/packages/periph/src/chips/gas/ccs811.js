@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_STATUS          = 0x00;
 const _REG_MEAS_MODE       = 0x01;
 const _REG_ALG_RESULT_DATA = 0x02;
@@ -77,7 +79,7 @@ class CCS811Minimal {
         for (;;) {
             const status = (await this._conn.readReg(_REG_STATUS, 1))[0];
             if (status & CCS811Minimal.STATUS_DATA_READY) return;
-            if (Date.now() > deadline) throw new Error('CCS811 data ready timeout');
+            if (Date.now() > deadline) throw new TimeoutError('CCS811 data ready timeout');
             await _sleep(20);
         }
     }

@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { crc8 } = require('../../connection/crc');
 
 const _CMD_SOFT_RESET = 0x30A2;
@@ -98,7 +99,7 @@ class SHT31Minimal {
                     await _sleep(1);       // read header NACKed: not ready yet
                 }
             }
-            if (data === null) throw new Error('SHT31 measurement did not complete');
+            if (data === null) throw new TimeoutError('SHT31 measurement did not complete');
             try {
                 return _decode(data);
             } catch (e) {

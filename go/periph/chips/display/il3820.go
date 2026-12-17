@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math/bits"
 	"time"
 
@@ -50,7 +51,7 @@ const (
 // IL3820 errors.
 var (
 	// ErrIL3820BusyTimeout is returned when BUSY does not go low within the timeout.
-	ErrIL3820BusyTimeout = errors.New("il3820: BUSY did not go low within the timeout")
+	ErrIL3820BusyTimeout = periph.NewTimeoutError("il3820: BUSY did not go low within the timeout")
 	// ErrIL3820InvalidWindow is returned by ShowRegion for an empty or off-panel window.
 	ErrIL3820InvalidWindow = errors.New("il3820: window is empty or outside the panel")
 	// ErrIL3820InvalidLUT is returned by WriteLUT for a table that is not 30 bytes.

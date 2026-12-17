@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -55,7 +56,7 @@ const (
 )
 
 // ErrUC8176BusyTimeout is returned when BUSY_N does not go high within the timeout.
-var ErrUC8176BusyTimeout = errors.New("uc8176: BUSY_N did not go high within the timeout")
+var ErrUC8176BusyTimeout = periph.NewTimeoutError("uc8176: BUSY_N did not go high within the timeout")
 
 // ErrUC8176InvalidTable is returned by WriteLUT for a table above 4.
 var ErrUC8176InvalidTable = errors.New("uc8176: LUT table must be 0..4")

@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_INTERRUPT_CFG = 0x0B;
@@ -154,7 +155,7 @@ class LPS22HBFull extends LPS22HBMinimal {
             }
             _delay(5);
         }
-        throw new Error(this.constructor.NAME + ' one-shot timeout');
+        throw new TimeoutError(this.constructor.NAME + ' one-shot timeout');
     }
 
     async status() {

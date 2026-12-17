@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_INTERRUPT_CFG = 0x0B;
@@ -69,7 +70,7 @@ class LPS22DFMinimal {
             if (status[0] & 0x01) return;
             _delay(1);
         }
-        throw new Error('LPS22DF: P_DA not set within 2 s');
+        throw new TimeoutError('LPS22DF: P_DA not set within 2 s');
     }
 
     async _waitTDa() {
@@ -78,7 +79,7 @@ class LPS22DFMinimal {
             if (status[0] & 0x02) return;
             _delay(1);
         }
-        throw new Error('LPS22DF: T_DA not set within 2 s');
+        throw new TimeoutError('LPS22DF: T_DA not set within 2 s');
     }
 
     /**

@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_SENSE   = 0x00;
 const _REG_VIN     = 0x02;
 const _REG_ADIN    = 0x04;
@@ -212,7 +214,7 @@ class LTC4151Full extends LTC4151Minimal {
         while (await this.isBusy(channel)) {
             if (Date.now() - start > _SNAPSHOT_TIMEOUT_MS) {
                 await this._writeControlRaw(base);
-                throw new Error('LTC4151 snapshot timeout');
+                throw new TimeoutError('LTC4151 snapshot timeout');
             }
             await _sleep(2);
         }

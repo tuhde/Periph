@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * MCP2515 stand-alone CAN 2.0B controller driver (SPI).
  *
@@ -246,7 +248,7 @@ class _MCP2515Base {
             if ((cur & CANSTAT_OPMOD_MASK) === targetMasked) return;
             await this._sleep(5);
         }
-        throw new Error(`timed out waiting for CANSTAT.OPMOD = 0x${targetMasked.toString(16)}`);
+        throw new TimeoutError(`timed out waiting for CANSTAT.OPMOD = 0x${targetMasked.toString(16)}`);
     }
 
     _packId(canId, extended) {
@@ -327,7 +329,7 @@ class _MCP2515Base {
             if (!(ctrl & TXBnCTRL_TXREQ)) return;
             await this._sleep(1);
         }
-        throw new Error(`TX buffer ${freeBuf} did not clear TXREQ within 1 s`);
+        throw new TimeoutError(`TX buffer ${freeBuf} did not clear TXREQ within 1 s`);
     }
 
     async _readRxBuffer(rxIndex) {
@@ -435,7 +437,7 @@ class _MCP2515Base {
             if (!(ctrl & 0x10)) return;
             await this._sleep(5);
         }
-        throw new Error('ABAT did not clear within 500 ms');
+        throw new TimeoutError('ABAT did not clear within 500 ms');
     }
 
     async _setOneShot(enable) {

@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 
 	"github.com/tuhde/Periph/go/periph/connection"
 )
@@ -28,7 +29,7 @@ var ErrAD5251InvalidChannel = errors.New("AD5251: channel must be 0 or 1 (index 
 
 // ErrAD5251Timeout is returned when the chip does not acknowledge again within
 // 100 ms after an EEMEM write.
-var ErrAD5251Timeout = errors.New("AD5251: EEMEM write did not finish")
+var ErrAD5251Timeout = periph.NewTimeoutError("AD5251: EEMEM write did not finish")
 
 var ad5251Params = &ad525xParams{64, ErrAD5251InvalidChannel, ErrAD5251Timeout}
 

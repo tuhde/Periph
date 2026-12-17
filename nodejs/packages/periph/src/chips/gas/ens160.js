@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID       = 0x00;
 const _REG_OPMODE        = 0x10;
 const _REG_CONFIG        = 0x11;
@@ -89,7 +91,7 @@ class ENS160Minimal {
                 return status;
             }
             if (Date.now() - start > timeoutMs) {
-                throw new Error('ENS160: NEWDAT not set within ' + timeoutMs + ' ms');
+                throw new TimeoutError('ENS160: NEWDAT not set within ' + timeoutMs + ' ms');
             }
             _delay(10);
         }

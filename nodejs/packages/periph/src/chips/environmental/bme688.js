@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_RES_HEAT_VAL   = 0x00;
 const _REG_RES_HEAT_RANGE = 0x02;
 const _REG_MEAS_STATUS    = 0x1D;
@@ -157,7 +159,7 @@ class BME688Minimal {
         for (;;) {
             const st = (await this._conn.readReg(_REG_MEAS_STATUS, 1))[0];
             if ((st & 0x80) && !(st & 0x20)) break;
-            if (Date.now() - start > this._heatDur + 500) throw new Error('BME688 measurement timeout');
+            if (Date.now() - start > this._heatDur + 500) throw new TimeoutError('BME688 measurement timeout');
             await new Promise((r) => setTimeout(r, 5));
         }
         const raw = await this._conn.readReg(_REG_MEAS_STATUS, _FIELD_LEN);

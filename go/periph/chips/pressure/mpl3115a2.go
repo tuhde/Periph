@@ -2,6 +2,7 @@ package pressure
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -76,7 +77,7 @@ var (
 	// ErrMPL3115A2ChipID is returned by Init when WHO_AM_I is not 0xC4.
 	ErrMPL3115A2ChipID = errors.New("mpl3115a2: unexpected chip ID")
 	// ErrMPL3115A2Timeout is returned when a reset or conversion does not finish in time.
-	ErrMPL3115A2Timeout = errors.New("mpl3115a2: timeout")
+	ErrMPL3115A2Timeout = periph.NewTimeoutError("mpl3115a2: timeout")
 	// ErrMPL3115A2Argument is returned for an argument outside the supported range.
 	ErrMPL3115A2Argument = errors.New("mpl3115a2: argument out of range")
 )

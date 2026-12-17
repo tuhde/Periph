@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { EpdDraw, EpdPixel, mixin } = require('./epd_draw');
 
 const BLACK = 0;
@@ -154,7 +155,7 @@ class SSD1681Minimal {
 
     async _waitReady(timeoutMs = this._timeout) {
         if (!(await this._conn.waitBusy(true, timeoutMs))) {
-            throw new Error(`${this.constructor.NAME}: BUSY did not go low within ${timeoutMs} ms`);
+            throw new TimeoutError(`${this.constructor.NAME}: BUSY did not go low within ${timeoutMs} ms`);
         }
     }
 

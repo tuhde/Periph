@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_DR_STATUS   = 0x06;
@@ -90,7 +91,7 @@ class MPL3115A2Minimal {
                 if (!((await this._readReg(_REG_CTRL_REG1))[0] & _CTRL1_RST)) return;
             } catch (e) { /* still rebooting */ }
         }
-        throw new Error('MPL3115A2 reset timeout');
+        throw new TimeoutError('MPL3115A2 reset timeout');
     }
 
     async _applyConfig() {

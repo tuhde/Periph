@@ -3,6 +3,7 @@ package gas
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -35,9 +36,9 @@ const (
 
 // COMMAND values (IDLE-only).
 const (
-	cmdNOP     = 0x00
-	cmdAppVer  = 0x0E
-	cmdClrGPR  = 0xCC
+	cmdNOP    = 0x00
+	cmdAppVer = 0x0E
+	cmdClrGPR = 0xCC
 )
 
 // ENS160 expected PART_ID (little-endian uint16 = 0x60, 0x01).
@@ -45,10 +46,10 @@ const partIDExpected = 0x0160
 
 // AQI validity flags.
 const (
-	ValidityOK              = 0
-	ValidityWarmup          = 1
-	ValidityInitialStartup  = 2
-	ValidityInvalid         = 3
+	ValidityOK             = 0
+	ValidityWarmup         = 1
+	ValidityInitialStartup = 2
+	ValidityInvalid        = 3
 )
 
 const (
@@ -125,7 +126,7 @@ func (d *ENS160Minimal) waitForNewData() (byte, error) {
 			return s, nil
 		}
 		if time.Now().After(deadline) {
-			return 0, fmt.Errorf("ENS160: NEWDAT not set within %d ms", ens160NewDataWaitMs)
+			return 0, periph.TimeoutErrorf("ENS160: NEWDAT not set within %d ms", ens160NewDataWaitMs)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}

@@ -3,6 +3,7 @@ package gas
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -69,7 +70,7 @@ var (
 	// ErrCCS811AppStart is returned by Init when the chip does not enter application mode.
 	ErrCCS811AppStart = errors.New("ccs811: did not enter application mode")
 	// ErrCCS811Timeout is returned when no sample arrives in time.
-	ErrCCS811Timeout = errors.New("ccs811: data ready timeout")
+	ErrCCS811Timeout = periph.NewTimeoutError("ccs811: data ready timeout")
 	// ErrCCS811Argument is returned for an argument out of range.
 	ErrCCS811Argument = errors.New("ccs811: argument out of range")
 	// ErrCCS811Sensor wraps a chip-reported error; the message carries ERROR_ID.

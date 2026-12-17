@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math/bits"
 	"time"
 
@@ -55,7 +56,7 @@ const (
 // SSD1681 errors.
 var (
 	// ErrSSD1681BusyTimeout is returned when BUSY does not go low within the timeout.
-	ErrSSD1681BusyTimeout = errors.New("ssd1681: BUSY did not go low within the timeout")
+	ErrSSD1681BusyTimeout = periph.NewTimeoutError("ssd1681: BUSY did not go low within the timeout")
 	// ErrSSD1681InvalidWindow is returned by ShowRegion for an empty or off-panel window.
 	ErrSSD1681InvalidWindow = errors.New("ssd1681: window is empty or outside the panel")
 	// ErrSSD1681InvalidVoltage is returned by SetSourceVoltage when VSH1 < VSH2.

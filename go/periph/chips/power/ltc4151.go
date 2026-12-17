@@ -2,6 +2,7 @@ package power
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -44,7 +45,7 @@ var (
 	// ErrLTC4151Resistor is returned when the sense resistor is not greater than 0.
 	ErrLTC4151Resistor = errors.New("ltc4151: sense resistor must be > 0")
 	// ErrLTC4151Timeout is returned when a snapshot conversion does not finish within 100 ms.
-	ErrLTC4151Timeout = errors.New("ltc4151: snapshot timeout")
+	ErrLTC4151Timeout = periph.NewTimeoutError("ltc4151: snapshot timeout")
 )
 
 func ltc4151Code(high, low byte) uint16 {

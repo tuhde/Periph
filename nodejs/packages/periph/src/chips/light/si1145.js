@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID    = 0x00;
 const _REG_SEQ_ID     = 0x02;
 const _REG_INT_CFG    = 0x03;
@@ -144,7 +146,7 @@ class Si1145Minimal {
             if ((r & 0x0F) !== before) return;
             await _sleep(1);
         }
-        throw new Error(`Si1145 command 0x${cmd.toString(16)} timeout`);
+        throw new TimeoutError(`Si1145 command 0x${cmd.toString(16)} timeout`);
     }
 
     async _paramSet(offset, value) {
@@ -182,7 +184,7 @@ class Si1145Minimal {
             if ((seen & wait) === wait) return;
             await _sleep(1);
         }
-        throw new Error('Si1145 measurement timeout');
+        throw new TimeoutError('Si1145 measurement timeout');
     }
 
     async _readData() {

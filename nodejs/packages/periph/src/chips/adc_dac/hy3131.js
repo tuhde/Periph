@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * HYCON HY3131 50,000-count DMM analog front end driver (SPI).
  *
@@ -129,7 +131,7 @@ class HY3131Minimal {
 
     /** @returns {Promise<number>} Signed 24-bit AD1 code. */
     async readRaw() {
-        if (!(await this._waitFlag(FLAG.AD1F))) throw new Error('HY3131 AD1 timeout');
+        if (!(await this._waitFlag(FLAG.AD1F))) throw new TimeoutError('HY3131 AD1 timeout');
         return sext(await this._read24(REG.AD1), 24);
     }
 
@@ -228,7 +230,7 @@ class HY3131Full extends HY3131Minimal {
 
     /** @returns {Promise<number>} Signed 19-bit AD2 (or AD3) code. */
     async readAd2Raw() {
-        if (!(await this._waitFlag(FLAG.AD2F))) throw new Error('HY3131 AD2 timeout');
+        if (!(await this._waitFlag(FLAG.AD2F))) throw new TimeoutError('HY3131 AD2 timeout');
         return sext(await this._read24(REG.AD2), 24);
     }
 
@@ -240,7 +242,7 @@ class HY3131Full extends HY3131Minimal {
 
     /** @returns {Promise<number>} Signed 19-bit LPF code. */
     async readLpfRaw() {
-        if (!(await this._waitFlag(FLAG.LPFF))) throw new Error('HY3131 LPF timeout');
+        if (!(await this._waitFlag(FLAG.LPFF))) throw new TimeoutError('HY3131 LPF timeout');
         return sext(await this._read24(REG.LPF), 24);
     }
 
@@ -252,7 +254,7 @@ class HY3131Full extends HY3131Minimal {
 
     /** @returns {Promise<number>} sqrt(RMS accumulator) in AD2 LSB units. */
     async readRms() {
-        if (!(await this._waitFlag(FLAG.RMSF))) throw new Error('HY3131 RMS timeout');
+        if (!(await this._waitFlag(FLAG.RMSF))) throw new TimeoutError('HY3131 RMS timeout');
         const b = await this.readRegister(REG.RMS, 5);
         const value = sext(b[0] + b[1] * 2 ** 8 + b[2] * 2 ** 16 + b[3] * 2 ** 24 + b[4] * 2 ** 32, 40);
         return Math.sqrt(Math.max(value, 0));
@@ -285,7 +287,7 @@ class HY3131Full extends HY3131Minimal {
 
     /** @returns {Promise<{cta:number,ctb:number,ctc:number,overflow:boolean}>} */
     async readCounter() {
-        if (!(await this._waitFlag(FLAG.CTF))) throw new Error('HY3131 counter timeout');
+        if (!(await this._waitFlag(FLAG.CTF))) throw new TimeoutError('HY3131 counter timeout');
         const overflow = Boolean((await this.readRegister(REG.CTSTA))[0] & 0x01);
         return {
             cta: await this._read24(REG.CTA),

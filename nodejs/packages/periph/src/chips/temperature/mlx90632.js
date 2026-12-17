@@ -1,5 +1,7 @@
 'use strict';
 
+const { asTimeout } = require('../../errors');
+
 /**
  * MLX90632 — far-infrared (FIR) thermometer (Melexis).
  *
@@ -103,7 +105,7 @@ class MLX90632Minimal {
     async _waitEeprom() {
         for (let waited = 0; ; waited++) {
             if (!((await this._readWord(REG_STATUS)) & STAT_EEPROM_BUSY)) return;
-            if (waited >= EEPROM_TIMEOUT_MS) throw new MLX90632Error('MLX90632 EEPROM busy timeout');
+            if (waited >= EEPROM_TIMEOUT_MS) throw asTimeout(new MLX90632Error('MLX90632 EEPROM busy timeout'));
             await this._delay(1);
         }
     }
@@ -139,7 +141,7 @@ class MLX90632Minimal {
     async _waitNewData() {
         for (let waited = 0; ; waited += POLL_MS) {
             if ((await this._readWord(REG_STATUS)) & STAT_NEW_DATA) return;
-            if (waited >= NEW_DATA_TIMEOUT_MS) throw new MLX90632Error('MLX90632 new-data timeout');
+            if (waited >= NEW_DATA_TIMEOUT_MS) throw asTimeout(new MLX90632Error('MLX90632 new-data timeout'));
             await this._delay(POLL_MS);
         }
     }

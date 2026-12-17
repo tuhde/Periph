@@ -2,6 +2,7 @@ package temperature
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -57,7 +58,7 @@ var (
 	ErrTMP102InvalidFaultQueue = errors.New("TMP102: fault queue must be 1, 2, 4 or 6")
 	// ErrTMP102Timeout is returned by OneShot when the conversion does not
 	// finish within 30 ms.
-	ErrTMP102Timeout = errors.New("TMP102: one-shot conversion timed out")
+	ErrTMP102Timeout = periph.NewTimeoutError("TMP102: one-shot conversion timed out")
 )
 
 func tmp102Signed(value uint16, bits uint) int16 {

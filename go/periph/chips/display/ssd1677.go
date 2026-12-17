@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math/bits"
 	"time"
 
@@ -54,7 +55,7 @@ const (
 // SSD1677 errors.
 var (
 	// ErrSSD1677BusyTimeout is returned when BUSY does not go low within the timeout.
-	ErrSSD1677BusyTimeout = errors.New("ssd1677: BUSY did not go low within the timeout")
+	ErrSSD1677BusyTimeout = periph.NewTimeoutError("ssd1677: BUSY did not go low within the timeout")
 	// ErrSSD1677InvalidWindow is returned by ShowRegion for an empty or off-panel window.
 	ErrSSD1677InvalidWindow = errors.New("ssd1677: window is empty or outside the panel")
 	// ErrSSD1677InvalidVoltage is returned by SetSourceVoltage when VSH1 < VSH2.

@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 // Register map (datasheet Rev 8, Table 8).
 const _REG_STATUS       = 0x00;   // STATUS / F_STATUS
 const _REG_OUT_X_MSB    = 0x01;
@@ -292,7 +294,7 @@ class MMA8451QMinimal {
             }
             if ((ctrl2 & ~_CR2_RST & 0xFF) === 0) break;
             if (Date.now() > deadline) {
-                throw new Error('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
+                throw new TimeoutError('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
             }
             _delayMs(1);
         }
@@ -595,7 +597,7 @@ class MMA8451QFull extends MMA8451QMinimal {
             }
             if ((ctrl2 & ~_CR2_RST & 0xFF) === 0) break;
             if (Date.now() > deadline) {
-                throw new Error('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
+                throw new TimeoutError('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
             }
             _delayMs(1);
         }

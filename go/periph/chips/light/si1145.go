@@ -3,6 +3,7 @@ package light
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -102,7 +103,7 @@ var (
 	// ErrSi1145NotFound is returned by Init when PART_ID is not 0x45, 0x46 or 0x47.
 	ErrSi1145NotFound = errors.New("si1145: PART_ID mismatch")
 	// ErrSi1145Timeout is returned when a command or measurement does not complete.
-	ErrSi1145Timeout = errors.New("si1145: operation timed out")
+	ErrSi1145Timeout = periph.NewTimeoutError("si1145: operation timed out")
 	// ErrSi1145Command wraps an error code in RESPONSE; the message carries the code.
 	ErrSi1145Command = errors.New("si1145: command error")
 	// ErrSi1145ChannelDisabled is returned when the requested channel is not in CHLIST.

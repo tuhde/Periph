@@ -927,6 +927,7 @@ module.exports = { INA226Minimal, INA226Full };
 
 - CommonJS (`require`/`module.exports`) — required for Node-RED compatibility
 - **A constructor never leaves a promise unhandled.** Bus traffic started in a constructor goes into `this._ready` with a no-op `.catch()` attached, and every public async method that needs the init awaits `this._ready` first, so a failed init rejects in the caller instead of terminating the process (#964). `_init` itself must not call those public methods (deadlock). `nodejs/tests/conformance/init_rejection_test_unit.js` checks every exported driver; a driver whose constructor needs more than a connection gets an entry in its `ARGS` table
+- Timeouts (a chip that does not respond or finish in time) must be identifiable: Node.js throws `TimeoutError` from `src/errors.js`, or wraps a chip-specific error class in `asTimeout()` (both set `code: 'ETIMEDOUT'`); Go returns `periph.NewTimeoutError` / `periph.TimeoutErrorf`, which match `errors.Is(err, periph.ErrTimeout)` (#972).
 - camelCase for methods and properties; UPPER_SNAKE for constants
 - No TypeScript, no ES modules syntax
 

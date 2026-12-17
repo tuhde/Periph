@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -56,7 +57,7 @@ const (
 )
 
 // ErrIL91874BusyTimeout is returned when BUSY_N does not go high within the timeout.
-var ErrIL91874BusyTimeout = errors.New("il91874: BUSY_N did not go high within the timeout")
+var ErrIL91874BusyTimeout = periph.NewTimeoutError("il91874: BUSY_N did not go high within the timeout")
 
 // ErrIL91874InvalidTable is returned by WriteLUT for a table above 4 or a wrong data length.
 var ErrIL91874InvalidTable = errors.New("il91874: LUT table must be 0..4 with 44 (VCOM) or 42 bytes")

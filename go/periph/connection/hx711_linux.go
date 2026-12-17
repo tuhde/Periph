@@ -8,6 +8,7 @@ package connection
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 )
 
@@ -35,8 +36,8 @@ func NewHX711Connection(doutLine, pdSckLine int, enPin OutputPin) (*HX711Connect
 	}
 	return &HX711Connection{
 		connectionBase: connectionBase{enPin: enPin},
-		doutLine:        doutLine,
-		pdSckLine:       pdSckLine,
+		doutLine:       doutLine,
+		pdSckLine:      pdSckLine,
 	}, nil
 }
 
@@ -80,7 +81,7 @@ func (t *HX711Connection) ReadRaw(numPulses int) (int32, error) {
 			break
 		}
 		if time.Now().After(deadline) {
-			return 0, fmt.Errorf("hx711: timeout waiting for DOUT LOW")
+			return 0, periph.TimeoutErrorf("hx711: timeout waiting for DOUT LOW")
 		}
 		time.Sleep(time.Millisecond)
 	}

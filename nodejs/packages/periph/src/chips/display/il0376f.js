@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { EpdDraw, mixin } = require('./epd_draw');
 
 const BLACK = 0;
@@ -226,7 +227,7 @@ class IL0376FMinimal {
 
     async _waitReady(timeoutMs = this._timeout) {
         if (!(await this._conn.waitBusy(false, timeoutMs))) {
-            throw new Error(`IL0376F: BUSY_N did not go high within ${timeoutMs} ms`);
+            throw new TimeoutError(`IL0376F: BUSY_N did not go high within ${timeoutMs} ms`);
         }
     }
 

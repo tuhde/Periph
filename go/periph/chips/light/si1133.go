@@ -3,6 +3,7 @@ package light
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -85,7 +86,7 @@ var (
 	// ErrSi1133NotFound is returned by Init when PART_ID is not 0x33.
 	ErrSi1133NotFound = errors.New("si1133: PART_ID mismatch")
 	// ErrSi1133Timeout is returned when a command, reset or measurement does not complete.
-	ErrSi1133Timeout = errors.New("si1133: operation timed out")
+	ErrSi1133Timeout = periph.NewTimeoutError("si1133: operation timed out")
 	// ErrSi1133Command wraps a CMD_ERR response; the message carries the error code.
 	ErrSi1133Command = errors.New("si1133: command error")
 	// ErrSi1133ChannelsDisabled is returned by Read when channel 0 or 1 is disabled.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -59,7 +60,7 @@ var (
 	// ErrPN532NoAck is returned when the chip sent no ACK frame after 3 attempts.
 	ErrPN532NoAck = errors.New("pn532: no ACK")
 	// ErrPN532Timeout is returned when no response arrived in time (the command was aborted).
-	ErrPN532Timeout = errors.New("pn532: response timeout")
+	ErrPN532Timeout = periph.NewTimeoutError("pn532: response timeout")
 	// ErrPN532Frame is returned for a bad preamble, checksum, TFI, response code or length.
 	ErrPN532Frame = errors.New("pn532: bad frame")
 	// ErrPN532ErrorFrame is returned when the chip answered an application-level error frame.

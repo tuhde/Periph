@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_PRS_B2   = 0x00;
@@ -123,7 +124,7 @@ class SPL06Minimal {
         await _sleep(_MEAS_MS[osLog2]);
         const deadline = Date.now() + _MEAS_MS[osLog2] + 50;
         while (!((await this._conn.readReg(_REG_MEAS_CFG, 1))[0] & flag)) {
-            if (Date.now() > deadline) throw new Error('SPL06 measurement timeout');
+            if (Date.now() > deadline) throw new TimeoutError('SPL06 measurement timeout');
             await _sleep(2);
         }
         return _raw24(await this._conn.readReg(command === _CMD_PRESSURE ? _REG_PRS_B2 : _REG_TMP_B2, 3));

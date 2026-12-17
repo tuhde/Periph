@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const CFG_RDY = 0x80;
 const CFG_CONT = 0x10;
 const VREF = 2.048;
@@ -70,7 +72,7 @@ class MCP3422Minimal {
             if (!(data[this._nbytes()] & CFG_RDY)) return this._decode(data);
             await sleep(5);
         }
-        throw new Error('MCP3422 conversion did not finish');
+        throw new TimeoutError('MCP3422 conversion did not finish');
     }
 
     async _convert(channel) {

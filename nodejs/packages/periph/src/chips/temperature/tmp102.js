@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_TEMPERATURE = 0x00;
 const _REG_CONFIG      = 0x01;
 const _REG_T_LOW       = 0x02;
@@ -270,7 +272,7 @@ class TMP102Full extends TMP102Minimal {
         }
         const temperature = await this.readTemperature();
         if (wasRunning) await this.wake();
-        if (!done) throw new Error('TMP102: one-shot conversion timed out');
+        if (!done) throw new TimeoutError('TMP102: one-shot conversion timed out');
         return temperature;
     }
 

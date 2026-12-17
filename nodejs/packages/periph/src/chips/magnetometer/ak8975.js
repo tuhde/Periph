@@ -9,6 +9,7 @@
  * sensitivity-adjustment values. I²C addresses 0x0C–0x0F (CAD1/CAD0; CSB tied to VID).
  */
 
+const { asTimeout } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const REG_WIA = 0x00;
@@ -92,7 +93,7 @@ class AK8975Minimal {
     async _waitDrdy() {
         for (let waited = 0; ; waited++) {
             if ((await this._read(REG_ST1))[0] & ST1_DRDY) return;
-            if (waited >= TIMEOUT_MS) throw new AK8975Error('AK8975 measurement timeout');
+            if (waited >= TIMEOUT_MS) throw asTimeout(new AK8975Error('AK8975 measurement timeout'));
             await this._delay(1);
         }
     }

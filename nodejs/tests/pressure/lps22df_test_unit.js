@@ -164,6 +164,7 @@ async function main() {
     for (const name of ['pressure', 'temperature']) {
         const err = await sensor[name]().then(() => null, (e) => e);
         checkTrue(`${name}_timeout`, err !== null && /not set within/.test(err.message));
+        checkTrue(`${name}_timeout_code`, err !== null && err.code === 'ETIMEDOUT');
     }
 
     console.log(`===DONE: ${passed} passed, ${failed} failed===`);

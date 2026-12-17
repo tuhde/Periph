@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _HW_STATUS = 0x00;
 const _HW_WRITE = 0x01;
 const _HW_READ = 0x02;
@@ -66,7 +68,7 @@ class AS7262Minimal {
         const deadline = Date.now() + timeoutMs;
         for (;;) {
             if (((await this._status()) & mask) === want) return;
-            if (Date.now() >= deadline) throw new Error('AS7262 virtual-register handshake time-out');
+            if (Date.now() >= deadline) throw new TimeoutError('AS7262 virtual-register handshake time-out');
         }
     }
 
@@ -115,7 +117,7 @@ class AS7262Minimal {
             try {
                 if (!((await this.readVirtual(_REG_CONTROL)) & _CTRL_RST)) return;
             } catch (e) { /* retry */ }
-            if (Date.now() >= deadline) throw new Error('AS7262 reset time-out');
+            if (Date.now() >= deadline) throw new TimeoutError('AS7262 reset time-out');
         }
     }
 
@@ -141,7 +143,7 @@ class AS7262Minimal {
         const deadline = Date.now() + 2 * intMs + _TIMEOUT_MS;
         for (;;) {
             if ((await this.readVirtual(_REG_CONTROL)) & _CTRL_DATA_RDY) return;
-            if (Date.now() >= deadline) throw new Error('AS7262 conversion time-out');
+            if (Date.now() >= deadline) throw new TimeoutError('AS7262 conversion time-out');
             await _sleep(5);
         }
     }

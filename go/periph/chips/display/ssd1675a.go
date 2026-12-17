@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math/bits"
 	"time"
 
@@ -60,7 +61,7 @@ var ssd1675aVcomCodes = [29]byte{
 // SSD1675A errors.
 var (
 	// ErrSSD1675ABusyTimeout is returned when BUSY does not go low within the timeout.
-	ErrSSD1675ABusyTimeout = errors.New("ssd1675a: BUSY did not go low within the timeout")
+	ErrSSD1675ABusyTimeout = periph.NewTimeoutError("ssd1675a: BUSY did not go low within the timeout")
 	// ErrSSD1675AInvalidWindow is returned by ShowRegion for an empty or off-panel window.
 	ErrSSD1675AInvalidWindow = errors.New("ssd1675a: window is empty or outside the panel")
 	// ErrSSD1675AInvalidLUT is returned by WriteLUT for a table that is not 70 or 76 bytes.

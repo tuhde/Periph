@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -41,7 +42,7 @@ const (
 )
 
 // ErrHTS221Timeout is returned when a conversion or reboot does not finish within 100 ms.
-var ErrHTS221Timeout = errors.New("hts221: operation did not complete within 100 ms")
+var ErrHTS221Timeout = periph.NewTimeoutError("hts221: operation did not complete within 100 ms")
 
 // ErrHTS221InvalidArgument is returned for an unsupported output data rate or averaging value.
 var ErrHTS221InvalidArgument = errors.New("hts221: invalid argument")

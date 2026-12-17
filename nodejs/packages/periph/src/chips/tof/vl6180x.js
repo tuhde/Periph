@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * VL6180X — proximity and ambient-light sensor (STMicroelectronics).
  *
@@ -159,7 +161,7 @@ class VL6180XMinimal {
         await this._wr8(_REG_RANGE_START, 0x01);
         if (!(await this._waitSample(0, _RANGE_TIMEOUT_MS))) {
             await this._wr8(_REG_INTERRUPT_CLEAR, 0x07);
-            throw new Error('VL6180X timeout waiting for range result');
+            throw new TimeoutError('VL6180X timeout waiting for range result');
         }
         return this._readRangeResult();
     }
@@ -251,7 +253,7 @@ class VL6180XFull extends VL6180XMinimal {
         const { mm, error } = await this._locked(async () => {
             const period = ((await this._rd8(_REG_RANGE_INTERMEASUREMENT)) + 1) * 10;
             if (!(await this._waitSample(0, _RANGE_TIMEOUT_MS + period))) {
-                throw new Error('VL6180X timeout waiting for range sample');
+                throw new TimeoutError('VL6180X timeout waiting for range sample');
             }
             return this._readRangeResult();
         });
@@ -269,7 +271,7 @@ class VL6180XFull extends VL6180XMinimal {
             await this._wr8(_REG_ALS_START, 0x01);
             if (!(await this._waitSample(3, this._integrationMs + 100))) {
                 await this._wr8(_REG_INTERRUPT_CLEAR, 0x07);
-                throw new Error('VL6180X timeout waiting for ALS result');
+                throw new TimeoutError('VL6180X timeout waiting for ALS result');
             }
             const raw = await this._rd16(_REG_ALS_VAL);
             await this._wr8(_REG_INTERRUPT_CLEAR, 0x07);
@@ -445,7 +447,7 @@ class VL6180XFull extends VL6180XMinimal {
             await this._wr8(_REG_VHV_RECALIBRATE, 0x01);
             const start = Date.now();
             while (((await this._rd8(_REG_VHV_RECALIBRATE)) & 0x01) !== 0) {
-                if (Date.now() - start > _VHV_TIMEOUT_MS) throw new Error('VL6180X timeout waiting for VHV recalibration');
+                if (Date.now() - start > _VHV_TIMEOUT_MS) throw new TimeoutError('VL6180X timeout waiting for VHV recalibration');
                 await _sleep(1);
             }
         });

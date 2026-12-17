@@ -2,6 +2,7 @@ package comms
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -41,7 +42,7 @@ const (
 var ErrTEA5767InvalidArgument = errors.New("tea5767: argument out of range")
 
 // ErrTEA5767SeekTimeout is returned when a search does not finish within 10 s.
-var ErrTEA5767SeekTimeout = errors.New("tea5767: seek timeout")
+var ErrTEA5767SeekTimeout = periph.NewTimeoutError("tea5767: seek timeout")
 
 // Write block bit masks (W1..W5 = index 0..4 of the shadow).
 const (

@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { crc8: crc8Msb } = require('../../connection/crc');
 
 const _CMD_T_HOLD = 0xE3;
@@ -74,7 +75,7 @@ class HTU21DFMinimal {
                 await _sleep(1);       // read header NACKed: conversion not done yet
             }
         }
-        throw new Error('HTU21D-F measurement did not complete');
+        throw new TimeoutError('HTU21D-F measurement did not complete');
     }
 
     async _measure(holdCmd, pollCmd) {

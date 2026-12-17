@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_WHO_AM_I = 0x0F;
@@ -111,7 +112,7 @@ class HTS221Minimal {
             if ((status & _STATUS_BOTH) === _STATUS_BOTH) return this._readRawPair();
             await _sleep(1);
         }
-        throw new Error('HTS221 conversion timeout (STATUS=0x' + status.toString(16) + ')');
+        throw new TimeoutError('HTS221 conversion timeout (STATUS=0x' + status.toString(16) + ')');
     }
 
     /**
@@ -260,7 +261,7 @@ class HTS221Full extends HTS221Minimal {
             }
             await _sleep(1);
         }
-        throw new Error('HTS221 reboot timeout');
+        throw new TimeoutError('HTS221 reboot timeout');
     }
 
     /** @returns {Promise<number>} WHO_AM_I register (0xBC). */

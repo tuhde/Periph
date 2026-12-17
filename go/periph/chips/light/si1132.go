@@ -3,6 +3,7 @@ package light
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -70,7 +71,7 @@ var si1132Ucoef = []byte{0x7B, 0x6B, 0x01, 0x00}
 var ErrSi1132NotFound = errors.New("si1132: PART_ID mismatch")
 
 // ErrSi1132Timeout is returned when a measurement or command does not complete in time.
-var ErrSi1132Timeout = errors.New("si1132: operation timed out")
+var ErrSi1132Timeout = periph.NewTimeoutError("si1132: operation timed out")
 
 // ErrSi1132InvalidArgument is returned for an unsupported gain, channel selection, interval or coefficient count.
 var ErrSi1132InvalidArgument = errors.New("si1132: invalid argument")

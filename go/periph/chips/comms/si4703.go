@@ -3,6 +3,7 @@ package comms
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -43,7 +44,7 @@ const Si4703Addr uint8 = 0x10
 // Errors returned by the Si4702/03 drivers.
 var (
 	ErrSi4703NotFound = errors.New("si4703: chip not found (DEVICEID is not 0x1242)")
-	ErrSi4703Timeout  = errors.New("si4703: timeout waiting for STC")
+	ErrSi4703Timeout  = periph.NewTimeoutError("si4703: timeout waiting for STC")
 	ErrSi4703Standby  = errors.New("si4703: chip is in standby")
 	ErrSi4703NoRDS    = errors.New("si4703: Si4702 has no RDS")
 	ErrSi4703Argument = errors.New("si4703: argument out of range")

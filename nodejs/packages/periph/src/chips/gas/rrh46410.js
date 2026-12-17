@@ -1,5 +1,7 @@
 'use strict';
 
+const { asTimeout } = require('../../errors');
+
 /*
  * RRH46410 digital gas sensor module for indoor air quality (Renesas).
  *
@@ -110,7 +112,7 @@ class RRH46410Minimal {
      *   module reports an error.
      */
     async read() {
-        if (!(await this._waitSample(_period(this._mode) + 2.0))) throw new RRH46410Error('RRH46410 sample timeout');
+        if (!(await this._waitSample(_period(this._mode) + 2.0))) throw asTimeout(new RRH46410Error('RRH46410 sample timeout'));
         return this._lastResult;
     }
 
@@ -360,7 +362,7 @@ class RRH46410Full extends RRH46410Minimal {
         await this._setMode(MODE_CLEANING);
         const deadline = Date.now() + _CLEAN_TIMEOUT_MS;
         while ((await this.getMode()) === MODE_CLEANING) {
-            if (Date.now() > deadline) throw new RRH46410Error('RRH46410 cleaning did not finish');
+            if (Date.now() > deadline) throw asTimeout(new RRH46410Error('RRH46410 cleaning did not finish'));
             await _sleep(1000);
         }
         this._mode = MODE_SUSPEND;

@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const SIZE = 0x2000;
 const PAGE = 32;
 const WRITE_TIMEOUT_MS = 25;   // tWR = 10 ms max (20 ms at 1.8 V), plus margin
@@ -58,7 +60,7 @@ class AT24C64Minimal {
 
     async _commit() {
         if (!(await this._waitReady(WRITE_TIMEOUT_MS))) {
-            throw new Error('AT24C64 write cycle did not complete');
+            throw new TimeoutError('AT24C64 write cycle did not complete');
         }
     }
 

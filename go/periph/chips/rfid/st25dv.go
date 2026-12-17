@@ -2,6 +2,7 @@ package rfid
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -71,7 +72,7 @@ var ErrST25DVArgument = errors.New("st25dv: argument out of range")
 
 // ErrST25DVTimeout is returned when the chip does not answer again within the
 // write-cycle timeout.
-var ErrST25DVTimeout = errors.New("st25dv: write cycle did not complete")
+var ErrST25DVTimeout = periph.NewTimeoutError("st25dv: write cycle did not complete")
 
 // ErrST25DVSessionClosed is returned by WritePassword without an open I²C
 // security session.

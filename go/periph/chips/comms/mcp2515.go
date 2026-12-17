@@ -3,6 +3,7 @@ package comms
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -10,12 +11,12 @@ import (
 
 // SPI instruction set.
 const (
-	instrReset     = 0xC0
-	instrRead      = 0x03
-	instrReadRxBuf = 0x90
-	instrWrite     = 0x02
-	instrLoadTxBuf = 0x40
-	instrRTS       = 0x80
+	instrReset      = 0xC0
+	instrRead       = 0x03
+	instrReadRxBuf  = 0x90
+	instrWrite      = 0x02
+	instrLoadTxBuf  = 0x40
+	instrRTS        = 0x80
 	instrReadStatus = 0xA0
 	instrRxStatus   = 0xB0
 	instrBitModify  = 0x05
@@ -412,7 +413,7 @@ func (c *MCP2515Minimal) waitOpMode(target uint8, timeoutMs uint32) error {
 			return nil
 		}
 		if elapsed >= deadline {
-			return fmt.Errorf("mcp2515: waitOpMode(0x%02X) timed out after %d ms (got 0x%02X)", target, timeoutMs, mode)
+			return periph.TimeoutErrorf("mcp2515: waitOpMode(0x%02X) timed out after %d ms (got 0x%02X)", target, timeoutMs, mode)
 		}
 		time.Sleep(step)
 		elapsed += step
@@ -473,7 +474,7 @@ func (c *MCP2515Minimal) send(id uint32, data []byte, extended, rtr bool, bufInd
 			return nil
 		}
 		if elapsed >= deadline {
-			return fmt.Errorf("mcp2515: TXB%d TXREQ did not clear within 10 ms", bufIndex)
+			return periph.TimeoutErrorf("mcp2515: TXB%d TXREQ did not clear within 10 ms", bufIndex)
 		}
 		time.Sleep(step)
 		elapsed += step
@@ -701,7 +702,7 @@ func (c *MCP2515Minimal) abortTx() error {
 			return nil
 		}
 		if elapsed >= deadline {
-			return fmt.Errorf("mcp2515: ABAT did not clear within 10 ms")
+			return periph.TimeoutErrorf("mcp2515: ABAT did not clear within 10 ms")
 		}
 		time.Sleep(step)
 		elapsed += step

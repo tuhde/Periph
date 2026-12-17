@@ -4,6 +4,7 @@ package rtc
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -488,7 +489,7 @@ func (d *DS3231Full) ForceTemperatureConversion() error {
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("DS3231: temperature conversion did not complete within 200ms")
+			return periph.TimeoutErrorf("DS3231: temperature conversion did not complete within 200ms")
 		}
 		time.Sleep(2 * time.Millisecond)
 	}
