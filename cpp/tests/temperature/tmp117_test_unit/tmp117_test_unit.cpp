@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <map>
@@ -80,7 +81,7 @@ int main() {
         mock.words[REG_TEMP] = 0xF380;
         check_true(sensor.readTemperature() == -25.0f, "temperature_negative");
         mock.words[REG_TEMP] = 0x8000;
-        check_true(sensor.readTemperature() == -256.0f, "temperature_power_up_sentinel");
+        check_true(isnan(sensor.readTemperature()), "temperature_no_data");
         mock.words[REG_TEMP] = 0x7FFF;
         check_true(sensor.readTemperature() == 255.9921875f, "temperature_max");
     }

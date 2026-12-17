@@ -126,7 +126,12 @@ class TMP117Minimal {
      */
     async readTemperature() {
         await this._ready;
-        return _decodeTemperature(await this._readReg(_REG_TEMP_RESULT));
+        for (let i = 0; i < 120; i++) {
+            const raw = await this._readReg(_REG_TEMP_RESULT);
+            if (raw !== 0x8000) return _decodeTemperature(raw);
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        throw new Error('TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)');
     }
 }
 

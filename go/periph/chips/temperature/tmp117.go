@@ -212,8 +212,20 @@ func (d *TMP117Minimal) readTemperatureReg(reg uint8) (float32, error) {
 // two's-complement value (0.0078125 °C per LSB). It returns -256.0 until the
 // first conversion after power-up completes.
 func (d *TMP117Minimal) ReadTemperature() (float32, error) {
-	return d.readTemperatureReg(tmp117RegTempResult)
+	for i := 0; i < 120; i++ {
+		v, err := d.readTemperatureReg(tmp117RegTempResult)
+		// -256 °C is exactly the 0x8000 "no conversion yet" value.
+		if err != nil || v != -256 {
+			return v, err
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	return 0, ErrTMP117NoData
 }
+
+// ErrTMP117NoData is returned by ReadTemperature when TEMP_RESULT still holds
+// 0x8000 (no conversion completed since power-up) after 1.2 s.
+var ErrTMP117NoData = errors.New("TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)")
 
 // TMP117Full extends TMP117Minimal with conversion mode, averaging and
 // cycle-time control, one-shot triggering, both temperature limits, the

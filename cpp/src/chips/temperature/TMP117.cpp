@@ -1,5 +1,6 @@
 #include "TMP117.h"
 #include <stdlib.h>
+#include <math.h>
 
 #ifdef __linux__
 #include <unistd.h>
@@ -67,7 +68,15 @@ uint16_t TMP117Minimal::_encodeTemperature(float celsius) {
     return (uint16_t)(value & 0xFFFF);
 }
 
-float TMP117Minimal::readTemperature() { return _decodeTemperature(_readReg(REG_TEMP_RESULT)); }
+float TMP117Minimal::readTemperature() {
+    for (uint8_t i = 0; i < 120; i++) {
+        uint16_t raw = _readReg(REG_TEMP_RESULT);
+        if (!_connection.ok()) return NAN;
+        if (raw != 0x8000) return _decodeTemperature(raw);
+        periph_delay_ms(10);
+    }
+    return NAN;
+}
 
 // TMP117Full
 

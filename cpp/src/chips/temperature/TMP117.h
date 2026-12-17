@@ -33,7 +33,7 @@ public:
      *  per LSB). Returns −256.0 until the first conversion after power-up
      *  completes.
      *
-     *  @return Temperature in °C.
+     *  @return Temperature in °C, or NAN if a transfer failed or no conversion has completed within 1.2 s.
      */
     float readTemperature();
 

@@ -80,7 +80,6 @@ class TMP117Spec extends Specification {
         0x0C80 | 25.0d
         0xFFFF | -0.0078125d
         0xF380 | -25.0d
-        0x8000 | -256.0d
         0x7FFF | 255.9921875d
     }
 

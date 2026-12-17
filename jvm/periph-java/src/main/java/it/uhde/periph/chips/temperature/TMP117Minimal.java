@@ -100,6 +100,16 @@ public class TMP117Minimal {
      * @throws IOException on bus error
      */
     public double readTemperature() throws IOException {
-        return decodeTemperature(readReg(REG_TEMP_RESULT));
+        for (int i = 0; i < 120; i++) {
+            int raw = readReg(REG_TEMP_RESULT);
+            if (raw != 0x8000) return decodeTemperature(raw);
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("TMP117: interrupted while waiting for a conversion", e);
+            }
+        }
+        throw new IOException("TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)");
     }
 }
