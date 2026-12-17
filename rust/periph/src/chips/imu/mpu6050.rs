@@ -11,6 +11,7 @@
 //! - Sample rate: 200 Hz (SMPLRT_DIV=4)
 //! - Clock: PLL with gyro X reference (CLKSEL=1)
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
@@ -54,7 +55,7 @@ impl<I2C: I2c> MPU6050Minimal<I2C> {
     /// * `i2c`   — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
     /// * `addr`  — 7-bit device address (typically `0x68` or `0x69`).
     /// * `delay` — Delay provider for init timing (100 ms reset, 35 ms gyro startup).
-    pub fn new<D: DelayNs>(mut i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, I2C::Error> {
+    pub fn new<D: DelayNs>(mut i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, ChipError<I2C::Error>> {
         register::write_register(&mut i2c, addr, REG_PWR_MGMT_1.into(), 1, &[0x80])?;
         delay.delay_ms(100);
         register::write_register(&mut i2c, addr, REG_PWR_MGMT_1.into(), 1, &[0x01])?;
@@ -67,7 +68,7 @@ impl<I2C: I2c> MPU6050Minimal<I2C> {
             // to construct one of its own to return here. panic!() matches
             // this repo's established convention for a failed identity check
             // in a Rust driver (see Ens160Minimal::new's PART_ID check).
-            panic!("MPU6050 WHO_AM_I: expected 0x{:02X}, got 0x{:02X}", WHO_AM_I_VALUE, who);
+            return Err(ChipError::BadChipId { expected: (WHO_AM_I_VALUE) as u32, found: (who) as u32 });
         }
         register::write_register(&mut i2c, addr, REG_GYRO_CONFIG.into(), 1, &[0x00])?;
         register::write_register(&mut i2c, addr, REG_ACCEL_CONFIG.into(), 1, &[0x00])?;
@@ -121,7 +122,7 @@ impl<I2C: I2c> MPU6050Full<I2C> {
     /// Create a new `MPU6050Full`, reset the device, and configure defaults.
     ///
     /// Same arguments as [`MPU6050Minimal::new`].
-    pub fn new<D: DelayNs>(i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, I2C::Error> {
+    pub fn new<D: DelayNs>(i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, ChipError<I2C::Error>> {
         let inner = MPU6050Minimal::new(i2c, addr, delay)?;
         Ok(Self { inner })
     }
@@ -431,8 +432,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "WHO_AM_I")]
-    fn who_am_i_mismatch_panics() {
+    fn who_am_i_mismatch_is_an_error() {
         let transactions = vec![
             I2cTransaction::write(ADDR, vec![REG_PWR_MGMT_1, 0x80]),
             I2cTransaction::write(ADDR, vec![REG_PWR_MGMT_1, 0x01]),
@@ -440,6 +440,7 @@ mod tests {
         ];
         let i2c = I2cMock::new(&transactions);
         let mut delay = NoopDelay::new();
-        let _ = MPU6050Minimal::new(i2c, ADDR, &mut delay);
+        assert!(matches!(MPU6050Minimal::new(i2c.clone(), ADDR, &mut delay), Err(ChipError::BadChipId { .. })));
+        i2c.clone().done();
     }
 }

@@ -22,6 +22,7 @@
 //! Wakeup rates: [`WAKEUP_8_HZ`], [`WAKEUP_4_HZ`], [`WAKEUP_2_HZ`],
 //! [`WAKEUP_1_HZ`]
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{read_register, write_register};
@@ -108,13 +109,13 @@ impl<I2C: I2c> Adxl345Minimal<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
     /// * `addr` — 7-bit I²C address (typically `0x53` or `0x1D`).
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         write_reg(&mut i2c, addr, REG_DATA_FORMAT, DATA_FORMAT_DEFAULT)?;
         write_reg(&mut i2c, addr, REG_BW_RATE, BW_RATE_DEFAULT)?;
         write_reg(&mut i2c, addr, REG_POWER_CTL, POWER_CTL_DEFAULT)?;
         let devid = read_reg8(&mut i2c, addr, REG_DEVID)?;
         if devid != DEVID_VALUE {
-            panic!("ADXL345 DEVID: expected 0x{:02X}, got 0x{:02X}", DEVID_VALUE, devid);
+            return Err(ChipError::BadChipId { expected: (DEVID_VALUE) as u32, found: (devid) as u32 });
         }
         Ok(Self { i2c, addr, range_bits: 0, full_res: true })
     }
@@ -167,7 +168,7 @@ impl<I2C: I2c> Adxl345Full<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (0x53 or 0x1D).
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Adxl345Minimal::new(i2c, addr)?;
         Ok(Self { inner })
     }

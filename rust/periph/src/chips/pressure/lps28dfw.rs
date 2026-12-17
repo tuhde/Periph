@@ -12,6 +12,7 @@
 //! FIFO mode: [`FIFO_BYPASS`] through [`FIFO_CONTINUOUS_TO_FIFO`]
 //! Status flags: [`STATUS_P_DA`], [`STATUS_T_DA`], [`STATUS_P_OR`], [`STATUS_T_OR`]
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{self, to_signed};
@@ -146,12 +147,12 @@ impl<I2C: I2c> Lps28dfwMinimal<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (0x5C or 0x5D).
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         delay_ms(BOOT_WAIT_MS);
         let mut who = [0u8; 1];
         read_reg_bytes(&mut i2c, addr, REG_WHO_AM_I, &mut who)?;
         if who[0] != CHIP_ID {
-            panic!("LPS28DFW WHO_AM_I mismatch: expected 0x{:02X}, got 0x{:02X}", CHIP_ID, who[0]);
+            return Err(ChipError::BadChipId { expected: (CHIP_ID) as u32, found: (who[0]) as u32 });
         }
         let mut s = Self {
             i2c, addr,
@@ -199,7 +200,7 @@ pub struct Lps28dfwFull<I2C> {
 
 impl<I2C: I2c> Lps28dfwFull<I2C> {
     /// Create a new `Lps28dfwFull`.
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         Ok(Self { inner: Lps28dfwMinimal::new(i2c, addr)? })
     }
 
@@ -369,11 +370,11 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "WHO_AM_I mismatch")]
-    fn construction_panics_on_bad_who_am_i() {
+    fn construction_rejects_bad_who_am_i() {
         let transactions = vec![I2cTransaction::write_read(ADDR, vec![REG_WHO_AM_I], vec![0x00])];
         let i2c = I2cMock::new(&transactions);
-        let _ = Lps28dfwMinimal::new(i2c, ADDR);
+        assert!(matches!(Lps28dfwMinimal::new(i2c.clone(), ADDR), Err(ChipError::BadChipId { .. })));
+        i2c.clone().done();
     }
 
     #[test]

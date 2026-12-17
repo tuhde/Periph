@@ -8,6 +8,7 @@
 //! Pass one of [`OSS_ULP`], [`OSS_STANDARD`], [`OSS_HIGH_RES`], or [`OSS_ULTRA_HIGH_RES`]
 //! to [`Bmp085FamilyFull::new`] or [`Bmp085FamilyFull::set_oversampling`].
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
@@ -82,7 +83,7 @@ fn write_reg_u8<I2C: I2c>(i2c: &mut I2C, addr: u8, reg: u8, value: u8) -> Result
     register::write_register(i2c, addr, reg.into(), 1, &[value])
 }
 
-fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8, name: &str) -> Result<(i32,i32,i32,i32,i32,i32,i32,i32,i32,i32,i32), I2C::Error> {
+fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8, name: &str) -> Result<(i32,i32,i32,i32,i32,i32,i32,i32,i32,i32,i32), ChipError<I2C::Error>> {
     let mut buf = [0u8; 22];
     register::read_register(i2c, addr, REG_CAL_START.into(), 1, &mut buf)?;
 
@@ -106,7 +107,8 @@ fn read_calibration<I2C: I2c>(i2c: &mut I2C, addr: u8, name: &str) -> Result<(i3
         || ac4 == 0 || ac4 == 0xFFFF || ac5 == 0 || ac5 == 0xFFFF || ac6 == 0 || ac6 == 0xFFFF
         || b1 == 0 || b1 == -1 || b2 == 0 || b2 == -1
         || mb == 0 || mb == -1 || mc == 0 || mc == -1 || md == 0 || md == -1 {
-        panic!("{} calibration invalid", name);
+        let _ = name;
+        return Err(ChipError::InvalidCalibration);
     }
 
     Ok((ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md))
@@ -163,7 +165,7 @@ impl<I2C: I2c, const CHIP: u8> Bmp085FamilyMinimal<I2C, CHIP> {
     ///
     /// # Arguments
     /// * `i2c` — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut i2c, addr, chip_name(CHIP))?;
         Ok(Self {
             i2c, addr, oss: 0,
@@ -234,7 +236,7 @@ impl<I2C: I2c, const CHIP: u8> Bmp085FamilyFull<I2C, CHIP> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `oss` — Oversampling mode 0–3 (default 0 = ULP).
-    pub fn new(i2c: I2C, addr: u8, oss: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8, oss: u8) -> Result<Self, ChipError<I2C::Error>> {
         let mut inner = Bmp085FamilyMinimal::new(i2c, addr)?;
         inner.oss = oss & 0x03;
         Ok(Self { inner })
@@ -285,7 +287,7 @@ impl<I2C: I2c, const CHIP: u8> Bmp085FamilyFull<I2C, CHIP> {
     }
 
     /// Perform a soft reset and re-read calibration coefficients.
-    pub fn reset(&mut self) -> Result<(), I2C::Error> {
+    pub fn reset(&mut self) -> Result<(), ChipError<I2C::Error>> {
         write_reg_u8(&mut self.inner.i2c, self.inner.addr, REG_SOFT_RESET, SOFT_RESET_CMD)?;
         delay_ms(10);
         let (ac1, ac2, ac3, ac4, ac5, ac6, b1, b2, mb, mc, md) = read_calibration(&mut self.inner.i2c, self.inner.addr, chip_name(CHIP))?;
@@ -406,15 +408,14 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "BMP085 calibration invalid")]
     fn calibration_rejects_all_ffff() {
         let transactions = vec![I2cTransaction::write_read(ADDR, vec![REG_CAL_START], vec![0xFFu8; 22])];
         let i2c = I2cMock::new(&transactions);
-        let _ = Bmp085Full::new(i2c, ADDR, 0);
+        assert!(matches!(Bmp085Full::new(i2c.clone(), ADDR, 0), Err(ChipError::InvalidCalibration)));
+        i2c.clone().done();
     }
 
     #[test]
-    #[should_panic(expected = "BMP085 calibration invalid")]
     fn calibration_rejects_unsigned_field_ffff_regression() {
         // Regression: ac4/ac5/ac6 are read as unsigned (`u16 as i32`), so a
         // raw 0xFFFF word becomes 65535, never -1 -- the buggy check
@@ -426,6 +427,7 @@ mod tests {
         bytes[9] = 0xFF; // AC5 LSB -> raw 0xFFFF -> unsigned 65535
         let transactions = vec![I2cTransaction::write_read(ADDR, vec![REG_CAL_START], bytes)];
         let i2c = I2cMock::new(&transactions);
-        let _ = Bmp085Full::new(i2c, ADDR, 0);
+        assert!(matches!(Bmp085Full::new(i2c.clone(), ADDR, 0), Err(ChipError::InvalidCalibration)));
+        i2c.clone().done();
     }
 }

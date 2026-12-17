@@ -7,6 +7,7 @@
 //! Default: STANDARD mode (gas sensing active), polling only, no external
 //! T/RH compensation.
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
@@ -63,7 +64,7 @@ fn read_device_status<I2C: I2c>(i2c: &mut I2C, addr: u8) -> Result<u8, I2C::Erro
     Ok(buf[0])
 }
 
-fn wait_for_new_data<I2C: I2c>(i2c: &mut I2C, addr: u8, timeout_ms: u32) -> Result<u8, I2C::Error> {
+fn wait_for_new_data_or_timeout<I2C: I2c>(i2c: &mut I2C, addr: u8, timeout_ms: u32) -> Result<u8, ChipError<I2C::Error>> {
     let mut elapsed = 0;
     loop {
         let status = read_device_status(i2c, addr)?;
@@ -71,7 +72,7 @@ fn wait_for_new_data<I2C: I2c>(i2c: &mut I2C, addr: u8, timeout_ms: u32) -> Resu
             return Ok(status);
         }
         if elapsed >= timeout_ms {
-            panic!("ENS160: NEWDAT not set within {} ms", timeout_ms);
+            return Err(ChipError::Timeout);
         }
         delay_ms(10);
         elapsed += 10;
@@ -93,12 +94,12 @@ impl<I2C: I2c> Ens160Minimal<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (0x52 or 0x53).
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         register::write_register(&mut i2c, addr, REG_OPMODE.into(), 1, &[OPMODE_IDLE])?;
         delay_ms(1);
         let part_id = read_reg_le16(&mut i2c, addr, REG_PART_ID)?;
         if part_id != PART_ID_EXPECTED {
-            panic!("ENS160 not found: expected PART_ID 0x0160, got 0x{:04X}", part_id);
+            return Err(ChipError::BadChipId { expected: (PART_ID_EXPECTED) as u32, found: (part_id) as u32 });
         }
         register::write_register(&mut i2c, addr, REG_OPMODE.into(), 1, &[OPMODE_STANDARD])?;
         Ok(Self { i2c, addr })
@@ -135,11 +136,11 @@ impl<I2C: I2c> Ens160Minimal<I2C> {
     /// burst to ensure consistency.
     ///
     /// Returns (aqi, tvoc_ppb, eco2_ppm).
-    pub fn read_air_quality(&mut self) -> Result<(u8, f32, f32), I2C::Error> {
-        let status = wait_for_new_data(&mut self.i2c, self.addr, 5000)?;
+    pub fn read_air_quality(&mut self) -> Result<(u8, f32, f32), ChipError<I2C::Error>> {
+        let status = wait_for_new_data_or_timeout(&mut self.i2c, self.addr, 5000)?;
         let validity = (status >> 2) & 0x03;
         if validity != 0 {
-            panic!("ENS160: data not valid (VALIDITY_FLAG={})", validity);
+            return Err(ChipError::DataNotValid(validity));
         }
         let mut data = [0u8; 5];
         register::read_register(&mut self.i2c, self.addr, REG_DATA_AQI.into(), 1, &mut data)?;
@@ -161,7 +162,7 @@ impl<I2C: I2c> Ens160Full<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (0x52 or 0x53).
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Ens160Minimal::new(i2c, addr)?;
         Ok(Self { inner })
     }
@@ -181,8 +182,8 @@ impl<I2C: I2c> Ens160Full<I2C> {
     /// Read TVOC concentration.
     ///
     /// Returns TVOC in ppb.
-    pub fn read_tvoc(&mut self) -> Result<f32, I2C::Error> {
-        wait_for_new_data(&mut self.inner.i2c, self.inner.addr, 5000)?;
+    pub fn read_tvoc(&mut self) -> Result<f32, ChipError<I2C::Error>> {
+        wait_for_new_data_or_timeout(&mut self.inner.i2c, self.inner.addr, 5000)?;
         let raw = read_reg_le16(&mut self.inner.i2c, self.inner.addr, REG_DATA_TVOC)?;
         Ok(raw as f32)
     }
@@ -190,8 +191,8 @@ impl<I2C: I2c> Ens160Full<I2C> {
     /// Read equivalent CO2 concentration.
     ///
     /// Returns eCO2 in ppm.
-    pub fn read_eco2(&mut self) -> Result<f32, I2C::Error> {
-        wait_for_new_data(&mut self.inner.i2c, self.inner.addr, 5000)?;
+    pub fn read_eco2(&mut self) -> Result<f32, ChipError<I2C::Error>> {
+        wait_for_new_data_or_timeout(&mut self.inner.i2c, self.inner.addr, 5000)?;
         let raw = read_reg_le16(&mut self.inner.i2c, self.inner.addr, REG_DATA_ECO2)?;
         Ok(raw as f32)
     }
@@ -199,8 +200,8 @@ impl<I2C: I2c> Ens160Full<I2C> {
     /// Read Air Quality Index (UBA scale).
     ///
     /// Returns AQI value 1–5 (1=Excellent, 5=Unhealthy).
-    pub fn read_aqi(&mut self) -> Result<u8, I2C::Error> {
-        wait_for_new_data(&mut self.inner.i2c, self.inner.addr, 5000)?;
+    pub fn read_aqi(&mut self) -> Result<u8, ChipError<I2C::Error>> {
+        wait_for_new_data_or_timeout(&mut self.inner.i2c, self.inner.addr, 5000)?;
         let mut data = [0u8; 1];
         register::read_register(&mut self.inner.i2c, self.inner.addr, REG_DATA_AQI.into(), 1, &mut data)?;
         Ok(data[0] & 0x07)
@@ -209,8 +210,8 @@ impl<I2C: I2c> Ens160Full<I2C> {
     /// Read ethanol concentration estimate.
     ///
     /// Returns ethanol estimate in ppb (alias of DATA_TVOC at 0x22).
-    pub fn read_ethanol(&mut self) -> Result<f32, I2C::Error> {
-        wait_for_new_data(&mut self.inner.i2c, self.inner.addr, 5000)?;
+    pub fn read_ethanol(&mut self) -> Result<f32, ChipError<I2C::Error>> {
+        wait_for_new_data_or_timeout(&mut self.inner.i2c, self.inner.addr, 5000)?;
         let raw = read_reg_le16(&mut self.inner.i2c, self.inner.addr, REG_DATA_TVOC)?;
         Ok(raw as f32)
     }
@@ -308,7 +309,7 @@ impl<I2C: I2c> Ens160Full<I2C> {
     }
 
     /// Read calibrated air quality values.
-    pub fn read_air_quality(&mut self) -> Result<(u8, f32, f32), I2C::Error> {
+    pub fn read_air_quality(&mut self) -> Result<(u8, f32, f32), ChipError<I2C::Error>> {
         self.inner.read_air_quality()
     }
 }
@@ -409,6 +410,37 @@ mod tests {
         sensor.wake().unwrap();
 
         sensor.inner.i2c.done();
+    }
+
+    #[test]
+    fn wrong_part_id_is_an_error() {
+        let transactions = vec![
+            I2cTransaction::write(ADDR, vec![REG_OPMODE, OPMODE_IDLE]),
+            I2cTransaction::write_read(ADDR, vec![REG_PART_ID], vec![0x00, 0x00]),
+        ];
+        let mut i2c = I2cMock::new(&transactions);
+        assert!(matches!(Ens160Full::new(i2c.clone(), ADDR), Err(ChipError::BadChipId { .. })));
+        i2c.done();
+    }
+
+    #[test]
+    fn warm_up_is_an_error() {
+        let mut transactions = init_transactions();
+        transactions.push(I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x06]));
+        let mut sensor = Ens160Minimal::new(I2cMock::new(&transactions), ADDR).expect("init");
+        assert!(matches!(sensor.read_air_quality(), Err(ChipError::DataNotValid(1))));
+        sensor.i2c.done();
+    }
+
+    #[test]
+    fn newdat_timeout_is_an_error() {
+        let mut transactions = init_transactions();
+        for _ in 0..501 {
+            transactions.push(I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x00]));
+        }
+        let mut sensor = Ens160Minimal::new(I2cMock::new(&transactions), ADDR).expect("init");
+        assert!(matches!(sensor.read_air_quality(), Err(ChipError::Timeout)));
+        sensor.i2c.done();
     }
 
     #[test]

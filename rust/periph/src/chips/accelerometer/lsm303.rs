@@ -39,6 +39,7 @@
 //! [`SOURCE_OVERRUN`], [`SOURCE_IA1`], [`SOURCE_IA2`], [`SOURCE_CLICK`],
 //! [`SOURCE_BOOT`], [`SOURCE_MAG_DATA_READY`]
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{read_register, write_register};
@@ -224,7 +225,7 @@ impl<I2C: I2c> Lsm303Minimal<I2C> {
     ///
     /// # Errors
     /// Returns the bus error if the magnetometer identity does not match.
-    pub fn new(i2c: I2C) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C) -> Result<Self, ChipError<I2C::Error>> {
         let mut chip = Self {
             i2c,
             mode: MODE_HIGH_RESOLUTION,
@@ -242,12 +243,11 @@ impl<I2C: I2c> Lsm303Minimal<I2C> {
     /// interrupt routing, FIFO and high-pass configuration, selects
     /// ±2 *g* / 100 Hz / high-resolution on the accelerometer and
     /// ±130 µT / 15 Hz / continuous conversion on the magnetometer.
-    pub fn init(&mut self) -> Result<(), I2C::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<I2C::Error>> {
         let mut identity = [0u8; 3];
         read_register(&mut self.i2c, I2C_ADDRESS_MAG, REG_IRA_M as u32, 1, &mut identity)?;
         if identity != [0x48, 0x34, 0x33] {
-            panic!("LSM303 magnetometer not found: expected identity 0x483433, got 0x{:02X}{:02X}{:02X}",
-                   identity[0], identity[1], identity[2]);
+            return Err(ChipError::BadChipId { expected: (0x483433u32) as u32, found: (u32::from_be_bytes([0, identity[0], identity[1], identity[2]])) as u32 });
         }
 
         // Accelerometer: known state for the high-pass filter, the interrupt
@@ -414,7 +414,7 @@ impl<I2C: I2c> Lsm303Full<I2C> {
     /// # Arguments
     /// * `i2c` — I²C bus carrying both slaves: the accelerometer at 0x19 and
     ///   the magnetometer at 0x1E.
-    pub fn new(i2c: I2C) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Lsm303Minimal::new(i2c)?;
         Ok(Self { inner, enabled_sources: 0, temp_enabled: false })
     }
@@ -895,7 +895,7 @@ impl<I2C: I2c> Lsm303Full<I2C> {
     /// The `BOOT` bit reloads the factory trim values. The initialization
     /// sequence is run again afterwards, so any configuration applied after
     /// `init()` has to be repeated.
-    pub fn reboot(&mut self) -> Result<(), I2C::Error> {
+    pub fn reboot(&mut self) -> Result<(), ChipError<I2C::Error>> {
         let ctrl5 = self.accel_read_reg(REG_CTRL5_A)?;
         self.accel_write(REG_CTRL5_A, ctrl5 | CTRL5_BOOT)?;
         self.inner.init()?;
