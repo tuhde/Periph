@@ -47,6 +47,7 @@ module.exports = function(RED) {
             }
             const connection = new I2CConnection(parseInt(config.bus, 10), address, intPin);
             node.driver = new VL53L0XFull(connection);
+            node.driver.onError = (e) => node.error('VL53L0X background error: ' + e.message);
             node.connection = connection;
 
             serial(async () => {

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_INPUT    = 0x00;
 const REG_OUTPUT   = 0x01;
 const REG_POLARITY = 0x02;
@@ -179,12 +181,12 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow >> pin._n) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); },
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); },
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => { cached = (await pin.read()) === 1; }, 5);
+        const timer = setInterval(guard(pin._chip, async () => { cached = (await pin.read()) === 1; }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -349,7 +351,7 @@ class Pca9536Full extends Pca9536Minimal {
     watchChanges(callback, intervalS = 0.005) {
         this.unwatchChanges();
         this._callback = callback;
-        this._pollTimer = setInterval(() => { this._service(); }, Math.max(1, intervalS * 1000));
+        this._pollTimer = setInterval(guard(this, () => this._service()), Math.max(1, intervalS * 1000));
     }
 
     /** Stop the polling timer started by watchChanges (and pin watchers). */

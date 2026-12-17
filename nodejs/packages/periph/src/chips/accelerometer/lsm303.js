@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * LSM303 3-axis accelerometer + magnetometer e-compass driver (STMicroelectronics).
  *
@@ -1384,9 +1386,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
             intPin.onEdge(this._intHandler, activeLow ? 'falling' : 'rising');
         } else {
             this._lastStatus = await this.pollInterrupt();
-            this._pollTimer = setInterval(() => {
-                this._pollLoop();
-            }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._pollLoop()), 5);
         }
     }
 

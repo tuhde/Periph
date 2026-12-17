@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_INPUT    = 0x00;
 const REG_OUTPUT   = 0x01;
 const REG_POLARITY = 0x02;
@@ -175,12 +177,12 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow >> pin._n) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); },
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); },
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => { cached = (await pin.read()) === 1; }, 5);
+        const timer = setInterval(guard(pin._chip, async () => { cached = (await pin.read()) === 1; }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -243,7 +245,7 @@ class Tca9554Full extends Tca9554Minimal {
         this._polling = false;
         this._level = 0x00;
         this._watchers = {};
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /**
@@ -339,7 +341,7 @@ class Tca9554Full extends Tca9554Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 5);
         }
     }
 

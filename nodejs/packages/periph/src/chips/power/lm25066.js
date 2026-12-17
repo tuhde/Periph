@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const CMD = {
     OPERATION: 0x01, CLEAR_FAULTS: 0x03, CAPABILITY: 0x19, VOUT_UV_WARN: 0x43, OT_FAULT: 0x4F,
     OT_WARN: 0x51, VIN_OV_WARN: 0x57, VIN_UV_WARN: 0x58, STATUS_BYTE: 0x78, STATUS_WORD: 0x79,
@@ -108,7 +110,7 @@ class LM25066Full extends LM25066Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _block(cmd) {
@@ -341,7 +343,7 @@ class LM25066Full extends LM25066Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 1000);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 1000);
         }
     }
 

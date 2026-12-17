@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _REG_STATUS          = 0x00;
@@ -127,7 +128,7 @@ class CCS811Full extends CCS811Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     static _intBits(source) {
@@ -365,7 +366,7 @@ class CCS811Full extends CCS811Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 20);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 20);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

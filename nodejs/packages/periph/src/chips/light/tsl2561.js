@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const CMD = 0x80;
 const CMD_CLEAR = 0xC0;
 const CMD_WORD = 0xA0;
@@ -181,7 +183,7 @@ class TSL2561Full extends TSL2561Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._serviceEdge(); };
+        this._edgeHandler = guard(this, () => this._serviceEdge());
     }
 
     /**
@@ -399,7 +401,7 @@ class TSL2561Full extends TSL2561Minimal {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             const period = Math.max(this._integrationMs(), 14);
-            this._pollTimer = setInterval(() => { this._servicePoll(); }, period);
+            this._pollTimer = setInterval(guard(this, () => this._servicePoll()), period);
         }
     }
 

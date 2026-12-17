@@ -11,6 +11,7 @@ module.exports = function(RED) {
             const address = parseInt(config.address || '0x70', 16);
             node.connection = new I2CConnection(parseInt(config.bus, 10), address);
             node.driver = new PCA9541Full(node.connection);
+            node.driver.onError = (e) => node.error('PCA9541 background error: ' + e.message);
             node.ready = node.driver.init();
             node.ready.then(() => node.status({ fill: 'green', shape: 'dot', text: 'I2C' }))
                 .catch((e) => node.error('PCA9541 init failed: ' + e.message));

@@ -13,9 +13,11 @@ module.exports = function(RED) {
                 node.connection = new SPIConnection(parseInt(config.bus), parseInt(config.spiDevice || 0),
                     { maxSpeedHz: 5000000 });
                 node.chip = new Mcp23S08Full(node.connection, parseInt(config.spiAddr || 0));
+                node.chip.onError = (e) => node.error('MCP23008 background error: ' + e.message);
             } else {
                 node.connection = new I2CConnection(parseInt(config.bus), parseInt(config.address, 16));
                 node.chip = new Mcp23008Full(node.connection);
+                node.chip.onError = (e) => node.error('MCP23008 background error: ' + e.message);
             }
             node.chip.ready.catch((e) => node.error('MCP23008 init failed: ' + e.message));
             node.status({ fill: 'green', shape: 'dot', text: config.transport === 'spi' ? 'SPI' : 'I2C' });

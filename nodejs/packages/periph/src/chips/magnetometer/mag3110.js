@@ -9,6 +9,7 @@
  * start at OUT_X_MSB (0x01), big-endian X, Y, Z.
  */
 
+const { guard } = require('../../background');
 const { asTimeout } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
@@ -367,13 +368,13 @@ class MAG3110Full extends MAG3110Minimal {
         await this.offInterrupt();
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = () => this._handle();
+            this._edgeHandler = guard(this, () => this._handle());
             await this._conn.intPin.onEdge(this._edgeHandler, 'rising');
             await this._readData(); // clear a pending INT1
         } else {
             const { odrHz } = await this.getRate();
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -383,7 +384,7 @@ class MAG3110Full extends MAG3110Minimal {
                 } finally {
                     busy = false;
                 }
-            }, Math.max(1, Math.round(1000 / odrHz)));
+            }), Math.max(1, Math.round(1000 / odrHz)));
         }
     }
 

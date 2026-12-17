@@ -11,6 +11,7 @@ module.exports = function(RED) {
             const address = parseInt(config.address || '0x4A', 16);
             node.connection = new I2CConnection(parseInt(config.bus, 10), address);
             node.driver = new MAX44009Full(node.connection);
+            node.driver.onError = (e) => node.error('MAX44009 background error: ' + e.message);
             node.ready = (async () => {
                 await node.driver.init();
                 await node.driver.setContinuous(config.mode === 'continuous');

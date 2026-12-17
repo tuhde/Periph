@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_TEMP  = 0x00;
 const _REG_CONF  = 0x01;
 const _REG_THYST = 0x02;
@@ -257,14 +259,14 @@ class LM75BFull extends LM75BMinimal {
         if (this._conn.intPin) {
             if (this._conf === null) await this.readConfig();
             const activeHigh = (this._conf & _CONF_OS_POL) !== 0;
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const t = await this.readTemperature();
                 if (this._callback) this._callback(t);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, activeHigh ? 'rising' : 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -275,7 +277,7 @@ class LM75BFull extends LM75BMinimal {
                 } finally {
                     busy = false;
                 }
-            }, 1000);
+            }), 1000);
         }
     }
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _REG_PART_ID = 0x00;
@@ -368,7 +369,7 @@ class Si1132Full extends Si1132Minimal {
         const pin = intPin || (this._conn ? this._conn.intPin : null);
         if (pin) {
             this._intPin = pin;
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await pin.onEdge(this._intHandler, 'falling');
         } else {
             this._startPollingFallback();
@@ -405,7 +406,7 @@ class Si1132Full extends Si1132Minimal {
     _startPollingFallback() {
         const tick = async () => {
             if (this._intCallback === null) return;
-            await this._dispatchInt();
+            await guard(this, () => this._dispatchInt())();
             if (this._intCallback !== null) this._pollTimer = setTimeout(tick, 10);
         };
         this._pollTimer = setTimeout(tick, 0);

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_SENSOR_VOLTAGE = 0x00;
 const _REG_TDIE = 0x01;
 const _REG_CONFIG = 0x02;
@@ -416,15 +418,15 @@ class TMP007Full extends TMP007Minimal {
         const pin = intPin || this._conn.intPin || null;
         this._intPinUsed = pin;
         if (pin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (this._callback) this._callback(status);
-            };
+            });
             await pin.onEdge(this._edgeHandler, 'falling');
         } else {
             const period = Math.max(10, (await this.conversionTime()) * 1000);
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -434,7 +436,7 @@ class TMP007Full extends TMP007Minimal {
                 } finally {
                     busy = false;
                 }
-            }, period);
+            }), period);
         }
     }
 

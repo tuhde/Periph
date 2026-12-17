@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { toSigned } = require('../../connection/register');
 
 const REG_OUT_X_MSB    = 0x01;
@@ -530,11 +531,11 @@ class FXAS21002CFull extends FXAS21002CMinimal {
         this._intPinUsed = intPin;
         if (intPin) {
             const ctrl2 = (await this._conn.readReg(REG_CTRL_REG2, 1))[0];
-            this._intHandler = this._intHandler.bind(this);
+            this._intHandler = guard(this, this._intHandler.bind(this));
             intPin.onEdge(this._intHandler, (ctrl2 & 0x02) ? 'rising' : 'falling');
         } else {
             this._lastStatus = await this.pollInterrupt();
-            this._pollTimer = setInterval(() => { this._pollLoop(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._pollLoop()), 5);
         }
     }
 

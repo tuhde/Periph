@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_CHIP_ID = 0x00;
 const _REG_PAGE_ID = 0x07;
 const _REG_ACC_DATA = 0x08;
@@ -447,10 +449,10 @@ class BNO055Full extends BNO055Minimal {
         const pin = intPin || (this._conn ? this._conn.intPin : null);
         if (pin) {
             this._intPinUsed = pin;
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await pin.onEdge(this._intHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(() => { this._dispatchInt(); }, 100);
+            this._pollTimer = setInterval(guard(this, () => this._dispatchInt()), 100);
         }
     }
 

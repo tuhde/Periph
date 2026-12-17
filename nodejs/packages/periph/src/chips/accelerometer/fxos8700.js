@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 /**
@@ -1420,13 +1421,11 @@ const _FXOS8700FullMixin = (Base) => class extends Base {
         if (intPin) {
             const ctrl3 = await this._conn.readReg(REG_CTRL3, 1);
             const activeHigh = (ctrl3[0] & 0x02) !== 0;
-            this._intHandler = this._intHandler.bind(this);
+            this._intHandler = guard(this, this._intHandler.bind(this));
             intPin.onEdge(this._intHandler, activeHigh ? 'rising' : 'falling');
         } else {
             this._lastStatus = await this.pollInterrupt();
-            this._pollTimer = setInterval(() => {
-                this._pollLoop();
-            }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._pollLoop()), 5);
         }
     }
 

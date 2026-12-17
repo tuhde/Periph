@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const ADDRESS = 0x38;
 const ADDRESS_MSB = 0x39;
 const ADDRESS_ARA = 0x18;
@@ -201,10 +203,10 @@ class VEML6070Full extends VEML6070Minimal {
             if (status && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 5);
+            this._pollTimer = setInterval(guard(this, dispatch), 5);
         }
     }
 

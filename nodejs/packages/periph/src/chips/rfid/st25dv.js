@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 /**
@@ -199,7 +200,7 @@ class ST25DVFull extends ST25DVMinimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /** @returns {number} User memory size in bytes ((MEM_SIZE + 1) × (BLK_SIZE + 1)). */
@@ -589,7 +590,7 @@ class ST25DVFull extends ST25DVMinimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, this._gpoActiveHigh ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 10);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 10);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

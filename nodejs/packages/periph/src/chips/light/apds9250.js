@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_MAIN_CTRL = 0x00;
 const REG_LS_MEAS_RATE = 0x04;
 const REG_LS_GAIN = 0x05;
@@ -147,7 +149,7 @@ class APDS9250Full extends APDS9250Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /** Interrupt source: selected channel outside the threshold window. */
@@ -384,7 +386,7 @@ class APDS9250Full extends APDS9250Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, INT_POLL_INTERVAL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), INT_POLL_INTERVAL_MS);
         }
     }
 

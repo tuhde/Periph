@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
@@ -178,7 +179,7 @@ class SPL06Full extends SPL06Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _writeCfg() { await this._conn.writeReg(_REG_CFG_REG, this._cfg); }
@@ -423,7 +424,7 @@ class SPL06Full extends SPL06Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, (this._cfg & _CFG_INT_HL) ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 5);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

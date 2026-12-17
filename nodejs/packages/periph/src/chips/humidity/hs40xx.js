@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _CMD_T_NOHOLD = 0xF3;
 const _CMD_HT_HOLD = 0xE5;
 const _CMD_HT_NOHOLD = 0xF5;
@@ -316,15 +318,15 @@ class HS40xxFull extends HS40xxMinimal {
         const pin = intPin || this._conn.intPin;
         if (pin) {
             this._intPin = pin;
-            this._edgeHandler = () => this._dispatch();
+            this._edgeHandler = guard(this, () => this._dispatch());
             await pin.onEdge(this._edgeHandler, this._activeHigh ? 'rising' : 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try { await this._dispatch(); } finally { busy = false; }
-            }, this._periodS * 1000);
+            }), this._periodS * 1000);
         }
     }
 

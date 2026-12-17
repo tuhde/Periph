@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _REG_WHO_AM_I       = 0x00;
@@ -751,10 +752,10 @@ class ICM20948Full extends ICM20948Minimal {
         this._intCallback = callback;
         const intPin = this._conn ? this._conn.intPin : null;
         if (intPin) {
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await intPin.onEdge(this._intHandler, this._intActiveLow ? 'falling' : 'rising');
         } else {
-            this._pollTimer = setInterval(() => { this._dispatchInt(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._dispatchInt()), 5);
         }
     }
 

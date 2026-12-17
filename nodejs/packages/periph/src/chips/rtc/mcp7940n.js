@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_RTCSEC = 0x00;
 const _REG_RTCWKDAY = 0x03;
 const _REG_RTCMTH = 0x05;
@@ -469,10 +471,10 @@ class MCP7940NFull extends MCP7940NMinimal {
         };
         if (this._conn.intPin) {
             const rising = ((await this._readReg(_REG_ALM0 + 3)) & _ALMPOL) !== 0;
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, rising ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 1000);
+            this._pollTimer = setInterval(guard(this, dispatch), 1000);
         }
     }
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _REG_TEMPERATURE = 0x00;
@@ -319,14 +320,14 @@ class TMP102Full extends TMP102Minimal {
         this._callback = callback;
         if (this._conn.intPin) {
             const activeHigh = ((await this.readConfig()) & _CFG_POL) !== 0;
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const t = await this.readTemperature();
                 if (this._callback) this._callback(t);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, activeHigh ? 'rising' : 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -337,7 +338,7 @@ class TMP102Full extends TMP102Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 1000);
+            }), 1000);
         }
     }
 

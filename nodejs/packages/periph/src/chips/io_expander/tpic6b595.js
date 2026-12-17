@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * TPIC6B595 8-bit power SIPO shift register — minimal interface.
  *
@@ -172,7 +174,7 @@ class _Pin {
         return {
             get direction() { return 'out'; },
             get value() { return ((pin._chip._shadow[port] >> bit) & 1) === 1; },
-            set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+            set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
             stop() {},
         };
     }

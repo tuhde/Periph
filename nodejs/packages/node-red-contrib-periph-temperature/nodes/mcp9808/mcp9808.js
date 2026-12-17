@@ -17,6 +17,7 @@ module.exports = function(RED) {
             const address = parseInt(config.address, 16) || MCP9808Full.I2C_ADDRESS;
             const connection = new I2CConnection(parseInt(config.bus, 10), address);
             node.driver = new MCP9808Full(connection);
+            node.driver.onError = (e) => node.error('MCP9808 background error: ' + e.message);
             node.connection = connection;
 
             (async () => {

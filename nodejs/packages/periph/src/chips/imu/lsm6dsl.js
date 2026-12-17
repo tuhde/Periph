@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _REG_FUNC_CFG_ACCESS = 0x01;
@@ -959,10 +960,10 @@ class LSM6DSLFull extends LSM6DSLMinimal {
         this._intCallback = callback;
         const intPin = this._conn ? this._conn.intPin : null;
         if (intPin) {
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await intPin.onEdge(this._intHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(() => { this._dispatchInt(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._dispatchInt()), 5);
         }
     }
 

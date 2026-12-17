@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { toSigned } = require('../../connection/register');
 
 const _REG_CONFIG     = 0x01;
@@ -436,15 +437,15 @@ class MCP9808Full extends MCP9808Minimal {
         this._callback = callback;
         if (this._conn.intPin) {
             const activeHigh = ((await this._readReg(_REG_CONFIG)) & _CFG_ALERT_POL) !== 0;
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, activeHigh ? 'rising' : 'falling');
         } else {
             let last = await this.pollInterrupt();
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -456,7 +457,7 @@ class MCP9808Full extends MCP9808Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

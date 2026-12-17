@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_ALS_CONF = 0x00;
 const REG_ALS_THDH = 0x01;
 const REG_ALS_THDL = 0x02;
@@ -235,7 +237,7 @@ const VCNL4x00Full = (Base) => class extends Base {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _update(cmd, mask, value) {
@@ -570,7 +572,7 @@ const VCNL4x00Full = (Base) => class extends Base {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, POLL_INTERVAL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), POLL_INTERVAL_MS);
         }
     }
 

@@ -9,6 +9,7 @@
  * sensitivity-adjustment values. I²C addresses 0x0C–0x0F (CAD1/CAD0; CSB tied to VID).
  */
 
+const { guard } = require('../../background');
 const { asTimeout } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
@@ -304,11 +305,11 @@ class AK8975Full extends AK8975Minimal {
         this._callback = callback;
         await this._conn.writeReg(REG_CNTL, MODE_SINGLE);
         if (this._conn.intPin) {
-            this._edgeHandler = () => this._handle();
+            this._edgeHandler = guard(this, () => this._handle());
             await this._conn.intPin.onEdge(this._edgeHandler, 'rising');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -316,7 +317,7 @@ class AK8975Full extends AK8975Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

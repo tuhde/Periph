@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 /**
@@ -664,10 +665,10 @@ const _SX1272FullMixin = (Base) => class extends Base {
             if (status && this._callback) this._callback(status);
         };
         if (this._connection.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._connection.intPin.onEdge(this._edgeHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(dispatch, 5);
+            this._pollTimer = setInterval(guard(this, dispatch), 5);
         }
     }
 

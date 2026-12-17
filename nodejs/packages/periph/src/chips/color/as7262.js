@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _HW_STATUS = 0x00;
@@ -392,16 +393,16 @@ class AS7262Full extends AS7262Minimal {
         const pin = intPin || this._conn.intPin;
         if (pin) {
             this._intPin = pin;
-            this._edgeHandler = () => this._dispatch();
+            this._edgeHandler = guard(this, () => this._dispatch());
             await pin.onEdge(this._edgeHandler, 'falling');
         } else {
             const periodMs = Math.max(await this.getIntegrationTime(), 10);
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try { await this._dispatch(); } finally { busy = false; }
-            }, periodMs);
+            }), periodMs);
         }
     }
 

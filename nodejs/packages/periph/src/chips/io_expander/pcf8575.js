@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * PCF8575 16-bit quasi-bidirectional I/O port expander — minimal interface.
  *
@@ -154,14 +156,14 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow[port] >> bit) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => {
+        const timer = setInterval(guard(pin._chip, async () => {
             cached = (await pin.read()) === 1;
-        }, 5);
+        }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -194,7 +196,7 @@ class Pcf8575Full extends Pcf8575Minimal {
         this._watchers  = {}; // { [pin]: { handler, trigger, lastState } }
         this._intPin    = null;
         this._pollTimer = null;
-        this._edgeHandler = () => { this._handleEdge(); };
+        this._edgeHandler = guard(this, () => this._handleEdge());
     }
 
     /**
@@ -249,7 +251,7 @@ class Pcf8575Full extends Pcf8575Minimal {
 
     _startPolling() {
         if (this._pollTimer) return;
-        this._pollTimer = setInterval(() => { this._handleEdge(); }, 5);
+        this._pollTimer = setInterval(guard(this, () => this._handleEdge()), 5);
     }
 
     async _handleEdge() {

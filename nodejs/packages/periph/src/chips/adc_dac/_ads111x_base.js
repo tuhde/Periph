@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 /**
@@ -245,15 +246,15 @@ class ADS111xBase {
     async _onInterrupt(callback) {
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this._pollInterrupt();
                 if (this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, this._compPol ? 'rising' : 'falling');
         } else {
             let last = await this._pollInterrupt();
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -265,7 +266,7 @@ class ADS111xBase {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

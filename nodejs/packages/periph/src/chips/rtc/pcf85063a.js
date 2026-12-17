@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_CONTROL_1     = 0x00;
 const _REG_CONTROL_2     = 0x01;
 const _REG_OFFSET        = 0x02;
@@ -441,10 +443,10 @@ class PCF85063AFull extends PCF85063AMinimal {
             if (status && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 5);
+            this._pollTimer = setInterval(guard(this, dispatch), 5);
         }
     }
 

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_WHO_AM_I   = 0x00;
 const _REG_SMPLRT_DIV = 0x15;
 const _REG_DLPF_FS    = 0x16;
@@ -341,14 +343,14 @@ class ITG3200Full extends ITG3200Minimal {
         const pin = intPin || this._conn.intPin || null;
         this._intPinUsed = pin;
         if (pin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (status && this._callback) this._callback(status);
-            };
+            });
             await pin.onEdge(this._edgeHandler, 'rising');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -357,7 +359,7 @@ class ITG3200Full extends ITG3200Minimal {
                 } finally {
                     busy = false;
                 }
-            }, Math.max(1, 1000 / this.getSampleRate()));
+            }), Math.max(1, 1000 / this.getSampleRate()));
         }
     }
 

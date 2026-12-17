@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_IODIRA  = 0x00;
 const REG_IODIRB  = 0x01;
 const REG_IPOLA   = 0x02;
@@ -201,14 +203,14 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow[port] >> bit) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => {
+        const timer = setInterval(guard(pin._chip, async () => {
             cached = (await pin.read()) === 1;
-        }, 5);
+        }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -245,8 +247,8 @@ class Mcp23017Full extends Mcp23017Minimal {
         this._intPinUsed   = [null, null];
         this._pollTimer    = [null, null];
         this._watchers     = [{}, {}]; // per port: { [bit]: { handler, trigger, lastState } }
-        this._edgeHandlerA = () => { this._handleEdge(0); };
-        this._edgeHandlerB = () => { this._handleEdge(1); };
+        this._edgeHandlerA = guard(this, () => this._handleEdge(0));
+        this._edgeHandlerB = guard(this, () => this._handleEdge(1));
     }
 
     /**
@@ -307,7 +309,7 @@ class Mcp23017Full extends Mcp23017Minimal {
         if (intPin) {
             await intPin.onEdge(port === 0 ? this._edgeHandlerA : this._edgeHandlerB, 'falling');
         } else {
-            this._pollTimer[port] = setInterval(() => { this._handleEdge(port); }, 5);
+            this._pollTimer[port] = setInterval(guard(this, () => this._handleEdge(port)), 5);
         }
     }
 

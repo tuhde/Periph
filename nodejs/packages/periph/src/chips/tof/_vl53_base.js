@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 const _TIMEOUT_MS = 500;
@@ -113,14 +114,14 @@ class VL53Base {
     async _subscribe(callback) {
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this._pollInterruptStatus();
                 if (status && this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -129,7 +130,7 @@ class VL53Base {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

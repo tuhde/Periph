@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _CMD_SYSTEM  = 0x20;
 const _CMD_DISPLAY = 0x80;
 const _CMD_DIMMING = 0xE0;
@@ -126,7 +128,7 @@ class HT16K33Full extends HT16K33Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /** Turn the display output on (keeps the blink setting). @returns {Promise<void>} */
@@ -246,7 +248,7 @@ class HT16K33Full extends HT16K33Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, this._rowInt === 0xA3 ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 20);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 20);
         }
     }
 

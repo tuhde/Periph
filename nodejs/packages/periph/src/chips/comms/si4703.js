@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { TimeoutError } = require('../../errors');
 
 /**
@@ -580,10 +581,10 @@ class Si4703Full extends Si4703Minimal {
             if (status && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 20);
+            this._pollTimer = setInterval(guard(this, dispatch), 20);
         }
     }
 

@@ -224,6 +224,7 @@ case "$JOB" in
         step "I2C discovery unit test" node nodejs/tests/discovery/discovery_test_unit.js
         step "I2C/SMBus error-handling unit test" node nodejs/tests/connection/i2c_error_test_unit.js
         step "Driver init-rejection conformance test" node nodejs/tests/conformance/init_rejection_test_unit.js
+        step "Driver poll-failure conformance test" node nodejs/tests/conformance/poll_failure_test_unit.js
         ;;
 
     java)

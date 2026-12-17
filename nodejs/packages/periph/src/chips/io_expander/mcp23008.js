@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_IODIR   = 0x00;
 const REG_IPOL    = 0x01;
 const REG_GPINTEN = 0x02;
@@ -165,12 +167,12 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow >> pin._n) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); },
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); },
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => { cached = (await pin.read()) === 1; }, 5);
+        const timer = setInterval(guard(pin._chip, async () => { cached = (await pin.read()) === 1; }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -270,7 +272,7 @@ const FullMethods = {
         this._pollTimer = null;
         this._polling = false;
         this._watchers = {};
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     },
 
     /**
@@ -404,7 +406,7 @@ const FullMethods = {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, this._activeHigh ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 5);
         }
     },
 

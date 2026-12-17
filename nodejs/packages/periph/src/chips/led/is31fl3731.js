@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_COMMAND = 0xFD;
 const _PAGE_FUNCTION = 0x0B;
 const _REG_CTRL = 0x00;
@@ -143,7 +145,7 @@ class IS31FL3731Full extends IS31FL3731Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(true); };
+        this._edgeHandler = guard(this, () => this._service(true));
     }
 
     /**
@@ -460,7 +462,7 @@ class IS31FL3731Full extends IS31FL3731Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(false); }, 50);
+            this._pollTimer = setInterval(guard(this, () => this._service(false)), 50);
         }
     }
 

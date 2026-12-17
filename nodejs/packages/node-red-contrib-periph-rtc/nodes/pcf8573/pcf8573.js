@@ -11,6 +11,7 @@ module.exports = function(RED) {
             const address = parseInt(config.address, 16) || PCF8573Full.I2C_ADDRESS;
             const connection = new I2CConnection(parseInt(config.bus, 10), address);
             node.driver = new PCF8573Full(connection);
+            node.driver.onError = (e) => node.error('PCF8573 background error: ' + e.message);
             node.connection = connection;
             node.ready = node.driver.init();
             node.ready.catch((e) => node.error('PCF8573 init failed: ' + e.message));

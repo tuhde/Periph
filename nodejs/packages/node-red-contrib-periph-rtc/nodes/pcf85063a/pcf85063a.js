@@ -19,6 +19,7 @@ module.exports = function(RED) {
         try {
             const connection = new I2CConnection(parseInt(config.bus, 10), 0x51);
             node.driver = new PCF85063AFull(connection);
+            node.driver.onError = (e) => node.error('PCF85063A background error: ' + e.message);
             node.connection = connection;
 
             (async () => {

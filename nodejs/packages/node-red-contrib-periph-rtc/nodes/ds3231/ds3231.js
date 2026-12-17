@@ -10,6 +10,7 @@ module.exports = function(RED) {
         try {
             const connection = new I2CConnection(parseInt(config.bus, 10), 0x68);
             node.driver = new DS3231Full(connection);
+            node.driver.onError = (e) => node.error('DS3231 background error: ' + e.message);
             node.connection = connection;
 
             (async () => {

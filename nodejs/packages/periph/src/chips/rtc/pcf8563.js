@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_CONTROL_STATUS_1 = 0x00;
 const _REG_CONTROL_STATUS_2 = 0x01;
 const _REG_VL_SECONDS       = 0x02;
@@ -393,10 +395,10 @@ class PCF8563Full extends PCF8563Minimal {
         };
         this._intPin = intPin || this._conn.intPin || null;
         if (this._intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 1000);
+            this._pollTimer = setInterval(guard(this, dispatch), 1000);
         }
     }
 

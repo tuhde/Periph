@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 // Mode pointers: control nibble in bits 6:4, address nibble in bits 2:0.
 const _MP_TIME             = 0x00; // execute address, time hours (auto-increments)
 const _MP_TIME_DAYS        = 0x02; // execute address, time days
@@ -256,10 +258,10 @@ class PCF8573Full extends PCF8573Minimal {
         };
         this._intPin = intPin || this._conn.intPin || null;
         if (this._intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._intPin.onEdge(this._edgeHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(dispatch, 1000);
+            this._pollTimer = setInterval(guard(this, dispatch), 1000);
         }
     }
 

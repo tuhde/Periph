@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_CONTROL = 0x00;
 const _REG_FAULT   = 0x01;
 
@@ -194,15 +196,15 @@ class DRV8830Full extends DRV8830Minimal {
     async onInterrupt(callback) {
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (status.fault && this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             let wasFault = false;
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -212,7 +214,7 @@ class DRV8830Full extends DRV8830Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

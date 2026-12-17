@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard, report } = require('../../background');
 const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
@@ -311,7 +312,7 @@ class HTS221Full extends HTS221Minimal {
         const pin = intPin || (this._conn ? this._conn.intPin : null);
         if (pin) {
             this._intPin = pin;
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await pin.onEdge(this._intHandler, 'rising');
         } else {
             await this._startPollingFallback();
@@ -357,6 +358,7 @@ class HTS221Full extends HTS221Minimal {
                 const hz = await this.getOutputDataRate();
                 this._pollTimer = setTimeout(tick, hz > 0 ? Math.floor(1000 / hz) : 100);
             } catch (e) {
+                report(this, e);
                 this._pollTimer = setTimeout(tick, 100);
             }
         };
