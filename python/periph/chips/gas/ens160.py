@@ -141,6 +141,31 @@ class ENS160Full(ENS160Minimal):
         self._write_reg_le16(self._REG_TEMP_IN, temp_raw)
         self._write_reg_le16(self._REG_RH_IN, rh_raw)
 
+    def read_air_quality_with_validity(self):
+        """Read air quality values together with the validity flag they belong to.
+
+        Unlike the strict read, this also returns data during warm-up (1) and initial
+        start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+        rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+
+        Returns:
+            dict: Keys ``aqi``, ``tvoc_ppb``, ``eco2_ppm`` and ``validity`` (0, 1 or 2).
+
+        Raises:
+            RuntimeError: If VALIDITY_FLAG is 3 (no valid output).
+        """
+        self._wait_for_new_data()
+        data = self._connection.read_reg(self._REG_DEVICE_STATUS, 6)
+        validity = (data[0] >> 2) & 0x03
+        if validity == 3:
+            raise RuntimeError('ENS160: data not valid (VALIDITY_FLAG=3)')
+        return {
+            'aqi': data[1] & 0x07,
+            'tvoc_ppb': float(data[2] | (data[3] << 8)),
+            'eco2_ppm': float(data[4] | (data[5] << 8)),
+            'validity': validity,
+        }
+
     def read_tvoc(self):
         """Read TVOC concentration.
 

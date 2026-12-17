@@ -37,6 +37,25 @@ class Ens160Full(connection: RegisterConnection) : Ens160Minimal(connection) {
     }
 
     /**
+     * Read air quality values together with the validity flag they belong to.
+     * Unlike the strict read, this also returns data during warm-up (1) and initial
+     * start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     * rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     *
+     * @return DoubleArray: [aqi (1–5), tvocPpb, eco2Ppm, validity (0, 1 or 2)].
+     */
+    fun readAirQualityWithValidity(): DoubleArray {
+        waitForNewData(5000)
+        val data = connection.read(REG_DEVICE_STATUS, 6).map { it.toInt() and 0xFF }
+        val validity = (data[0] shr 2) and 0x03
+        if (validity == 3) {
+            throw java.io.IOException("ENS160: data not valid (VALIDITY_FLAG=3)")
+        }
+        return doubleArrayOf((data[1] and 0x07).toDouble(), (data[2] or (data[3] shl 8)).toDouble(),
+            (data[4] or (data[5] shl 8)).toDouble(), validity.toDouble())
+    }
+
+    /**
      * Read TVOC concentration.
      *
      * @return TVOC in ppb.

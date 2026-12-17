@@ -90,6 +90,19 @@ public:
      */
     void set_compensation(float temp_celsius, float rh_percent);
 
+    /** @brief Read air quality values together with the validity flag they belong to.
+     *
+     *  Unlike the strict read, this also returns data during warm-up (1) and initial
+     *  start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     *  rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     *  @param[out] aqi       Air quality index (1-5).
+     *  @param[out] tvoc_ppb  TVOC in ppb.
+     *  @param[out] eco2_ppm  Equivalent CO2 in ppm.
+     *  @param[out] validity  0 = OK, 1 = warm-up, 2 = initial start-up.
+     *  @return false on timeout, a failed transfer or validity 3 (outputs untouched).
+     */
+    bool read_air_quality_with_validity(uint8_t& aqi, float& tvoc_ppb, float& eco2_ppm, uint8_t& validity);
+
     /** @brief Read TVOC concentration.
      *  @return TVOC in ppb.
      */

@@ -179,6 +179,26 @@ impl<I2C: I2c> Ens160Full<I2C> {
         write_reg_le16(&mut self.inner.i2c, self.inner.addr, REG_RH_IN, rh_raw)
     }
 
+    /// Read air quality values together with the validity flag they belong to.
+    /// Unlike the strict read, this also returns data during warm-up (1) and initial
+    /// start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+    /// rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+    ///
+    /// Returns (aqi, tvoc_ppb, eco2_ppm, validity). Validity 3 is
+    /// [`ChipError::DataNotValid`].
+    pub fn read_air_quality_with_validity(&mut self) -> Result<(u8, f32, f32, u8), ChipError<I2C::Error>> {
+        wait_for_new_data_or_timeout(&mut self.inner.i2c, self.inner.addr, 5000)?;
+        let mut data = [0u8; 6];
+        register::read_register(&mut self.inner.i2c, self.inner.addr, REG_DEVICE_STATUS.into(), 1, &mut data)?;
+        let validity = (data[0] >> 2) & 0x03;
+        if validity == 3 {
+            return Err(ChipError::DataNotValid(validity));
+        }
+        let tvoc_ppb = u16::from_le_bytes([data[2], data[3]]) as f32;
+        let eco2_ppm = u16::from_le_bytes([data[4], data[5]]) as f32;
+        Ok((data[1] & 0x07, tvoc_ppb, eco2_ppm, validity))
+    }
+
     /// Read TVOC concentration.
     ///
     /// Returns TVOC in ppb.
@@ -430,6 +450,21 @@ mod tests {
         let mut sensor = Ens160Minimal::new(I2cMock::new(&transactions), ADDR).expect("init");
         assert!(matches!(sensor.read_air_quality(), Err(ChipError::DataNotValid(1))));
         sensor.i2c.done();
+    }
+
+    #[test]
+    fn warm_up_data_with_validity() {
+        let mut transactions = init_transactions();
+        transactions.extend(vec![
+            I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x06]),
+            I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x06, 2, 0x96, 0x00, 0xF4, 0x01]),
+            I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x0E]),
+            I2cTransaction::write_read(ADDR, vec![REG_DEVICE_STATUS], vec![0x0E, 0, 0, 0, 0, 0]),
+        ]);
+        let mut sensor = Ens160Full::new(I2cMock::new(&transactions), ADDR).expect("init");
+        assert_eq!(sensor.read_air_quality_with_validity().unwrap(), (2, 150.0, 500.0, 1));
+        assert!(matches!(sensor.read_air_quality_with_validity(), Err(ChipError::DataNotValid(3))));
+        sensor.inner.i2c.done();
     }
 
     #[test]

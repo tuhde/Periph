@@ -201,6 +201,30 @@ func (d *ENS160Full) SetCompensation(tempCelsius, rhPercent float32) error {
 	return d.writeReg16LE(regRH_IN, rhRaw)
 }
 
+// ReadAirQualityWithValidity reads air quality values together with the
+// validity flag they belong to. Unlike ReadAirQuality it also returns data
+// during warm-up (1) and initial start-up (2), when the values are less
+// trustworthy; only 3 (no valid output) is an error. Status and data are read
+// in one burst starting at DEVICE_STATUS.
+//
+// Returns (aqi (1-5), tvocPpb, eco2Ppm, validity).
+func (d *ENS160Full) ReadAirQualityWithValidity() (int, float32, float32, int, error) {
+	if _, err := d.waitForNewData(); err != nil {
+		return 0, 0, 0, 0, err
+	}
+	b, err := d.connection.ReadReg(0x15, 6)
+	if err != nil {
+		return 0, 0, 0, 0, err
+	}
+	validity := int(b[0]>>2) & 0x03
+	if validity == 3 {
+		return 0, 0, 0, validity, fmt.Errorf("ENS160: data not valid (VALIDITY_FLAG=3)")
+	}
+	tvoc := float32(uint16(b[2]) | uint16(b[3])<<8)
+	eco2 := float32(uint16(b[4]) | uint16(b[5])<<8)
+	return int(b[1]) & 0x07, tvoc, eco2, validity, nil
+}
+
 // ReadTVOC reads the TVOC concentration in ppb.
 func (d *ENS160Full) ReadTVOC() (float32, error) {
 	if _, err := d.waitForNewData(); err != nil {

@@ -39,6 +39,8 @@ extern "C" void app_main(void) {
     chip.read_air_quality(aqi, tvoc, eco2);           // Read air quality, (aqi, tvoc_ppb, eco2_ppm) → bool
     // polls until NEWDAT, returns AQI/TVOC/eCO2 atomically
     chip.read_tvoc();                                 // Read TVOC, () → float ppb
+    { uint8_t aqi, validity; float tvoc, eco2;  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
+      if (chip.read_air_quality_with_validity(aqi, tvoc, eco2, validity)) printf("validity: %d\n", validity); }
     chip.read_eco2();                                 // Read eCO2, () → float ppm
     chip.read_aqi();                                  // Read AQI, () → uint8_t
     chip.read_ethanol();                              // Read ethanol estimate, () → float ppb

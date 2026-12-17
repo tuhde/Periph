@@ -26,6 +26,7 @@ fun main() {
         }
 
         val tvoc = sensor.readTvoc()                                // read TVOC, () → Double ppb
+        println("validity: ${sensor.readAirQualityWithValidity()[3]}")  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
         val eco2 = sensor.readEco2()                                // read eCO2, () → Double ppm
         val aqi = sensor.readAqi()                                  // read AQI, () → Int 1–5
         val ethanol = sensor.readEthanol()                          // read ethanol, () → Double ppb

@@ -47,6 +47,27 @@ public class Ens160Full extends Ens160Minimal {
     }
 
     /**
+     * Read air quality values together with the validity flag they belong to.
+     * Unlike the strict read, this also returns data during warm-up (1) and initial
+     * start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     * rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     *
+     * @return array: [aqi (1–5), tvocPpb, eco2Ppm, validity (0, 1 or 2)].
+     * @throws IOException on I²C error, timeout or VALIDITY_FLAG 3.
+     */
+    public double[] readAirQualityWithValidity() throws IOException {
+        waitForNewData(5000);
+        byte[] data = connection.read(REG_DEVICE_STATUS, 6);
+        int validity = (data[0] >> 2) & 0x03;
+        if (validity == 3) {
+            throw new IOException("ENS160: data not valid (VALIDITY_FLAG=3)");
+        }
+        int tvocPpb = (data[2] & 0xFF) | ((data[3] & 0xFF) << 8);
+        int eco2Ppm = (data[4] & 0xFF) | ((data[5] & 0xFF) << 8);
+        return new double[]{data[1] & 0x07, tvocPpb, eco2Ppm, validity};
+    }
+
+    /**
      * Read TVOC concentration.
      *
      * @return TVOC in ppb.

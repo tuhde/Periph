@@ -28,6 +28,9 @@ fn main() {
     }
 
     let tvoc = sensor.read_tvoc().expect("read tvoc");       // Read TVOC, () → f32 ppb
+    if let Ok((_, _, _, validity)) = sensor.read_air_quality_with_validity() { // Read values plus validity flag, () → aqi, tvoc, eco2, validity
+        println!("validity: {}", validity);
+    }
     let eco2 = sensor.read_eco2().expect("read eco2");       // Read eCO2, () → f32 ppm
     let aqi = sensor.read_aqi().expect("read aqi");          // Read AQI, () → u8 1–5
     let ethanol = sensor.read_ethanol().expect("read ethanol");  // Read ethanol, () → f32 ppb

@@ -164,6 +164,30 @@ class ENS160Full extends ENS160Minimal {
     }
 
     /**
+     * Read air quality values together with the validity flag they belong to.
+     * Unlike the strict read, this also returns data during warm-up (1) and initial
+     * start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     * rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     * @returns {Promise<{aqi: number, tvocPpb: number, eco2Ppm: number, validity: number}>}
+     * @throws {Error} If VALIDITY_FLAG is 3 (no valid output).
+     */
+    async readAirQualityWithValidity() {
+        await this._ready;
+        await this._waitForNewData();
+        const data = await this._conn.readReg(_REG_DEVICE_STATUS, 6);
+        const validity = (data[0] >> 2) & 0x03;
+        if (validity === 3) {
+            throw new Error('ENS160: data not valid (VALIDITY_FLAG=3)');
+        }
+        return {
+            aqi: data[1] & 0x07,
+            tvocPpb: data[2] | (data[3] << 8),
+            eco2Ppm: data[4] | (data[5] << 8),
+            validity,
+        };
+    }
+
+    /**
      * Read TVOC concentration.
      * @returns {Promise<number>} TVOC in ppb.
      */

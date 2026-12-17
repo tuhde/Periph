@@ -24,6 +24,7 @@ while True:                                                   # Wait for valid d
         time.sleep(1)
 
 tvoc = sensor.read_tvoc()                                    # Read TVOC, () → float ppb
+print('validity:', sensor.read_air_quality_with_validity()['validity'])  # Read values plus validity flag, () → aqi, tvoc, eco2, validity
 eco2 = sensor.read_eco2()                                    # Read eCO2, () → float ppm
 aqi = sensor.read_aqi()                                      # Read AQI, () → int 1–5
 ethanol = sensor.read_ethanol()                              # Read ethanol, () → float ppb

@@ -102,6 +102,20 @@ void ENS160Full::set_compensation(float temp_celsius, float rh_percent) {
     _write_reg_le16(REG_RH_IN, rh_raw);
 }
 
+bool ENS160Full::read_air_quality_with_validity(uint8_t& aqi, float& tvoc_ppb, float& eco2_ppm, uint8_t& validity) {
+    if (!_wait_for_new_data()) return false;
+    uint8_t data[6];
+    _connection.read(REG_DEVICE_STATUS, data, 6);
+    if (!_connection.ok()) return false;
+    uint8_t flag = (data[0] >> 2) & 0x03;
+    if (flag == 3) return false;
+    validity = flag;
+    aqi = data[1] & 0x07;
+    tvoc_ppb = (float)((uint16_t)data[2] | ((uint16_t)data[3] << 8));
+    eco2_ppm = (float)((uint16_t)data[4] | ((uint16_t)data[5] << 8));
+    return true;
+}
+
 float ENS160Full::read_tvoc() {
     _wait_for_new_data();
     return (float)_read_reg_le16(REG_DATA_TVOC);

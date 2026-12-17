@@ -25,6 +25,7 @@ const sensor = new ENS160Full(connection);                // Create ENS160 drive
     }
 
     const tvoc = await sensor.readTvoc();                // Read TVOC, () → number ppb
+    console.log('validity:', (await sensor.readAirQualityWithValidity()).validity);  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
     const eco2 = await sensor.readEco2();                // Read eCO2, () → number ppm
     const aqi = await sensor.readAqi();                  // Read AQI, () → number 1–5
     const ethanol = await sensor.readEthanol();          // Read ethanol, () → number ppb
