@@ -26,6 +26,7 @@ class HT16K33Minimal {
         this._display = true;
         this._rowInt = 0xA0;
         this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /** Wait for the init sequence started by the constructor. @returns {Promise<void>} */
@@ -237,6 +238,7 @@ class HT16K33Full extends HT16K33Minimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callback = callback;
         const intPin = options.intPin ?? this._conn.intPin ?? null;
         this._intPinUsed = intPin;

@@ -25,14 +25,17 @@ class Pcf8575Minimal {
         this._conn = connection;
         this._addr = addr;
         this._shadow = [0xFF, 0xFF];
-        this._writeBoth(); // fire-and-forget: underlying I2C write is synchronous
+        this._ready = this._conn.write(Buffer.from(this._shadow));
+        this._ready.catch(() => {}); // surfaced by the port and pin methods
     }
 
     async _writeBoth() {
+        await this._ready;
         await this._conn.write(Buffer.from([this._shadow[0], this._shadow[1]]));
     }
 
     async _readPort() {
+        await this._ready;
         return this._conn.read(2);
     }
 
@@ -52,7 +55,7 @@ class Pcf8575Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _Pin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -186,7 +189,7 @@ class Pcf8575Full extends Pcf8575Minimal {
     constructor(connection, addr = 0x20) {
         super(connection, addr);
         this._prev = [0xFF, 0xFF];
-        this._readPort().then(raw => { this._prev = [raw[0], raw[1]]; }); // fire-and-forget refresh
+        this._readPort().then(raw => { this._prev = [raw[0], raw[1]]; }, () => {}); // fire-and-forget refresh
         this._callback  = null;
         this._watchers  = {}; // { [pin]: { handler, trigger, lastState } }
         this._intPin    = null;
@@ -202,7 +205,7 @@ class Pcf8575Full extends Pcf8575Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _FullPin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -220,6 +223,7 @@ class Pcf8575Full extends Pcf8575Minimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callback = callback;
         const pin = options.intPin ?? this._conn.intPin ?? null;
         if (pin) {

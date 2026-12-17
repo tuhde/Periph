@@ -27,7 +27,8 @@ class Pcf8574Minimal {
         this._conn   = connection;
         this._addr   = addr;
         this._shadow = 0xFF;
-        this._writePort(0xFF); // fire-and-forget: underlying I2C write is synchronous
+        this._ready = this._conn.write(Buffer.from([0xFF]));
+        this._ready.catch(() => {}); // surfaced by the port and pin methods
     }
 
     // ------------------------------------------------------------------
@@ -35,10 +36,12 @@ class Pcf8574Minimal {
     // ------------------------------------------------------------------
 
     async _writePort(mask) {
+        await this._ready;
         await this._conn.write(Buffer.from([mask & 0xFF]));
     }
 
     async _readPort() {
+        await this._ready;
         const buf = await this._conn.read(1);
         return buf[0];
     }
@@ -62,7 +65,7 @@ class Pcf8574Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _Pin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -190,7 +193,7 @@ class Pcf8574Full extends Pcf8574Minimal {
     constructor(connection, addr = 0x20) {
         super(connection, addr);
         this._prev     = 0xFF;
-        this._readPort().then(v => { this._prev = v; }); // fire-and-forget refresh
+        this._readPort().then(v => { this._prev = v; }, () => {}); // fire-and-forget refresh
         this._callback  = null;
         this._watchers  = {}; // { [pin]: { handler, trigger, lastState } }
         this._intPin    = null;
@@ -206,7 +209,7 @@ class Pcf8574Full extends Pcf8574Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _FullPin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -223,6 +226,7 @@ class Pcf8574Full extends Pcf8574Minimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callback = callback;
         const pin = options.intPin ?? this._conn.intPin ?? null;
         if (pin) {

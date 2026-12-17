@@ -34,6 +34,7 @@ class Pca6416aMinimal {
         this._polarity  = 0x0000;
         this._lastInput = 0x0000;
         this._ready     = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /** Wait for the init sequence started by the constructor. @returns {Promise<void>} */
@@ -150,6 +151,7 @@ class _Pin {
         this._n         = n & 15;
         this._direction = direction;
         this._ready     = direction === 'out' ? chip._setDirection(this._n, false) : Promise.resolve();
+        this._ready.catch(() => {}); // surfaced by read() / write()
     }
 
     /** @type {string} Pin direction ('in' or 'out'). */
@@ -400,6 +402,7 @@ class Pca6416aFull extends Pca6416aMinimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callback = callback;
         await this._arm(options.intPin ?? this._conn.intPin ?? null);
     }

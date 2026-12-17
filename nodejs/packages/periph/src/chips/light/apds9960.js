@@ -81,7 +81,8 @@ class APDS9960Minimal {
      */
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -105,7 +106,7 @@ class APDS9960Minimal {
      * Read the clear (unfiltered) channel.
      * @returns {Promise<number>} Raw clear channel count, 0-65535.
      */
-    async colorClear() { return this._readReg16LE(_REG_CDATAL); }
+    async colorClear() { await this._ready; return this._readReg16LE(_REG_CDATAL); }
 
     /**
      * Read the red channel.
@@ -114,6 +115,7 @@ class APDS9960Minimal {
      * @returns {Promise<number>} Raw red channel count, 0-65535.
      */
     async colorRed() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_CDATAL, 8);
         return raw[2] | (raw[3] << 8);
     }
@@ -125,6 +127,7 @@ class APDS9960Minimal {
      * @returns {Promise<number>} Raw green channel count, 0-65535.
      */
     async colorGreen() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_CDATAL, 8);
         return raw[4] | (raw[5] << 8);
     }
@@ -136,6 +139,7 @@ class APDS9960Minimal {
      * @returns {Promise<number>} Raw blue channel count, 0-65535.
      */
     async colorBlue() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_CDATAL, 8);
         return raw[6] | (raw[7] << 8);
     }
@@ -148,6 +152,7 @@ class APDS9960Minimal {
      * @returns {Promise<{ clear: number, red: number, green: number, blue: number }>}
      */
     async color() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_CDATAL, 8);
         return {
             clear: raw[0] | (raw[1] << 8),
@@ -178,6 +183,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableProximity(enabled) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_ENABLE, 1))[0];
         if (enabled) val |= 0x04; else val &= ~0x04;
         await this._conn.writeReg(_REG_ENABLE, val);
@@ -187,7 +193,7 @@ class APDS9960Full extends APDS9960Minimal {
      * Read the proximity count.
      * @returns {Promise<number>} Proximity count 0-255; higher means closer.
      */
-    async proximity() { return (await this._conn.readReg(_REG_PDATA, 1))[0]; }
+    async proximity() { await this._ready; return (await this._conn.readReg(_REG_PDATA, 1))[0]; }
 
     /**
      * Enable or disable the wait engine.
@@ -195,6 +201,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableWait(enabled) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_ENABLE, 1))[0];
         if (enabled) val |= 0x08; else val &= ~0x08;
         await this._conn.writeReg(_REG_ENABLE, val);
@@ -207,6 +214,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async configureWait(wtime, wlong = false) {
+        await this._ready;
         await this._conn.writeReg(_REG_WTIME, wtime & 0xFF);
         let c1 = (await this._conn.readReg(_REG_CONFIG1, 1))[0];
         if (wlong) c1 |= 0x02; else c1 &= ~0x02;
@@ -221,6 +229,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async configureAls(atime, again) {
+        await this._ready;
         await this._conn.writeReg(_REG_ATIME, atime & 0xFF);
         let ctrl = (await this._conn.readReg(_REG_CONTROL, 1))[0];
         ctrl = (ctrl & 0xFC) | (again & 0x03);
@@ -236,6 +245,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async configureProximityLed(ldrive, pgain, ppulse, pplen) {
+        await this._ready;
         let ctrl = (await this._conn.readReg(_REG_CONTROL, 1))[0];
         ctrl = ((ldrive & 0x03) << 6) | ((pgain & 0x03) << 2) | (ctrl & 0x03);
         await this._conn.writeReg(_REG_CONTROL, ctrl);
@@ -248,6 +258,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async setLedBoost(boost) {
+        await this._ready;
         let c2 = (await this._conn.readReg(_REG_CONFIG2, 1))[0];
         c2 = (c2 & 0xCF) | ((boost & 0x03) << 4) | 0x01;
         await this._conn.writeReg(_REG_CONFIG2, c2);
@@ -260,6 +271,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async alsThreshold(low, high) {
+        await this._ready;
         await this._conn.writeReg(_REG_AILTL, low & 0xFF);
         await this._conn.writeReg(_REG_AILTH, (low >> 8) & 0xFF);
         await this._conn.writeReg(_REG_AIHTL, high & 0xFF);
@@ -273,6 +285,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async proximityThreshold(low, high) {
+        await this._ready;
         await this._conn.writeReg(_REG_PILT, low & 0xFF);
         await this._conn.writeReg(_REG_PIHT, high & 0xFF);
     }
@@ -284,6 +297,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async setPersistence(ppers, apers) {
+        await this._ready;
         await this._conn.writeReg(_REG_PERS, ((ppers & 0x0F) << 4) | (apers & 0x0F));
     }
 
@@ -293,6 +307,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableAlsInterrupt(enabled) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_ENABLE, 1))[0];
         if (enabled) val |= 0x10; else val &= ~0x10;
         await this._conn.writeReg(_REG_ENABLE, val);
@@ -304,6 +319,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableProximityInterrupt(enabled) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_ENABLE, 1))[0];
         if (enabled) val |= 0x20; else val &= ~0x20;
         await this._conn.writeReg(_REG_ENABLE, val);
@@ -314,6 +330,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async clearProximityInterrupt() {
+        await this._ready;
         await this._conn.write(Buffer.from([_REG_PICLEAR]));
     }
 
@@ -322,6 +339,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async clearAlsInterrupt() {
+        await this._ready;
         await this._conn.write(Buffer.from([_REG_CICLEAR]));
     }
 
@@ -330,6 +348,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async clearAllInterrupts() {
+        await this._ready;
         await this._conn.write(Buffer.from([_REG_AICLEAR]));
     }
 
@@ -340,6 +359,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async setProximityOffset(ur, dl) {
+        await this._ready;
         const encode = (v) => v < 0 ? (0x80 | ((-v) & 0x7F)) : (v & 0x7F);
         await this._conn.writeReg(_REG_POFFSET_UR, encode(ur));
         await this._conn.writeReg(_REG_POFFSET_DL, encode(dl));
@@ -354,6 +374,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async setProximityMask(u, d, l, r) {
+        await this._ready;
         let c3 = (await this._conn.readReg(_REG_CONFIG3, 1))[0] & 0xF0;
         if (u) c3 |= 0x08;
         if (d) c3 |= 0x04;
@@ -368,6 +389,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableGesture(enabled) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_ENABLE, 1))[0];
         if (enabled) {
             val |= 0x40;
@@ -396,6 +418,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async configureGesture(ggain, gldrive, gpulse, gplen, gwtime, gpenth, gexth) {
+        await this._ready;
         await this._conn.writeReg(_REG_GPENTH, gpenth & 0xFF);
         await this._conn.writeReg(_REG_GEXTH, gexth & 0xFF);
         const g2 = ((ggain & 0x03) << 5) | ((gldrive & 0x03) << 3) | (gwtime & 0x07);
@@ -407,13 +430,14 @@ class APDS9960Full extends APDS9960Minimal {
      * Check if gesture data is available in the FIFO.
      * @returns {Promise<boolean>} true if GSTATUS.GVALID is set.
      */
-    async gestureAvailable() { return !!((await this._conn.readReg(_REG_GSTATUS, 1))[0] & 0x01); }
+    async gestureAvailable() { await this._ready; return !!((await this._conn.readReg(_REG_GSTATUS, 1))[0] & 0x01); }
 
     /**
      * Read all gesture datasets from the FIFO.
      * @returns {Promise<Array<{ u: number, d: number, l: number, r: number }>>}
      */
     async readGestureFifo() {
+        await this._ready;
         const level = (await this._conn.readReg(_REG_GFLVL, 1))[0];
         if (level === 0) return [];
         const result = [];
@@ -428,13 +452,14 @@ class APDS9960Full extends APDS9960Minimal {
      * Read the number of datasets in the gesture FIFO.
      * @returns {Promise<number>} Number of 4-byte datasets currently in FIFO.
      */
-    async gestureFifoLevel() { return (await this._conn.readReg(_REG_GFLVL, 1))[0]; }
+    async gestureFifoLevel() { await this._ready; return (await this._conn.readReg(_REG_GFLVL, 1))[0]; }
 
     /**
      * Clear the gesture FIFO by setting GFIFO_CLR in GCONF4.
      * @returns {Promise<void>}
      */
     async clearGestureFifo() {
+        await this._ready;
         let g4 = (await this._conn.readReg(_REG_GCONF4, 1))[0];
         g4 |= 0x04;
         await this._conn.writeReg(_REG_GCONF4, g4);
@@ -446,6 +471,7 @@ class APDS9960Full extends APDS9960Minimal {
      * @returns {Promise<void>}
      */
     async enableGestureInterrupt(enabled) {
+        await this._ready;
         let g4 = (await this._conn.readReg(_REG_GCONF4, 1))[0];
         if (enabled) g4 |= 0x02; else g4 &= ~0x02;
         await this._conn.writeReg(_REG_GCONF4, g4);
@@ -455,37 +481,37 @@ class APDS9960Full extends APDS9960Minimal {
      * Read the raw STATUS register.
      * @returns {Promise<number>} Raw STATUS byte.
      */
-    async status() { return (await this._conn.readReg(_REG_STATUS, 1))[0]; }
+    async status() { await this._ready; return (await this._conn.readReg(_REG_STATUS, 1))[0]; }
 
     /**
      * Check if ALS/color data is valid.
      * @returns {Promise<boolean>} true if STATUS.AVALID is set.
      */
-    async isAlsValid() { return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x01); }
+    async isAlsValid() { await this._ready; return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x01); }
 
     /**
      * Check if proximity data is valid.
      * @returns {Promise<boolean>} true if STATUS.PVALID is set.
      */
-    async isProximityValid() { return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x02); }
+    async isProximityValid() { await this._ready; return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x02); }
 
     /**
      * Check if the clear photodiode is saturated.
      * @returns {Promise<boolean>} true if STATUS.CPSAT is set.
      */
-    async isAlsSaturated() { return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x80); }
+    async isAlsSaturated() { await this._ready; return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x80); }
 
     /**
      * Check if analog saturation occurred during proximity.
      * @returns {Promise<boolean>} true if STATUS.PGSAT is set.
      */
-    async isProximitySaturated() { return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x40); }
+    async isProximitySaturated() { await this._ready; return !!((await this._conn.readReg(_REG_STATUS, 1))[0] & 0x40); }
 
     /**
      * Read the device ID register.
      * @returns {Promise<number>} ID register value (expect 0xAB).
      */
-    async chipId() { return (await this._conn.readReg(_REG_ID, 1))[0]; }
+    async chipId() { await this._ready; return (await this._conn.readReg(_REG_ID, 1))[0]; }
 }
 
 module.exports = { APDS9960Minimal, APDS9960Full };

@@ -31,7 +31,8 @@ class INA219Minimal {
         this._conn = connection;
         this._currentLsb = maxCurrent / 32768;
         this._cal = Math.floor(0.04096 / (this._currentLsb * rShunt)) & 0xFFFE;
-        this._writeReg(_REG_CAL, this._cal);
+        this._ready = this._writeReg(_REG_CAL, this._cal);
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _writeReg(reg, value) {
@@ -47,16 +48,16 @@ class INA219Minimal {
     }
 
     /** @return {Promise<number>} Bus voltage in volts ((raw >> 3) × 4 mV LSB). */
-    async voltage()      { return ((await this._readReg(_REG_BUS)) >> 3) * 4e-3; }
+    async voltage()      { await this._ready; return ((await this._readReg(_REG_BUS)) >> 3) * 4e-3; }
 
     /** @return {Promise<number>} Shunt voltage in volts, signed (raw × 10 µV LSB). */
-    async shuntVoltage() { return (await this._readRegSigned(_REG_SHUNT)) * 10e-6; }
+    async shuntVoltage() { await this._ready; return (await this._readRegSigned(_REG_SHUNT)) * 10e-6; }
 
     /** @return {Promise<number>} Current in amperes, signed. */
-    async current()      { return (await this._readRegSigned(_REG_CURRENT)) * this._currentLsb; }
+    async current()      { await this._ready; return (await this._readRegSigned(_REG_CURRENT)) * this._currentLsb; }
 
     /** @return {Promise<number>} Power in watts (raw × 20 × current LSB). */
-    async power()        { return (await this._readReg(_REG_POWER)) * 20 * this._currentLsb; }
+    async power()        { await this._ready; return (await this._readReg(_REG_POWER)) * 20 * this._currentLsb; }
 }
 
 /**
@@ -115,6 +116,7 @@ class INA219Full extends INA219Minimal {
      * @returns {Promise<void>}
      */
     async configure(brng = 1, pga = 3, badc = 0x03, sadc = 0x03, mode = 7) {
+        await this._ready;
         const config = ((brng & 1) << 13) | ((pga & 3) << 11) | ((badc & 0x0F) << 7) | ((sadc & 0x0F) << 3) | (mode & 7);
         this._savedMode = mode & 7;
         await this._writeReg(_REG_CONFIG, config);
@@ -122,19 +124,21 @@ class INA219Full extends INA219Minimal {
     }
 
     /** @return {Promise<boolean>} True if a conversion completed since the last read. */
-    async conversionReady() { return !!((await this._readReg(_REG_BUS)) & 0x02); }
+    async conversionReady() { await this._ready; return !!((await this._readReg(_REG_BUS)) & 0x02); }
 
     /** @return {Promise<boolean>} True if an arithmetic overflow occurred. */
-    async overflow()        { return !!((await this._readReg(_REG_BUS)) & 0x01); }
+    async overflow()        { await this._ready; return !!((await this._readReg(_REG_BUS)) & 0x01); }
 
     /** @returns {Promise<void>} */
     async reset() {
+        await this._ready;
         await this._writeReg(_REG_CONFIG, 0x8000);
         await this._writeReg(_REG_CAL, this._cal);
     }
 
     /** @returns {Promise<void>} */
     async shutdown() {
+        await this._ready;
         const config = await this._readReg(_REG_CONFIG);
         this._savedMode = config & 7;
         await this._writeReg(_REG_CONFIG, config & 0xFFF8);
@@ -142,12 +146,14 @@ class INA219Full extends INA219Minimal {
 
     /** @returns {Promise<void>} */
     async wake() {
+        await this._ready;
         const config = await this._readReg(_REG_CONFIG);
         await this._writeReg(_REG_CONFIG, (config & 0xFFF8) | this._savedMode);
     }
 
     /** @returns {Promise<void>} */
     async trigger() {
+        await this._ready;
         const config = await this._readReg(_REG_CONFIG);
         await this._writeReg(_REG_CONFIG, config);
     }

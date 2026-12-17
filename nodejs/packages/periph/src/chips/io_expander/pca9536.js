@@ -33,6 +33,7 @@ class Pca9536Minimal {
         this._polarity  = 0x00;
         this._lastInput = 0x00;
         this._ready     = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /** Wait for the init sequence started by the constructor. @returns {Promise<void>} */
@@ -127,6 +128,7 @@ class _Pin {
         this._n         = n & 3;
         this._direction = direction;
         this._ready     = direction === 'out' ? chip._setDirection(this._n, false) : Promise.resolve();
+        this._ready.catch(() => {}); // surfaced by read() / write()
     }
 
     /** @type {string} Pin direction ('in' or 'out'). */

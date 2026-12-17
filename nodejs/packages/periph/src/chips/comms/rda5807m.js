@@ -120,8 +120,9 @@ class RDA5807MMinimal {
 
         this._regs = [ctrl, chanReg, r4, r5, r6, r7];
         this._currentFreq = frequencyMhz;
-        this._writeRegs();
-        this._waitStc().then(() => { this._regs[1] &= ~TUNE; });
+        this._ready = Promise.all([this._writeRegs(), this._waitStc()])
+            .then(() => { this._regs[1] &= ~TUNE; });
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _writeRegs() {
@@ -154,6 +155,7 @@ class RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async setFrequency(frequencyMhz) {
+        await this._ready;
         const chan = freqToChan(this._band, this._space, this._eastEurope50m, frequencyMhz);
         this._regs[1] = (chan << 6) | TUNE | (this._band << 2) | this._space;
         this._currentFreq = frequencyMhz;
@@ -164,6 +166,7 @@ class RDA5807MMinimal {
 
     /** @returns {Promise<number>} Currently tuned frequency in MHz, derived from READCHAN. */
     async frequency() {
+        await this._ready;
         const [statusA] = await this._readStatus(2);
         const readchan = statusA & 0x03FF;
         return chanToFreq(this._band, this._space, this._eastEurope50m, readchan);
@@ -175,6 +178,7 @@ class RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async setVolume(level) {
+        await this._ready;
         this._regs[3] = (this._regs[3] & ~0x000F) | (level & 0x0F);
         await this._writeRegs();
     }
@@ -185,6 +189,7 @@ class RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async mute(enable) {
+        await this._ready;
         if (enable) this._regs[0] &= ~DMUTE;
         else this._regs[0] |= DMUTE;
         await this._writeRegs();
@@ -196,6 +201,7 @@ class RDA5807MMinimal {
      * @returns {Promise<number|null>} New frequency in MHz, or null if the seek failed.
      */
     async seek(up = true) {
+        await this._ready;
         if (up) this._regs[0] |= SEEKUP;
         else this._regs[0] &= ~SEEKUP;
         this._regs[0] |= SEEK;
@@ -232,6 +238,7 @@ class RDA5807MFull extends RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async configure(options = {}) {
+        await this._ready;
         const { band, space, deEmphasis, seekThreshold, seekMode, clkMode, afcDisable, eastEurope50m } = options;
         let retune = false;
         const currentFreq = await this.frequency();
@@ -281,6 +288,7 @@ class RDA5807MFull extends RDA5807MMinimal {
     /** @param {boolean} enable - True to enable bass boost.
      * @returns {Promise<void>} */
     async setBassBoost(enable) {
+        await this._ready;
         if (enable) this._regs[0] |= BASS;
         else this._regs[0] &= ~BASS;
         await this._writeRegs();
@@ -289,6 +297,7 @@ class RDA5807MFull extends RDA5807MMinimal {
     /** @param {boolean} enable - True to force mono, false to allow stereo.
      * @returns {Promise<void>} */
     async setMono(enable) {
+        await this._ready;
         if (enable) this._regs[0] |= MONO;
         else this._regs[0] &= ~MONO;
         await this._writeRegs();
@@ -297,6 +306,7 @@ class RDA5807MFull extends RDA5807MMinimal {
     /** @param {boolean} enable - True to enable soft mute (chip default).
      * @returns {Promise<void>} */
     async setSoftmute(enable) {
+        await this._ready;
         if (enable) this._regs[2] |= SOFTMUTE_EN;
         else this._regs[2] &= ~SOFTMUTE_EN;
         await this._writeRegs();
@@ -305,6 +315,7 @@ class RDA5807MFull extends RDA5807MMinimal {
     /** @param {boolean} enable - True to enable RDS/RBDS.
      * @returns {Promise<void>} */
     async enableRds(enable) {
+        await this._ready;
         if (enable) this._regs[0] |= RDS_EN;
         else this._regs[0] &= ~RDS_EN;
         await this._writeRegs();
@@ -312,6 +323,7 @@ class RDA5807MFull extends RDA5807MMinimal {
 
     /** @returns {Promise<boolean>} True if a new RDS/RBDS group is available. */
     async rdsReady() {
+        await this._ready;
         const [statusA] = await this._readStatus(2);
         return !!(statusA & RDSR);
     }
@@ -322,6 +334,7 @@ class RDA5807MFull extends RDA5807MMinimal {
      * @returns {Promise<number[]|null>} [blockA, blockB, blockC, blockD], or null.
      */
     async readRdsGroup() {
+        await this._ready;
         const [statusA, , blockA, blockB, blockC, blockD] = await this._readStatus(12);
         if (!(statusA & RDSR)) return null;
         return [blockA, blockB, blockC, blockD];
@@ -329,24 +342,28 @@ class RDA5807MFull extends RDA5807MMinimal {
 
     /** @returns {Promise<boolean>} True if the current station is being received in stereo. */
     async isStereo() {
+        await this._ready;
         const [statusA] = await this._readStatus(2);
         return !!(statusA & ST);
     }
 
     /** @returns {Promise<boolean>} True if the current channel is a real station. */
     async isStation() {
+        await this._ready;
         const [, statusB] = await this._readStatus(4);
         return !!(statusB & FM_TRUE);
     }
 
     /** @returns {Promise<boolean>} True if the tuner is ready. */
     async isReady() {
+        await this._ready;
         const [, statusB] = await this._readStatus(4);
         return !!(statusB & FM_READY);
     }
 
     /** @returns {Promise<number>} Raw RSSI, 0 (weakest) to 127 (strongest), logarithmic. */
     async signalStrength() {
+        await this._ready;
         const [, statusB] = await this._readStatus(4);
         return (statusB >> 9) & 0x7F;
     }
@@ -361,6 +378,7 @@ class RDA5807MFull extends RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async standby(enable) {
+        await this._ready;
         if (enable) this._regs[0] &= ~ENABLE;
         else this._regs[0] |= ENABLE;
         await this._writeRegs();
@@ -380,6 +398,7 @@ class RDA5807MFull extends RDA5807MMinimal {
      * @returns {Promise<void>}
      */
     async softReset() {
+        await this._ready;
         this._regs[0] |= SOFT_RESET;
         await this._writeRegs();
         this._regs[0] &= ~SOFT_RESET;

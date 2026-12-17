@@ -110,7 +110,8 @@ class ADE7953Minimal {
         this._pgaA = 1;
         this._pgaB = 1;
         this._pgaV = 1;
-        this._initChip();
+        this._ready = this._initChip();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _initChip() {
@@ -218,6 +219,7 @@ class ADE7953Minimal {
      * @returns {Promise<number>} Voltage in volts.
      */
     async voltage() {
+        await this._ready;
         const raw = await this._readU24(REG_VRMS);
         return raw * this._voltageScale();
     }
@@ -227,6 +229,7 @@ class ADE7953Minimal {
      * @returns {Promise<number>} Current in amperes.
      */
     async current() {
+        await this._ready;
         const raw = await this._readU24(0x21A);
         return raw * this._currentScale(this._currentGainA);
     }
@@ -236,6 +239,7 @@ class ADE7953Minimal {
      * @returns {Promise<number>} Active power in watts (signed).
      */
     async activePower() {
+        await this._ready;
         const raw = await this._readS24(REG_AWATT);
         return raw * this._powerScale(this._currentGainA);
     }
@@ -245,6 +249,7 @@ class ADE7953Minimal {
      * @returns {Promise<number>} Active energy in watt-hours accumulated since the previous call.
      */
     async activeEnergy() {
+        await this._ready;
         const raw = await this._readS24(REG_AENERGYA);
         return raw * this._energyScale(this._currentGainA);
     }
@@ -269,79 +274,95 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async configureChannelB(currentGainB) {
+        await this._ready;
         this._currentGainB = Number(currentGainB);
     }
 
     async currentB() {
+        await this._ready;
         const raw = await this._readU24(0x21B);
         return raw * this._currentScale(this._currentGainB);
     }
 
     async activePowerB() {
+        await this._ready;
         const raw = await this._readS24(0x213);
         return raw * this._powerScale(this._currentGainB);
     }
 
     async activeEnergyB() {
+        await this._ready;
         const raw = await this._readS24(0x21F);
         return raw * this._energyScale(this._currentGainB);
     }
 
     async reactivePower() {
+        await this._ready;
         const raw = await this._readS24(0x214);
         return raw * this._powerScale(this._currentGainA);
     }
 
     async reactivePowerB() {
+        await this._ready;
         const raw = await this._readS24(0x215);
         return raw * this._powerScale(this._currentGainB);
     }
 
     async reactiveEnergy() {
+        await this._ready;
         const raw = await this._readS24(0x220);
         return raw * this._energyScale(this._currentGainA);
     }
 
     async reactiveEnergyB() {
+        await this._ready;
         const raw = await this._readS24(0x221);
         return raw * this._energyScale(this._currentGainB);
     }
 
     async apparentPower() {
+        await this._ready;
         const raw = await this._readS24(0x210);
         return raw * this._powerScale(this._currentGainA);
     }
 
     async apparentPowerB() {
+        await this._ready;
         const raw = await this._readS24(0x211);
         return raw * this._powerScale(this._currentGainB);
     }
 
     async apparentEnergy() {
+        await this._ready;
         const raw = await this._readS24(0x222);
         return raw * this._energyScale(this._currentGainA);
     }
 
     async apparentEnergyB() {
+        await this._ready;
         const raw = await this._readS24(0x223);
         return raw * this._energyScale(this._currentGainB);
     }
 
     async powerFactor() {
+        await this._ready;
         const raw = await this._readS16(0x10A);
         return raw * PF_LSB;
     }
 
     async linePeriod() {
+        await this._ready;
         const raw = await this._readU16(REG_PERIOD);
         return (raw + 1) * ANGLE_LSB;
     }
 
     async lineFrequency() {
+        await this._ready;
         return 1.0 / (await this.linePeriod());
     }
 
     async setPga(channel, gain) {
+        await this._ready;
         const bits = {1:0, 2:1, 4:2, 8:3, 16:4, 22:5}[gain];
         if (bits === undefined) return;
         if (channel === 'a') { await this._writeU8(REG_PGA_IA, bits); this._pgaA = gain; }
@@ -350,6 +371,7 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async setPhaseCalibration(channel, delayS) {
+        await this._ready;
         let mag = Math.round(Math.abs(delayS) / PHASE_LSB);
         if (mag > 0x1FF) mag = 0x1FF;
         let raw = mag & 0x1FF;
@@ -359,26 +381,32 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async setGainCalibration(reg, value) {
+        await this._ready;
         await this._writeU24(reg, value & 0xFFFFFF);
     }
 
     async gainCalibration(reg) {
+        await this._ready;
         return await this._readU24(reg);
     }
 
     async setOffsetCalibration(reg, value) {
+        await this._ready;
         await this._writeU24(reg, value & 0xFFFFFF);
     }
 
     async offsetCalibration(reg) {
+        await this._ready;
         return await this._readS24(reg);
     }
 
     async checksum() {
+        await this._ready;
         return await this._readU32(REG_CRC);
     }
 
     async enableChecksum(enabled) {
+        await this._ready;
         let cfg = await this._readU16(REG_CONFIG);
         if (enabled) cfg |= (1 << 8);
         else cfg &= ~(1 << 8);
@@ -386,6 +414,7 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async configureOvervoltage(threshold) {
+        await this._ready;
         let raw = (threshold * (ADC_FS_CODE * this._pgaV)) / (ADC_FS_VOLTS * this._voltageGain);
         if (raw < 0) raw = 0;
         if (raw > 0xFFFFFF) raw = 0xFFFFFF;
@@ -393,6 +422,7 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async configureOvercurrent(threshold) {
+        await this._ready;
         let raw = (threshold * ADC_FS_CODE) / ADC_FS_VOLTS;
         if (raw < 0) raw = 0;
         if (raw > 0xFFFFFF) raw = 0xFFFFFF;
@@ -400,6 +430,7 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async reset() {
+        await this._ready;
         let cfg = await this._readU16(REG_CONFIG);
         cfg |= (1 << 7);
         await this._writeU16(REG_CONFIG, cfg);
@@ -412,6 +443,7 @@ class ADE7953Full extends ADE7953Minimal {
     }
 
     async version() {
+        await this._ready;
         const raw = await this._read(REG_VERSION, 1);
         return raw[0];
     }

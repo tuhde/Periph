@@ -106,7 +106,8 @@ class BMA180Minimal {
     constructor(connection) {
         this._conn = connection;
         this._rangeG = 2;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
     async _init() {
         // First transaction must be something other than an acc LSB read
@@ -147,6 +148,7 @@ class BMA180Minimal {
      * @returns {Promise<number[]>} [x, y, z] acceleration in *g*.
      */
     async read() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_ACC_X_LSB, 6);
         // 14-bit two's complement; bit 1 of each LSB is 0, bit 0 is new_data.
         const rx = (((raw[1] << 6) | (raw[0] >> 2)) & 0x3FFF);
@@ -178,10 +180,12 @@ class BMA180Full extends BMA180Minimal {
         this._sleeping = false;
     }
     async read() {
+        await this._ready;
         return super.read();
     }
     /** @param {number} rangeG - One of 1, 1.5, 2, 3, 4, 8, 16. */
     async setRange(rangeG) {
+        await this._ready;
         if (!(rangeG in _RANGE_BITS)) {
             throw new Error('rangeG must be one of 1, 1.5, 2, 3, 4, 8, 16');
         }
@@ -192,6 +196,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {number} bandwidthHz - 10..1200 Hz. */
     async setBandwidth(bandwidthHz) {
+        await this._ready;
         const bwCode = _nearestBandwidth(bandwidthHz);
         let bw = await this._readReg(_REG_BW_TCS);
         bw = (bw & 0x0F) | bwCode;
@@ -200,6 +205,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {number} mode - 0=low-pass (use setBandwidth), 1=high-pass 1Hz, 2=band-pass. */
     async setFilterMode(mode) {
+        await this._ready;
         if (mode === 0) return;
         let code;
         if (mode === 1) code = 0x80;
@@ -212,6 +218,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {number} mode - 0..3 (mode_config). */
     async setMode(mode) {
+        await this._ready;
         if (mode < 0 || mode > 3) throw new Error('mode must be 0..3');
         let tcoz = await this._readReg(_REG_TCO_Z);
         tcoz = (tcoz & 0xFC) | (mode & 0x03);
@@ -219,6 +226,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {number} bits - 12 or 14. */
     async setResolution(bits) {
+        await this._ready;
         if (bits !== 12 && bits !== 14) throw new Error('bits must be 12 or 14');
         let ot = await this._readReg(_REG_OFFSET_T);
         if (bits === 12) ot |= 0x01;
@@ -227,6 +235,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @returns {Promise<number[]>} Signed 14-bit counts. */
     async readRaw() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_ACC_X_LSB, 6);
         const rx = (((raw[1] << 6) | (raw[0] >> 2)) & 0x3FFF);
         const ry = (((raw[3] << 6) | (raw[2] >> 2)) & 0x3FFF);
@@ -235,12 +244,14 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @returns {Promise<number>} Temperature in °C. */
     async readTemperature() {
+        await this._ready;
         const raw = await this._readReg(_REG_TEMP);
         const s = raw < 128 ? raw : raw - 256;
         return 25.0 + ((s - 2) * 0.5);
     }
     /** @returns {Promise<boolean>} True if all three new_data_X/Y/Z bits are set. */
     async newDataAvailable() {
+        await this._ready;
         const x = await this._readReg(_REG_ACC_X_LSB);
         const y = await this._readReg(_REG_ACC_Y_LSB);
         const z = await this._readReg(_REG_ACC_Z_LSB);
@@ -248,6 +259,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {boolean} enabled - True to allow MSB-only reads. */
     async setShadow(enabled) {
+        await this._ready;
         let gy = await this._readReg(_REG_GAIN_Y);
         if (enabled) gy &= ~0x01 & 0xFF;
         else gy |= 0x01;
@@ -255,12 +267,14 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @param {boolean} enabled - True to enable smp_skip. */
     async setSampleSkip(enabled) {
+        await this._ready;
         let olsb1 = await this._readReg(_REG_OFFSET_LSB1);
         if (enabled) olsb1 |= 0x01;
         else olsb1 &= ~0x01 & 0xFF;
         await this._writeReg(_REG_OFFSET_LSB1, olsb1 & 0xFF);
     }
     async setLowG(thresholdG, durationMs, hysteresisG = 0, axes = 0x07, counter = 0, filtered = true) {
+        await this._ready;
         await this._writeThreshold(_REG_LOW_TH, thresholdG);
         await this._writeLowDur(durationMs);
         await this._writeLowHysteresis(hysteresisG);
@@ -270,6 +284,7 @@ class BMA180Full extends BMA180Minimal {
         await this._enableSource(BMA180Full.SOURCE_LOW_G);
     }
     async setHighG(thresholdG, durationMs, hysteresisG = 0, axes = 0x07, counter = 0, filtered = true) {
+        await this._ready;
         await this._writeThreshold(_REG_HIGH_TH, thresholdG);
         await this._writeHighDur(durationMs);
         await this._writeHighHysteresis(hysteresisG);
@@ -279,6 +294,7 @@ class BMA180Full extends BMA180Minimal {
         await this._enableSource(BMA180Full.SOURCE_HIGH_G);
     }
     async setSlope(thresholdG, samples = 1, axes = 0x07, filtered = true) {
+        await this._ready;
         await this._writeSlopeThreshold(_REG_SLOPE_TH, thresholdG);
         await this._writeSlopeDur(samples);
         await this._writeAxisEnablesSlope(axes);
@@ -289,6 +305,7 @@ class BMA180Full extends BMA180Minimal {
         await this._enableSource(BMA180Full.SOURCE_SLOPE);
     }
     async setAlert(enabled) {
+        await this._ready;
         if (enabled) {
             this._enabledSources &= ~BMA180Full.SOURCE_SLOPE;
             await this._writeCr3Bit(0x40, false);
@@ -301,6 +318,7 @@ class BMA180Full extends BMA180Minimal {
         }
     }
     async setTap(thresholdG, windowMs = 250, axes = 0x07, filtered = true) {
+        await this._ready;
         await this._writeSlopeThreshold(_REG_TAPSENS_TH, thresholdG);
         await this._writeTapDur(windowMs);
         await this._writeAxisEnablesTap(axes);
@@ -308,14 +326,17 @@ class BMA180Full extends BMA180Minimal {
         await this._enableSource(BMA180Full.SOURCE_TAP);
     }
     async setLatch(enabled) {
+        await this._ready;
         await this._writeCr3Bit(0x01, enabled);
     }
     async clearInterrupt() {
+        await this._ready;
         if (this._sleeping) return;
         let ctrl0 = await this._readReg(_REG_CTRL_REG0);
         await this._writeReg(_REG_CTRL_REG0, (ctrl0 | 0x40) & 0xFF);
     }
     async enableInterrupt(source) {
+        await this._ready;
         if (source === BMA180Full.SOURCE_NEW_DATA) {
             await this._writeCr3Bit(0x02, true);
         } else {
@@ -341,6 +362,7 @@ class BMA180Full extends BMA180Minimal {
         await this._enableSource(source);
     }
     async disableInterrupt(source) {
+        await this._ready;
         if (source === BMA180Full.SOURCE_NEW_DATA) {
             await this._writeCr3Bit(0x02, false);
         } else if (source === BMA180Full.SOURCE_SLOPE) {
@@ -359,9 +381,11 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @returns {Promise<number>} STATUS_REG3 byte. */
     async pollInterrupt() {
+        await this._ready;
         return this._readReg(_REG_STATUS_REG3);
     }
     async readStatus() {
+        await this._ready;
         return [
             await this._readReg(_REG_STATUS_REG1),
             await this._readReg(_REG_STATUS_REG2),
@@ -370,6 +394,7 @@ class BMA180Full extends BMA180Minimal {
         ];
     }
     async setWakeUp(enabled, pauseMs = 20) {
+        await this._ready;
         if (!(pauseMs in _WAKEUP_DUR_CODES)) {
             throw new Error('pauseMs must be 20, 80, 320, or 2560');
         }
@@ -382,12 +407,14 @@ class BMA180Full extends BMA180Minimal {
         await this._writeReg(_REG_GAIN_Z, gz & 0xFF);
     }
     async sleep() {
+        await this._ready;
         if (this._sleeping) return;
         let ctrl0 = await this._readReg(_REG_CTRL_REG0);
         await this._writeReg(_REG_CTRL_REG0, (ctrl0 | 0x02) & 0xFF);
         this._sleeping = true;
     }
     async wake() {
+        await this._ready;
         if (!this._sleeping) return;
         let ctrl0 = await this._readReg(_REG_CTRL_REG0);
         await this._writeReg(_REG_CTRL_REG0, ctrl0 & ~0x02 & 0xFF);
@@ -395,6 +422,7 @@ class BMA180Full extends BMA180Minimal {
         this._sleeping = false;
     }
     async softReset() {
+        await this._ready;
         await this._writeReg(_REG_RESET, 0xB6);
         _delayMs(30);
         this._rangeG = 2;
@@ -417,6 +445,7 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @returns {Promise<boolean>} True if self-test passed. */
     async selfTest() {
+        await this._ready;
         const ctrl0 = await this._readReg(_REG_CTRL_REG0);
         await this._writeReg(_REG_CTRL_REG0, (ctrl0 | 0x04) & 0xFF);
         _delayMs(10);
@@ -427,6 +456,7 @@ class BMA180Full extends BMA180Minimal {
         return passed;
     }
     async calibrateOffset(axes = 0x07, mode = 1) {
+        await this._ready;
         if (mode < 0 || mode > 3) throw new Error('mode must be 0..3');
         let cr4 = await this._readReg(_REG_CTRL_REG4);
         cr4 = (cr4 & 0xFC) | (mode & 0x03);
@@ -456,13 +486,16 @@ class BMA180Full extends BMA180Minimal {
     }
     /** @returns {Promise<[number, number]>} (al_version, ml_version). */
     async readVersion() {
+        await this._ready;
         const raw = await this._readReg(_REG_VERSION);
         return [(raw >> 4) & 0x0F, raw & 0x0F];
     }
     async readCustomer(index) {
+        await this._ready;
         return this._readReg(index === 0 ? _REG_CD1 : _REG_CD2);
     }
     async writeCustomer(index, value) {
+        await this._ready;
         await this._writeReg(index === 0 ? _REG_CD1 : _REG_CD2, value & 0xFF);
     }
     async _writeThreshold(reg, thresholdG) {

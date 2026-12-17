@@ -114,6 +114,7 @@ class _Pin {
         this._n         = n & 7;
         this._direction = direction;
         this._ready     = direction === 'out' ? chip._setDirection(this._n, false) : Promise.resolve();
+        this._ready.catch(() => {}); // surfaced by read() / write()
     }
 
     /** @type {string} Pin direction ('in' or 'out'). */
@@ -195,6 +196,7 @@ class Mcp23008Minimal extends Mcp23x08Minimal {
         this._conn = connection;
         this._addr = addr;
         this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _rawWrite(reg, value) { await this._conn.writeReg(reg, value & 0xFF); }
@@ -229,6 +231,7 @@ class Mcp23S08Minimal extends Mcp23x08Minimal {
         this._addr = addr & 3;
         this._iocon = IOCON_HAEN;
         this._ready = this._initSpi();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _initSpi() {

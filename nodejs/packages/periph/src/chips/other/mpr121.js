@@ -62,7 +62,8 @@ function _sleep(ms) {
 class MPR121Minimal {
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -111,6 +112,7 @@ class MPR121Minimal {
      * @returns {Promise<number>} 12-bit bitmask; bit n = 1 if ELEn is touched.
      */
     async touched() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_ELE0_7_TOUCH, 2);
         return buf[0] | ((buf[1] & 0x0F) << 8);
     }
@@ -121,6 +123,7 @@ class MPR121Minimal {
      * @returns {Promise<boolean>} True if ELE_electrode is currently touched.
      */
     async isTouched(electrode) {
+        await this._ready;
         if (electrode < 0 || electrode > 11) throw new Error('electrode must be in 0..11');
         return ((await this.touched()) & (1 << electrode)) !== 0;
     }
@@ -151,6 +154,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._reset();
         await this._writeReg(_REG_MHDR, 0x01);
         await this._writeReg(_REG_NHDR, 0x01);
@@ -174,6 +178,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async stop() {
+        await this._ready;
         await this._writeReg(_REG_ECR, 0x00);
     }
 
@@ -185,6 +190,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async start(nElectrodes = 12, cl = 2, eleproxEn = 0) {
+        await this._ready;
         if (nElectrodes < 1 || nElectrodes > 12) throw new Error('n_electrodes must be in 1..12');
         if (cl < 0 || cl > 3) throw new Error('cl must be in 0..3');
         if (eleproxEn < 0 || eleproxEn > 3) throw new Error('eleprox_en must be in 0..3');
@@ -200,6 +206,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureThresholds(electrode, touch, release) {
+        await this._ready;
         if (electrode < 0 || electrode > 11) throw new Error('electrode must be in 0..11');
         await this._writeReg(_REG_E0TTH + 2 * electrode, touch & 0xFF);
         await this._writeReg(_REG_E0RTH + 2 * electrode, release & 0xFF);
@@ -212,6 +219,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureAllThresholds(touch, release) {
+        await this._ready;
         for (let n = 0; n < 12; n++) {
             await this.configureThresholds(n, touch, release);
         }
@@ -224,6 +232,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureProximityThresholds(touch, release) {
+        await this._ready;
         await this._writeReg(_REG_EPROXTTH, touch & 0xFF);
         await this._writeReg(_REG_EPROXRTH, release & 0xFF);
     }
@@ -234,6 +243,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<number>} 10-bit value.
      */
     async filtered(electrode) {
+        await this._ready;
         if (electrode < 0 || electrode > 12) throw new Error('electrode must be in 0..12');
         const addr = (electrode === 12) ? 0x1C : (0x04 + 2 * electrode);
         return this._readReg16(addr);
@@ -245,6 +255,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<number>} 10-bit baseline value.
      */
     async baseline(electrode) {
+        await this._ready;
         if (electrode < 0 || electrode > 12) throw new Error('electrode must be in 0..12');
         const addr = (electrode === 12) ? 0x2A : (0x1E + electrode);
         return (await this._readReg(addr)) << 2;
@@ -257,6 +268,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async setBaseline(electrode, value) {
+        await this._ready;
         if (electrode < 0 || electrode > 12) throw new Error('electrode must be in 0..12');
         const addr = (electrode === 12) ? 0x2A : (0x1E + electrode);
         await this._writeReg(addr, (value >> 2) & 0xFF);
@@ -267,6 +279,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<number>} bits 0-11 = ELE0-ELE11 OOR, bit 12 = ELEPROX OOR.
      */
     async oorStatus() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_ELE0_7_OOR, 2);
         return buf[0] | ((buf[1] & 0x1F) << 8);
     }
@@ -276,6 +289,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureBaselineFilter(mhdr, nhdr, nclr, fdlr, mhdf, nhdf, nclf, fdlf, nhdt, nclt, fdlt) {
+        await this._ready;
         await this._writeReg(_REG_MHDR, mhdr & 0x3F);
         await this._writeReg(_REG_NHDR, nhdr & 0x3F);
         await this._writeReg(0x2D, nclr & 0xFF);
@@ -294,6 +308,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureSampling(cdc, cdt, ffi, sfi, esi) {
+        await this._ready;
         const cdcCfg = ((ffi & 0x03) << 6) | (cdc & 0x3F);
         const cdtCfg = ((cdt & 0x07) << 5) | ((sfi & 0x03) << 2) | (esi & 0x07);
         await this._writeReg(_REG_CDC_CONFIG, cdcCfg);
@@ -307,6 +322,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureDebounce(touch, release) {
+        await this._ready;
         const deb = ((release & 0x07) << 4) | (touch & 0x07);
         await this._writeReg(_REG_DEBOUNCE, deb);
     }
@@ -321,6 +337,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async configureAutoconfig(vddMv = 3300, retry = 0, scts = false, are = true, ace = true) {
+        await this._ready;
         const usl = Math.floor(((vddMv - 700) * 256) / vddMv);
         const tl  = Math.floor(usl * 0.9);
         const lsl = Math.floor(usl * 0.65);
@@ -339,6 +356,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<boolean>}
      */
     async proximityTouched() {
+        await this._ready;
         return ((await this._readReg(_REG_ELE8_PROX_TCH)) & 0x10) !== 0;
     }
 
@@ -347,6 +365,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async clearOvercurrent() {
+        await this._ready;
         const raw = await this._readReg(_REG_ELE8_PROX_TCH);
         await this._writeReg(_REG_ELE8_PROX_TCH, raw & 0x7F);
     }
@@ -357,6 +376,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async enableInterrupt(source) {
+        await this._ready;
         const cur = (await this._readReg(_REG_AUTOCONFIG1)) & 0x00;
         await this._writeReg(_REG_AUTOCONFIG1, cur | (source & 0x07));
     }
@@ -367,6 +387,7 @@ class MPR121Full extends MPR121Minimal {
      * @returns {Promise<void>}
      */
     async disableInterrupt(source) {
+        await this._ready;
         const cur = await this._readReg(_REG_AUTOCONFIG1);
         await this._writeReg(_REG_AUTOCONFIG1, cur & ~(source & 0x07));
     }

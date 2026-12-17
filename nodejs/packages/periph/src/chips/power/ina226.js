@@ -36,8 +36,11 @@ class INA226Minimal {
         this._conn = connection;
         this._currentLsb = maxCurrent / 32768;
         this._cal = Math.floor(0.00512 / (this._currentLsb * rShunt));
-        this._writeReg(_REG_CONFIG, _CONFIG_DEFAULT);
-        this._writeReg(_REG_CAL, this._cal);
+        this._ready = Promise.all([
+            this._writeReg(_REG_CONFIG, _CONFIG_DEFAULT),
+            this._writeReg(_REG_CAL, this._cal),
+        ]);
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _writeReg(reg, value) {
@@ -56,25 +59,25 @@ class INA226Minimal {
      * Read bus voltage.
      * @returns {Promise<number>} Bus voltage in volts (raw × 1.25 mV LSB).
      */
-    async voltage()      { return (await this._readReg(_REG_BUS)) * 1.25e-3; }
+    async voltage()      { await this._ready; return (await this._readReg(_REG_BUS)) * 1.25e-3; }
 
     /**
      * Read differential shunt voltage.
      * @returns {Promise<number>} Shunt voltage in volts, signed (raw × 2.5 µV LSB).
      */
-    async shuntVoltage() { return (await this._readRegSigned(_REG_SHUNT)) * 2.5e-6; }
+    async shuntVoltage() { await this._ready; return (await this._readRegSigned(_REG_SHUNT)) * 2.5e-6; }
 
     /**
      * Read calculated current through the shunt.
      * @returns {Promise<number>} Current in amperes, signed.
      */
-    async current()      { return (await this._readRegSigned(_REG_CURRENT)) * this._currentLsb; }
+    async current()      { await this._ready; return (await this._readRegSigned(_REG_CURRENT)) * this._currentLsb; }
 
     /**
      * Read calculated power.
      * @returns {Promise<number>} Power in watts (raw × 25 × current LSB).
      */
-    async power()        { return (await this._readReg(_REG_POWER)) * 25 * this._currentLsb; }
+    async power()        { await this._ready; return (await this._readReg(_REG_POWER)) * 25 * this._currentLsb; }
 }
 
 /**
@@ -119,6 +122,7 @@ class INA226Full extends INA226Minimal {
      * @returns {Promise<void>}
      */
     async configure(avg = 0, vbusCt = 4, vshCt = 4, mode = 7) {
+        await this._ready;
         const config = ((avg & 0x07) << 9) | ((vbusCt & 0x07) << 6) | ((vshCt & 0x07) << 3) | (mode & 0x07);
         this._mode = mode & 0x07;
         await this._writeReg(_REG_CONFIG, config);
@@ -131,13 +135,13 @@ class INA226Full extends INA226Minimal {
      *
      * @returns {Promise<boolean>} True if a conversion completed since the last Mask/Enable read.
      */
-    async conversionReady() { return !!((await this._readReg(_REG_MASK)) & 0x0008); }
+    async conversionReady() { await this._ready; return !!((await this._readReg(_REG_MASK)) & 0x0008); }
 
     /**
      * Read the Math Overflow Flag (OVF) from the Mask/Enable Register.
      * @returns {Promise<boolean>} True if an arithmetic overflow occurred in the power calculation.
      */
-    async overflow()        { return !!((await this._readReg(_REG_MASK)) & 0x0004); }
+    async overflow()        { await this._ready; return !!((await this._readReg(_REG_MASK)) & 0x0004); }
 
     /**
      * Configure the alert pin function and threshold.
@@ -151,6 +155,7 @@ class INA226Full extends INA226Minimal {
      * @returns {Promise<void>}
      */
     async setAlert(fn, limit = 0, polarity = 0, latch = 0) {
+        await this._ready;
         let raw = 0;
         if (fn === INA226Full.SOL || fn === INA226Full.SUL) raw = Math.floor(limit / 2.5e-6);
         else if (fn === INA226Full.BOL || fn === INA226Full.BUL) raw = Math.floor(limit / 1.25e-3);
@@ -164,13 +169,14 @@ class INA226Full extends INA226Minimal {
      * Read the Mask/Enable Register.
      * @returns {Promise<number>} Raw 16-bit value containing alert and status flags.
      */
-    async alertFlags()     { return this._readReg(_REG_MASK); }
+    async alertFlags()     { await this._ready; return this._readReg(_REG_MASK); }
 
     /**
      * Reset all registers to power-on defaults, then re-write the Calibration Register.
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._writeReg(_REG_CONFIG, 0x8000);
         await this._writeReg(_REG_CAL, this._cal);
     }
@@ -180,6 +186,7 @@ class INA226Full extends INA226Minimal {
      * @returns {Promise<void>}
      */
     async shutdown() {
+        await this._ready;
         const config = await this._readReg(_REG_CONFIG);
         this._mode = config & 0x07;
         await this._writeReg(_REG_CONFIG, config & 0xFFF8);
@@ -190,6 +197,7 @@ class INA226Full extends INA226Minimal {
      * @returns {Promise<void>}
      */
     async wake() {
+        await this._ready;
         const config = await this._readReg(_REG_CONFIG);
         await this._writeReg(_REG_CONFIG, (config & 0xFFF8) | this._mode);
     }
@@ -198,13 +206,13 @@ class INA226Full extends INA226Minimal {
      * Read the Manufacturer ID register.
      * @returns {Promise<number>} Manufacturer ID; expect 0x5449 (Texas Instruments).
      */
-    async manufacturerId() { return this._readReg(_REG_MFR_ID); }
+    async manufacturerId() { await this._ready; return this._readReg(_REG_MFR_ID); }
 
     /**
      * Read the Die ID register.
      * @returns {Promise<number>} Die revision ID; expect 0x2260.
      */
-    async dieId()          { return this._readReg(_REG_DIE_ID); }
+    async dieId()          { await this._ready; return this._readReg(_REG_DIE_ID); }
 }
 
 module.exports = { INA226Minimal, INA226Full };

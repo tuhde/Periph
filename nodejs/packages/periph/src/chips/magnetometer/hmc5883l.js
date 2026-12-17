@@ -45,7 +45,8 @@ class HMC5883LMinimal {
         this._conn = connection;
         this._gain = 1;
         this._gainLsbPerGauss = _GAIN_LSB_PER_GAUSS[this._gain];
-        this._initMinimal();
+        this._ready = this._initMinimal();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _initMinimal() {
@@ -85,6 +86,7 @@ class HMC5883LMinimal {
      * Returns null for any axis that overflows (raw == -4096).
      */
     async magneticField() {
+        await this._ready;
         const { rawX, rawY, rawZ } = await this._readDataBurst();
         return {
             x: this._rawToTesla(rawX),
@@ -115,6 +117,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<void>}
      */
     async configure(odr = 15, averaging = 8, gain = 1) {
+        await this._ready;
         const maMap = { 1: 0b00, 2: 0b01, 4: 0b10, 8: 0b11 };
         const doMap = { 0.75: 0b000, 1.5: 0b001, 3: 0b010, 7.5: 0b011,
                         15: 0b100, 30: 0b101, 75: 0b110 };
@@ -144,6 +147,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<void>}
      */
     async setGain(gain) {
+        await this._ready;
         if (gain < 0 || gain > 7) throw new Error('gain must be 0–7');
         await this._conn.writeReg(_REG_CONFIG_B, gain << 5);
         this._gain = gain;
@@ -156,6 +160,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<void>}
      */
     async setMode(mode) {
+        await this._ready;
         const modeMap = { continuous: 0b00, single: 0b01, idle: 0b10 };
         // modeMap.continuous === 0, so this must check key presence, not
         // truthiness -- `!modeMap[mode]` would wrongly reject 'continuous'.
@@ -168,6 +173,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<boolean>} True if RDY bit is set in Status Register.
      */
     async dataReady() {
+        await this._ready;
         const status = await this._readReg8(_REG_STATUS);
         return !!(status & 0x01);
     }
@@ -177,6 +183,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<number>} Raw STATUS register byte (RDY in bit 0, LOCK in bit 1).
      */
     async status() {
+        await this._ready;
         return this._readReg8(_REG_STATUS);
     }
 
@@ -186,6 +193,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * Returns null for any axis that overflows (raw == -4096).
      */
     async singleMeasurement() {
+        await this._ready;
         await this._conn.writeReg(_REG_MODE, 0x01);
         _delay(6);
         return this.magneticField();
@@ -196,6 +204,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * @returns {Promise<[number, number, number]>} (id_a, id_b, id_c) — expected (0x48, 0x34, 0x33) = ASCII 'H43'.
      */
     async identify() {
+        await this._ready;
         const idA = await this._readReg8(_REG_ID_A);
         const idB = await this._readReg8(_REG_ID_B);
         const idC = await this._readReg8(_REG_ID_C);
@@ -209,6 +218,7 @@ class HMC5883LFull extends HMC5883LMinimal {
      * Returns null for any axis that overflows.
      */
     async selfTest(positive = true) {
+        await this._ready;
         const configA = await this._readReg8(_REG_CONFIG_A);
         const ms = positive ? 0b01 : 0b10;
         await this._conn.writeReg(_REG_CONFIG_A, (configA & 0xFC) | ms);

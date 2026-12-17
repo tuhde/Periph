@@ -74,7 +74,8 @@ class BME680Minimal {
         this._heatDur = 150;
         this._gasEnabled = true;
         this._nbConv = 0;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -255,6 +256,7 @@ class BME680Minimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async temperature() {
+        await this._ready;
         const { pressAdc, tempAdc, humAdc, gasAdc, gasRange, gasValid, heatStab } = await this._triggerAndRead();
         const t = this._compensateTemp(tempAdc);
         this._ambientTemp = t;
@@ -266,6 +268,7 @@ class BME680Minimal {
      * @returns {Promise<number>} Pressure in hPa.
      */
     async pressure() {
+        await this._ready;
         const { pressAdc, tempAdc, humAdc, gasAdc, gasRange, gasValid, heatStab } = await this._triggerAndRead();
         this._compensateTemp(tempAdc);
         return this._compensatePressure(pressAdc);
@@ -276,6 +279,7 @@ class BME680Minimal {
      * @returns {Promise<number>} Relative humidity in %RH.
      */
     async humidity() {
+        await this._ready;
         const { pressAdc, tempAdc, humAdc, gasAdc, gasRange, gasValid, heatStab } = await this._triggerAndRead();
         this._compensateTemp(tempAdc);
         return this._compensateHumidity(humAdc);
@@ -286,6 +290,7 @@ class BME680Minimal {
      * @returns {Promise<number>} Gas resistance in Ohms, or NaN on invalid reading.
      */
     async gasResistance() {
+        await this._ready;
         const { pressAdc, tempAdc, humAdc, gasAdc, gasRange, gasValid, heatStab } = await this._triggerAndRead();
         this._compensateTemp(tempAdc);
         if (!gasValid || !heatStab) return NaN;
@@ -338,6 +343,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async configure(osrsT, osrsP, osrsH, mode, filter) {
+        await this._ready;
         this._osrsT = osrsT;
         this._osrsP = osrsP;
         this._osrsH = osrsH;
@@ -355,6 +361,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setOversampling(osrsT, osrsP, osrsH) {
+        await this._ready;
         this._osrsT = osrsT;
         this._osrsP = osrsP;
         this._osrsH = osrsH;
@@ -368,6 +375,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setFilter(coeff) {
+        await this._ready;
         this._filter = coeff;
         await this._conn.writeReg(_REG_CONFIG, coeff << 2);
     }
@@ -379,6 +387,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setHeater(tempC, durationMs) {
+        await this._ready;
         this._heatTemp = tempC;
         this._heatDur = durationMs;
         await this._setupHeater(0, tempC, durationMs);
@@ -393,6 +402,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setHeaterProfile(index, tempC, durationMs) {
+        await this._ready;
         await this._setupHeater(index, tempC, durationMs);
     }
 
@@ -402,6 +412,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async selectHeaterProfile(index) {
+        await this._ready;
         this._nbConv = index;
         const gas1 = this._gasEnabled ? ((1 << 4) | index) : index;
         await this._conn.writeReg(_REG_CTRL_GAS_1, gas1);
@@ -413,6 +424,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setGasEnabled(enabled) {
+        await this._ready;
         this._gasEnabled = enabled;
         const gas1 = enabled ? ((1 << 4) | this._nbConv) : this._nbConv;
         await this._conn.writeReg(_REG_CTRL_GAS_1, gas1);
@@ -424,6 +436,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setHeaterOff(off) {
+        await this._ready;
         await this._conn.writeReg(_REG_CTRL_GAS_0, off ? 0x08 : 0x00);
     }
 
@@ -433,6 +446,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async setAmbientTemperature(tempC) {
+        await this._ready;
         this._ambientTemp = tempC;
         await this._setupHeater(this._nbConv, this._heatTemp, this._heatDur);
     }
@@ -442,6 +456,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<{ temperature: number, pressure: number, humidity: number, gasResistance: number }>}
      */
     async readAll() {
+        await this._ready;
         const { pressAdc, tempAdc, humAdc, gasAdc, gasRange, gasValid, heatStab } = await this._triggerAndRead();
         const t = this._compensateTemp(tempAdc);
         this._ambientTemp = t;
@@ -456,6 +471,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<boolean>} True if gas_valid_r was set.
      */
     async gasValid() {
+        await this._ready;
         const raw = await this._conn.readReg(0x2B, 1);
         return ((raw[0] >> 5) & 1) === 1;
     }
@@ -465,6 +481,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<boolean>} True if heat_stab_r was set.
      */
     async heaterStable() {
+        await this._ready;
         const raw = await this._conn.readReg(0x2B, 1);
         return ((raw[0] >> 4) & 1) === 1;
     }
@@ -474,6 +491,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<number>} Status byte with flags.
      */
     async status() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_MEAS_STATUS, 1);
         return raw[0];
     }
@@ -483,6 +501,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<number>} Chip ID; expect 0x61.
      */
     async chipId() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_ID, 1);
         return raw[0];
     }
@@ -492,6 +511,7 @@ class BME680Full extends BME680Minimal {
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._conn.writeReg(_REG_RESET, _RESET_CMD);
         _delay(2);
         await this._readCalibration();

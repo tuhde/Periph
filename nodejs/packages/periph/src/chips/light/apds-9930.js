@@ -85,7 +85,8 @@ class APDS9930Minimal {
      */
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -120,6 +121,7 @@ class APDS9930Minimal {
      * @returns {Promise<number>} Illuminance in lux.
      */
     async lux() {
+        await this._ready;
         const ch0 = await this._readReg16(_REG_CH0DATAL);
         const ch1 = await this._readReg16(_REG_CH1DATAL);
         const ctrl = (await this._conn.readReg(_cmdRead(_REG_CONTROL), 1))[0];
@@ -145,6 +147,7 @@ class APDS9930Minimal {
      * @returns {Promise<number>} Raw 16-bit proximity count.
      */
     async proximity() {
+        await this._ready;
         return this._readReg16(_REG_PDATAL);
     }
 }
@@ -172,6 +175,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async configureAls(atime = 0xDB, again = 0, agl = false) {
+        await this._ready;
         await this._conn.writeReg(_cmdWrite(_REG_ATIME), atime & 0xFF);
         const ctrl = ((await this._conn.readReg(_cmdRead(_REG_CONTROL), 1))[0] & 0xFC) | (again & 0x03);
         await this._conn.writeReg(_cmdWrite(_REG_CONTROL), ctrl);
@@ -191,6 +195,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async configureProximity(ppulse = 8, pgain = 0, pdrive = 0, pdl = false, ptime = 0xFF) {
+        await this._ready;
         await this._conn.writeReg(_cmdWrite(_REG_PPULSE), ppulse & 0xFF);
         await this._conn.writeReg(_cmdWrite(_REG_PTIME), ptime & 0xFF);
         const ctrl = (((await this._conn.readReg(_cmdRead(_REG_CONTROL), 1))[0]) & 0x03)
@@ -211,6 +216,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async configureWait(wtime = 0xFF, wlong = false) {
+        await this._ready;
         await this._conn.writeReg(_cmdWrite(_REG_WTIME), wtime & 0xFF);
         let cfg = (await this._conn.readReg(_cmdRead(_REG_CONFIG), 1))[0];
         if (wlong) cfg |= 0x02; else cfg &= ~0x02;
@@ -225,6 +231,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async disableWait() {
+        await this._ready;
         const en = ((await this._conn.readReg(_cmdRead(_REG_ENABLE), 1))[0]) & ~0x08;
         await this._conn.writeReg(_cmdWrite(_REG_ENABLE), en);
     }
@@ -233,19 +240,20 @@ class APDS9930Full extends APDS9930Minimal {
      * Read the raw Ch0 (visible + IR) ADC count.
      * @returns {Promise<number>} 16-bit ADC count.
      */
-    async ch0() { return this._readReg16(_REG_CH0DATAL); }
+    async ch0() { await this._ready; return this._readReg16(_REG_CH0DATAL); }
 
     /**
      * Read the raw Ch1 (IR-only) ADC count.
      * @returns {Promise<number>} 16-bit ADC count.
      */
-    async ch1() { return this._readReg16(_REG_CH1DATAL); }
+    async ch1() { await this._ready; return this._readReg16(_REG_CH1DATAL); }
 
     /**
      * Read the STATUS register decoded into named fields.
      * @returns {Promise<{avalid: boolean, pvalid: boolean, psat: boolean, aint: boolean, pint: boolean}>}
      */
     async status() {
+        await this._ready;
         const s = (await this._conn.readReg(_cmdRead(_REG_STATUS), 1))[0];
         return {
             avalid: (s & 0x01) !== 0,
@@ -265,6 +273,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async setAlsThresholds(low, high, persistence = 1) {
+        await this._ready;
         if (low > high) high = low;
         await this._conn.writeReg(_cmdWrite(_REG_AILTL), low & 0xFF);
         await this._conn.writeReg(_cmdWrite(_REG_AILTH), (low >> 8) & 0xFF);
@@ -284,6 +293,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async setProximityThresholds(low, high, persistence = 1) {
+        await this._ready;
         if (low > high) high = low;
         await this._conn.writeReg(_cmdWrite(_REG_PILTL), low & 0xFF);
         await this._conn.writeReg(_cmdWrite(_REG_PILTH), (low >> 8) & 0xFF);
@@ -301,6 +311,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async clearInterrupt(channel = 'both') {
+        await this._ready;
         if (channel === 'als') await this._special(_CFN_CLEAR_ALS);
         else if (channel === 'proximity') await this._special(_CFN_CLEAR_PROXIMITY);
         else await this._special(_CFN_CLEAR_BOTH);
@@ -312,6 +323,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async setProximityOffset(offset) {
+        await this._ready;
         const enc = offset >= 0
             ? (0x80 | (offset & 0x7F))
             : ((-offset) & 0x7F);
@@ -324,6 +336,7 @@ class APDS9930Full extends APDS9930Minimal {
      * @returns {Promise<void>}
      */
     async sleepAfterInterrupt(enable) {
+        await this._ready;
         const en = enable
             ? (((await this._conn.readReg(_cmdRead(_REG_ENABLE), 1))[0]) | 0x40)
             : (((await this._conn.readReg(_cmdRead(_REG_ENABLE), 1))[0]) & ~0x40);

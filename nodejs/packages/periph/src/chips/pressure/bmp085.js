@@ -49,7 +49,8 @@ class BMP085Minimal {
     constructor(connection) {
         this._conn = connection;
         this._oss = 0;
-        this._readCalibration();
+        this._ready = this._readCalibration();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _readCalibration() {
@@ -150,6 +151,7 @@ class BMP085Minimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async temperature() {
+        await this._ready;
         const ut = await this._readRawTemp();
         const b5 = this._compensateTemp(ut);
         // Datasheet formula is T = ((B5+8) >> 4) / 10.0 - an integer
@@ -169,6 +171,7 @@ class BMP085Minimal {
      * @returns {Promise<number>} Pressure in pascals.
      */
     async pressure() {
+        await this._ready;
         const ut = await this._readRawTemp();
         this._compensateTemp(ut);
         const up = await this._readRawPressure();
@@ -222,6 +225,7 @@ class BMP085Full extends BMP085Minimal {
      * @returns {Promise<number>} Altitude in metres.
      */
     async altitude(seaLevelPa = 101325.0) {
+        await this._ready;
         const p = await this.pressure();
         return 44330 * (1 - Math.pow(p / seaLevelPa, 1 / 5.255));
     }
@@ -232,6 +236,7 @@ class BMP085Full extends BMP085Minimal {
      * @returns {Promise<number>} Sea-level pressure in Pa.
      */
     async seaLevelPressure(altitudeM) {
+        await this._ready;
         const p = await this.pressure();
         return p / Math.pow(1 - altitudeM / 44330, 5.255);
     }
@@ -241,6 +246,7 @@ class BMP085Full extends BMP085Minimal {
      * @returns {Promise<number>} Chip ID; expect 0x55.
      */
     async chipId() {
+        await this._ready;
         const data = await this._conn.readReg(_REG_ID, 1);
         return data[0];
     }
@@ -250,6 +256,7 @@ class BMP085Full extends BMP085Minimal {
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._writeReg(_REG_SOFT_RESET, _SOFT_RESET_CMD);
         _delay(10);
         await this._readCalibration();

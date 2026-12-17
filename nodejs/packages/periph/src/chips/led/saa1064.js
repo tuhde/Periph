@@ -34,6 +34,7 @@ class SAA1064Minimal {
         this._glyphs = {};
         this._rebuildGlyphs();
         this._ready = this._conn.write(Buffer.from([_SUB_CONTROL, this._control, 0, 0, 0, 0]));
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /** Wait for the init sequence started by the constructor. @returns {Promise<void>} */

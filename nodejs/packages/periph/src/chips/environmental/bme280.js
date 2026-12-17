@@ -53,7 +53,8 @@ class BME280Minimal {
         this._filter = 0;
         this._tSb = 0;
         this._tFine = 0;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -162,6 +163,7 @@ class BME280Minimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async temperature() {
+        await this._ready;
         const { adcP, adcT, adcH } = await this._triggerAndRead();
         return this._compensateTemp(adcT);
     }
@@ -174,6 +176,7 @@ class BME280Minimal {
      * @returns {Promise<number>} Pressure in hPa.
      */
     async pressure() {
+        await this._ready;
         const { adcP, adcT, adcH } = await this._triggerAndRead();
         this._compensateTemp(adcT);
         return this._compensatePressure(adcP);
@@ -187,6 +190,7 @@ class BME280Minimal {
      * @returns {Promise<number>} Relative humidity in %RH.
      */
     async humidity() {
+        await this._ready;
         const { adcP, adcT, adcH } = await this._triggerAndRead();
         this._compensateTemp(adcT);
         return this._compensateHumidity(adcH);
@@ -244,6 +248,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async configure(osrsT, osrsP, osrsH, mode, filter, tSb) {
+        await this._ready;
         this._osrsT = osrsT;
         this._osrsP = osrsP;
         this._osrsH = osrsH;
@@ -263,6 +268,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async setOversampling(osrsT, osrsP, osrsH) {
+        await this._ready;
         this._osrsT = osrsT;
         this._osrsP = osrsP;
         this._osrsH = osrsH;
@@ -276,6 +282,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async setMode(mode) {
+        await this._ready;
         this._mode = mode;
         await this._conn.writeReg(_REG_CTRL_MEAS, (this._osrsT << 5) | (this._osrsP << 2) | mode);
     }
@@ -286,6 +293,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async setFilter(coeff) {
+        await this._ready;
         this._filter = coeff;
         await this._conn.writeReg(_REG_CONFIG, (this._tSb << 5) | (coeff << 2));
     }
@@ -297,6 +305,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async setStandby(tSb) {
+        await this._ready;
         this._tSb = tSb;
         await this._conn.writeReg(_REG_CONFIG, (tSb << 5) | (this._filter << 2));
     }
@@ -306,6 +315,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<number>} Status byte; bit 3 = measuring, bit 0 = im_update.
      */
     async status() {
+        await this._ready;
         const data = await this._conn.readReg(_REG_STATUS, 1);
         return data[0];
     }
@@ -316,6 +326,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<number>} Altitude in metres.
      */
     async altitude(seaLevelHpa = 1013.25) {
+        await this._ready;
         const p = await this.pressure();
         return 44330 * (1 - Math.pow(p / seaLevelHpa, 1 / 5.255));
     }
@@ -326,6 +337,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<number>} Sea-level pressure in hPa.
      */
     async seaLevelPressure(altitudeM) {
+        await this._ready;
         const p = await this.pressure();
         return p / Math.pow(1 - altitudeM / 44330, 5.255);
     }
@@ -335,6 +347,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<number>} Dew point in degrees Celsius.
      */
     async dewPoint() {
+        await this._ready;
         const t = await this.temperature();
         const h = await this.humidity();
         if (h <= 0) return -Infinity;
@@ -349,6 +362,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<number>} Chip ID; expect 0x60.
      */
     async chipId() {
+        await this._ready;
         const data = await this._conn.readReg(_REG_ID, 1);
         return data[0];
     }
@@ -358,6 +372,7 @@ class BME280Full extends BME280Minimal {
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._conn.writeReg(_REG_RESET, _RESET_CMD);
         _delay(2);
         await this._readCalibration();
