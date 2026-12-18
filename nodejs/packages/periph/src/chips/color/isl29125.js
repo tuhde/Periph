@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_DEVICE_ID = 0x00;
 const REG_CONFIG1 = 0x01;
 const REG_CONFIG2 = 0x02;
@@ -134,7 +136,7 @@ class ISL29125Full extends ISL29125Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /** Interrupt source: selected channel outside the threshold window. */
@@ -332,7 +334,7 @@ class ISL29125Full extends ISL29125Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, INT_POLL_INTERVAL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), INT_POLL_INTERVAL_MS);
         }
     }
 

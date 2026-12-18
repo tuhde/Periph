@@ -42,10 +42,9 @@ int32_t roundf_to_int(float x) { return x >= 0.0f ? (int32_t)(x + 0.5f) : -(int3
 
 VL53L0XMinimal::VL53L0XMinimal(Connection& connection) : VL53Base(connection, 1) {
     if (!_init()) {
-        // Wrong chip / wrong address / wiring problem, or an init poll timed
-        // out. abort() rather than throwing: exceptions are disabled per
-        // platform convention in this repo.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 }
 
@@ -255,13 +254,16 @@ uint16_t VL53L0XMinimal::_waitAndRead() {
 }
 
 uint16_t VL53L0XMinimal::distance() {
+    if (!_initialized) { return 0; }
     _stopVariablePreamble();
     _wr(REG_SYSRANGE_START, 0x01);
     if (!_wait(REG_SYSRANGE_START, 0x01, false)) return TIMEOUT;
     return _waitAndRead();
 }
 
-bool VL53L0XMinimal::rangeValid() { return _rangeStatus == RANGE_STATUS_VALID; }
+bool VL53L0XMinimal::rangeValid() {
+    if (!_initialized) { return false; }
+    return _rangeStatus == RANGE_STATUS_VALID; }
 
 uint8_t VL53L0XMinimal::_pollInterruptStatus() {
     uint8_t status = _rd(REG_RESULT_INTERRUPT_STATUS) & 0x07;
@@ -294,11 +296,14 @@ void VL53L0XFull::stopContinuous() {
     _wr(REG_PAGE_SELECT, 0x00);
 }
 
-uint16_t VL53L0XFull::readContinuous() { return _waitAndRead(); }
+uint16_t VL53L0XFull::readContinuous() {
+    if (!_initialized) { return 0; }
+    return _waitAndRead(); }
 
 bool VL53L0XFull::dataReady() { return (_rd(REG_RESULT_INTERRUPT_STATUS) & 0x07) != 0; }
 
 VL53L0XFull::Measurement VL53L0XFull::readMeasurement() {
+    if (!_initialized) { return Measurement{}; }
     _readResult();
     Measurement m;
     m.distanceMm = (uint16_t)((_result[10] << 8) | _result[11]);

@@ -1,7 +1,7 @@
 package display
 
 import (
-	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -51,7 +51,7 @@ const (
 )
 
 // ErrUC8159BusyTimeout is returned when BUSY does not go high within the timeout.
-var ErrUC8159BusyTimeout = errors.New("uc8159: BUSY did not go high within the timeout")
+var ErrUC8159BusyTimeout = periph.NewTimeoutError("uc8159: BUSY did not go high within the timeout")
 
 // UC8159Minimal drives a UC8159 seven-colour e-paper controller (600 x 448
 // panels such as the Waveshare 5.65inch e-Paper (F)).

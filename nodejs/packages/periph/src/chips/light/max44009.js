@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_INT_STATUS = 0x00;
 const REG_INT_ENABLE = 0x01;
 const REG_CONFIG = 0x02;
@@ -136,7 +138,7 @@ class MAX44009Full extends MAX44009Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /** Status bit 0: light level outside the threshold window for longer than the delay. */
@@ -290,7 +292,7 @@ class MAX44009Full extends MAX44009Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, POLL_INTERVAL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), POLL_INTERVAL_MS);
         }
     }
 

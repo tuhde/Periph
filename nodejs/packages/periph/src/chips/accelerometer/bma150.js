@@ -81,7 +81,8 @@ class BMA150Minimal {
     constructor(connection) {
         this._conn = connection;
         this._rangeG = 2;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -115,6 +116,7 @@ class BMA150Minimal {
      * @returns {Promise<number[]>} [x, y, z] acceleration in *g*.
      */
     async read() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_ACC_X_LSB, 6);
         const rx = ((((raw[1] << 2) | (raw[0] >> 6)) & 0x3FF) + 512) % 1024 - 512;
         const ry = ((((raw[3] << 2) | (raw[2] >> 6)) & 0x3FF) + 512) % 1024 - 512;
@@ -153,11 +155,13 @@ class BMA150Full extends BMA150Minimal {
      * @returns {Promise<number[]>}
      */
     async read() {
+        await this._ready;
         return super.read();
     }
 
     /** @param {number} rangeG - One of 2, 4, 8. */
     async setRange(rangeG) {
+        await this._ready;
         if (!(rangeG in _RANGE_BITS)) {
             throw new Error('rangeG must be one of 2, 4, 8');
         }
@@ -169,6 +173,7 @@ class BMA150Full extends BMA150Minimal {
 
     /** @param {number} bandwidthHz - 25..1500 Hz. */
     async setBandwidth(bandwidthHz) {
+        await this._ready;
         const bwCode = _nearestBandwidth(bandwidthHz);
         const rb = await this._readReg(_REG_RANGE_BW);
         const out = (rb & 0xF8) | bwCode;
@@ -177,6 +182,7 @@ class BMA150Full extends BMA150Minimal {
 
     /** @returns {Promise<number[]>} Signed 10-bit counts. */
     async readRaw() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_ACC_X_LSB, 6);
         const rx = ((((raw[1] << 2) | (raw[0] >> 6)) & 0x3FF) + 512) % 1024 - 512;
         const ry = ((((raw[3] << 2) | (raw[2] >> 6)) & 0x3FF) + 512) % 1024 - 512;
@@ -186,12 +192,14 @@ class BMA150Full extends BMA150Minimal {
 
     /** @returns {Promise<number>} Temperature in °C. */
     async readTemperature() {
+        await this._ready;
         const raw = await this._readReg(_REG_TEMP);
         return raw * 0.5 - 30.0;
     }
 
     /** @returns {Promise<boolean>} True if all three new_data_X/Y/Z bits are set. */
     async newDataAvailable() {
+        await this._ready;
         const x = await this._readReg(_REG_ACC_X_LSB);
         const y = await this._readReg(_REG_ACC_Y_LSB);
         const z = await this._readReg(_REG_ACC_Z_LSB);
@@ -200,12 +208,14 @@ class BMA150Full extends BMA150Minimal {
 
     /** @param {boolean} enabled - True to allow MSB-only reads. */
     async setShadow(enabled) {
+        await this._ready;
         const cfg = await this._readReg(_REG_CONFIG);
         const out = enabled ? (cfg | 0x08) : (cfg & ~0x08 & 0xFF);
         await this._writeReg(_REG_CONFIG, out);
     }
 
     async setLowG(thresholdG, durationMs, hysteresisG = 0, counter = 0) {
+        await this._ready;
         await this._writeThreshold(_REG_LG_THRES, thresholdG);
         await this._writeReg(_REG_LG_DUR, Math.max(0, Math.min(255, Math.round(durationMs))) & 0xFF);
         await this._writeHyst('lg', hysteresisG);
@@ -214,6 +224,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async setHighG(thresholdG, durationMs, hysteresisG = 0, counter = 0) {
+        await this._ready;
         await this._writeThreshold(_REG_HG_THRES, thresholdG);
         await this._writeReg(_REG_HG_DUR, Math.max(0, Math.min(255, Math.round(durationMs))) & 0xFF);
         await this._writeHyst('hg', hysteresisG);
@@ -222,6 +233,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async setAnyMotion(thresholdG, samples = 1) {
+        await this._ready;
         const scale = _RANGE_SCALE[this._rangeG] / 256.0;
         const code = Math.max(0, Math.min(255, Math.round(thresholdG / (0.0156 * scale))));
         await this._writeReg(_REG_ANY_MOTION_THRES, code);
@@ -236,6 +248,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async setAlert(enabled) {
+        await this._ready;
         if (enabled) {
             this._enabledSources &= ~BMA150Full.SOURCE_ANY_MOTION;
             const cfg = await this._readReg(_REG_CONFIG);
@@ -247,18 +260,21 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async setLatch(enabled) {
+        await this._ready;
         const cfg = await this._readReg(_REG_CONFIG);
         const out = enabled ? (cfg | 0x10) : (cfg & ~0x10 & 0xFF);
         await this._writeReg(_REG_CONFIG, out);
     }
 
     async clearInterrupt() {
+        await this._ready;
         if (this._sleeping) return;
         const ctrl = await this._readReg(_REG_CTRL);
         await this._writeReg(_REG_CTRL, ctrl | 0x40);
     }
 
     async enableInterrupt(source) {
+        await this._ready;
         if (source === BMA150Full.SOURCE_NEW_DATA) {
             this._enabledSources &= 0x0F;
         } else {
@@ -273,15 +289,18 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async disableInterrupt(source) {
+        await this._ready;
         await this._disableSource(source);
     }
 
     /** @returns {Promise<number>} STATUS byte. */
     async pollInterrupt() {
+        await this._ready;
         return this._readReg(_REG_STATUS);
     }
 
     async setWakeUp(enabled, pauseMs = 20) {
+        await this._ready;
         if (!(pauseMs in _WAKEUP_PAUSE_CODES)) {
             throw new Error('pauseMs must be 20, 80, 320, or 2560');
         }
@@ -291,6 +310,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async sleep() {
+        await this._ready;
         if (this._sleeping) return;
         const ctrl = await this._readReg(_REG_CTRL);
         await this._writeReg(_REG_CTRL, ctrl | 0x01);
@@ -298,6 +318,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async wake() {
+        await this._ready;
         if (!this._sleeping) return;
         const ctrl = await this._readReg(_REG_CTRL);
         await this._writeReg(_REG_CTRL, ctrl & ~0x01 & 0xFF);
@@ -306,6 +327,7 @@ class BMA150Full extends BMA150Minimal {
     }
 
     async softReset() {
+        await this._ready;
         const ctrl = await this._readReg(_REG_CTRL);
         await this._writeReg(_REG_CTRL, ctrl | 0x02);
         _delayMs(30);
@@ -317,6 +339,7 @@ class BMA150Full extends BMA150Minimal {
 
     /** @returns {Promise<boolean>} True if self-test passed. */
     async selfTest() {
+        await this._ready;
         const ctrl = await this._readReg(_REG_CTRL);
         await this._writeReg(_REG_CTRL, ctrl | 0x04);
         _delayMs(100);
@@ -327,22 +350,26 @@ class BMA150Full extends BMA150Minimal {
 
     /** @returns {Promise<number>} STATUS byte. */
     async readStatus() {
+        await this._ready;
         return this._readReg(_REG_STATUS);
     }
 
     /** @returns {Promise<[number, number]>} (al_version, ml_version) from VERSION. */
     async readVersion() {
+        await this._ready;
         const raw = await this._readReg(_REG_VERSION);
         return [(raw >> 4) & 0x0F, raw & 0x0F];
     }
 
     /** @param {number} index - 0 or 1. */
     async readCustomer(index) {
+        await this._ready;
         const reg = index === 0 ? _REG_CUSTOMER_1 : _REG_CUSTOMER_2;
         return this._readReg(reg);
     }
 
     async writeCustomer(index, value) {
+        await this._ready;
         const reg = index === 0 ? _REG_CUSTOMER_1 : _REG_CUSTOMER_2;
         await this._writeReg(reg, value & 0xFF);
     }

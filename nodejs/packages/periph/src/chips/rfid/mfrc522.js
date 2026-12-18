@@ -90,7 +90,8 @@ class MFRC522Minimal {
     constructor(connection, busType = 'spi') {
         this._conn = connection;
         this._busType = busType;
-        this._initChip();
+        this._ready = this._initChip();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     _addrFor(reg, read) {
@@ -210,6 +211,7 @@ class MFRC522Minimal {
      * @returns {Promise<boolean>} true if a card is in the field.
      */
     async isCardPresent() {
+        await this._ready;
         await this._writeReg(_REG_BIT_FRAMING, 0x07);
         await this._writeReg(_REG_TX_MODE, 0x00);
         await this._writeReg(_REG_RX_MODE, 0x00);
@@ -304,6 +306,7 @@ class MFRC522Minimal {
      * @returns {Promise<Buffer|null>} UID bytes, or null if no card answered.
      */
     async readUid() {
+        await this._ready;
         if (!(await this.isCardPresent())) return null;
         const uid = await this._selectCard();
         await this._haltCard();
@@ -335,15 +338,15 @@ class MFRC522Full extends MFRC522Minimal {
      * Re-run SoftReset and the full initialization sequence.
      * @returns {Promise<void>}
      */
-    async reset() { await this._initChip(); }
+    async reset() { await this._ready; await this._initChip(); }
 
     /** Enable the antenna driver (TX1 + TX2).
      * @returns {Promise<void>} */
-    async antennaOn() { await this._setBits(_REG_TX_CONTROL, 0x03); }
+    async antennaOn() { await this._ready; await this._setBits(_REG_TX_CONTROL, 0x03); }
 
     /** Disable the antenna driver (TX1 + TX2).
      * @returns {Promise<void>} */
-    async antennaOff() { await this._clearBits(_REG_TX_CONTROL, 0x03); }
+    async antennaOff() { await this._ready; await this._clearBits(_REG_TX_CONTROL, 0x03); }
 
     /**
      * Set the receiver gain.
@@ -352,6 +355,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @throws {RangeError} If dB is not one of the supported gains.
      */
     async setAntennaGain(dB) {
+        await this._ready;
         const map = { 18: 0x00, 23: 0x10, 33: 0x40, 38: 0x50, 43: 0x60, 48: 0x70 };
         const gain = map[dB];
         if (gain === undefined) {
@@ -366,6 +370,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<number>} Gain in dB (one of 18, 23, 33, 38, 43, 48).
      */
     async antennaGain() {
+        await this._ready;
         const cur = (await this._readReg(_REG_RF_CFG)) & 0x70;
         const map = { 0x00: 18, 0x10: 23, 0x40: 33, 0x50: 38, 0x60: 43, 0x70: 48 };
         return map[cur] || 0;
@@ -376,6 +381,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<{chipType: number, version: number}>} chipType=0x09 for MFRC522.
      */
     async version() {
+        await this._ready;
         const raw = await this._readReg(_REG_VERSION);
         return { chipType: (raw >> 4) & 0x0F, version: raw & 0x0F };
     }
@@ -385,6 +391,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true if all 64 FIFO bytes match the version-specific reference.
      */
     async selfTest() {
+        await this._ready;
         const refV10 = [
             0x00, 0x87, 0x98, 0x0F, 0x49, 0xFF, 0x07, 0x19,
             0xBF, 0x22, 0x30, 0x49, 0x59, 0x63, 0xAD, 0xCA,
@@ -429,6 +436,7 @@ class MFRC522Full extends MFRC522Minimal {
     /** WUPA — wake a HALTed card. Same as isCardPresent but with WUPA.
      * @returns {Promise<boolean>} */
     async wakeupCard() {
+        await this._ready;
         await this._writeReg(_REG_BIT_FRAMING, 0x07);
         await this._writeReg(_REG_TX_MODE, 0x00);
         await this._writeReg(_REG_RX_MODE, 0x00);
@@ -441,13 +449,14 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<Buffer|null>} UID bytes, or null if no card answered.
      */
     async selectCard() {
+        await this._ready;
         if (!(await this.wakeupCard())) return null;
         return this._selectCard();
     }
 
     /** Send HLTA — put the currently selected card into HALT state.
      * @returns {Promise<void>} */
-    async haltCard() { await this._haltCard(); }
+    async haltCard() { await this._ready; await this._haltCard(); }
 
     /**
      * Run MIFARE Classic Crypto1 authentication.
@@ -458,6 +467,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async authenticate(blockAddress, keyType, key, uid) {
+        await this._ready;
         if (key.length !== 6 || uid.length !== 4) return false;
         const buf = Buffer.alloc(12);
         buf[0] = keyType;
@@ -479,7 +489,7 @@ class MFRC522Full extends MFRC522Minimal {
 
     /** Clear Status2Reg.MFCrypto1On.
      * @returns {Promise<void>} */
-    async stopCrypto() { await this._clearBits(_REG_STATUS_2, _STATUS_2_CRYPTO1ON); }
+    async stopCrypto() { await this._ready; await this._clearBits(_REG_STATUS_2, _STATUS_2_CRYPTO1ON); }
 
     /**
      * Read a 16-byte MIFARE Classic block.
@@ -487,6 +497,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<Buffer|null>} 16 data bytes, or null on failure.
      */
     async readBlock(blockAddress) {
+        await this._ready;
         const cmd = Buffer.from([0x30, blockAddress & 0xFF]);
         await this._writeReg(_REG_TX_MODE, 0x80);
         await this._writeReg(_REG_RX_MODE, 0x80);
@@ -506,6 +517,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async writeBlock(blockAddress, data) {
+        await this._ready;
         if (data.length !== 16) return false;
         // Phase 1: 0xA0 + block_address, expect 4-bit ACK
         const c = Buffer.from([0xA0, blockAddress & 0xFF]);
@@ -535,6 +547,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async incrementValue(blockAddress, delta) {
+        await this._ready;
         if (!(await this._valueOp(0xC1, blockAddress, delta, false))) return false;
         return this._transfer(blockAddress);
     }
@@ -546,6 +559,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async decrementValue(blockAddress, delta) {
+        await this._ready;
         if (!(await this._valueOp(0xC0, blockAddress, delta, false))) return false;
         return this._transfer(blockAddress);
     }
@@ -556,6 +570,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async restoreValue(blockAddress) {
+        await this._ready;
         if (!(await this._valueOp(0xC2, blockAddress, 0, true))) return false;
         return this._transfer(blockAddress);
     }
@@ -565,7 +580,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @param {number} destinationBlock - Block to write the data register to.
      * @returns {Promise<boolean>} true on success.
      */
-    async transferValue(destinationBlock) { return this._transfer(destinationBlock); }
+    async transferValue(destinationBlock) { await this._ready; return this._transfer(destinationBlock); }
 
     async _valueOp(cmd, blockAddress, delta, dummy) {
         const c = Buffer.from([cmd, blockAddress & 0xFF]);
@@ -617,6 +632,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<Buffer|null>} 16 data bytes, or null on failure.
      */
     async readUltralightPage(pageAddress) {
+        await this._ready;
         const cmd = Buffer.from([0x30, pageAddress & 0xFF]);
         await this._writeReg(_REG_TX_MODE, 0x80);
         await this._writeReg(_REG_RX_MODE, 0x80);
@@ -636,6 +652,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<boolean>} true on success.
      */
     async writeUltralightPage(pageAddress, data) {
+        await this._ready;
         if (data.length !== 4) return false;
         const buf = Buffer.alloc(8);
         buf[0] = 0xA2;
@@ -658,6 +675,7 @@ class MFRC522Full extends MFRC522Minimal {
      * @returns {Promise<Buffer>} 10-byte random ID.
      */
     async generateRandomId() {
+        await this._ready;
         await this._writeReg(_REG_COMMAND, _CMD_IDLE);
         await this._writeReg(_REG_COM_IRQ, _IRQ_ALL);
         await this._writeReg(_REG_DIV_IRQ, 0x14);

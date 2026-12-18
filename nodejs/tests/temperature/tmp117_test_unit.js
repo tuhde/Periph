@@ -87,7 +87,10 @@ async function main() {
     conn.words.set(_REG_TEMP, 0xF380);
     checkEq('temperature_negative', await sensor.readTemperature(), -25.0);
     conn.words.set(_REG_TEMP, 0x8000);
-    checkEq('temperature_power_up_sentinel', await sensor.readTemperature(), -256.0);
+    checkTrue('temperature_no_data',
+        await sensor.readTemperature().then(() => false, (e) => /no conversion result/.test(e.message)));
+    setTimeout(() => conn.words.set(_REG_TEMP, 0x0C80), 50);
+    checkEq('temperature_waits_for_first_result', await sensor.readTemperature(), 25.0);
     conn.words.set(_REG_TEMP, 0x7FFF);
     checkEq('temperature_max', await sensor.readTemperature(), 255.9921875);
 

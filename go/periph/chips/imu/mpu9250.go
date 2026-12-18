@@ -455,3 +455,6 @@ func (d *MPU9250Full) ResetFIFO() error {
 	}
 	return d.connection.WriteReg(uint32(reg9250UserCtrl), []byte{uc|0x04})
 }
+
+// MagEnabled reports whether the magnetometer has been enabled with EnableMag.
+func (d *MPU9250Full) MagEnabled() bool { return d.magEnabled }

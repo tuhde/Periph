@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { toSigned } = require('../../connection/register');
 
 // ---------------------------------------------------------------------------
@@ -1000,7 +1001,7 @@ class LIS3DHFull extends LIS3DHMinimal {
         this._intCallback = callback;
         const intPin = this._conn ? this._conn.intPin : null;
         if (intPin) {
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await intPin.onEdge(this._intHandler, this._intActiveHigh ? 'rising' : 'falling');
         } else {
             this._startPollingFallback();
@@ -1300,7 +1301,7 @@ class LIS3DHFull extends LIS3DHMinimal {
     _startPollingFallback() {
         if (this._pollTimer !== null) return;
         let busy = false;
-        this._pollTimer = setInterval(async () => {
+        this._pollTimer = setInterval(guard(this, async () => {
             if (busy) return;
             busy = true;
             try {
@@ -1308,7 +1309,7 @@ class LIS3DHFull extends LIS3DHMinimal {
             } finally {
                 busy = false;
             }
-        }, 5);
+        }), 5);
     }
 }
 

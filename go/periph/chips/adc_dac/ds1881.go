@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -38,7 +39,7 @@ var (
 	// ErrDS1881Option reports an attenuation option other than 1 or 2.
 	ErrDS1881Option = errors.New("ds1881: option must be 1 or 2")
 	// ErrDS1881Busy reports that the device kept NACKing (EEPROM write still running).
-	ErrDS1881Busy = errors.New("ds1881: busy, EEPROM write did not finish")
+	ErrDS1881Busy = periph.NewTimeoutError("ds1881: busy, EEPROM write did not finish")
 )
 
 // DS1881Config is the decoded configuration register.

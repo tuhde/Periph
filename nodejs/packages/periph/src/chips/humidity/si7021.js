@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { crc8: crc8Msb } = require('../../connection/crc');
 
 const _CMD_RH_HOLD = 0xE5;
@@ -80,7 +81,7 @@ class Si7021Minimal {
                     await _sleep(1);       // read header NACKed: not ready yet
                 }
             }
-            if (data === null) throw new Error('Si7021 measurement did not complete');
+            if (data === null) throw new TimeoutError('Si7021 measurement did not complete');
         }
         if (crc8(data.subarray(0, 2)) !== data[2]) throw new Error('Si7021 CRC mismatch');
         return (data[0] << 8) | data[1];

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_PRS_B2   = 0x00;
@@ -123,7 +125,7 @@ class SPL06Minimal {
         await _sleep(_MEAS_MS[osLog2]);
         const deadline = Date.now() + _MEAS_MS[osLog2] + 50;
         while (!((await this._conn.readReg(_REG_MEAS_CFG, 1))[0] & flag)) {
-            if (Date.now() > deadline) throw new Error('SPL06 measurement timeout');
+            if (Date.now() > deadline) throw new TimeoutError('SPL06 measurement timeout');
             await _sleep(2);
         }
         return _raw24(await this._conn.readReg(command === _CMD_PRESSURE ? _REG_PRS_B2 : _REG_TMP_B2, 3));
@@ -177,7 +179,7 @@ class SPL06Full extends SPL06Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _writeCfg() { await this._conn.writeReg(_REG_CFG_REG, this._cfg); }
@@ -422,7 +424,7 @@ class SPL06Full extends SPL06Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, (this._cfg & _CFG_INT_HL) ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 5);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

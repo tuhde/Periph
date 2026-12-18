@@ -27,6 +27,7 @@
 //! [`SOURCE_FF_MT`], [`SOURCE_PULSE`], [`SOURCE_ORIENTATION`],
 //! [`SOURCE_TRANSIENT`], [`SOURCE_FIFO`], [`SOURCE_AUTO_SLEEP`]
 
+use crate::error::ChipError;
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
@@ -242,7 +243,7 @@ impl<I2C: I2c, D: DelayNs> Fxos8700Minimal<I2C, D> {
     /// # Panics
     /// Panics if `WHO_AM_I` is neither 0xC7 nor 0xC4 — wrong chip, wrong
     /// address or a wiring problem.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         let mut chip = Self {
             conn,
             delay,
@@ -264,17 +265,17 @@ impl<I2C: I2c, D: DelayNs> Fxos8700Minimal<I2C, D> {
     /// software reset).
     ///
     /// # Panics
-    /// Panics if `WHO_AM_I` is neither 0xC7 nor 0xC4.
-    pub fn init(&mut self) -> Result<(), I2C::Error> {
+    /// Returns [`ChipError::BadChipId`] if `WHO_AM_I` is neither 0xC7 nor 0xC4.
+    pub fn init(&mut self) -> Result<(), ChipError<I2C::Error>> {
         self.delay.delay_ms(1);
         let who = self.who_am_i()?;
         if who != 0xC7 && who != 0xC4 {
-            panic!("FXOS8700 WHO_AM_I: expected 0xC7 or 0xC4, got 0x{:02X}", who);
+            return Err(ChipError::BadChipId { expected: (0xC7u8) as u32, found: (who) as u32 });
         }
         self.soft_reset();
         let who = self.who_am_i()?;
         if who != 0xC7 && who != 0xC4 {
-            panic!("FXOS8700 not found after reset (WHO_AM_I 0x{:02X})", who);
+            return Err(ChipError::BadChipId { expected: (0xC7u8) as u32, found: (who) as u32 });
         }
         self.write_reg(REG_CTRL1, 0x00)?;
         self.write_reg(REG_M_CTRL1, 0x1F)?;
@@ -423,13 +424,13 @@ impl<I2C: I2c, D: DelayNs> Fxos8700Full<I2C, D> {
     /// Create a new `Fxos8700Full` and run the initialization sequence.
     ///
     /// # Panics
-    /// Panics if `WHO_AM_I` is neither 0xC7 nor 0xC4.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    /// Returns [`ChipError::BadChipId`] if `WHO_AM_I` is neither 0xC7 nor 0xC4.
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         Ok(Self { inner: Fxos8700Minimal::new(conn, addr, delay)? })
     }
 
     /// Re-run the initialization sequence (use after [`Fxos8700Full::reset`]).
-    pub fn init(&mut self) -> Result<(), I2C::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<I2C::Error>> {
         self.inner.init()
     }
 
@@ -1284,10 +1285,11 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "WHO_AM_I")]
-    fn init_panics_on_wrong_who_am_i() {
+    fn init_rejects_wrong_who_am_i() {
         let t = vec![rd(REG_WHO_AM_I, 0x1A)];
-        let _ = Fxos8700Minimal::new(Connection::new(I2cMock::new(&t)), ADDR, NoopDelay::new());
+        let mut i2c = I2cMock::new(&t);
+        assert!(matches!(Fxos8700Minimal::new(Connection::new(i2c.clone()), ADDR, NoopDelay::new()), Err(ChipError::BadChipId { .. })));
+        i2c.done();
     }
 
     #[test]

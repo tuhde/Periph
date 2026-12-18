@@ -103,6 +103,11 @@ class TMP117Minimal {
      * @throws IOException on bus error
      */
     double readTemperature() {
-        return decodeTemperature(readReg(REG_TEMP_RESULT))
+        for (int i = 0; i < 120; i++) {
+            int raw = readReg(REG_TEMP_RESULT)
+            if (raw != 0x8000) return decodeTemperature(raw)
+            Thread.sleep(10)
+        }
+        throw new IOException('TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)')
     }
 }

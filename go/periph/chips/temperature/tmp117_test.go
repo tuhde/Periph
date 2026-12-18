@@ -52,7 +52,7 @@ func TestTMP117TemperatureDecoding(t *testing.T) {
 	for _, c := range []struct {
 		raw  uint16
 		want float32
-	}{{0x0C80, 25.0}, {0xFFFF, -0.0078125}, {0xF380, -25.0}, {0x8000, -256.0}, {0x7FFF, 255.9921875}} {
+	}{{0x0C80, 25.0}, {0xFFFF, -0.0078125}, {0xF380, -25.0}, {0x7FFF, 255.9921875}} {
 		m.set(0x00, c.raw)
 		if got, _ := d.ReadTemperature(); got != c.want {
 			t.Errorf("raw 0x%04X: got %v, want %v", c.raw, got, c.want)
@@ -228,5 +228,12 @@ func TestTMP117AlertAndInterrupt(t *testing.T) {
 		}
 	case <-time.After(500 * time.Millisecond):
 		t.Fatal("no callback on status change")
+	}
+}
+
+func TestTMP117NoConversionYet(t *testing.T) {
+	d, _ := newTMP117Full(t)
+	if _, err := d.ReadTemperature(); err != ErrTMP117NoData {
+		t.Fatalf("got %v, want ErrTMP117NoData", err)
 	}
 }

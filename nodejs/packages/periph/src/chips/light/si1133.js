@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID    = 0x00;
 const _REG_HOSTIN0    = 0x0A;
 const _REG_COMMAND    = 0x0B;
@@ -99,7 +102,7 @@ class Si1133Minimal {
             if ((await this._readReg(_REG_RESPONSE0)) & Si1133Minimal.RESP_SLEEP) return;
             await _sleep(1);
         }
-        throw new Error('Si1133 reset timeout');
+        throw new TimeoutError('Si1133 reset timeout');
     }
 
     async _applyDefaults() {
@@ -130,7 +133,7 @@ class Si1133Minimal {
             if ((r & 0x0F) !== before) return;
             await _sleep(1);
         }
-        throw new Error('Si1133 command timeout');
+        throw new TimeoutError('Si1133 command timeout');
     }
 
     async _command(cmd) {
@@ -194,7 +197,7 @@ class Si1133Minimal {
             for (;;) {
                 seen |= await this._readReg(_REG_IRQ_STATUS);
                 if ((seen & wait) === wait) break;
-                if (++i >= _MEASURE_POLLS) throw new Error('Si1133 measurement timeout');
+                if (++i >= _MEASURE_POLLS) throw new TimeoutError('Si1133 measurement timeout');
                 await _sleep(1);
             }
         }
@@ -252,7 +255,7 @@ class Si1133Full extends Si1133Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /**
@@ -538,7 +541,7 @@ class Si1133Full extends Si1133Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 10);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 10);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

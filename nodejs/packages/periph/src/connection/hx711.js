@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../errors');
+
 /**
  * HX711 GPIO bit-bang connection for Node.js (wraps opengpio Input/Output).
  *
@@ -83,7 +85,7 @@ class HX711Connection {
         const deadline = Date.now() + 1000;
         while (this._dout.value !== false) {
             if (Date.now() >= deadline)
-                throw new Error('HX711 DOUT did not go low within 1 second');
+                throw new TimeoutError('HX711 DOUT did not go low within 1 second');
             const end = Date.now() + 1;
             while (Date.now() < end) {}
         }

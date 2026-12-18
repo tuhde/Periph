@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { asTimeout } = require('../../errors');
+
 /*
  * RRH46410 digital gas sensor module for indoor air quality (Renesas).
  *
@@ -110,7 +113,7 @@ class RRH46410Minimal {
      *   module reports an error.
      */
     async read() {
-        if (!(await this._waitSample(_period(this._mode) + 2.0))) throw new RRH46410Error('RRH46410 sample timeout');
+        if (!(await this._waitSample(_period(this._mode) + 2.0))) throw asTimeout(new RRH46410Error('RRH46410 sample timeout'));
         return this._lastResult;
     }
 
@@ -227,7 +230,7 @@ class RRH46410Full extends RRH46410Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     /**
@@ -360,7 +363,7 @@ class RRH46410Full extends RRH46410Minimal {
         await this._setMode(MODE_CLEANING);
         const deadline = Date.now() + _CLEAN_TIMEOUT_MS;
         while ((await this.getMode()) === MODE_CLEANING) {
-            if (Date.now() > deadline) throw new RRH46410Error('RRH46410 cleaning did not finish');
+            if (Date.now() > deadline) throw asTimeout(new RRH46410Error('RRH46410 cleaning did not finish'));
             await _sleep(1000);
         }
         this._mode = MODE_SUSPEND;
@@ -487,7 +490,7 @@ class RRH46410Full extends RRH46410Minimal {
             this._intPinUsed = ipin;
             await ipin.onEdge(this._edgeHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, this._pollMs ?? _POLL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), this._pollMs ?? _POLL_MS);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

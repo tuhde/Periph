@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -53,7 +54,7 @@ const (
 )
 
 // ErrIL0376FBusyTimeout is returned when BUSY_N does not go high within the timeout.
-var ErrIL0376FBusyTimeout = errors.New("il0376f: BUSY_N did not go high within the timeout")
+var ErrIL0376FBusyTimeout = periph.NewTimeoutError("il0376f: BUSY_N did not go high within the timeout")
 
 // ErrIL0376FInvalidWaveform is returned for a waveform that is not 120 bytes.
 var ErrIL0376FInvalidWaveform = errors.New("il0376f: waveform must be 120 bytes (eight 15-byte LUTs)")

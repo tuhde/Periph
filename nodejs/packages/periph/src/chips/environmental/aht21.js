@@ -44,7 +44,8 @@ class AHT21Minimal {
      */
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -80,6 +81,7 @@ class AHT21Minimal {
      *   humidity_pct: Relative humidity in percent (0 to 100 %RH).
      */
     async read() {
+        await this._ready;
         await this._conn.write(_CMD_TRIGGER);
         _sleep(80);
         const data = await this._conn.read(6);
@@ -110,6 +112,7 @@ class AHT21Full extends AHT21Minimal {
      * @returns {Promise<number>} Temperature in degrees Celsius (-50 to 150 °C).
      */
     async readTemperature() {
+        await this._ready;
         return (await this.read()).temperature_c;
     }
 
@@ -118,6 +121,7 @@ class AHT21Full extends AHT21Minimal {
      * @returns {Promise<number>} Relative humidity in percent (0 to 100 %RH).
      */
     async readHumidity() {
+        await this._ready;
         return (await this.read()).humidity_pct;
     }
 
@@ -133,6 +137,7 @@ class AHT21Full extends AHT21Minimal {
      *   crc_ok: True if CRC-8 verification passed.
      */
     async readWithCrc() {
+        await this._ready;
         await this._conn.write(_CMD_TRIGGER);
         _sleep(80);
         const data = await this._conn.read(7);
@@ -149,6 +154,7 @@ class AHT21Full extends AHT21Minimal {
      * @returns {Promise<void>}
      */
     async softReset() {
+        await this._ready;
         await this._conn.write(_CMD_SOFT_RESET);
         _sleep(20);
     }
@@ -158,6 +164,7 @@ class AHT21Full extends AHT21Minimal {
      * @returns {Promise<boolean>} True if the sensor reports calibration enabled.
      */
     async isCalibrated() {
+        await this._ready;
         return !!((await this._readStatus()) & _STATUS_CAL);
     }
 
@@ -166,6 +173,7 @@ class AHT21Full extends AHT21Minimal {
      * @returns {Promise<boolean>} True if a measurement is in progress.
      */
     async isBusy() {
+        await this._ready;
         return !!((await this._readStatus()) & _STATUS_BUSY);
     }
 

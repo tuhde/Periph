@@ -23,6 +23,7 @@ module.exports = function(RED) {
         try {
             const connection = new I2CConnection(parseInt(config.bus, 10), 0x68);
             node.driver = new PCF8523Full(connection);
+            node.driver.onError = (e) => node.error('PCF8523 background error: ' + e.message);
             node.connection = connection;
 
             (async () => {

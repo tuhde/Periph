@@ -144,19 +144,20 @@ class AD7706Minimal {
         this._bipolar3 = true;
         this._buffered3 = false;
 
+        const init = [];
         if (resetPin) {
-            resetPin.set(false);
-            resetPin.set(true);
+            init.push(resetPin.set(false), resetPin.set(true));
         }
 
         const defaultRate = (mclkHz >= MCLK_2_4576MHZ) ? FS_RATES_2_4MHZ[0] : FS_RATES_1MHZ[0];
-        configureClock(connection, mclkHz, defaultRate, CH1);
+        init.push(configureClock(connection, mclkHz, defaultRate, CH1));
 
         const setup = MODE_SELF_CAL | GAIN_BITS[0] | BIPOLAR | UNBUFFERED | FSYNC_RUN;
-        writeRegChannel(connection, REG_SETUP, setup, CH1, 1);
-        // JS constructors can't be async, so this fires unawaited -- same
-        // documented fire-and-forget convention as MFRC522Minimal/AD7705Minimal.
-        waitDrdy(connection);
+        init.push(writeRegChannel(connection, REG_SETUP, setup, CH1, 1));
+        init.push(waitDrdy(connection));
+        // JS constructors can't be async: the public methods wait for this.
+        this._ready = Promise.all(init);
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /**
@@ -164,6 +165,7 @@ class AD7706Minimal {
      * @returns {Promise<number>} Raw 16-bit code (0–65535).
      */
     async readRaw() {
+        await this._ready;
         await waitDrdy(this._conn);
         return await readRegChannel(this._conn, REG_DATA, CH1, 2);
     }
@@ -173,6 +175,7 @@ class AD7706Minimal {
      * @returns {Promise<number>} Voltage in V.
      */
     async readVoltage() {
+        await this._ready;
         const code = await this.readRaw();
         return codeToVoltage(code, this._gain, this._bipolar, this._vref);
     }
@@ -204,6 +207,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} outputRateHz - One of the four rates in the mclkHz family.
      */
     async configure(channel, gain, bipolar, buffered, outputRateHz) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         if (!(gain in GAIN_TO_IDX)) {
             throw new Error('gain must be one of 1, 2, 4, 8, 16, 32, 64, 128');
@@ -241,6 +245,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} Raw 16-bit code (0–65535).
      */
     async readRawChannel(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         await waitDrdy(this._conn);
         return await readRegChannel(this._conn, REG_DATA, ch, 2);
@@ -252,6 +257,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} Voltage in V.
      */
     async readVoltageChannel(channel) {
+        await this._ready;
         const code = await this.readRawChannel(channel);
         const { gain, bipolar } = this._channelState(channel);
         return codeToVoltage(code, gain, bipolar, this._vref);
@@ -262,6 +268,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async selfCalibrate(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_SELF_CAL, gain, bipolar, buffered);
@@ -274,6 +281,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async systemCalibrateZero(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_ZERO_SYS, gain, bipolar, buffered);
@@ -286,6 +294,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async systemCalibrateFull(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         const { gain, bipolar, buffered } = this._channelState(channel);
         const setup = calibrationSetup(MODE_FULL_SYS, gain, bipolar, buffered);
@@ -299,6 +308,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} 24-bit unsigned offset coefficient.
      */
     async getOffsetCalibration(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         return await readRegChannel(this._conn, REG_OFFSET, ch, 3);
     }
@@ -309,6 +319,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async setOffsetCalibration(value, channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         await writeRegChannel(this._conn, REG_OFFSET, value & 0xFFFFFF, ch, 3);
     }
@@ -319,6 +330,7 @@ class AD7706Full extends AD7706Minimal {
      * @returns {Promise<number>} 24-bit unsigned gain coefficient.
      */
     async getGainCalibration(channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         return await readRegChannel(this._conn, REG_GAIN, ch, 3);
     }
@@ -329,6 +341,7 @@ class AD7706Full extends AD7706Minimal {
      * @param {number} channel - 1, 2, or 3.
      */
     async setGainCalibration(value, channel) {
+        await this._ready;
         const ch = channelConst(channel, this.constructor.CHANNELS);
         await writeRegChannel(this._conn, REG_GAIN, value & 0xFFFFFF, ch, 3);
     }
@@ -337,6 +350,7 @@ class AD7706Full extends AD7706Minimal {
      * Enter standby (~10 µA, registers retained).
      */
     async standby() {
+        await this._ready;
         const comm = Buffer.from([(commByte(REG_COMM, false, CH1) | STBY_SLEEP) & 0xFF]);
         await this._conn.write(comm);
     }
@@ -345,6 +359,7 @@ class AD7706Full extends AD7706Minimal {
      * Exit standby and block until a fresh conversion is available.
      */
     async wakeup() {
+        await this._ready;
         const comm = Buffer.from([(commByte(REG_COMM, false, CH1) | STBY_RUN) & 0xFF]);
         await this._conn.write(comm);
         await waitDrdy(this._conn);
@@ -354,6 +369,7 @@ class AD7706Full extends AD7706Minimal {
      * Pulse the hardware RESET line. Requires a resetPin to have been supplied.
      */
     async reset() {
+        await this._ready;
         if (!this._resetPin) {
             throw new Error('reset() requires a resetPin to have been supplied at construction');
         }

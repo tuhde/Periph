@@ -4,6 +4,7 @@ package environmental
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -16,7 +17,7 @@ var ErrAHT10NotCalibrated = errors.New("aht10: not calibrated after init")
 
 // ErrAHT10Timeout is returned when BUSY does not clear within 200 ms after the
 // 80 ms measurement wait.
-var ErrAHT10Timeout = errors.New("aht10: measurement timeout")
+var ErrAHT10Timeout = periph.NewTimeoutError("aht10: measurement timeout")
 
 // AHT10 command bytes (the chip uses a command-based protocol, not a
 // register map).

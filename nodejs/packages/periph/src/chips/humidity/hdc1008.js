@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _REG_TEMPERATURE = 0x00;
 const _REG_HUMIDITY = 0x01;
 const _REG_CONFIG = 0x02;
@@ -61,7 +64,7 @@ class HDC1008Minimal {
                 await _sleep(1);       // read header NACKed: not ready yet
             }
         }
-        throw new Error(`${this.constructor.NAME} measurement did not complete`);
+        throw new TimeoutError(`${this.constructor.NAME} measurement did not complete`);
     }
 
     async _setMode(sequence) {
@@ -234,13 +237,13 @@ class HDC1008Full extends HDC10xxFull {
     async onInterrupt(callback) {
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 if (await this.pollInterrupt()) this._deliver();
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -248,7 +251,7 @@ class HDC1008Full extends HDC10xxFull {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

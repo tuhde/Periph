@@ -41,6 +41,7 @@
 //! this module's constants are therefore re-exported from the accelerometer
 //! module under the `MMA8451Q_` prefix.
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{read_register, write_register};
@@ -239,13 +240,12 @@ impl<I2C: I2c> Mma8451QMinimal<I2C> {
     ///
     /// # Errors
     /// Returns the bus error if any register access fails. A wrong
-    /// `WHO_AM_I` value panics, since it indicates that no MMA8451Q is present.
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    /// `WHO_AM_I` value returns [`ChipError::BadChipId`], since it indicates that no MMA8451Q is present.
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         // WHO_AM_I check.
         let who = read_reg8(&mut i2c, addr, REG_WHO_AM_I)?;
         if who != WHO_AM_I_VALUE {
-            panic!("MMA8451Q WHO_AM_I: expected 0x{:02X}, got 0x{:02X}",
-                   WHO_AM_I_VALUE, who);
+            return Err(ChipError::BadChipId { expected: (WHO_AM_I_VALUE) as u32, found: (who) as u32 });
         }
 
         // Software reset. The I²C interface is reset by the write, so the
@@ -336,7 +336,7 @@ impl<I2C: I2c> Mma8451QFull<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (`0x1C` or `0x1D`).
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Mma8451QMinimal::new(i2c, addr)?;
         Ok(Self { inner })
     }

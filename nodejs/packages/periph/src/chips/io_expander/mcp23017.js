@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_IODIRA  = 0x00;
 const REG_IODIRB  = 0x01;
 const REG_IPOLA   = 0x02;
@@ -50,22 +52,26 @@ class Mcp23017Minimal {
         this._addr   = addr;
         this._shadow = [0, 0];
 
-        // fire-and-forget: underlying I2C write is synchronous
-        this._conn.writeReg(REG_OLATA,  0x00);
-        this._conn.writeReg(REG_OLATB,  0x00);
-        this._conn.writeReg(REG_IODIRA, 0x7F);
-        this._conn.writeReg(REG_IODIRB, 0x7F);
-        this._conn.writeReg(REG_IPOLA,  0x00);
-        this._conn.writeReg(REG_IPOLB,  0x00);
-        this._conn.writeReg(REG_GPPUA,  0x00);
-        this._conn.writeReg(REG_GPPUB,  0x00);
+        this._ready = Promise.all([
+            this._conn.writeReg(REG_OLATA,  0x00),
+            this._conn.writeReg(REG_OLATB,  0x00),
+            this._conn.writeReg(REG_IODIRA, 0x7F),
+            this._conn.writeReg(REG_IODIRB, 0x7F),
+            this._conn.writeReg(REG_IPOLA,  0x00),
+            this._conn.writeReg(REG_IPOLB,  0x00),
+            this._conn.writeReg(REG_GPPUA,  0x00),
+            this._conn.writeReg(REG_GPPUB,  0x00),
+        ]);
+        this._ready.catch(() => {}); // surfaced by the port and pin methods
     }
 
     async _writePort(port, mask) {
+        await this._ready;
         await this._conn.writeReg(REG_OLATA + port, mask & 0xFF);
     }
 
     async _readPort(port) {
+        await this._ready;
         return (await this._conn.readReg(REG_GPIOA + port, 1))[0];
     }
 
@@ -123,6 +129,7 @@ class Mcp23017Minimal {
      * @returns {Promise<void>}
      */
     async configureDirection(port, mask) {
+        await this._ready;
         await this._conn.writeReg(REG_IODIRA + (port & 1), mask & 0xFF);
     }
 }
@@ -196,14 +203,14 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow[port] >> bit) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => {
+        const timer = setInterval(guard(pin._chip, async () => {
             cached = (await pin.read()) === 1;
-        }, 5);
+        }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -240,8 +247,8 @@ class Mcp23017Full extends Mcp23017Minimal {
         this._intPinUsed   = [null, null];
         this._pollTimer    = [null, null];
         this._watchers     = [{}, {}]; // per port: { [bit]: { handler, trigger, lastState } }
-        this._edgeHandlerA = () => { this._handleEdge(0); };
-        this._edgeHandlerB = () => { this._handleEdge(1); };
+        this._edgeHandlerA = guard(this, () => this._handleEdge(0));
+        this._edgeHandlerB = guard(this, () => this._handleEdge(1));
     }
 
     /**
@@ -266,6 +273,7 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<void>}
      */
     async configurePullup(port = 0, mask = 0x00) {
+        await this._ready;
         await this._conn.writeReg(REG_GPPUA + port, mask & 0xFF);
     }
 
@@ -277,6 +285,7 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<void>}
      */
     async configurePolarity(port = 0, mask = 0x00) {
+        await this._ready;
         await this._conn.writeReg(REG_IPOLA + port, mask & 0xFF);
     }
 
@@ -287,10 +296,12 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<void>}
      */
     async setDefaultValue(port = 0, mask = 0x00) {
+        await this._ready;
         await this._conn.writeReg(REG_DEFVALA + (port & 1), mask & 0xFF);
     }
 
     async _armPort(port, intPin) {
+        await this._ready;
         await this._conn.writeReg(REG_INTCONA + port, 0x00); // interrupt-on-change mode
         await this._conn.writeReg(REG_GPINTENA + port, 0xFF);
         this._intPinUsed[port] = intPin;
@@ -298,7 +309,7 @@ class Mcp23017Full extends Mcp23017Minimal {
         if (intPin) {
             await intPin.onEdge(port === 0 ? this._edgeHandlerA : this._edgeHandlerB, 'falling');
         } else {
-            this._pollTimer[port] = setInterval(() => { this._handleEdge(port); }, 5);
+            this._pollTimer[port] = setInterval(guard(this, () => this._handleEdge(port)), 5);
         }
     }
 
@@ -318,6 +329,7 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callbackBoth = callback;
         const iocon = (await this._conn.readReg(REG_IOCON, 1))[0];
         await this._conn.writeReg(REG_IOCON, options.mirror ? (iocon | (1 << 6)) : iocon);
@@ -401,6 +413,7 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<number>} 8-bit interrupt flag mask.
      */
     async pollInterrupt(port = 0) {
+        await this._ready;
         port &= 1;
         const flags = (await this._conn.readReg(REG_INTFA + port, 1))[0];
         await this._conn.readReg(REG_INTCAPA + port, 1); // clears and re-arms the interrupt; value discarded
@@ -418,6 +431,7 @@ class Mcp23017Full extends Mcp23017Minimal {
      * @returns {Promise<number>} 8-bit captured port bitmask at the moment of interrupt.
      */
     async readCapture(port = 0) {
+        await this._ready;
         return (await this._conn.readReg(REG_INTCAPA + (port & 1), 1))[0];
     }
 }

@@ -13,6 +13,7 @@
 //! - Clock: auto PLL (CLKSEL=1)
 //! - All six axes enabled
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
@@ -77,13 +78,13 @@ impl<I2C: I2c> Mpu9250Minimal<I2C> {
     /// * `i2c`   — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
     /// * `addr`  — 7-bit device address (typically `0x68` or `0x69`).
     /// * `delay` — Delay provider for init timing (100 ms reset, 35 ms gyro startup).
-    pub fn new<D: DelayNs>(mut i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, I2C::Error> {
+    pub fn new<D: DelayNs>(mut i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, ChipError<I2C::Error>> {
         register::write_register(&mut i2c, addr, REG_PWR_MGMT_1.into(), 1, &[0x80])?;
         delay.delay_ms(100);
         register::write_register(&mut i2c, addr, REG_PWR_MGMT_1.into(), 1, &[0x01])?;
         let who = read_reg8(&mut i2c, addr, REG_WHO_AM_I)?;
         if who != WHO_AM_I_VALUE {
-            panic!("MPU9250 WHO_AM_I: expected 0x{:02X}, got 0x{:02X}", WHO_AM_I_VALUE, who);
+            return Err(ChipError::BadChipId { expected: (WHO_AM_I_VALUE) as u32, found: (who) as u32 });
         }
         register::write_register(&mut i2c, addr, REG_GYRO_CONFIG.into(), 1, &[0x00])?;
         register::write_register(&mut i2c, addr, REG_ACCEL_CONFIG.into(), 1, &[0x00])?;
@@ -143,7 +144,7 @@ impl<I2C: I2c> Mpu9250Full<I2C> {
     /// Create a new `Mpu9250Full`, reset the device, and configure defaults.
     ///
     /// Same arguments as [`Mpu9250Minimal::new`].
-    pub fn new<D: DelayNs>(i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, I2C::Error> {
+    pub fn new<D: DelayNs>(i2c: I2C, addr: u8, delay: &mut D) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Mpu9250Minimal::new(i2c, addr, delay)?;
         Ok(Self {
             inner,
@@ -207,6 +208,11 @@ impl<I2C: I2c> Mpu9250Full<I2C> {
     pub fn temperature(&mut self) -> Result<f32, I2C::Error> {
         let raw = read_reg16_signed(&mut self.inner.i2c, self.inner.addr, REG_TEMP_OUT_H)?;
         Ok(raw as f32 / 333.87 + 21.0)
+    }
+
+    /// Whether the magnetometer has been enabled with `enable_mag`.
+    pub fn mag_enabled(&self) -> bool {
+        self.mag_enabled
     }
 
     /// Initialize AK8963 magnetometer via I²C bypass mode.
@@ -511,8 +517,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "WHO_AM_I")]
-    fn who_am_i_mismatch_panics() {
+    fn who_am_i_mismatch_is_an_error() {
         let transactions = vec![
             I2cTransaction::write(ADDR, vec![REG_PWR_MGMT_1, 0x80]),
             I2cTransaction::write(ADDR, vec![REG_PWR_MGMT_1, 0x01]),
@@ -520,6 +525,7 @@ mod tests {
         ];
         let i2c = I2cMock::new(&transactions);
         let mut delay = NoopDelay::new();
-        let _ = Mpu9250Minimal::new(i2c, ADDR, &mut delay);
+        assert!(matches!(Mpu9250Minimal::new(i2c.clone(), ADDR, &mut delay), Err(ChipError::BadChipId { .. })));
+        i2c.clone().done();
     }
 }

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_TEMP_RESULT = 0x00;
 const _REG_CONFIG      = 0x01;
 const _REG_THIGH       = 0x02;
@@ -126,7 +128,12 @@ class TMP117Minimal {
      */
     async readTemperature() {
         await this._ready;
-        return _decodeTemperature(await this._readReg(_REG_TEMP_RESULT));
+        for (let i = 0; i < 120; i++) {
+            const raw = await this._readReg(_REG_TEMP_RESULT);
+            if (raw !== 0x8000) return _decodeTemperature(raw);
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        throw new Error('TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)');
     }
 }
 
@@ -419,15 +426,15 @@ class TMP117Full extends TMP117Minimal {
         this._callback = callback;
         if (this._conn.intPin) {
             const activeHigh = ((await this._readReg(_REG_CONFIG)) & _CFG_POL) !== 0;
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, activeHigh ? 'rising' : 'falling');
         } else {
             let last = await this.pollInterrupt();
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -439,7 +446,7 @@ class TMP117Full extends TMP117Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

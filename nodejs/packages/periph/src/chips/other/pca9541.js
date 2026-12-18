@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_IE = 0x00;
 const REG_CONTROL = 0x01;
 const REG_ISTAT = 0x02;
@@ -125,7 +127,7 @@ class PCA9541Full extends PCA9541Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     static get SOURCE_INT_IN() { return 0x01; }
@@ -268,7 +270,7 @@ class PCA9541Full extends PCA9541Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, POLL_INTERVAL_MS);
+            this._pollTimer = setInterval(guard(this, () => this._service()), POLL_INTERVAL_MS);
         }
     }
 

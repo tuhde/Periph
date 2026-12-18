@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 
 	"github.com/tuhde/Periph/go/periph/connection"
 )
@@ -10,7 +11,7 @@ import (
 // HDC1008 driver and adds the manufacturer and device ID registers.
 
 // ErrHDC1080Timeout is returned when the result is not ready within 50 ms.
-var ErrHDC1080Timeout = errors.New("hdc1080: measurement did not complete")
+var ErrHDC1080Timeout = periph.NewTimeoutError("hdc1080: measurement did not complete")
 
 // ErrHDC1080Resolution is returned by SetResolution for unsupported bit counts.
 var ErrHDC1080Resolution = errors.New("hdc1080: temperature bits must be 14 or 11, humidity bits 14, 11 or 8")

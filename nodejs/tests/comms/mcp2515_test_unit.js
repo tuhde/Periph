@@ -54,8 +54,8 @@ async function newChip() {
         await new Promise(r => setImmediate(r));
     }
     connection.setRegister(REG_CANSTAT, [0x00]);
-    // Drain the remaining microtasks from the second _waitOpMode.
-    await new Promise(r => setImmediate(r));
+    // Let the second _waitOpMode see Normal mode before the test changes CANSTAT.
+    await chip._ready;
     return { connection, chip };
 }
 

@@ -49,10 +49,9 @@ struct XtalkAcc {
 
 VL53L1XMinimal::VL53L1XMinimal(Connection& connection) : VL53Base(connection, 2) {
     if (!_init()) {
-        // Wrong chip / wrong address / wiring problem, or an init poll timed
-        // out. abort() rather than throwing: exceptions are disabled per
-        // platform convention in this repo.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 }
 
@@ -99,12 +98,15 @@ uint16_t VL53L1XMinimal::_waitAndRead() {
 }
 
 uint16_t VL53L1XMinimal::distance() {
+    if (!_initialized) { return 0; }
     _wr8(REG_INTERRUPT_CLEAR, 0x01);
     _wr8(REG_MODE_START, 0x10);
     return _waitAndRead();
 }
 
-bool VL53L1XMinimal::rangeValid() { return _rangeStatus == RANGE_STATUS_VALID; }
+bool VL53L1XMinimal::rangeValid() {
+    if (!_initialized) { return false; }
+    return _rangeStatus == RANGE_STATUS_VALID; }
 
 uint8_t VL53L1XMinimal::_activeSource() {
     uint8_t value = _rd8(REG_INTERRUPT_CONFIG_GPIO);
@@ -137,11 +139,14 @@ bool VL53L1XFull::startContinuous(uint32_t periodMs) {
 
 void VL53L1XFull::stopContinuous() { _wr8(REG_MODE_START, 0x00); }
 
-uint16_t VL53L1XFull::readContinuous() { return _waitAndRead(); }
+uint16_t VL53L1XFull::readContinuous() {
+    if (!_initialized) { return 0; }
+    return _waitAndRead(); }
 
 bool VL53L1XFull::dataReady() { return _dataReady(); }
 
 VL53L1XFull::Measurement VL53L1XFull::readMeasurement() {
+    if (!_initialized) { return Measurement{}; }
     _readResult();
     Measurement m;
     m.distanceMm = _resultWord(13);

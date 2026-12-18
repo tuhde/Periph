@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * LSM303 3-axis accelerometer + magnetometer e-compass driver (STMicroelectronics).
  *
@@ -251,7 +253,8 @@ class LSM303Minimal {
         this._fsG = 2;
         this._odrHz = 100.0;
         this._magRangeUt = 130;
-        this._initPromise = this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /**
@@ -372,6 +375,7 @@ class LSM303Minimal {
      * @returns {Promise<{x:number, y:number, z:number}>} Acceleration in *g*.
      */
     async readAcceleration() {
+        await this._ready;
         const raw = await this._accelRead(REG_OUT_X_L_A, 6);
         return this._convertAccel(raw);
     }
@@ -385,6 +389,7 @@ class LSM303Minimal {
      * @returns {Promise<{x:number, y:number, z:number}>} Magnetic flux density in µT.
      */
     async readMagnetic() {
+        await this._ready;
         const raw = await this._magRead(REG_OUT_X_H_M, 6);
         const { x, y, z } = this._reorderMag(raw);
         const [gainX, gainZ] = this._magGains();
@@ -516,6 +521,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If rangeG is not one of the supported ranges.
      */
     async setRange(rangeG) {
+        await this._ready;
         const codes = { 2: 0x00, 4: 0x10, 8: 0x20, 16: 0x30 };
         if (!(rangeG in codes)) {
             throw new Error('rangeG must be one of 2, 4, 8, 16');
@@ -538,6 +544,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   current operating mode.
      */
     async setDataRate(rateHz) {
+        await this._ready;
         if (!(rateHz in ODR_CODES)) {
             throw new Error('rateHz must be one of 0, 1, 10, 25, 50, 100, 200, 400, 1344, 1620, 5376');
         }
@@ -567,6 +574,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If mode is not one of the three operating modes.
      */
     async setMode(mode) {
+        await this._ready;
         let lpen, hr;
         if (mode === MODE_LOW_POWER) {
             lpen = true; hr = false;
@@ -596,6 +604,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setAxes(x = true, y = true, z = true) {
+        await this._ready;
         const ctrl1 = await this._accelRead(REG_CTRL1_A, 1);
         let value = ctrl1[0] & ~CTRL1_AXES_MASK;
         if (x) value |= 0x01;
@@ -613,6 +622,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async powerDown() {
+        await this._ready;
         const ctrl1 = await this._accelRead(REG_CTRL1_A, 1);
         await this._accelWrite(REG_CTRL1_A, ctrl1[0] & ~CTRL1_ODR_MASK);
         this._odrHz = 0.0;
@@ -627,6 +637,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   current resolution.
      */
     async readAccelerationRaw() {
+        await this._ready;
         const raw = await this._accelRead(REG_OUT_X_L_A, 6);
         return this._rawAccel(raw);
     }
@@ -637,6 +648,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>} True if `STATUS_REG_A.ZYXDA` is set.
      */
     async newDataAvailable() {
+        await this._ready;
         const status = await this._accelRead(REG_STATUS_A, 1);
         return (status[0] & STATUS_ZYXDA) !== 0;
     }
@@ -648,6 +660,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   data-available flags).
      */
     async readStatus() {
+        await this._ready;
         const status = await this._accelRead(REG_STATUS_A, 1);
         return status[0];
     }
@@ -696,6 +709,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} The reference value (0–255).
      */
     async resetHighPass() {
+        await this._ready;
         const ref = await this._accelRead(REG_REFERENCE_A, 1);
         return ref[0];
     }
@@ -707,6 +721,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setReference(value) {
+        await this._ready;
         await this._accelWrite(REG_REFERENCE_A, value & 0xFF);
     }
 
@@ -724,6 +739,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If mode or watermark is out of range.
      */
     async setFifo(mode, watermark = 0, triggerInt2 = false) {
+        await this._ready;
         if (mode < 0 || mode > 3) {
             throw new Error('mode must be 0..3');
         }
@@ -747,6 +763,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} The number of unread sample sets (0–32).
      */
     async fifoLevel() {
+        await this._ready;
         const src = await this._accelRead(REG_FIFO_SRC_A, 1);
         return src[0] & FIFO_SRC_LEVEL_MASK;
     }
@@ -762,6 +779,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   sets in *g*.
      */
     async readFifo(count) {
+        await this._ready;
         let n = count;
         if (n === undefined || n === null) {
             n = await this.fifoLevel();
@@ -781,6 +799,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   The decoded FIFO status.
      */
     async readFifoStatus() {
+        await this._ready;
         const src = await this._accelRead(REG_FIFO_SRC_A, 1);
         return {
             watermark: (src[0] & FIFO_SRC_WTM) !== 0,
@@ -809,6 +828,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the generator or the event mask is invalid.
      */
     async setMotionInterrupt(generator, events, thresholdG, durationMs = 0, andMode = false) {
+        await this._ready;
         const [cfg, ths, dur] = this._intRegs(generator);
         if (events < 0 || events > 0x3F) {
             throw new Error('events must be a 6-bit mask (0..63)');
@@ -832,6 +852,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>} True on success.
      */
     async setFreeFall(generator = 1, thresholdG = 0.35, durationMs = 30) {
+        await this._ready;
         return this.setMotionInterrupt(generator, 0x15, thresholdG, durationMs, true);
     }
 
@@ -846,6 +867,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>} True on success.
      */
     async setOrientation(generator = 1, position = false, fourD = false) {
+        await this._ready;
         const [cfg] = this._intRegs(generator);
         let events = 0x3F;
         if (fourD) events &= ~0x30;
@@ -870,6 +892,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the generator is not 1 or 2.
      */
     async setLatch(generator, enabled) {
+        await this._ready;
         if (generator !== 1 && generator !== 2) {
             throw new Error('generator must be 1 or 2');
         }
@@ -890,6 +913,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the generator is not 1 or 2.
      */
     async readInterruptSource(generator) {
+        await this._ready;
         if (generator !== 1 && generator !== 2) {
             throw new Error('generator must be 1 or 2');
         }
@@ -999,6 +1023,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} The raw `CLICK_SRC_A` byte.
      */
     async readClickSource() {
+        await this._ready;
         const src = await this._accelRead(REG_CLICK_SRC_A, 1);
         return src[0];
     }
@@ -1011,6 +1036,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setInterruptPolarity(activeLow) {
+        await this._ready;
         const ctrl6 = await this._accelRead(REG_CTRL6_A, 1);
         const value = activeLow
             ? (ctrl6[0] | CTRL6_H_LACTIVE)
@@ -1028,6 +1054,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the range is not supported.
      */
     async setMagRange(rangeUt) {
+        await this._ready;
         const codes = { 130: 0x20, 190: 0x40, 250: 0x60, 400: 0x80,
                         470: 0xA0, 560: 0xC0, 810: 0xE0 };
         if (!(rangeUt in codes)) {
@@ -1048,6 +1075,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the rate is not supported.
      */
     async setMagDataRate(rateHz) {
+        await this._ready;
         for (let code = 0; code < MAG_ODR_RATES.length; code++) {
             if (Math.abs(MAG_ODR_RATES[code] - rateHz) < 1e-6) {
                 const cra = await this._magRead(REG_CRA_M, 1);
@@ -1068,6 +1096,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the mode is not supported.
      */
     async setMagMode(mode) {
+        await this._ready;
         if (mode !== MAG_MODE_CONTINUOUS && mode !== MAG_MODE_SINGLE && mode !== MAG_MODE_SLEEP) {
             throw new Error('mode must be MAG_MODE_CONTINUOUS, MAG_MODE_SINGLE or MAG_MODE_SLEEP');
         }
@@ -1084,6 +1113,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   X, Y, Z order.
      */
     async readMagneticRaw() {
+        await this._ready;
         const raw = await this._magRead(REG_OUT_X_H_M, 6);
         return this._reorderMag(raw);
     }
@@ -1094,6 +1124,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>} True if `SR_REG_M.DRDY` is set.
      */
     async magDataReady() {
+        await this._ready;
         const sr = await this._magRead(REG_SR_M, 1);
         return (sr[0] & SR_DRDY) !== 0;
     }
@@ -1104,6 +1135,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<{drdy:boolean, lock:boolean}>} The decoded status.
      */
     async readMagStatus() {
+        await this._ready;
         const sr = await this._magRead(REG_SR_M, 1);
         return { drdy: (sr[0] & SR_DRDY) !== 0, lock: (sr[0] & SR_LOCK) !== 0 };
     }
@@ -1115,6 +1147,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   real part).
      */
     async readMagIdentity() {
+        await this._ready;
         return this._magRead(REG_IRA_M, 3);
     }
 
@@ -1126,6 +1159,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async enableTemperature(enabled) {
+        await this._ready;
         const cra = await this._magRead(REG_CRA_M, 1);
         const value = enabled ? (cra[0] | CRA_TEMP_EN) : (cra[0] & ~CRA_TEMP_EN);
         await this._magWrite(REG_CRA_M, value);
@@ -1142,6 +1176,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} Temperature difference in °C (8 LSB/°C).
      */
     async readTemperatureDelta() {
+        await this._ready;
         if (!this._tempEnabled) {
             await this.enableTemperature(true);
         }
@@ -1165,6 +1200,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} The heading in degrees, 0–360.
      */
     async heading(tiltCompensate = true) {
+        await this._ready;
         const m = await this.readMagnetic();
         const mx = m.x, my = m.y, mz = m.z;
         if (!tiltCompensate) {
@@ -1207,6 +1243,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the source cannot be routed or the pin is invalid.
      */
     async enableInterrupt(source, pin = 1) {
+        await this._ready;
         if (pin !== 1 && pin !== 2) {
             throw new Error('pin must be 1 or 2');
         }
@@ -1238,6 +1275,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the source cannot be routed or the pin is invalid.
      */
     async disableInterrupt(source, pin = 1) {
+        await this._ready;
         if (pin !== 1 && pin !== 2) {
             throw new Error('pin must be 1 or 2');
         }
@@ -1288,6 +1326,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      *   constants.
      */
     async pollInterrupt() {
+        await this._ready;
         let status = 0;
         const regStatus = await this._accelRead(REG_STATUS_A, 1);
         if (regStatus[0] & STATUS_ZYXDA) {
@@ -1334,6 +1373,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @throws {Error} If the pin is not 1 or 2.
      */
     async onInterrupt(callback, pin = 1) {
+        await this._ready;
         if (pin !== 1 && pin !== 2) {
             throw new Error('pin must be 1 or 2');
         }
@@ -1346,9 +1386,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
             intPin.onEdge(this._intHandler, activeLow ? 'falling' : 'rising');
         } else {
             this._lastStatus = await this.pollInterrupt();
-            this._pollTimer = setInterval(() => {
-                this._pollLoop();
-            }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._pollLoop()), 5);
         }
     }
 
@@ -1359,6 +1397,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async offInterrupt(pin = 1) {
+        await this._ready;
         if (this._intPinUsed) {
             this._intPinUsed.offEdge(this._intHandler);
             this._intPinUsed = null;
@@ -1409,6 +1448,7 @@ const _LSM303FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async reboot() {
+        await this._ready;
         const ctrl5 = await this._accelRead(REG_CTRL5_A, 1);
         await this._accelWrite(REG_CTRL5_A, ctrl5[0] | CTRL5_BOOT);
         await _delayMs(5);

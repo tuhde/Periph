@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 /**
  * Si4702/03 FM stereo radio tuner driver (Silicon Labs, 76-108 MHz).
  *
@@ -174,7 +177,7 @@ class Si4703Minimal {
         for (;;) {
             const status = await this._readWords(2);
             if (!!(status[0] & STC) === set) return status;
-            if (elapsed >= timeoutMs) throw new Error('Si4703 timeout waiting for STC');
+            if (elapsed >= timeoutMs) throw new TimeoutError('Si4703 timeout waiting for STC');
             await sleep(pollMs);
             elapsed += pollMs;
         }
@@ -578,10 +581,10 @@ class Si4703Full extends Si4703Minimal {
             if (status && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 20);
+            this._pollTimer = setInterval(guard(this, dispatch), 20);
         }
     }
 

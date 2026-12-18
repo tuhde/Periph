@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -52,7 +53,7 @@ var ErrAD5252InvalidChannel = errors.New("AD5252: channel must be 0 or 1 (index 
 
 // ErrAD5252Timeout is returned when the chip does not acknowledge again within
 // 100 ms after an EEMEM write.
-var ErrAD5252Timeout = errors.New("AD5252: EEMEM write did not finish")
+var ErrAD5252Timeout = periph.NewTimeoutError("AD5252: EEMEM write did not finish")
 
 // ad525xParams holds what differs between the AD5252 and the AD5251, which reuses this driver:
 // the number of wiper positions and the per-chip error values.

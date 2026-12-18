@@ -9,6 +9,7 @@ package magnetometer
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -47,7 +48,7 @@ var (
 	// ErrIST8310ID means WAI is not 0x10.
 	ErrIST8310ID = errors.New("ist8310: WAI is not 0x10")
 	// ErrIST8310Timeout means DRDY was not set within 50 ms.
-	ErrIST8310Timeout = errors.New("ist8310: measurement timeout")
+	ErrIST8310Timeout = periph.NewTimeoutError("ist8310: measurement timeout")
 	// ErrIST8310Arg means an argument was out of range.
 	ErrIST8310Arg = errors.New("ist8310: invalid argument")
 	// ErrIST8310NoPin means ResetPin was called without an RSTN pin.

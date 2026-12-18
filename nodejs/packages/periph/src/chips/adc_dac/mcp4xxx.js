@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * MCP4XXX family — MCP453X / 454X / 455X / 456X / 463X / 464X / 465X / 466X I²C digital
  * potentiometers (Microchip).
@@ -448,7 +450,7 @@ class Mcp4xxxFull extends Mcp4xxxMinimal {
             if (((await this._readRegister(ADDR_STATUS)) & STATUS_EEWA) === 0) return;
             await delayMs(1);
         }
-        throw new Error('MCP4XXX: EEPROM write did not finish');
+        throw new TimeoutError('MCP4XXX: EEPROM write did not finish');
     }
 
     /**

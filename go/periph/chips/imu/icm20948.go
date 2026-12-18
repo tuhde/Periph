@@ -3,6 +3,7 @@ package imu
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -560,7 +561,7 @@ func (d *ICM20948Full) slv4Wait() error {
 		}
 		time.Sleep(time.Millisecond)
 	}
-	return errors.New("ICM20948 auxiliary I2C transfer timed out")
+	return periph.NewTimeoutError("ICM20948 auxiliary I2C transfer timed out")
 }
 
 // AuxReadByte reads one byte from an auxiliary-bus device through I²C-master
@@ -1063,3 +1064,6 @@ func (d *ICM20948Full) Reset() error {
 	d.magEnabled = false
 	return nil
 }
+
+// MagEnabled reports whether the magnetometer has been enabled with EnableMag.
+func (d *ICM20948Full) MagEnabled() bool { return d.magEnabled }

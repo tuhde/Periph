@@ -115,6 +115,16 @@ int main() {
     check_true(lastWrite2.size() == 2 && lastWrite2[0] == ENS160TestAccess::REG_OPMODE &&
                lastWrite2[1] == ENS160TestAccess::OPMODE_STANDARD, "wake");
 
+    // read_air_quality_with_validity (#970)
+    {
+        uint8_t aqi = 9, validity = 9; float tvoc = 0, eco2 = 0;
+        connection.setRegister(0x20, {0x06, 2, 0x96, 0x00, 0xF4, 0x01});
+        check_true(sensor.read_air_quality_with_validity(aqi, tvoc, eco2, validity)
+                   && aqi == 2 && tvoc == 150.0f && eco2 == 500.0f && validity == 1, "with_validity_warmup");
+        connection.setRegister(0x20, {0x0E});
+        check_true(!sensor.read_air_quality_with_validity(aqi, tvoc, eco2, validity), "with_validity_invalid");
+    }
+
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;
 }

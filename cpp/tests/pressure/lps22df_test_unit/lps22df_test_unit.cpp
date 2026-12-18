@@ -207,6 +207,15 @@ int main() {
     check_true(fabsf(samples[1] - 101000.0f) < 0.01f, "read_fifo_sample_1");
     check_true(fabsf(samples[2] - 102000.0f) < 0.01f, "read_fifo_sample_2");
 
+    // STATUS stays 0: the data-ready wait gives up (#966)
+    connection.setRegister(0x27, {0x00});
+    check_true(isnan(sensor.pressure()), "pressure_timeout");
+    check_true(isnan(sensor.temperature()), "temperature_timeout");
+    check_true(!sensor.oneshot(), "oneshot_timeout");
+    connection.setRegister(0x27, {0x03});
+    connection.failNextWrites(1);
+    check_true(isnan(sensor.pressure()), "pressure_status_read_fails");
+
     printf("===DONE: %d passed, %d failed===\n", passed, failed);
     return failed == 0 ? 0 : 1;
 }

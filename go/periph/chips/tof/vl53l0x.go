@@ -4,6 +4,7 @@ package tof
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -158,7 +159,7 @@ var (
 	// IDENTIFICATION_MODEL_ID is not 0xEE.
 	ErrVL53L0XNotFound = errors.New("VL53L0X: not found (model ID mismatch)")
 	// ErrVL53L0XTimeout is returned when a poll loop expires (500 ms).
-	ErrVL53L0XTimeout = errors.New("VL53L0X: timeout")
+	ErrVL53L0XTimeout = periph.NewTimeoutError("VL53L0X: timeout")
 	// ErrVL53L0XInvalidArgument is returned for an argument outside its
 	// documented range; no bus transaction is made.
 	ErrVL53L0XInvalidArgument = errors.New("VL53L0X: invalid argument")

@@ -3,6 +3,7 @@ package display
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -60,7 +61,7 @@ const (
 )
 
 // ErrBusyTimeout is returned when BUSY_N does not go high within the timeout.
-var ErrBusyTimeout = errors.New("uc8276c: BUSY_N did not go high within the timeout")
+var ErrBusyTimeout = periph.NewTimeoutError("uc8276c: BUSY_N did not go high within the timeout")
 
 // ErrInvalidWindow is returned by ShowRegion for an empty or off-panel window.
 var ErrInvalidWindow = errors.New("uc8276c: window is empty or outside the panel")

@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * AXP2101 single-cell Li-ion NVDC power-management IC (X-Powers).
  *
@@ -903,11 +905,11 @@ class AXP2101Full extends AXP2101Minimal {
             if (status && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -917,7 +919,7 @@ class AXP2101Full extends AXP2101Minimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_INTERRUPT_CFG = 0x0B;
@@ -26,6 +27,9 @@ const _REG_FIFO_PRESS_XL = 0x78;
 
 const _CHIP_ID = 0xB4;
 
+// Polls (1 ms apart) before giving up: twice the 1 s period of the slowest ODR.
+const _DATA_READY_POLLS = 2000;
+
 function _delay(ms) {
     const start = Date.now();
     while (Date.now() - start < ms) { /* spin */ }
@@ -45,7 +49,8 @@ function _delay(ms) {
 class LPS22DFMinimal {
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -60,19 +65,21 @@ class LPS22DFMinimal {
     }
 
     async _waitPDa() {
-        while (true) {
+        for (let i = 0; i < _DATA_READY_POLLS; i++) {
             const status = await this._conn.readReg(_REG_STATUS, 1);
             if (status[0] & 0x01) return;
             _delay(1);
         }
+        throw new TimeoutError('LPS22DF: P_DA not set within 2 s');
     }
 
     async _waitTDa() {
-        while (true) {
+        for (let i = 0; i < _DATA_READY_POLLS; i++) {
             const status = await this._conn.readReg(_REG_STATUS, 1);
             if (status[0] & 0x02) return;
             _delay(1);
         }
+        throw new TimeoutError('LPS22DF: T_DA not set within 2 s');
     }
 
     /**
@@ -84,6 +91,7 @@ class LPS22DFMinimal {
      * @returns {Promise<number>} Pressure in pascals.
      */
     async pressure() {
+        await this._ready;
         await this._waitPDa();
         const raw = await this._conn.readReg(_REG_PRESS_OUT_XL, 3);
         let value = raw[0] | (raw[1] << 8) | (raw[2] << 16);
@@ -100,6 +108,7 @@ class LPS22DFMinimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async temperature() {
+        await this._ready;
         await this._waitTDa();
         const raw = await this._conn.readReg(_REG_TEMP_OUT_L, 2);
         let value = raw[0] | (raw[1] << 8);
@@ -154,6 +163,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async configure(odr, avg, enLpfp, lfpfCfg, bdu) {
+        await this._ready;
         const ctrl1 = ((odr & 0x0F) << 3) | (avg & 0x07);
         let ctrl2 = 0;
         if (enLpfp)  ctrl2 |= 0x10;
@@ -165,6 +175,7 @@ class LPS22DFFull extends LPS22DFMinimal {
 
     /** @returns {Promise<void>} */
     async oneshot() {
+        await this._ready;
         await this._conn.writeReg(_REG_CTRL_REG1, 0x00);
         await this._conn.writeReg(_REG_CTRL_REG2, 0x08 | 0x01);
         await this._waitPDa();
@@ -176,12 +187,14 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<number>} Altitude in metres.
      */
     async altitude(seaLevelPa = 101325.0) {
+        await this._ready;
         const p = await this.pressure();
         return 44330.0 * (1.0 - Math.pow(p / seaLevelPa, 1.0 / 5.255));
     }
 
     /** @returns {Promise<void>} */
     async softwareReset() {
+        await this._ready;
         await this._conn.writeReg(_REG_CTRL_REG2, 0x04);
         _delay(1);
     }
@@ -192,6 +205,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async setPressureOffset(offsetPa) {
+        await this._ready;
         const offsetHpa = offsetPa / 100.0;
         let raw = Math.round(offsetHpa * 4096.0);
         if (raw < 0) raw += 0x10000;
@@ -205,6 +219,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async setPressureThreshold(thresholdPa) {
+        await this._ready;
         const thresholdHpa = thresholdPa / 100.0;
         const raw = (Math.round(thresholdHpa * 16.0)) & 0x7FFF;
         await this._conn.writeReg(_REG_THS_P_L, raw & 0xFF);
@@ -216,6 +231,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async configureInterrupt(intHL, ppOd, drdy, drdyPls, intEn, intFWtm, intFFull, intFOvr) {
+        await this._ready;
         let ctrl3 = 0x01;  // IF_ADD_INC=1
         if (intHL) ctrl3 |= 0x08;
         if (ppOd)   ctrl3 |= 0x02;
@@ -235,6 +251,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async configurePressureEvent(phe, ple, lir) {
+        await this._ready;
         let cfg = 0;
         if (phe) cfg |= 0x01;
         if (ple) cfg |= 0x02;
@@ -244,16 +261,19 @@ class LPS22DFFull extends LPS22DFMinimal {
 
     /** @returns {Promise<void>} */
     async autozero() {
+        await this._ready;
         await this._conn.writeReg(_REG_INTERRUPT_CFG, 0x20);
     }
 
     /** @returns {Promise<void>} */
     async autorefp() {
+        await this._ready;
         await this._conn.writeReg(_REG_INTERRUPT_CFG, 0x80);
     }
 
     /** @returns {Promise<void>} */
     async resetReference() {
+        await this._ready;
         await this._conn.writeReg(_REG_INTERRUPT_CFG, 0x50);
     }
 
@@ -262,6 +282,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<number>} Reference pressure in pascals.
      */
     async referencePressure() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_REF_P_L, 2);
         let value = raw[0] | (raw[1] << 8);
         value = toSigned(value, 16);
@@ -274,6 +295,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async setFifoMode(mode) {
+        await this._ready;
         let trig = 0, fm = 0;
         if (mode === 0)      { trig = 0; fm = 0; }
         else if (mode === 1) { trig = 0; fm = 1; }
@@ -290,6 +312,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<void>}
      */
     async setFifoWatermark(level) {
+        await this._ready;
         await this._conn.writeReg(_REG_FIFO_WTM, level & 0x7F);
     }
 
@@ -298,6 +321,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<number>} Stored FIFO samples (0..127).
      */
     async fifoSampleCount() {
+        await this._ready;
         const v = await this._conn.readReg(_REG_FIFO_STATUS1, 1);
         return v[0];
     }
@@ -307,6 +331,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<number[]>} Pressure readings in pascals, oldest first.
      */
     async readFifo() {
+        await this._ready;
         const count = await this.fifoSampleCount();
         if (count === 0) return [];
         const raw = await this._conn.readReg(_REG_FIFO_PRESS_XL, count * 3);
@@ -325,6 +350,7 @@ class LPS22DFFull extends LPS22DFMinimal {
      * @returns {Promise<{boot_on:boolean,ia:boolean,ph:boolean,pl:boolean}>}
      */
     async interruptSource() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_INT_SOURCE, 1);
         const v = raw[0];
         return {

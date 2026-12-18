@@ -4,6 +4,7 @@ package gnss
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"strconv"
 	"strings"
 	"time"
@@ -35,7 +36,7 @@ const (
 // Errors reported by NEO6Full UBX operations.
 var (
 	ErrNeo6Nak     = errors.New("neo6: UBX NAK")
-	ErrNeo6Timeout = errors.New("neo6: UBX response timeout")
+	ErrNeo6Timeout = periph.NewTimeoutError("neo6: UBX response timeout")
 	ErrNeo6Payload = errors.New("neo6: UBX payload too large")
 )
 
@@ -59,15 +60,15 @@ var (
 //   - "spi" — an SPI connection. Each byte is fetched with a full-duplex
 //     transfer.
 type NEO6Minimal struct {
-	connection  connection.Connection
+	connection connection.Connection
 	busType    string
 	buf        []byte
 	inSentence bool
 
-	lat       *float64
-	lon       *float64
-	alt       *float64
-	fix       uint8
+	lat        *float64
+	lon        *float64
+	alt        *float64
+	fix        uint8
 	satellites uint8
 
 	// optional hook for Full to receive every checksum-valid sentence
@@ -81,7 +82,7 @@ type NEO6Minimal struct {
 // supported with the same NMEA byte-stream interface.
 func NewNEO6Minimal(t connection.Connection, busType string) *NEO6Minimal {
 	return &NEO6Minimal{
-		connection:  t,
+		connection: t,
 		busType:    busType,
 		buf:        make([]byte, 0, neo6MaxSentence),
 		inSentence: false,
@@ -288,11 +289,11 @@ func ubxChecksum(data []byte) (ckA, ckB byte) {
 type NEO6Full struct {
 	*NEO6Minimal
 
-	speed    *float64
-	course   *float64
-	utcTime  string
-	utcDate  string
-	hdop     *float64
+	speed   *float64
+	course  *float64
+	utcTime string
+	utcDate string
+	hdop    *float64
 }
 
 // NewNEO6Full creates a new NEO6Full and wires its onSentence hook to

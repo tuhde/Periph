@@ -73,5 +73,12 @@ open class TMP117Minimal(protected val connection: RegisterConnection) {
      *
      * @return temperature in °C
      */
-    fun readTemperature(): Double = decodeTemperature(readReg(REG_TEMP_RESULT))
+    fun readTemperature(): Double {
+        repeat(120) {
+            val raw = readReg(REG_TEMP_RESULT)
+            if (raw != 0x8000) return decodeTemperature(raw)
+            Thread.sleep(10)
+        }
+        throw java.io.IOException("TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)")
+    }
 }

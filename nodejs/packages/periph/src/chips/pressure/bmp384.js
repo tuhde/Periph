@@ -66,7 +66,8 @@ class BMP384Minimal {
         this._iir   = 2;    // coefficient 3
         this._odr   = 0x03; // 25 Hz
         this._mode  = _MODE_NORMAL;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -175,6 +176,7 @@ class BMP384Minimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async temperature() {
+        await this._ready;
         if (this._mode === _MODE_FORCED) {
             const pwrReg = (_MODE_FORCED << 4) | _PWR_TEMP_EN | _PWR_PRESS_EN;
             await this._conn.writeReg(_REG_PWR_CTRL, pwrReg);
@@ -189,6 +191,7 @@ class BMP384Minimal {
      * @returns {Promise<number>} Pressure in hectopascals (hPa).
      */
     async pressure() {
+        await this._ready;
         if (this._mode === _MODE_FORCED) {
             const pwrReg = (_MODE_FORCED << 4) | _PWR_TEMP_EN | _PWR_PRESS_EN;
             await this._conn.writeReg(_REG_PWR_CTRL, pwrReg);
@@ -223,6 +226,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<void>}
      */
     async configure(osrP, osrT, iirFilter, odrSel) {
+        await this._ready;
         this._osrP = osrP;
         this._osrT = osrT;
         this._iir   = iirFilter;
@@ -237,6 +241,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<{pressure:number, temperature:number}>} pressure in hPa, temperature in °C.
      */
     async read() {
+        await this._ready;
         if (this._mode === _MODE_FORCED) {
             await this._triggerForced();
             _delay(BMP384Full._computeTConvMs(this._osrP, this._osrT));
@@ -252,6 +257,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<{pressure:number, temperature:number}>}
      */
     async readForced() {
+        await this._ready;
         const prevMode = this._mode;
         try {
             await this.setMode(BMP384Full.MODE_FORCED);
@@ -274,6 +280,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<void>}
      */
     async setMode(mode) {
+        await this._ready;
         this._mode = mode;
         await this._applyPwr();
     }
@@ -283,6 +290,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<boolean>}
      */
     async isDataReady() {
+        await this._ready;
         const raw = await this._conn.readReg(_REG_STATUS, 1);
         return (raw[0] & (1 << 5)) !== 0;
     }
@@ -292,6 +300,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<void>}
      */
     async softreset() {
+        await this._ready;
         await this._conn.writeReg(_REG_CMD, _SOFT_RESET_CMD);
         _delay(3);
         await this._readCalibration();
@@ -307,6 +316,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<void>}
      */
     async fifoConfigure(pressEn, tempEn, wtm, stopOnFull = false) {
+        await this._ready;
         const cfg1 = (1 << 4)
             | ((stopOnFull ? 1 : 0) << 3)
             | ((tempEn ? 1 : 0) << 1)
@@ -321,6 +331,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<Array<{type:string, value:number|null}>>}
      */
     async fifoRead() {
+        await this._ready;
         const lenLo = (await this._conn.readReg(0x12, 1))[0];
         const lenHi = (await this._conn.readReg(0x13, 1))[0];
         const length = (lenHi << 8) | lenLo;
@@ -360,6 +371,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<void>}
      */
     async fifoFlush() {
+        await this._ready;
         await this._conn.writeReg(_REG_CMD, _FIFO_FLUSH_CMD);
     }
 
@@ -369,6 +381,7 @@ class BMP384Full extends BMP384Minimal {
      * @returns {Promise<number>} Altitude in metres.
      */
     async altitude(seaLevelHpa = 1013.25) {
+        await this._ready;
         const p = await this.pressure();
         if (p <= 0) return 0.0;
         return 44330 * (1 - Math.pow(p / seaLevelHpa, 1 / 5.255));

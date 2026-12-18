@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_TOD0    = 0x00;
 const _REG_WDALM0  = 0x04;
 const _REG_CONTROL = 0x07;
@@ -413,10 +415,10 @@ class DS1371Full extends DS1371Minimal {
             if ((status & _STATUS_AF) && this._callback) this._callback(status);
         };
         if (this._conn.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(dispatch, 5);
+            this._pollTimer = setInterval(guard(this, dispatch), 5);
         }
     }
 

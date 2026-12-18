@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -27,7 +28,7 @@ const (
 const DS3502I2CAddress uint8 = 0x28
 
 // ErrDS3502Timeout is returned when the EEPROM write does not finish in time.
-var ErrDS3502Timeout = errors.New("ds3502: EEPROM write did not finish")
+var ErrDS3502Timeout = periph.NewTimeoutError("ds3502: EEPROM write did not finish")
 
 // ErrDS3502Terminal is returned for a terminal other than 'L' or 'H'.
 var ErrDS3502Terminal = errors.New("ds3502: terminal must be 'L' or 'H'")

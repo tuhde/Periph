@@ -12,6 +12,7 @@ class DHTxxError extends Error {
     constructor(kind, detail) {
         super(detail ? `${kind}: ${detail}` : kind);
         this.kind = kind;
+        if (kind === 'timeout') this.code = 'ETIMEDOUT';
     }
 }
 

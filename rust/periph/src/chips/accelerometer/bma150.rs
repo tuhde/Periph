@@ -17,6 +17,7 @@
 //! [`SOURCE_ALERT`], [`SOURCE_NEW_DATA`]
 //! Status register latched bits: [`STATUS_LG_LATCHED`], [`STATUS_HG_LATCHED`]
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{read_register, write_register};
@@ -97,12 +98,11 @@ impl<I2C: I2c> Bma150Minimal<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus implementing [`embedded_hal::i2c::I2c`].
     /// * `addr` — 7-bit I²C address (typically `0x38`).
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let mut buf = [0u8; 1];
         read_register(&mut i2c, addr, REG_CHIP_ID as u32, 1, &mut buf)?;
         if (buf[0] & CHIP_ID_MASK) != CHIP_ID_VALUE {
-            panic!("BMA150 CHIP_ID: expected 0x{:02X}, got 0x{:02X}",
-                   CHIP_ID_VALUE, buf[0] & CHIP_ID_MASK);
+            return Err(ChipError::BadChipId { expected: (CHIP_ID_VALUE) as u32, found: (buf[0] & CHIP_ID_MASK) as u32 });
         }
         // Set range ±2 g, bandwidth 100 Hz; preserve calibration bits 7:5.
         read_register(&mut i2c, addr, REG_RANGE_BW as u32, 1, &mut buf)?;
@@ -187,7 +187,7 @@ impl<I2C: I2c> Bma150Full<I2C> {
     /// # Arguments
     /// * `i2c` — Configured I²C bus.
     /// * `addr` — 7-bit I²C address (typically `0x38`).
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Bma150Minimal::new(i2c, addr)?;
         Ok(Self { inner, enabled_sources: 0, sleeping: false })
     }

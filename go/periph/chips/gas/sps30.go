@@ -17,6 +17,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -51,7 +52,7 @@ var (
 	// ErrSPS30CRC is returned when the CRC-8 of a response word is wrong.
 	ErrSPS30CRC = errors.New("sps30: CRC error")
 	// ErrSPS30Timeout is returned when no new sample becomes ready within 4 s.
-	ErrSPS30Timeout = errors.New("sps30: data-ready timeout (is the measurement started?)")
+	ErrSPS30Timeout = periph.NewTimeoutError("sps30: data-ready timeout (is the measurement started?)")
 	// ErrSPS30Argument is returned for an argument out of range or a missing connection.
 	ErrSPS30Argument = errors.New("sps30: invalid argument")
 )

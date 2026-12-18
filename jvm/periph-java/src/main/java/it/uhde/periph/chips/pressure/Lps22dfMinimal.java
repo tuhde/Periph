@@ -119,20 +119,22 @@ public class Lps22dfMinimal {
 
     /** Poll STATUS until P_DA is set. */
     protected void waitPDa() throws IOException {
-        while (true) {
+        for (int i = 0; i < 2000; i++) {
             byte[] status = readReg(REG_STATUS, 1);
             if ((status[0] & 0xFF) != 0 && (status[0] & STATUS_P_DA) != 0) return;
             try { Thread.sleep(1); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
+        throw new java.io.IOException("LPS22DF: P_DA not set within 2 s");
     }
 
     /** Poll STATUS until T_DA is set. */
     protected void waitTDa() throws IOException {
-        while (true) {
+        for (int i = 0; i < 2000; i++) {
             byte[] status = readReg(REG_STATUS, 1);
             if ((status[0] & STATUS_T_DA) != 0) return;
             try { Thread.sleep(1); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         }
+        throw new java.io.IOException("LPS22DF: T_DA not set within 2 s");
     }
 
     /**

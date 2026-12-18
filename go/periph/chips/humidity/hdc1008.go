@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -26,7 +27,7 @@ const (
 )
 
 // ErrHDC1008Timeout is returned when the result is not ready within 50 ms.
-var ErrHDC1008Timeout = errors.New("hdc1008: measurement did not complete")
+var ErrHDC1008Timeout = periph.NewTimeoutError("hdc1008: measurement did not complete")
 
 // ErrHDC1008Resolution is returned by SetResolution for unsupported bit counts.
 var ErrHDC1008Resolution = errors.New("hdc1008: temperature bits must be 14 or 11, humidity bits 14, 11 or 8")

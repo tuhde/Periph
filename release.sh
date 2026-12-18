@@ -12,7 +12,8 @@
 #      rust/periph/README.md (rust/scripts/generate-readme.js), and
 #      STATS.md (scripts/generate_stats.py)
 #   3. Commits the changes on main
-#   4. Creates tag v<version> and pushes branch + tag to all remotes
+#   4. Creates tags v<version> and go/v<version> (Go module) and pushes
+#      branch + tags to all remotes
 #
 # What the triggered CI then does:
 #   Python wheel/sdist, Arduino zip, Arduino library push to
@@ -48,10 +49,12 @@ if ! git diff --quiet || ! git diff --staged --quiet; then
     exit 1
 fi
 
-if git rev-parse "$TAG" &>/dev/null 2>&1; then
-    echo "error: tag $TAG already exists"
-    exit 1
-fi
+for t in "$TAG" "go/$TAG"; do
+    if git rev-parse "$t" &>/dev/null 2>&1; then
+        echo "error: tag $t already exists"
+        exit 1
+    fi
+done
 
 echo "  branch : $BRANCH"
 echo "  version: $VERSION"
@@ -158,8 +161,14 @@ echo "  $(git rev-parse --short HEAD)  chore: release ${TAG}"
 echo ""
 echo "=== tagging and pushing main ==="
 git tag "$TAG"
+# The Go module lives in go/, and Go only resolves versions of a module in a
+# subdirectory from tags carrying that prefix. It does not match the release
+# workflow's tag filter, so only $TAG triggers a release.
+GO_TAG="go/${TAG}"
+git tag "$GO_TAG"
 git push all main
 git push all "$TAG"
+git push all "$GO_TAG"
 
 # Arduino: the release workflow's arduino-publish job pushes the Library
 # Manager layout to tuhde/Periph-Arduino (deploy key lives in CI only).

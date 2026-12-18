@@ -2,6 +2,7 @@ package adcdac
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -50,10 +51,10 @@ var (
 	ErrADS111xInvalidArgument = errors.New("ADS111x: invalid argument")
 	// ErrADS111xTimeout reports that OS never returned to 1 after a
 	// single-shot conversion.
-	ErrADS111xTimeout = errors.New("ADS111x: conversion timeout")
+	ErrADS111xTimeout = periph.NewTimeoutError("ADS111x: conversion timeout")
 
 	// ErrADS101xTimeout is the ADS1013/ADS1014 counterpart of ErrADS111xTimeout.
-	ErrADS101xTimeout = errors.New("ADS101x: conversion timeout")
+	ErrADS101xTimeout = periph.NewTimeoutError("ADS101x: conversion timeout")
 )
 
 // ads111xFSR is the full-scale range in volts, indexed by PGA[2:0].

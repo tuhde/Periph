@@ -52,7 +52,7 @@ class TMP117Test {
         val m = WordMock()
         val s = TMP117Minimal(m)
         for ((raw, want) in listOf(0x0C80 to 25.0, 0xFFFF to -0.0078125, 0xF380 to -25.0,
-                0x8000 to -256.0, 0x7FFF to 255.9921875)) {
+                0x7FFF to 255.9921875)) {
             m.words[0x00] = raw
             assertEquals(want, s.readTemperature())
         }

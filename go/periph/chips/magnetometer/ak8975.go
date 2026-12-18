@@ -9,6 +9,7 @@ package magnetometer
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -50,7 +51,7 @@ var (
 	// ErrAK8975ID means WIA is not 0x48.
 	ErrAK8975ID = errors.New("ak8975: WIA is not 0x48")
 	// ErrAK8975Timeout means DRDY was not set within 20 ms.
-	ErrAK8975Timeout = errors.New("ak8975: measurement timeout")
+	ErrAK8975Timeout = periph.NewTimeoutError("ak8975: measurement timeout")
 	// ErrAK8975Overflow means ST2.HOFL: magnetic sensor overflow.
 	ErrAK8975Overflow = errors.New("ak8975: magnetic sensor overflow (HOFL)")
 	// ErrAK8975Read means ST2.DERR: data read error.

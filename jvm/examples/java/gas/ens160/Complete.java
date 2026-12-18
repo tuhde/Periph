@@ -27,6 +27,7 @@ public class Complete {
             }
 
             double tvoc = sensor.readTvoc();                             // read TVOC, () → double ppb
+            System.out.println("validity: " + sensor.readAirQualityWithValidity()[3]);  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
             double eco2 = sensor.readEco2();                             // read eCO2, () → double ppm
             int aqi = sensor.readAqi();                                  // read AQI, () → int 1–5
             double ethanol = sensor.readEthanol();                       // read ethanol, () → double ppb

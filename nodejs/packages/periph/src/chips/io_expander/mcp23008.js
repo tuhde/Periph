@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const REG_IODIR   = 0x00;
 const REG_IPOL    = 0x01;
 const REG_GPINTEN = 0x02;
@@ -114,6 +116,7 @@ class _Pin {
         this._n         = n & 7;
         this._direction = direction;
         this._ready     = direction === 'out' ? chip._setDirection(this._n, false) : Promise.resolve();
+        this._ready.catch(() => {}); // surfaced by read() / write()
     }
 
     /** @type {string} Pin direction ('in' or 'out'). */
@@ -164,12 +167,12 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow >> pin._n) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); },
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); },
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => { cached = (await pin.read()) === 1; }, 5);
+        const timer = setInterval(guard(pin._chip, async () => { cached = (await pin.read()) === 1; }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -195,6 +198,7 @@ class Mcp23008Minimal extends Mcp23x08Minimal {
         this._conn = connection;
         this._addr = addr;
         this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _rawWrite(reg, value) { await this._conn.writeReg(reg, value & 0xFF); }
@@ -229,6 +233,7 @@ class Mcp23S08Minimal extends Mcp23x08Minimal {
         this._addr = addr & 3;
         this._iocon = IOCON_HAEN;
         this._ready = this._initSpi();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _initSpi() {
@@ -267,7 +272,7 @@ const FullMethods = {
         this._pollTimer = null;
         this._polling = false;
         this._watchers = {};
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     },
 
     /**
@@ -401,7 +406,7 @@ const FullMethods = {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, this._activeHigh ? 'rising' : 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 5);
         }
     },
 

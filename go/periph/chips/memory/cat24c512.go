@@ -2,6 +2,7 @@ package memory
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -25,7 +26,7 @@ var ErrCAT24C512PageBoundary = errors.New("cat24c512: write crosses a page bound
 
 // ErrCAT24C512Timeout is returned when the chip does not acknowledge its
 // address again within the write-cycle timeout.
-var ErrCAT24C512Timeout = errors.New("cat24c512: write cycle did not complete")
+var ErrCAT24C512Timeout = periph.NewTimeoutError("cat24c512: write cycle did not complete")
 
 // CAT24C512Minimal is the CAT24C512 512 Kbit (64 KiB) I²C EEPROM — minimal
 // interface.

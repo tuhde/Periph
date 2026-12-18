@@ -1,5 +1,6 @@
 #include "TMP117.h"
 #include <stdlib.h>
+#include <math.h>
 
 #ifdef __linux__
 #include <unistd.h>
@@ -36,10 +37,9 @@ float absf(float x) { return x < 0.0f ? -x : x; }
 
 TMP117Minimal::TMP117Minimal(RegisterConnection& connection) : _connection(connection) {
     if ((_readReg(REG_DEVICE_ID) & 0x0FFF) != DEVICE_ID) {
-        // Identity check failed — wrong chip / wrong address / wiring problem.
-        // abort() rather than throwing: exceptions are disabled per platform
-        // convention in this repo.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 }
 
@@ -67,7 +67,16 @@ uint16_t TMP117Minimal::_encodeTemperature(float celsius) {
     return (uint16_t)(value & 0xFFFF);
 }
 
-float TMP117Minimal::readTemperature() { return _decodeTemperature(_readReg(REG_TEMP_RESULT)); }
+float TMP117Minimal::readTemperature() {
+    if (!_initialized) { return NAN; }
+    for (uint8_t i = 0; i < 120; i++) {
+        uint16_t raw = _readReg(REG_TEMP_RESULT);
+        if (!_connection.ok()) return NAN;
+        if (raw != 0x8000) return _decodeTemperature(raw);
+        periph_delay_ms(10);
+    }
+    return NAN;
+}
 
 // TMP117Full
 

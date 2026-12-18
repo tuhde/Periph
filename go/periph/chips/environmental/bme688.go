@@ -4,6 +4,7 @@ package environmental
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -46,7 +47,7 @@ const (
 const bme688ResetCmd uint8 = 0xB6
 
 // errBME688Timeout is returned when no measurement completed in time.
-var errBME688Timeout = errors.New("bme688: measurement timeout")
+var errBME688Timeout = periph.NewTimeoutError("bme688: measurement timeout")
 
 // BME688 default heater target (datasheet recommendation) and duration.
 const (

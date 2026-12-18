@@ -10,6 +10,7 @@ module.exports = function(RED) {
         try {
             node.connection = new I2CConnection(parseInt(config.bus), parseInt(config.address, 16));
             node.chip = new Tca9554Full(node.connection);
+            node.chip.onError = (e) => node.error('TCA9554 background error: ' + e.message);
             node.chip.ready.catch((e) => node.error('TCA9554 init failed: ' + e.message));
             node.status({ fill: 'green', shape: 'dot', text: 'I2C' });
         } catch (e) {

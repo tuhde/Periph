@@ -1,15 +1,14 @@
 #include "AS5600.h"
+#include <math.h>
 #include <stdlib.h>
 
 AS5600Minimal::AS5600Minimal(RegisterConnection& connection)
     : _connection(connection) {
     uint8_t status = _read_reg8(REG_STATUS);
     if (!(status & STATUS_MD)) {
-        // Matches the ENS160 driver's construction-time validation
-        // convention (abort() rather than an exception) — a magnet-absent
-        // AS5600 has no valid angle output, so failing fast here mirrors
-        // ENS160's abort() on an unexpected PART_ID.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 }
 
@@ -35,10 +34,12 @@ void AS5600Minimal::_write_reg16(uint8_t reg, uint16_t value) {
 }
 
 float AS5600Minimal::angle() {
+    if (!_initialized) { return NAN; }
     return (float)angle_raw() * 360.0f / 4096.0f;
 }
 
 uint16_t AS5600Minimal::angle_raw() {
+    if (!_initialized) { return 0; }
     uint16_t raw = _read_reg16(REG_ANGLE_H);
     return raw & 0x0FFF;
 }
@@ -61,11 +62,13 @@ AS5600Full::AS5600Full(RegisterConnection& connection)
     : AS5600Minimal(connection) {}
 
 uint16_t AS5600Full::raw_angle() {
+    if (!_initialized) { return 0; }
     uint16_t raw = _read_reg16(REG_RAW_ANGLE_H);
     return raw & 0x0FFF;
 }
 
 float AS5600Full::raw_angle_degrees() {
+    if (!_initialized) { return NAN; }
     return (float)raw_angle() * 360.0f / 4096.0f;
 }
 
@@ -126,6 +129,7 @@ uint8_t AS5600Full::burn_count() {
 }
 
 void AS5600Full::burn_angle() {
+    if (!_initialized) { return; }
     uint8_t status = _read_reg8(REG_STATUS);
     if (!(status & STATUS_MD)) {
         return;  // magnet not detected; in C++ we silently return
@@ -138,6 +142,7 @@ void AS5600Full::burn_angle() {
 }
 
 void AS5600Full::burn_setting() {
+    if (!_initialized) { return; }
     uint8_t zmco = _read_reg8(REG_ZMCO) & 0x03;
     if (zmco != 0) {
         return;  // ZMCO must be 0

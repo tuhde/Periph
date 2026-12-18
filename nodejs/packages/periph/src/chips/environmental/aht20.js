@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { crc8: _crc8 } = require('../../connection/crc');
 
 const _CMD_STATUS     = Buffer.from([0x71]);
@@ -91,7 +92,7 @@ class AHT20Minimal {
         for (let waited = 0; ; waited += 10) {
             const data = await this._conn.read(length);
             if (!(data[0] & _STATUS_BUSY)) return data;
-            if (waited >= 200) throw new Error('AHT20 measurement timeout');
+            if (waited >= 200) throw new TimeoutError('AHT20 measurement timeout');
             _sleep(10);
         }
     }

@@ -2,6 +2,7 @@ package accelerometer
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -435,7 +436,7 @@ func (c *FXOS8700Full) waitStandby() error {
 		}
 		time.Sleep(time.Millisecond)
 	}
-	return fmt.Errorf("fxos8700: did not enter STANDBY")
+	return periph.TimeoutErrorf("fxos8700: did not enter STANDBY")
 }
 
 // Standby enters STANDBY (active = 0) and waits until SYSMOD reads 0 (up to
@@ -891,7 +892,7 @@ func (c *FXOS8700Full) MeasureMagOnce() (x, y, z float32, err error) {
 	}
 	if !done {
 		_ = c.end(was)
-		return 0, 0, 0, fmt.Errorf("fxos8700: magnetic one-shot measurement timed out")
+		return 0, 0, 0, periph.TimeoutErrorf("fxos8700: magnetic one-shot measurement timed out")
 	}
 	x, y, z, err = c.ReadMag()
 	if err != nil {

@@ -3,6 +3,7 @@ package motor
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -97,7 +98,7 @@ var (
 	ErrTMC5160InvalidArgument  = errors.New("TMC5160: invalid argument")
 	ErrTMC5160UartOnly         = errors.New("TMC5160: operation needs the UART bus")
 	ErrTMC5160DirectModeNeeded = errors.New("TMC5160: direct mode required")
-	ErrTMC5160Timeout          = errors.New("TMC5160: timed out")
+	ErrTMC5160Timeout          = periph.NewTimeoutError("TMC5160: timed out")
 	ErrTMC5160EchoMismatch     = errors.New("TMC5160: UART echo mismatch")
 	ErrTMC5160CRC              = errors.New("TMC5160: UART reply CRC error")
 	ErrTMC5160Malformed        = errors.New("TMC5160: malformed UART reply")

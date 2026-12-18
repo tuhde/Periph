@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <map>
@@ -60,8 +61,8 @@ static const uint8_t REG_EEPROM3   = 0x08;
 using Mode = TMP117Full::Mode;
 
 int main() {
-    // Identity check passes and writes nothing. (A mismatch calls abort(),
-    // which a single-process unit test cannot observe without dying.)
+    // Identity check passes and writes nothing.
+    // (A mismatch is covered by tests/conformance/init_failure_test_unit.)
     WordMock mock;
     {
         TMP117Minimal sensor(mock);
@@ -80,7 +81,7 @@ int main() {
         mock.words[REG_TEMP] = 0xF380;
         check_true(sensor.readTemperature() == -25.0f, "temperature_negative");
         mock.words[REG_TEMP] = 0x8000;
-        check_true(sensor.readTemperature() == -256.0f, "temperature_power_up_sentinel");
+        check_true(isnan(sensor.readTemperature()), "temperature_no_data");
         mock.words[REG_TEMP] = 0x7FFF;
         check_true(sensor.readTemperature() == 255.9921875f, "temperature_max");
     }

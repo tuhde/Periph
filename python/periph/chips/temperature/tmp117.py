@@ -105,13 +105,21 @@ class TMP117Minimal:
         """Read the temperature.
 
         Decodes TEMP_RESULT's 16-bit two's-complement value (0.0078125°C per
-        LSB). Returns -256.0 until the first conversion after power-up
-        completes.
+        LSB). Until the first conversion after power-up has completed the
+        register holds 0x8000; this waits up to 1.2 s for it to change.
 
         Returns:
             float: Temperature in °C.
+
+        Raises:
+            RuntimeError: If no conversion result is available within 1.2 s.
         """
-        return _decode_temperature(self._read_reg(self._REG_TEMP_RESULT))
+        for _ in range(120):
+            raw = self._read_reg(self._REG_TEMP_RESULT)
+            if raw != 0x8000:
+                return _decode_temperature(raw)
+            time.sleep(0.01)
+        raise RuntimeError('TMP117: no conversion result within 1.2 s (TEMP_RESULT still 0x8000)')
 
 
 class TMP117Full(TMP117Minimal):

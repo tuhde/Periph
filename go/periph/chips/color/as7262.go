@@ -4,6 +4,7 @@ package color
 import (
 	"encoding/binary"
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -44,7 +45,7 @@ var (
 )
 
 // ErrAS7262Timeout is returned when a handshake, boot, reset or conversion poll times out.
-var ErrAS7262Timeout = errors.New("as7262: time-out")
+var ErrAS7262Timeout = periph.NewTimeoutError("as7262: time-out")
 
 // ErrAS7262NotFound is returned when HW_VERSION does not read 0x40.
 var ErrAS7262NotFound = errors.New("as7262: device not found (HW_VERSION != 0x40)")

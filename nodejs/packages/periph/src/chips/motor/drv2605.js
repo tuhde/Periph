@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_STATUS        = 0x00;
 const _REG_MODE          = 0x01;
 const _REG_RTP_INPUT     = 0x02;
@@ -112,7 +114,7 @@ class DRV2605Minimal {
             if (!((await this._readReg(_REG_MODE)) & _MODE_DEV_RESET)) return;
             await sleep(1);
         }
-        throw new Error('DRV2605 reset did not complete');
+        throw new TimeoutError('DRV2605 reset did not complete');
     }
 
     async _ensureInternal() {
@@ -565,7 +567,7 @@ class DRV2605Full extends DRV2605Minimal {
             await sleep(10);
             if (await this.otpProgrammed()) return;
         }
-        throw new Error('OTP programming did not complete');
+        throw new TimeoutError('OTP programming did not complete');
     }
 
     /**

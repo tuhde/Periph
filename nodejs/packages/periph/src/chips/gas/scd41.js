@@ -1,5 +1,6 @@
 'use strict';
 
+const { asTimeout } = require('../../errors');
 const { crc8 } = require('../../connection/crc');
 
 /*
@@ -170,7 +171,7 @@ class SCD41Minimal {
         const start = this._now();
         const timeout = this._mode === MODE_LOW_POWER ? TIMEOUT_LOW_POWER_MS : TIMEOUT_MS;
         while (!(await this._dataReady())) {
-            if (this._now() - start >= timeout) throw new SCD41Error(`SCD41 no new measurement within ${timeout} ms`);
+            if (this._now() - start >= timeout) throw asTimeout(new SCD41Error(`SCD41 no new measurement within ${timeout} ms`));
             await this._delay(POLL_MS);
         }
         const [co2, t, rh] = await this._readMeasurement();

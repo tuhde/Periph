@@ -109,7 +109,7 @@ async function main() {
     badMag.setRegister(0x0A, [0x00, 0x00, 0x00]);
     const bad = new LSM303Minimal(newAccelConnection(), badMag);
     try {
-        await bad._initPromise;
+        await bad._ready;
     } catch (e) {
         threw = true;
     }

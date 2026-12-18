@@ -1,4 +1,5 @@
 #include "MPU6050.h"
+#include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members; required
 // before C++17 (AVR Arduino builds as C++11), redundant but valid after.
@@ -41,7 +42,8 @@ MPU6050Minimal::MPU6050Minimal(RegisterConnection& connection)
         // Silently returning left the device half-initialized (SLEEP already
         // cleared, but gyro/accel/DLPF/sample-rate never configured) with no
         // signal to the caller that construction failed.
-        abort();
+        _initialized = false;
+        return;
     }
     { uint8_t v = 0x00; _connection.write(REG_GYRO_CONFIG, &v, 1); }
     { uint8_t v = 0x00; _connection.write(REG_ACCEL_CONFIG, &v, 1); }
@@ -63,6 +65,7 @@ int16_t MPU6050Minimal::_read_reg16_signed(uint8_t reg) {
 }
 
 void MPU6050Minimal::accel(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _connection.read(REG_ACCEL_XOUT_H, buf, 6);
     int16_t ax = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -75,6 +78,7 @@ void MPU6050Minimal::accel(float& x, float& y, float& z) {
 }
 
 void MPU6050Minimal::gyro(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _connection.read(REG_GYRO_XOUT_H, buf, 6);
     int16_t gx = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -108,11 +112,13 @@ void MPU6050Full::configure_sample_rate(uint8_t divider) {
 }
 
 float MPU6050Full::temperature() {
+    if (!_initialized) { return NAN; }
     int16_t raw = _read_reg16_signed(REG_TEMP_OUT_H);
     return raw / 340.0f + 36.53f;
 }
 
 void MPU6050Full::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _connection.read(REG_ACCEL_XOUT_H, buf, 6);
     x = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -121,6 +127,7 @@ void MPU6050Full::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void MPU6050Full::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _connection.read(REG_GYRO_XOUT_H, buf, 6);
     x = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -155,6 +162,7 @@ uint16_t MPU6050Full::fifo_count() {
 }
 
 uint16_t MPU6050Full::read_fifo(uint8_t* buf, uint16_t len) {
+    if (!_initialized) { return 0; }
     uint16_t count = fifo_count();
     if (count == 0) return 0;
     uint16_t to_read = (count < len) ? count : len;

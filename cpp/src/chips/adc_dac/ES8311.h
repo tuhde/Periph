@@ -12,8 +12,8 @@
  * Construction runs the initialization sequence: software reset, clock tree for
  * the given MCLK / sample rate, I²S 16-bit slave, analog path, analog microphone
  * at 24 dB, ADC 0 dB, DAC volume −95.5 dB (silent until set_volume()).
- * A MCLK : sample-rate combination without a valid divider set aborts, matching
- * the repo's convention for failed construction. The registers 0x04, 0x0B–0x0C
+ * A MCLK : sample-rate combination without a valid divider set leaves
+ * initialized() false. The registers 0x04, 0x0B–0x0C
  * and 0x10–0x13 are undocumented in the user guide; the vendor reference-driver
  * values are used — verify on hardware.
  *
@@ -23,6 +23,18 @@
  * @param dvdd_volts     DVDD supply, selects the 3.3 V or 1.8 V clock limits.
  */
 class ES8311Minimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     explicit ES8311Minimal(RegisterConnection& connection, uint32_t mclk_hz = 12288000,
                            uint32_t sample_rate_hz = 48000, float dvdd_volts = 3.3f);

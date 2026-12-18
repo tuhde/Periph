@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const CMD = 0xA0;
 const CMD_FORCE_INT = 0xE4;
 const CMD_CLEAR_ALS = 0xE6;
@@ -180,7 +183,7 @@ class TSL2591Minimal {
             if ((await this._readByte(REG_STATUS)) & STATUS_AVALID) return;
             await _wait(POLL_MS);
         }
-        throw new Error('TSL2591: timeout waiting for AVALID');
+        throw new TimeoutError('TSL2591: timeout waiting for AVALID');
     }
 
     async _readChannels() {
@@ -242,7 +245,7 @@ class TSL2591Full extends TSL2591Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _writeEnable() {
@@ -529,7 +532,7 @@ class TSL2591Full extends TSL2591Minimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, (this._atime + 1) * 100);
+            this._pollTimer = setInterval(guard(this, () => this._service()), (this._atime + 1) * 100);
         }
     }
 

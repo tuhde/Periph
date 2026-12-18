@@ -19,6 +19,7 @@
 //! FIFO modes: [`FIFO_OFF`], [`FIFO_CIRCULAR`], [`FIFO_STOP`]. Axes: [`AXIS_X`],
 //! [`AXIS_Y`], [`AXIS_Z`].
 
+use crate::error::ChipError;
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 use heapless::Vec;
@@ -143,7 +144,7 @@ impl<I2C: I2c, D: DelayNs> FXAS21002CMinimal<I2C, D> {
     /// # Panics
     /// Panics if `WHO_AM_I` is not 0xD7 — wrong chip, wrong address or a
     /// wiring problem.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         let mut chip = Self { conn, delay, addr, full_scale: 250, double: false, odr: 100.0 };
         chip.init()?;
         Ok(chip)
@@ -152,12 +153,12 @@ impl<I2C: I2c, D: DelayNs> FXAS21002CMinimal<I2C, D> {
     /// Run the datasheet initialization sequence (also used to resume after a
     /// software reset).
     ///
-    /// # Panics
-    /// Panics if `WHO_AM_I` is not 0xD7.
-    pub fn init(&mut self) -> Result<(), I2C::Error> {
+    /// # Errors
+    /// [`ChipError::BadChipId`] if `WHO_AM_I` is not 0xD7.
+    pub fn init(&mut self) -> Result<(), ChipError<I2C::Error>> {
         let who = self.read_reg(REG_WHO_AM_I)?;
         if who != WHO_AM_I_VALUE {
-            panic!("FXAS21002C WHO_AM_I: expected 0xD7, got 0x{:02X}", who);
+            return Err(ChipError::BadChipId { expected: (WHO_AM_I_VALUE) as u32, found: (who) as u32 });
         }
         self.full_scale = 250;
         self.double = false;
@@ -231,14 +232,14 @@ pub struct FXAS21002CFull<I2C, D> {
 impl<I2C: I2c, D: DelayNs> FXAS21002CFull<I2C, D> {
     /// Create a new `FXAS21002CFull` and run the initialization sequence.
     ///
-    /// # Panics
-    /// Panics if `WHO_AM_I` is not 0xD7.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    /// # Errors
+    /// [`ChipError::BadChipId`] if `WHO_AM_I` is not 0xD7.
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         Ok(Self { inner: FXAS21002CMinimal::new(conn, addr, delay)? })
     }
 
     /// Re-run the initialization sequence (use after [`FXAS21002CFull::reset`]).
-    pub fn init(&mut self) -> Result<(), I2C::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<I2C::Error>> {
         self.inner.init()
     }
 
@@ -571,10 +572,11 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "WHO_AM_I")]
-    fn init_panics_on_wrong_who_am_i() {
+    fn init_rejects_wrong_who_am_i() {
         let t = vec![rd(REG_WHO_AM_I, 0xD4)];
-        let _ = FXAS21002CMinimal::new(Connection::new(I2cMock::new(&t)), ADDR, NoopDelay::new());
+        let mut i2c = I2cMock::new(&t);
+        assert!(matches!(FXAS21002CMinimal::new(Connection::new(i2c.clone()), ADDR, NoopDelay::new()), Err(ChipError::BadChipId { .. })));
+        i2c.done();
     }
 
     #[test]

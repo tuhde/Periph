@@ -1,5 +1,6 @@
 'use strict';
 
+const { guard } = require('../../background');
 const { crc8Smbus: crc8Atm } = require('../../connection/crc');
 
 const _REG_BEFORE_RSOC   = 0x04;
@@ -159,7 +160,7 @@ class LC709203FFull extends LC709203FMinimal {
         this._polling = false;
         this._alarmRsoc = 0;
         this._alarmVoltage = 0;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
         this._ready = this._ready.then(async () => {
             this._alarmRsoc = await this._readWord(_REG_ALARM_RSOC);
             this._alarmVoltage = await this._readWord(_REG_ALARM_VOLTAGE);
@@ -301,7 +302,7 @@ class LC709203FFull extends LC709203FMinimal {
         if (intPin) {
             await intPin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 1000);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 1000);
         }
     }
 

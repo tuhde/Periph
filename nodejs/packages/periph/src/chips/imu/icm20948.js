@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _REG_WHO_AM_I       = 0x00;
 const _REG_USER_CTRL      = 0x03;
 const _REG_LP_CONFIG      = 0x05;
@@ -464,7 +467,7 @@ class ICM20948Full extends ICM20948Minimal {
             if (status & 0x40) return;
             await _sleep(1);
         }
-        throw new Error('ICM20948 auxiliary I2C transfer timed out');
+        throw new TimeoutError('ICM20948 auxiliary I2C transfer timed out');
     }
 
     /**
@@ -502,6 +505,11 @@ class ICM20948Full extends ICM20948Minimal {
         await this._conn.writeReg(_REG_I2C_SLV4_CTRL, 0x80);
         await this._selectBank(0);
         await this._slv4Wait();
+    }
+
+    /** Whether the magnetometer has been enabled with enableMag(). @type {boolean} */
+    get magEnabled() {
+        return this._magEnabled;
     }
 
     /**
@@ -744,10 +752,10 @@ class ICM20948Full extends ICM20948Minimal {
         this._intCallback = callback;
         const intPin = this._conn ? this._conn.intPin : null;
         if (intPin) {
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await intPin.onEdge(this._intHandler, this._intActiveLow ? 'falling' : 'rising');
         } else {
-            this._pollTimer = setInterval(() => { this._dispatchInt(); }, 5);
+            this._pollTimer = setInterval(guard(this, () => this._dispatchInt()), 5);
         }
     }
 

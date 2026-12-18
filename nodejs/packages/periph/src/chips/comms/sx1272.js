@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 /**
  * SX1272 / SX1273 LoRa transceiver driver (Semtech, 860–1020 MHz), LoRa mode only.
  *
@@ -334,7 +337,7 @@ class _SX1272Base {
             if ((await this._readReg(_REG_IRQ_FLAGS)) & SOURCE.TX_DONE) break;
             if (Date.now() - start > limit) {
                 await this._standby();
-                throw new Error('SX1272 TX timeout');
+                throw new TimeoutError('SX1272 TX timeout');
             }
             await this._sleep(1);
         }
@@ -422,7 +425,7 @@ class _SX1272Base {
             if (flags & SOURCE.CAD_DONE) break;
             if (Date.now() - start > limit) {
                 await this._standby();
-                throw new Error('SX1272 CAD timeout');
+                throw new TimeoutError('SX1272 CAD timeout');
             }
             await this._sleep(1);
         }
@@ -662,10 +665,10 @@ const _SX1272FullMixin = (Base) => class extends Base {
             if (status && this._callback) this._callback(status);
         };
         if (this._connection.intPin) {
-            this._edgeHandler = dispatch;
+            this._edgeHandler = guard(this, dispatch);
             await this._connection.intPin.onEdge(this._edgeHandler, 'rising');
         } else {
-            this._pollTimer = setInterval(dispatch, 5);
+            this._pollTimer = setInterval(guard(this, dispatch), 5);
         }
     }
 

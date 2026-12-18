@@ -34,7 +34,8 @@ void LPS28DFWMinimal::_init() {
     uint8_t buf[1];
     _read_reg(REG_WHO_AM_I, buf, 1);
     if (buf[0] != CHIP_ID) {
-        abort();
+        _initialized = false;
+        return;
     }
     uint8_t ctrl2 = (_fs_mode << 6) | (_lpf_cfg << 5) | (_lpf_en << 4) | (_bdu << 3);
     _write_reg(REG_CTRL_REG2, ctrl2);
@@ -66,12 +67,14 @@ int16_t LPS28DFWMinimal::_read_temperature_raw() {
 }
 
 float LPS28DFWMinimal::read_pressure() {
+    if (!_initialized) { return NAN; }
     int32_t raw = _read_pressure_raw();
     float sens = (_fs_mode == 0) ? SENSITIVITY_LSB_PER_HPA_MODE1 : SENSITIVITY_LSB_PER_HPA_MODE2;
     return (float)raw / sens;
 }
 
 float LPS28DFWMinimal::read_temperature() {
+    if (!_initialized) { return NAN; }
     int16_t raw = _read_temperature_raw();
     return (float)raw / 100.0f;
 }
@@ -95,6 +98,7 @@ void LPS28DFWFull::configure(uint8_t odr, uint8_t avg, uint8_t fs_mode, uint8_t 
 }
 
 void LPS28DFWFull::read(float& pressure, float& temperature) {
+    if (!_initialized) { pressure = temperature = NAN; return; }
     uint8_t buf[5];
     _read_reg(REG_PRESS_OUT_XL, buf, 5);
     int32_t p = (int32_t)((uint32_t)buf[2] << 16 | (uint32_t)buf[1] << 8 | buf[0]);
@@ -106,6 +110,7 @@ void LPS28DFWFull::read(float& pressure, float& temperature) {
 }
 
 void LPS28DFWFull::read_oneshot(float& pressure, float& temperature) {
+    if (!_initialized) { pressure = temperature = NAN; return; }
     uint8_t saved_ctrl1 = 0;
     _read_reg(REG_CTRL_REG1, &saved_ctrl1, 1);
     uint8_t saved_odr = saved_ctrl1 >> 3;
@@ -156,6 +161,7 @@ void LPS28DFWFull::fifo_configure(uint8_t mode, uint8_t wtm, uint8_t stop_on_wtm
 }
 
 void LPS28DFWFull::fifo_read(uint8_t count, float* buf) {
+    if (!_initialized) { for (uint8_t i_ = 0; i_ < count; i_++) buf[i_] = NAN; return; }
     if (count == 0) return;
     if (count > 128) count = 128;
     uint8_t raw[384];
@@ -199,6 +205,7 @@ uint8_t LPS28DFWFull::chip_id() {
 }
 
 float LPS28DFWFull::altitude(float sea_level_hpa) {
+    if (!_initialized) { return NAN; }
     float p = read_pressure();
     return 44330.0f * (1.0f - powf(p / sea_level_hpa, 1.0f / 5.255f));
 }

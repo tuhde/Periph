@@ -63,15 +63,10 @@ function _delayMs(ms) {
  * - 100 Hz output data rate, normal power
  * - FIFO bypass, all interrupts disabled, no offsets
  *
- * Constructor caveat: JS constructors cannot be async, but the original
- * synchronous constructor validated DEVID and threw synchronously on
- * mismatch — that guarantee cannot be preserved exactly. The whole init
- * sequence is fired off unawaited; a DEVID mismatch now surfaces as an
- * *unhandled promise rejection* shortly after construction rather than a
- * synchronous throw from `new ADXL345Minimal(...)`. Callers that need to
- * detect "wrong or absent device" deterministically should call an async
- * method (e.g. `await accel.read()`) right after construction and handle
- * its rejection.
+ * JS constructors cannot be async, so the init sequence (including the DEVID
+ * check) starts in the constructor and every async method waits for it. If the
+ * device is absent or the wrong chip, those methods reject with the init
+ * error; construct a new instance to retry.
  */
 class ADXL345Minimal {
     /**
@@ -81,7 +76,8 @@ class ADXL345Minimal {
         this._conn = connection;
         this._rangeBits = 0;
         this._fullRes = true;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -117,6 +113,7 @@ class ADXL345Minimal {
      * @returns {Promise<number[]>} [x, y, z] acceleration in *g*.
      */
     async read() {
+        await this._ready;
         const raw = await this._readBurst(_REG_DATAX0, 6);
         const rx = raw.readInt16LE(0);
         const ry = raw.readInt16LE(2);
@@ -151,6 +148,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setRange(rangeG) {
+        await this._ready;
         const code = {2: 0, 4: 1, 8: 2, 16: 3}[rangeG];
         if (code === undefined) {
             throw new Error('rangeG must be one of 2, 4, 8, 16');
@@ -168,6 +166,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setDataRate(rateHz) {
+        await this._ready;
         let bestCode = _RATE_CODES[_RATE_CODES.length - 1][0];
         let bestRate = _RATE_CODES[_RATE_CODES.length - 1][1];
         for (const [code, actual] of _RATE_CODES) {
@@ -186,6 +185,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setLowPower(enabled) {
+        await this._ready;
         let bw = await this._readReg(_REG_BW_RATE);
         if (enabled) bw |= 0x10;
         else         bw &= ~0x10;
@@ -200,6 +200,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setOffset(x, y, z) {
+        await this._ready;
         await this._writeReg(_REG_OFSX, this._encodeOffset(x));
         await this._writeReg(_REG_OFSY, this._encodeOffset(y));
         await this._writeReg(_REG_OFSZ, this._encodeOffset(z));
@@ -222,6 +223,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async calibrateOffset(targetX = 0.0, targetY = 0.0, targetZ = 1.0, samples = 128) {
+        await this._ready;
         let sx = 0, sy = 0, sz = 0;
         for (let i = 0; i < samples; i++) {
             const [x, y, z] = await this.read();
@@ -241,6 +243,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setTapDetection(thresholdG, durationMs, axes = 0x07, suppress = false) {
+        await this._ready;
         await this._writeReg(_REG_THRESH_TAP, Math.round(thresholdG / 62.5e-3) & 0xFF);
         await this._writeReg(_REG_DUR, Math.round(durationMs / 0.625) & 0xFF);
         const tapAxes = (axes & 0x07) | (suppress ? 0x08 : 0x00);
@@ -255,6 +258,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setDoubleTap(latencyMs, windowMs) {
+        await this._ready;
         await this._writeReg(_REG_LATENT, Math.round(latencyMs / 1.25) & 0xFF);
         await this._writeReg(_REG_WINDOW, Math.round(windowMs / 1.25) & 0xFF);
         await this._enableInterrupt(ADXL345Full.INT_DOUBLE_TAP);
@@ -268,6 +272,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setActivity(thresholdG, axes = 0x70, acCoupled = true) {
+        await this._ready;
         await this._writeReg(_REG_THRESH_ACT, Math.round(thresholdG / 62.5e-3) & 0xFF);
         let aic = await this._readReg(_REG_ACT_INACT_CTL);
         aic &= ~0xF0;
@@ -286,6 +291,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setInactivity(thresholdG, timeSec, axes = 0x07, acCoupled = false) {
+        await this._ready;
         await this._writeReg(_REG_THRESH_INACT, Math.round(thresholdG / 62.5e-3) & 0xFF);
         await this._writeReg(_REG_TIME_INACT, Math.round(timeSec) & 0xFF);
         let aic = await this._readReg(_REG_ACT_INACT_CTL);
@@ -303,6 +309,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setFreeFall(thresholdG, timeMs) {
+        await this._ready;
         await this._writeReg(_REG_THRESH_FF, Math.round(thresholdG / 62.5e-3) & 0xFF);
         await this._writeReg(_REG_TIME_FF, Math.round(timeMs / 5.0) & 0xFF);
         await this._enableInterrupt(ADXL345Full.INT_FREE_FALL);
@@ -316,6 +323,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setInterrupt(source, enabled, pin = 1) {
+        await this._ready;
         let ie = await this._readReg(_REG_INT_ENABLE);
         let im = await this._readReg(_REG_INT_MAP);
         if (enabled) {
@@ -338,6 +346,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<number>} Bitmask of active interrupt sources.
      */
     async readInterruptSource() {
+        await this._ready;
         return this._readReg(_REG_INT_SOURCE);
     }
 
@@ -348,6 +357,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setFifoMode(mode, samples = 16) {
+        await this._ready;
         const fifoCtl = (mode & 0xC0) | (samples & 0x1F);
         await this._writeReg(_REG_FIFO_CTL, fifoCtl);
     }
@@ -356,6 +366,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<number>} Number of FIFO entries currently available (0–32).
      */
     async fifoCount() {
+        await this._ready;
         const status = await this._readReg(_REG_FIFO_STATUS);
         return status & 0x3F;
     }
@@ -365,6 +376,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<Array<[number, number, number]>>} Up to 32 samples.
      */
     async readFifo() {
+        await this._ready;
         const n = await this.fifoCount();
         const out = [];
         for (let i = 0; i < n; i++) {
@@ -387,6 +399,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setSleep(enabled, wakeupHz = 8) {
+        await this._ready;
         let pwr = await this._readReg(_REG_POWER_CTL);
         if (enabled) {
             const wakeupCode = {8: ADXL345Full.WAKEUP_8_HZ, 4: ADXL345Full.WAKEUP_4_HZ,
@@ -408,6 +421,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setLinkMode(enabled) {
+        await this._ready;
         let pwr = await this._readReg(_REG_POWER_CTL);
         if (enabled) pwr |= 0x40;
         else         pwr &= ~0x40;
@@ -420,6 +434,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async setAutoSleep(enabled) {
+        await this._ready;
         let pwr = await this._readReg(_REG_POWER_CTL);
         if (enabled) pwr |= 0x20;
         else         pwr &= ~0x20;
@@ -432,6 +447,7 @@ class ADXL345Full extends ADXL345Minimal {
      * @returns {Promise<void>}
      */
     async selfTest(enabled) {
+        await this._ready;
         let df = await this._readReg(_REG_DATA_FORMAT);
         if (enabled) df |= 0x80;
         else         df &= ~0x80;

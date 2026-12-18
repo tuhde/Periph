@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID    = 0x00;
 const _REG_SEQ_ID     = 0x02;
 const _REG_INT_CFG    = 0x03;
@@ -144,7 +147,7 @@ class Si1145Minimal {
             if ((r & 0x0F) !== before) return;
             await _sleep(1);
         }
-        throw new Error(`Si1145 command 0x${cmd.toString(16)} timeout`);
+        throw new TimeoutError(`Si1145 command 0x${cmd.toString(16)} timeout`);
     }
 
     async _paramSet(offset, value) {
@@ -182,7 +185,7 @@ class Si1145Minimal {
             if ((seen & wait) === wait) return;
             await _sleep(1);
         }
-        throw new Error('Si1145 measurement timeout');
+        throw new TimeoutError('Si1145 measurement timeout');
     }
 
     async _readData() {
@@ -246,7 +249,7 @@ class Si1145Full extends Si1145Minimal {
         this._intPinUsed = null;
         this._pollTimer = null;
         this._polling = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     _ledCount() {
@@ -593,7 +596,7 @@ class Si1145Full extends Si1145Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 10);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 10);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

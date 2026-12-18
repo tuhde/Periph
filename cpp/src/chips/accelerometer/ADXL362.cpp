@@ -1,4 +1,5 @@
 #include "ADXL362.h"
+#include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members; required
 // before C++17 (AVR Arduino builds as C++11), redundant but valid after.
@@ -46,6 +47,7 @@ ADXL362Minimal::ADXL362Minimal(Connection& connection) : _connection(connection)
 }
 
 void ADXL362Minimal::init() {
+    _initialized = true;
     // Power-up to standby turn-on time: ≤5 ms typical at 100 Hz.
     _delay_ms(5);
 
@@ -53,15 +55,18 @@ void ADXL362Minimal::init() {
     _read_burst(REG_DEVID_AD, ids, 3);
     if (ids[0] != DEVID_AD_VALUE) {
         (void)ids;
-        abort();
+        _initialized = false;
+        return;
     }
     if (ids[1] != DEVID_MST_VALUE) {
         (void)ids;
-        abort();
+        _initialized = false;
+        return;
     }
     if (ids[2] != PARTID_VALUE) {
         (void)ids;
-        abort();
+        _initialized = false;
+        return;
     }
 
     _write_reg(REG_FILTER_CTL, FILTER_CTL_DEFAULT);
@@ -116,6 +121,7 @@ void ADXL362Minimal::_delay_ms(unsigned long ms) {
 }
 
 void ADXL362Minimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[6];
     _read_burst(REG_XDATA_L, raw, 6);
     int16_t rx = _sign_extend_12(((uint16_t)raw[1] & 0x0F) << 8 | raw[0]);
@@ -219,6 +225,7 @@ void ADXL362Full::set_external_sample_trigger(bool enabled) {
 }
 
 void ADXL362Full::read_8bit(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t raw[3];
     _read_burst(REG_XDATA, raw, 3);
     auto s8 = [](uint8_t v) -> int16_t {
@@ -231,6 +238,7 @@ void ADXL362Full::read_8bit(float& x, float& y, float& z) {
 }
 
 float ADXL362Full::temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t raw[2];
     _read_burst(REG_TEMP_L, raw, 2);
     int16_t raw12 = _sign_extend_12(((uint16_t)raw[1] & 0x0F) << 8 | raw[0]);
@@ -260,6 +268,7 @@ void ADXL362Full::configure_fifo(uint8_t mode, bool store_temp, uint16_t waterma
 }
 
 uint16_t ADXL362Full::read_fifo(uint8_t* axis_out, float* value_out, uint16_t max_in) {
+    if (!_initialized) { return 0; }
     uint16_t n = _read_fifo_entries();
     if (n > max_in) n = max_in;
     if (n == 0) return 0;

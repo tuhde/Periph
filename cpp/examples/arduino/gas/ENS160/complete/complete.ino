@@ -53,6 +53,8 @@ void setup() {
     }
 
     float tvoc = sensor.read_tvoc();                     // Read TVOC, () → float ppb
+    { uint8_t aqi, validity; float tvoc, eco2;  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
+      if (sensor.read_air_quality_with_validity(aqi, tvoc, eco2, validity)) Serial.println(validity); }
     float eco2 = sensor.read_eco2();                     // Read eCO2, () → float ppm
     uint8_t aqi = sensor.read_aqi();                     // Read AQI, () → uint8_t 1–5
     float ethanol = sensor.read_ethanol();               // Read ethanol, () → float ppb

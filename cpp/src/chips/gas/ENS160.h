@@ -15,6 +15,18 @@
  */
 class ENS160Minimal {
 public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
+public:
     explicit ENS160Minimal(RegisterConnection& connection);
 
     /** @brief Read the VALIDITY_FLAG from DEVICE_STATUS.
@@ -89,6 +101,19 @@ public:
      *  @param rh_percent   Ambient relative humidity in percent (0–100).
      */
     void set_compensation(float temp_celsius, float rh_percent);
+
+    /** @brief Read air quality values together with the validity flag they belong to.
+     *
+     *  Unlike the strict read, this also returns data during warm-up (1) and initial
+     *  start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     *  rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     *  @param[out] aqi       Air quality index (1-5).
+     *  @param[out] tvoc_ppb  TVOC in ppb.
+     *  @param[out] eco2_ppm  Equivalent CO2 in ppm.
+     *  @param[out] validity  0 = OK, 1 = warm-up, 2 = initial start-up.
+     *  @return false on timeout, a failed transfer or validity 3 (outputs untouched).
+     */
+    bool read_air_quality_with_validity(uint8_t& aqi, float& tvoc_ppb, float& eco2_ppm, uint8_t& validity);
 
     /** @brief Read TVOC concentration.
      *  @return TVOC in ppb.

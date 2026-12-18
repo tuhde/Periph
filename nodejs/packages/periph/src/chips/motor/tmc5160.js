@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { crc8Tmc: crc8 } = require('../../connection/crc');
 
 const R = {
@@ -386,7 +387,7 @@ class TMC5160Minimal {
         let waited = 0;
         for (;;) {
             if ((await this._readReg(R.RAMP_STAT)) & bit) return true;
-            if (waited >= timeoutS) throw new Error('TMC5160: target not reached (timeout)');
+            if (waited >= timeoutS) throw new TimeoutError('TMC5160: target not reached (timeout)');
             await sleep(5);
             waited += 0.005;
         }

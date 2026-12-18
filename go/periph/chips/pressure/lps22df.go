@@ -14,6 +14,7 @@ package pressure
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -167,8 +168,14 @@ func (d *LPS22DFMinimal) readRegBytes(reg uint8, n int) ([]byte, error) {
 	return d.connection.ReadReg(uint32(reg), n)
 }
 
+// ErrLPS22DFTimeout is returned when STATUS.P_DA or STATUS.T_DA is not set within 2 s.
+var ErrLPS22DFTimeout = periph.NewTimeoutError("LPS22DF: data-ready timeout")
+
+// Polls (1 ms apart) before giving up: twice the 1 s period of the slowest ODR.
+const lps22dfDataReadyPolls = 2000
+
 func (d *LPS22DFMinimal) waitPDa() error {
-	for {
+	for i := 0; i < lps22dfDataReadyPolls; i++ {
 		v, err := d.readReg8(lps22dfRegStatus)
 		if err != nil {
 			return err
@@ -178,10 +185,11 @@ func (d *LPS22DFMinimal) waitPDa() error {
 		}
 		time.Sleep(time.Millisecond)
 	}
+	return ErrLPS22DFTimeout
 }
 
 func (d *LPS22DFMinimal) waitTDa() error {
-	for {
+	for i := 0; i < lps22dfDataReadyPolls; i++ {
 		v, err := d.readReg8(lps22dfRegStatus)
 		if err != nil {
 			return err
@@ -191,6 +199,7 @@ func (d *LPS22DFMinimal) waitTDa() error {
 		}
 		time.Sleep(time.Millisecond)
 	}
+	return ErrLPS22DFTimeout
 }
 
 // Pressure polls STATUS.P_DA then burst-reads PRESS_OUT_XL..H, sign-extends

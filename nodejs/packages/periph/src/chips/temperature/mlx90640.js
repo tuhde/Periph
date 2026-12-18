@@ -1,5 +1,7 @@
 'use strict';
 
+const { asTimeout } = require('../../errors');
+
 /**
  * MLX90640 — 32 × 24 far-infrared thermal array (Melexis).
  *
@@ -196,7 +198,7 @@ class MLX90640Minimal {
         for (let waited = 0; ; waited += POLL_MS) {
             const status = await this._readWord(REG_STATUS);
             if (status & STAT_NEW_DATA) return status;
-            if (waited >= timeout) throw new MLX90640Error('MLX90640 new-data timeout');
+            if (waited >= timeout) throw asTimeout(new MLX90640Error('MLX90640 new-data timeout'));
             await this._delay(POLL_MS);
         }
     }

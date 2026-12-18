@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * PCF8574 8-bit quasi-bidirectional I/O port expander — minimal interface.
  *
@@ -27,7 +29,8 @@ class Pcf8574Minimal {
         this._conn   = connection;
         this._addr   = addr;
         this._shadow = 0xFF;
-        this._writePort(0xFF); // fire-and-forget: underlying I2C write is synchronous
+        this._ready = this._conn.write(Buffer.from([0xFF]));
+        this._ready.catch(() => {}); // surfaced by the port and pin methods
     }
 
     // ------------------------------------------------------------------
@@ -35,10 +38,12 @@ class Pcf8574Minimal {
     // ------------------------------------------------------------------
 
     async _writePort(mask) {
+        await this._ready;
         await this._conn.write(Buffer.from([mask & 0xFF]));
     }
 
     async _readPort() {
+        await this._ready;
         const buf = await this._conn.read(1);
         return buf[0];
     }
@@ -62,7 +67,7 @@ class Pcf8574Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _Pin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -155,14 +160,14 @@ class _Pin {
             return {
                 get direction() { return 'out'; },
                 get value() { return ((pin._chip._shadow >> pin._n) & 1) === 1; },
-                set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+                set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
                 stop() {},
             };
         }
         let cached = false;
-        const timer = setInterval(async () => {
+        const timer = setInterval(guard(pin._chip, async () => {
             cached = (await pin.read()) === 1;
-        }, 5);
+        }), 5);
         return {
             get direction() { return 'in'; },
             get value() { return cached; },
@@ -190,12 +195,12 @@ class Pcf8574Full extends Pcf8574Minimal {
     constructor(connection, addr = 0x20) {
         super(connection, addr);
         this._prev     = 0xFF;
-        this._readPort().then(v => { this._prev = v; }); // fire-and-forget refresh
+        this._readPort().then(v => { this._prev = v; }, () => {}); // fire-and-forget refresh
         this._callback  = null;
         this._watchers  = {}; // { [pin]: { handler, trigger, lastState } }
         this._intPin    = null;
         this._pollTimer = null;
-        this._edgeHandler = () => { this._handleEdge(); };
+        this._edgeHandler = guard(this, () => this._handleEdge());
     }
 
     /**
@@ -206,7 +211,7 @@ class Pcf8574Full extends Pcf8574Minimal {
      */
     pin(n, direction = 'in') {
         const p = new _FullPin(this, n, direction);
-        this._setPin(n, direction === 'out' ? 0 : 1); // fire-and-forget
+        this._setPin(n, direction === 'out' ? 0 : 1).catch(() => {}); // fire-and-forget
         return p;
     }
 
@@ -223,6 +228,7 @@ class Pcf8574Full extends Pcf8574Minimal {
      * @returns {Promise<void>}
      */
     async onInterrupt(callback, options = {}) {
+        await this._ready;
         this._callback = callback;
         const pin = options.intPin ?? this._conn.intPin ?? null;
         if (pin) {
@@ -248,7 +254,7 @@ class Pcf8574Full extends Pcf8574Minimal {
 
     _startPolling() {
         if (this._pollTimer) return;
-        this._pollTimer = setInterval(() => { this._handleEdge(); }, 5);
+        this._pollTimer = setInterval(guard(this, () => this._handleEdge()), 5);
     }
 
     async _handleEdge() {

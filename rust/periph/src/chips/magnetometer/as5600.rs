@@ -3,6 +3,7 @@
 //! Communicates over I²C at fixed address 0x36. Reads the absolute angle in degrees
 //! with no configuration required. Verifies magnet presence at construction.
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register;
@@ -46,12 +47,12 @@ impl<I2C: I2c> As5600Minimal<I2C> {
     /// # Arguments
     /// * `i2c` — I²C bus (driver takes ownership).
     /// * `addr` — 7-bit device address (fixed at `0x36`).
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let status = read_reg8(&mut i2c, addr, REG_STATUS)?;
         if status & STATUS_MD == 0 {
             // Matches the ENS160 driver's construction-time validation
             // convention (panic on an unexpected/invalid chip state).
-            panic!("AS5600: magnet not detected (MD=0)");
+            return Err(ChipError::MagnetNotDetected);
         }
         Ok(Self { i2c, addr })
     }
@@ -105,7 +106,7 @@ impl<I2C: I2c> As5600Full<I2C> {
     /// Create a new `As5600Full` and verify magnet presence.
     ///
     /// Same arguments as [`As5600Minimal::new`].
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = As5600Minimal::new(i2c, addr)?;
         Ok(Self { inner })
     }
@@ -405,11 +406,11 @@ mod tests {
     }
 
     #[test]
-    #[should_panic]
     fn new_rejects_no_magnet() {
         let transactions = init_transactions(0x00); // MD=0
         let i2c = I2cMock::new(&transactions);
-        let _ = As5600Full::new(i2c, ADDR);
+        assert!(matches!(As5600Full::new(i2c.clone(), ADDR), Err(ChipError::MagnetNotDetected)));
+        i2c.clone().done();
     }
 
     #[test]

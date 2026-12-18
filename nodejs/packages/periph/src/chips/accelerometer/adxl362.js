@@ -119,7 +119,8 @@ class ADXL362Minimal {
         this._connection = connection;
         this._rangeBits = 0x00;  // ±2 g default
         this._odrHz = 100.0;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     /**
@@ -179,6 +180,7 @@ class ADXL362Minimal {
      * @returns {Promise<{x:number, y:number, z:number}>} Acceleration in *g*.
      */
     async read() {
+        await this._ready;
         const raw = await this._readBurst(REG_XDATA_L, 6);
         const rx = _signExtend12(((raw[1] & 0x0F) << 8) | raw[0]);
         const ry = _signExtend12(((raw[3] & 0x0F) << 8) | raw[2]);
@@ -199,6 +201,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<{devidAd:number, devidMst:number, partid:number, revid:number}>}
      */
     async deviceId() {
+        await this._ready;
         const ids = await this._readBurst(REG_DEVID_AD, 4);
         return { devidAd: ids[0], devidMst: ids[1], partid: ids[2], revid: ids[3] };
     }
@@ -208,6 +211,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async softReset() {
+        await this._ready;
         await this._writeReg(REG_SOFT_RESET, SOFT_RESET_KEY);
         await _delayMs(1);
         this._rangeBits = 0x00;
@@ -220,6 +224,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setRange(rangeG) {
+        await this._ready;
         let code = 0;
         if (rangeG === 2) code = 0x00;
         else if (rangeG === 4) code = 0x40;
@@ -239,6 +244,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setOdr(odrHz) {
+        await this._ready;
         let bestCode = ODR_CODES[0][0];
         let bestRate = ODR_CODES[0][1];
         let bestDiff = Math.abs(bestRate - odrHz);
@@ -259,6 +265,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setHalfBandwidth(enabled) {
+        await this._ready;
         const f = await this._readReg(REG_FILTER_CTL);
         await this._writeReg(REG_FILTER_CTL, enabled ? (f | 0x10) : (f & ~0x10));
     }
@@ -269,6 +276,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setNoiseMode(mode) {
+        await this._ready;
         if (mode !== 0 && mode !== 1 && mode !== 2) {
             throw new RangeError('mode must be 0 (normal), 1 (low), or 2 (ultralow)');
         }
@@ -282,6 +290,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setWakeupMode(enabled) {
+        await this._ready;
         const p = await this._readReg(REG_POWER_CTL);
         await this._writeReg(REG_POWER_CTL, enabled ? (p | 0x08) : (p & ~0x08));
     }
@@ -292,6 +301,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setAutosleep(enabled) {
+        await this._ready;
         const p = await this._readReg(REG_POWER_CTL);
         await this._writeReg(REG_POWER_CTL, enabled ? (p | 0x04) : (p & ~0x04));
     }
@@ -302,6 +312,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setExternalClock(enabled) {
+        await this._ready;
         const p = await this._readReg(REG_POWER_CTL);
         await this._writeReg(REG_POWER_CTL, enabled ? (p | 0x40) : (p & ~0x40));
     }
@@ -312,6 +323,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setExternalSampleTrigger(enabled) {
+        await this._ready;
         const f = await this._readReg(REG_FILTER_CTL);
         await this._writeReg(REG_FILTER_CTL, enabled ? (f | 0x08) : (f & ~0x08));
     }
@@ -321,6 +333,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<{x:number, y:number, z:number}>} Acceleration in *g*, ~16-LSB resolution.
      */
     async read8bit() {
+        await this._ready;
         const raw = await this._readBurst(REG_XDATA, 3);
         const s8 = v => (v & 0x80) ? (v - 256) : v;
         const sens = this._sensitivity() * 16;
@@ -332,6 +345,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>} Temperature in °C.
      */
     async temperature() {
+        await this._ready;
         const raw = await this._readBurst(REG_TEMP_L, 2);
         const raw12 = _signExtend12(((raw[1] & 0x0F) << 8) | raw[0]);
         return 25.0 + (raw12 - 350) * 0.065;
@@ -342,6 +356,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>}
      */
     async status() {
+        await this._ready;
         return await this._readReg(REG_STATUS);
     }
 
@@ -350,6 +365,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>}
      */
     async awake() {
+        await this._ready;
         return (await this.status()) & STATUS_AWAKE ? true : false;
     }
 
@@ -358,6 +374,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<boolean>}
      */
     async dataReady() {
+        await this._ready;
         return (await this.status()) & STATUS_DATA_READY ? true : false;
     }
 
@@ -366,6 +383,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<number>}
      */
     async fifoEntries() {
+        await this._ready;
         const lo = await this._readReg(REG_FIFO_ENTRIES_L);
         const hi = await this._readReg(REG_FIFO_ENTRIES_H);
         return lo | ((hi & 0x03) << 8);
@@ -379,6 +397,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async configureFifo(mode, storeTemp = false, watermark = 128) {
+        await this._ready;
         if (mode < 0 || mode > 3) throw new RangeError('mode must be 0/1/2/3');
         if (watermark < 0 || watermark > 0x1FF) throw new RangeError('watermark must be 0–511');
         const fc = (mode & 0x03) | (((watermark >> 8) & 0x01) << 3) | (storeTemp ? 0x04 : 0x00);
@@ -396,6 +415,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<Array<{axis:number, value:number}>>}
      */
     async readFifo() {
+        await this._ready;
         const n = await this.fifoEntries();
         if (n === 0) return [];
         const raw = await this._readFifo(n * 2);
@@ -420,6 +440,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setActivityThreshold(thresholdG, referenced = false) {
+        await this._ready;
         let raw = Math.round(thresholdG / this._sensitivity());
         if (raw < 0) raw = 0;
         if (raw > 0x7FF) raw = 0x7FF;
@@ -435,6 +456,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setActivityTime(samples) {
+        await this._ready;
         if (samples < 0 || samples > 0xFF) throw new RangeError('samples must be 0–255');
         await this._writeReg(REG_TIME_ACT, samples & 0xFF);
     }
@@ -446,6 +468,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setInactivityThreshold(thresholdG, referenced = false) {
+        await this._ready;
         let raw = Math.round(thresholdG / this._sensitivity());
         if (raw < 0) raw = 0;
         if (raw > 0x7FF) raw = 0x7FF;
@@ -461,6 +484,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setInactivityTime(samples) {
+        await this._ready;
         if (samples < 0 || samples > 0xFFFF) throw new RangeError('samples must be 0–65535');
         await this._writeReg(REG_TIME_INACT_L, samples & 0xFF);
         await this._writeReg(REG_TIME_INACT_H, (samples >> 8) & 0xFF);
@@ -472,6 +496,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async enableActivityDetection(enabled) {
+        await this._ready;
         const aic = await this._readReg(REG_ACT_INACT_CTL);
         await this._writeReg(REG_ACT_INACT_CTL, enabled ? (aic | 0x01) : (aic & ~0x01));
     }
@@ -482,6 +507,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async enableInactivityDetection(enabled) {
+        await this._ready;
         const aic = await this._readReg(REG_ACT_INACT_CTL);
         await this._writeReg(REG_ACT_INACT_CTL, enabled ? (aic | 0x04) : (aic & ~0x04));
     }
@@ -492,6 +518,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setLinkLoopMode(mode) {
+        await this._ready;
         if (mode !== 0 && mode !== 1 && mode !== 3) {
             throw new RangeError('mode must be 0 (default), 1 (linked), or 3 (loop)');
         }
@@ -520,6 +547,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setInterrupt(pin, source, enabled) {
+        await this._ready;
         if (pin !== 1 && pin !== 2) throw new RangeError('pin must be 1 or 2');
         const reg = (pin === 1) ? REG_INTMAP1 : REG_INTMAP2;
         const cur = await this._readReg(reg);
@@ -534,6 +562,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setInterruptPolarity(pin, activeLow) {
+        await this._ready;
         if (pin !== 1 && pin !== 2) throw new RangeError('pin must be 1 or 2');
         const reg = (pin === 1) ? REG_INTMAP1 : REG_INTMAP2;
         const cur = await this._readReg(reg);
@@ -546,6 +575,7 @@ const _ADXL362FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async selfTest(enabled) {
+        await this._ready;
         const st = await this._readReg(REG_SELF_TEST);
         await this._writeReg(REG_SELF_TEST, enabled ? (st | 0x01) : (st & ~0x01));
         if (enabled && this._odrHz > 0) {

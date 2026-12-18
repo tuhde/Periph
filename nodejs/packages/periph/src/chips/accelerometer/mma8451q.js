@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 // Register map (datasheet Rev 8, Table 8).
 const _REG_STATUS       = 0x00;   // STATUS / F_STATUS
 const _REG_OUT_X_MSB    = 0x01;
@@ -292,7 +295,7 @@ class MMA8451QMinimal {
             }
             if ((ctrl2 & ~_CR2_RST & 0xFF) === 0) break;
             if (Date.now() > deadline) {
-                throw new Error('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
+                throw new TimeoutError('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
             }
             _delayMs(1);
         }
@@ -595,7 +598,7 @@ class MMA8451QFull extends MMA8451QMinimal {
             }
             if ((ctrl2 & ~_CR2_RST & 0xFF) === 0) break;
             if (Date.now() > deadline) {
-                throw new Error('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
+                throw new TimeoutError('MMA8451Q reset did not complete (CTRL_REG2 = 0x' + ctrl2.toString(16) + ')');
             }
             _delayMs(1);
         }
@@ -1188,15 +1191,15 @@ class MMA8451QFull extends MMA8451QMinimal {
                 const cr3 = await this._readReg(_REG_CTRL_REG3);
                 activeHigh = (cr3 & _CR3_IPOL) !== 0;
             } catch (e) { /* keep the default polarity */ }
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this.pollInterrupt();
                 if (this._callback) this._callback(status);
-            };
+            });
             await intPin.onEdge(this._edgeHandler, activeHigh ? 'rising' : 'falling');
         } else {
             let last = await this.pollInterrupt();
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -1208,7 +1211,7 @@ class MMA8451QFull extends MMA8451QMinimal {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

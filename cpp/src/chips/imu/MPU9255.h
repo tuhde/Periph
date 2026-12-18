@@ -24,6 +24,18 @@
  */
 class MPU9255Minimal {
 public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
+public:
     MPU9255Minimal(RegisterConnection& connection);
 
     /** @brief Read 3-axis linear acceleration.
@@ -125,6 +137,10 @@ public:
      *  @return Temperature in °C.
      */
     float temperature();
+
+    /** @brief Whether the magnetometer has been enabled with enable_mag().
+     *  @return true while the magnetometer is enabled. */
+    bool mag_enabled() const { return _mag_enabled; }
 
     /** @brief Initialize AK8963 magnetometer via I²C bypass mode.
      *  @param bits  Output resolution, 14 or 16.

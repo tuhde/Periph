@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../errors');
 const { SerialPort } = require('serialport');
 const { Connection } = require('./connection');
 
@@ -78,7 +79,7 @@ class UARTConnection extends Connection {
             }
             const timer = setTimeout(() => {
                 this._rxWaiters = this._rxWaiters.filter(w => w[1] !== resolve);
-                reject(new Error('UART read timeout'));
+                reject(new TimeoutError('UART read timeout'));
             }, this._timeoutMs);
             this._rxWaiters.push([n, (buf) => { clearTimeout(timer); resolve(buf); }]);
         });

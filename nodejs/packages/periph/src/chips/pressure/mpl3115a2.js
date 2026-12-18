@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_DR_STATUS   = 0x06;
@@ -90,7 +92,7 @@ class MPL3115A2Minimal {
                 if (!((await this._readReg(_REG_CTRL_REG1))[0] & _CTRL1_RST)) return;
             } catch (e) { /* still rebooting */ }
         }
-        throw new Error('MPL3115A2 reset timeout');
+        throw new TimeoutError('MPL3115A2 reset timeout');
     }
 
     async _applyConfig() {
@@ -146,7 +148,7 @@ class MPL3115A2Full extends MPL3115A2Minimal {
         this._intPinNo = 1;
         this._intPinUsed = null;
         this._pollTimer = null;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _standby() {
@@ -415,7 +417,7 @@ class MPL3115A2Full extends MPL3115A2Minimal {
         if (ipin) {
             await ipin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 100);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 100);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

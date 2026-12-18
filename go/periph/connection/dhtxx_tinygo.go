@@ -6,7 +6,7 @@
 package connection
 
 import (
-	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"machine"
 	"time"
 )
@@ -76,14 +76,14 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 	deadline := time.Now().Add(time.Microsecond * dhtBitTimeoutUs)
 	for t.read() {
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("dhtxx: timeout waiting for response LOW")
+			return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for response LOW")
 		}
 	}
 	// Wait for sensor to release DATA HIGH.
 	deadline = time.Now().Add(time.Microsecond * dhtBitTimeoutUs)
 	for !t.read() {
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("dhtxx: timeout waiting for response HIGH")
+			return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for response HIGH")
 		}
 	}
 
@@ -95,7 +95,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 			deadline = time.Now().Add(time.Microsecond * dhtBitTimeoutUs)
 			for !t.read() {
 				if time.Now().After(deadline) {
-					return nil, fmt.Errorf("dhtxx: timeout waiting for bit HIGH")
+					return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for bit HIGH")
 				}
 			}
 			// Measure the HIGH pulse.
@@ -103,7 +103,7 @@ func (t *DHTxxConnection) Read() ([]byte, error) {
 			deadline = time.Now().Add(time.Microsecond * dhtBitTimeoutUs)
 			for t.read() {
 				if time.Now().After(deadline) {
-					return nil, fmt.Errorf("dhtxx: timeout waiting for bit LOW")
+					return nil, periph.TimeoutErrorf("dhtxx: timeout waiting for bit LOW")
 				}
 			}
 			if time.Since(highStart).Microseconds() > dhtBitThresholdUs {

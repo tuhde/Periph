@@ -57,6 +57,9 @@ func main() {
 		fmt.Printf("tvoc: %.0f ppb\n", tvoc) // 2-byte little-endian from 0x22
 	}
 
+	if _, _, _, validity, err := chip.ReadAirQualityWithValidity(); err == nil { // Read values plus validity flag, () → aqi, tvoc, eco2, validity
+		println("validity:", validity)
+	}
 	eco2, err = chip.ReadECO2() // Read eCO2 only, () → (float32 ppm, error)
 	if err != nil {
 		fmt.Printf("read_eco2: %v\n", err)

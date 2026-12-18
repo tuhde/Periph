@@ -10,7 +10,7 @@
  *  addressed through a non-incrementing Register Pointer. Four selectable
  *  addresses (0x48–0x4B) via the 4-level ADD0 strap.
  *
- *  The constructor checks DEVICE_ID bits 11:0 (0x117) and calls abort() on
+ *  The constructor checks DEVICE_ID bits 11:0 (0x117) and sets initialized() to false on
  *  a mismatch (exceptions are disabled on every C++ target in this repo),
  *  so construct it only after the bus is started. No register is written:
  *  the POR/EEPROM default (continuous conversion, 8-conversion averaging,
@@ -19,6 +19,18 @@
  *  @param connection RegisterConnection (I²C or SMBus) pointing at the device.
  */
 class TMP117Minimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     /** @brief Default 7-bit I²C address (ADD0 = GND). Valid range 0x48–0x4B. */
     static constexpr uint8_t I2C_ADDRESS = 0x48;
@@ -33,7 +45,7 @@ public:
      *  per LSB). Returns −256.0 until the first conversion after power-up
      *  completes.
      *
-     *  @return Temperature in °C.
+     *  @return Temperature in °C, or NAN if a transfer failed or no conversion has completed within 1.2 s.
      */
     float readTemperature();
 

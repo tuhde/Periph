@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID       = 0x00;
 const _REG_OPMODE        = 0x10;
 const _REG_CONFIG        = 0x11;
@@ -53,7 +55,8 @@ function _delay(ms) {
 class ENS160Minimal {
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -88,7 +91,7 @@ class ENS160Minimal {
                 return status;
             }
             if (Date.now() - start > timeoutMs) {
-                throw new Error('ENS160: NEWDAT not set within ' + timeoutMs + ' ms');
+                throw new TimeoutError('ENS160: NEWDAT not set within ' + timeoutMs + ' ms');
             }
             _delay(10);
         }
@@ -99,6 +102,7 @@ class ENS160Minimal {
      * @returns {Promise<number>} Validity flag (0=OK, 1=Warm-up, 2=Initial Start-up, 3=No valid output).
      */
     async status() {
+        await this._ready;
         const status = await this._readDeviceStatus();
         return (status >> 2) & 0x03;
     }
@@ -114,6 +118,7 @@ class ENS160Minimal {
      * @throws {Error} If VALIDITY_FLAG is not 0 after NEWDAT is set.
      */
     async readAirQuality() {
+        await this._ready;
         const status = await this._waitForNewData();
         const validity = (status >> 2) & 0x03;
         if (validity !== 0) {
@@ -153,6 +158,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<void>}
      */
     async setCompensation(tempCelsius, rhPercent) {
+        await this._ready;
         const tempRaw = Math.round((tempCelsius + 273.15) * 64);
         const rhRaw = Math.round(rhPercent * 512);
         await this._writeRegLE16(_REG_TEMP_IN, tempRaw);
@@ -160,10 +166,35 @@ class ENS160Full extends ENS160Minimal {
     }
 
     /**
+     * Read air quality values together with the validity flag they belong to.
+     * Unlike the strict read, this also returns data during warm-up (1) and initial
+     * start-up (2), when the values are less trustworthy; only 3 (no valid output) is
+     * rejected. Status and data are read in one burst starting at DEVICE_STATUS.
+     * @returns {Promise<{aqi: number, tvocPpb: number, eco2Ppm: number, validity: number}>}
+     * @throws {Error} If VALIDITY_FLAG is 3 (no valid output).
+     */
+    async readAirQualityWithValidity() {
+        await this._ready;
+        await this._waitForNewData();
+        const data = await this._conn.readReg(_REG_DEVICE_STATUS, 6);
+        const validity = (data[0] >> 2) & 0x03;
+        if (validity === 3) {
+            throw new Error('ENS160: data not valid (VALIDITY_FLAG=3)');
+        }
+        return {
+            aqi: data[1] & 0x07,
+            tvocPpb: data[2] | (data[3] << 8),
+            eco2Ppm: data[4] | (data[5] << 8),
+            validity,
+        };
+    }
+
+    /**
      * Read TVOC concentration.
      * @returns {Promise<number>} TVOC in ppb.
      */
     async readTvoc() {
+        await this._ready;
         await this._waitForNewData();
         return this._readRegLE16(_REG_DATA_TVOC);
     }
@@ -173,6 +204,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<number>} eCO2 in ppm.
      */
     async readEco2() {
+        await this._ready;
         await this._waitForNewData();
         return this._readRegLE16(_REG_DATA_ECO2);
     }
@@ -182,6 +214,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<number>} AQI value 1–5 (1=Excellent, 5=Unhealthy).
      */
     async readAqi() {
+        await this._ready;
         await this._waitForNewData();
         const data = await this._conn.readReg(_REG_DATA_AQI, 1);
         return data[0] & 0x07;
@@ -192,6 +225,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<number>} Ethanol estimate in ppb (alias of DATA_TVOC at 0x22).
      */
     async readEthanol() {
+        await this._ready;
         await this._waitForNewData();
         return this._readRegLE16(_REG_DATA_TVOC);
     }
@@ -203,6 +237,7 @@ class ENS160Full extends ENS160Minimal {
      * @throws {Error} If sensor is not 1 or 4.
      */
     async readRawResistance(sensor) {
+        await this._ready;
         let offset;
         if (sensor === 1) {
             offset = 0;
@@ -220,6 +255,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<object>} Keys: tempCelsius (number), rhPercent (number).
      */
     async readCompensationActuals() {
+        await this._ready;
         const data = await this._conn.readReg(_REG_DATA_T, 4);
         const tempRaw = data[0] | (data[1] << 8);
         const rhRaw = data[2] | (data[3] << 8);
@@ -237,6 +273,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<object>} Keys: major (number), minor (number), release (number).
      */
     async getFirmwareVersion() {
+        await this._ready;
         await this._conn.writeReg(_REG_OPMODE, _OPMODE_IDLE);
         _delay(1);
         await this._conn.writeReg(_REG_COMMAND, 0x0E);
@@ -259,6 +296,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<void>}
      */
     async configureInterrupt(enabled, activeHigh, pushPull, onData, onGpr) {
+        await this._ready;
         let config = 0;
         if (enabled) config |= 0x01;
         if (onData) config |= 0x02;
@@ -273,6 +311,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<void>}
      */
     async sleep() {
+        await this._ready;
         await this._conn.writeReg(_REG_OPMODE, _OPMODE_DEEP_SLEEP);
     }
 
@@ -281,6 +320,7 @@ class ENS160Full extends ENS160Minimal {
      * @returns {Promise<void>}
      */
     async wake() {
+        await this._ready;
         await this._conn.writeReg(_REG_OPMODE, _OPMODE_IDLE);
         _delay(1);
         await this._conn.writeReg(_REG_OPMODE, _OPMODE_STANDARD);

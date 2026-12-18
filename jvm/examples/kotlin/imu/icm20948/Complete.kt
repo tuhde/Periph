@@ -46,6 +46,7 @@ fun main() {
                                                                 // writes the 15-bit offsets back unchanged
 
         imu.enableMag()                                     // Enable magnetometer, () → void
+        println("mag enabled: ${imu.magEnabled}")  // Check whether the magnetometer is enabled, () → bool
                                                                 // starts the I²C master and reads the AK09916 block continuously
         val m = imu.mag()                                   // Read 3-axis magnetic field, () → DoubleArray µT
                                                                 // converts raw counts at 0.15 µT/LSB; throws on HOFL

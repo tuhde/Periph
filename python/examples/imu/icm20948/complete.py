@@ -39,6 +39,7 @@ imu.set_accel_offset(ox, oy, oz)                          # Write accel offset c
                                                           # writes the 15-bit offsets back unchanged
 
 imu.enable_mag()                                          # Enable magnetometer, () → None
+print('mag enabled:', imu.mag_enabled)  # Check whether the magnetometer is enabled, () → bool
                                                           # starts the I²C master and reads the AK09916 block continuously
 mx, my, mz = imu.mag()                                    # Read 3-axis magnetic field, () → (float, float, float) µT
                                                           # converts raw counts at 0.15 µT/LSB; raises on HOFL

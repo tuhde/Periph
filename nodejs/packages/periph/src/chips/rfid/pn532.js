@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /*
  * PN532 NFC/RFID controller (NXP), I²C frame protocol.
  *
@@ -208,7 +210,7 @@ class PN532Full extends PN532Minimal {
         this._pollTimer = null;
         this._polling = false;
         this._wasReady = false;
-        this._edgeHandler = () => { if (this._callback) this._callback(); };
+        this._edgeHandler = guard(this, () => { if (this._callback) this._callback(); });
     }
 
     /**
@@ -471,7 +473,7 @@ class PN532Full extends PN532Minimal {
             await ipin.onEdge(this._edgeHandler, 'falling');
         } else {
             this._wasReady = false;
-            this._pollTimer = setInterval(() => { this._service(); }, 10);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 10);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

@@ -3,6 +3,7 @@ package comms
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -415,7 +416,7 @@ func (b *sx1272Base) Send(data []byte) error {
 		}
 		if time.Since(start) > limit {
 			_ = b.standby()
-			return errors.New("sx1272: TX timeout")
+			return periph.NewTimeoutError("sx1272: TX timeout")
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -585,7 +586,7 @@ func (b *sx1272Base) channelActive() (bool, error) {
 		}
 		if time.Since(start) > limit {
 			_ = b.standby()
-			return false, errors.New("sx1272: CAD timeout")
+			return false, periph.NewTimeoutError("sx1272: CAD timeout")
 		}
 		time.Sleep(time.Millisecond)
 	}

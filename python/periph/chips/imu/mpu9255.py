@@ -205,6 +205,11 @@ class MPU9255Full(MPU9255Minimal):
         raw = self._read_reg16_signed(self._REG_TEMP_OUT_H)
         return raw / 333.87 + 21.0
 
+    @property
+    def mag_enabled(self):
+        """bool: Whether the magnetometer has been enabled with enable_mag()."""
+        return self._mag_enabled
+
     def enable_mag(self, bits=16, mode=6):
         """Initialize AK8963 magnetometer via I²C bypass mode.
 

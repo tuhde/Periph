@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 /**
  * TPIC6B595 8-bit power SIPO shift register — minimal interface.
  *
@@ -29,8 +31,13 @@ class Tpic6b595Minimal {
         this._conn = connection;
         this._numDevices = numDevices;
         this._shadow = new Uint8Array(numDevices);
-        try { this._conn.clear(); } catch (_) { /* SRCLR optional */ }
-        this._flush();
+        try {
+            const cleared = this._conn.clear();
+            if (cleared && typeof cleared.catch === 'function') cleared.catch(() => {});
+        } catch (_) { /* SRCLR optional */ }
+        const latched = this._flush();
+        // SiPoConnection is synchronous; an async connection must not leave a rejection unhandled.
+        if (latched && typeof latched.catch === 'function') latched.catch(() => {});
     }
 
     _flush() {
@@ -38,7 +45,7 @@ class Tpic6b595Minimal {
         for (let i = 0; i < this._numDevices; i++) {
             wire[i] = this._shadow[this._numDevices - 1 - i];
         }
-        this._conn.write(wire);
+        return this._conn.write(wire);
     }
 
     async _setPin(n, value) {
@@ -167,7 +174,7 @@ class _Pin {
         return {
             get direction() { return 'out'; },
             get value() { return ((pin._chip._shadow[port] >> bit) & 1) === 1; },
-            set value(v) { pin._chip._setPin(pin._n, v ? 1 : 0); }, // fire-and-forget
+            set value(v) { guard(pin._chip, () => pin._chip._setPin(pin._n, v ? 1 : 0))(); }, // fire-and-forget
             stop() {},
         };
     }

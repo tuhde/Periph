@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _REG_PART_ID = 0x00;
 const _REG_SEQ_ID = 0x02;
 const _REG_INT_CFG = 0x03;
@@ -107,7 +110,7 @@ class Si1132Minimal {
             if ((resp & 0x0F) !== before) return;
             await _sleep(1);
         }
-        throw new Error('Si1132 command timeout');
+        throw new TimeoutError('Si1132 command timeout');
     }
 
     async _command(cmd) {
@@ -131,7 +134,7 @@ class Si1132Minimal {
     async _waitReady() {
         let waited = 0;
         while (!((await this._readReg(_REG_IRQ_STATUS)) & _IRQ_ALS_INT)) {
-            if (waited >= _TIMEOUT_MS) throw new Error('Si1132 measurement timeout');
+            if (waited >= _TIMEOUT_MS) throw new TimeoutError('Si1132 measurement timeout');
             await _sleep(1);
             waited++;
         }
@@ -366,7 +369,7 @@ class Si1132Full extends Si1132Minimal {
         const pin = intPin || (this._conn ? this._conn.intPin : null);
         if (pin) {
             this._intPin = pin;
-            this._intHandler = () => { this._dispatchInt(); };
+            this._intHandler = guard(this, () => this._dispatchInt());
             await pin.onEdge(this._intHandler, 'falling');
         } else {
             this._startPollingFallback();
@@ -403,7 +406,7 @@ class Si1132Full extends Si1132Minimal {
     _startPollingFallback() {
         const tick = async () => {
             if (this._intCallback === null) return;
-            await this._dispatchInt();
+            await guard(this, () => this._dispatchInt())();
             if (this._intCallback !== null) this._pollTimer = setTimeout(tick, 10);
         };
         this._pollTimer = setTimeout(tick, 0);

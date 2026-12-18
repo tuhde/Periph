@@ -10,6 +10,7 @@ module.exports = function(RED) {
         try {
             node.connection = new I2CConnection(parseInt(config.bus), parseInt(config.address, 16));
             node.chip = new Pca9539Full(node.connection);
+            node.chip.onError = (e) => node.error('PCA9539 background error: ' + e.message);
             node.chip.ready.catch((e) => node.error('PCA9539 init failed: ' + e.message));
             node.status({ fill: 'green', shape: 'dot', text: 'I2C' });
         } catch (e) {

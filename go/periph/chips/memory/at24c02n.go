@@ -2,6 +2,7 @@ package memory
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"time"
 
 	"github.com/tuhde/Periph/go/periph/connection"
@@ -25,7 +26,7 @@ var ErrAT24C02NPageBoundary = errors.New("at24c02n: write crosses a page boundar
 
 // ErrAT24C02NTimeout is returned when the chip does not acknowledge its
 // address again within the write-cycle timeout.
-var ErrAT24C02NTimeout = errors.New("at24c02n: write cycle did not complete")
+var ErrAT24C02NTimeout = periph.NewTimeoutError("at24c02n: write cycle did not complete")
 
 // AT24C02NMinimal is the AT24C02N 2 Kbit (256 B) I²C EEPROM — minimal
 // interface.

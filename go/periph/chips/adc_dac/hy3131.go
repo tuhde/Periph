@@ -1,7 +1,7 @@
 package adcdac
 
 import (
-	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -59,7 +59,7 @@ var (
 const hyTimeout = 2 * time.Second
 
 // ErrHY3131Timeout is returned when no conversion completes within 2 s.
-var ErrHY3131Timeout = errors.New("hy3131: conversion timeout")
+var ErrHY3131Timeout = periph.NewTimeoutError("hy3131: conversion timeout")
 
 func hySext(value int64, bits uint) int64 {
 	sign := int64(1) << (bits - 1)

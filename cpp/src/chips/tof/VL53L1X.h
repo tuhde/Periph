@@ -23,7 +23,7 @@
  *  firmware boot poll, sensor ID check, ULD default configuration, 2V8 I/O,
  *  GPIO1 active low, settling ranging) and leaves the chip idle in long
  *  distance mode with a 100 ms timing budget; construct it only after the
- *  bus is started. It calls abort() if the sensor ID is not 0xEACC or an
+ *  bus is started. initialized() is false if the sensor ID is not 0xEACC or an
  *  init poll times out (exceptions are disabled on every C++ target in this
  *  repo). If the connection has an enPin (XSHUT), it is driven high first.
  *
@@ -36,6 +36,18 @@
  *  @param connection Configured I²C connection pointing at the device.
  */
 class VL53L1XMinimal : public VL53Base {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     /** @brief Expected IDENTIFICATION__MODEL_ID + MODULE_TYPE word. */
     static constexpr uint16_t SENSOR_ID = 0xEACC;

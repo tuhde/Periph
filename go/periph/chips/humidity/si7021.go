@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -38,7 +39,7 @@ var (
 var ErrSi7021CRC = errors.New("si7021: CRC mismatch")
 
 // ErrSi7021Timeout is returned when the result is not ready within 50 ms.
-var ErrSi7021Timeout = errors.New("si7021: measurement did not complete")
+var ErrSi7021Timeout = periph.NewTimeoutError("si7021: measurement did not complete")
 
 // ErrSi7021Resolution is returned by SetResolution for a pair other than
 // (12, 14), (8, 12), (10, 13) or (11, 11).

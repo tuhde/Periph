@@ -49,7 +49,8 @@ class LPS28DFWMinimal {
         this._lpfEn = 1;
         this._lpfCfg = 0;
         this._bdu = 1;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -79,6 +80,7 @@ class LPS28DFWMinimal {
      * @returns {Promise<number>} Pressure in hPa.
      */
     async readPressure() {
+        await this._ready;
         const raw = await this._readReg(_REG_PRESS_OUT_XL, 3);
         let v = (raw[2] << 16) | (raw[1] << 8) | raw[0];
         v = toSigned(v, 24);
@@ -91,6 +93,7 @@ class LPS28DFWMinimal {
      * @returns {Promise<number>} Temperature in degrees Celsius.
      */
     async readTemperature() {
+        await this._ready;
         const raw = await this._readReg(_REG_TEMP_OUT_L, 2);
         const v = raw.readInt16LE(0);
         return v / 100.0;
@@ -149,6 +152,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<void>}
      */
     async configure(odr, avg, fsMode, lpfEn, lpfCfg) {
+        await this._ready;
         this._odr = odr;
         this._avg = avg;
         this._fsMode = fsMode;
@@ -165,6 +169,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<{pressure: number, temperature: number}>}
      */
     async read() {
+        await this._ready;
         const raw = await this._readReg(_REG_PRESS_OUT_XL, 5);
         let p = (raw[2] << 16) | (raw[1] << 8) | raw[0];
         p = toSigned(p, 24);
@@ -178,6 +183,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<{pressure: number, temperature: number}>}
      */
     async readOneshot() {
+        await this._ready;
         const saved = await this._readReg(_REG_CTRL_REG1, 1);
         const savedOdr = saved[0] >> 3;
         await this._writeReg(_REG_CTRL_REG1, (0 << 3) | (this._avg & 0x07));
@@ -198,6 +204,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<boolean>}
      */
     async isDataReady() {
+        await this._ready;
         const status = await this._readReg(_REG_STATUS, 1);
         return (status[0] & LPS28DFWFull.STATUS_P_DA) !== 0;
     }
@@ -208,6 +215,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<void>}
      */
     async setOffset(offsetHpa) {
+        await this._ready;
         const sens = this._fsMode === 0 ? _SENSITIVITY_LSB_PER_HPA_MODE1 : _SENSITIVITY_LSB_PER_HPA_MODE2;
         let raw = Math.trunc(offsetHpa * sens);
         if (raw < 0) raw += 0x10000;
@@ -220,6 +228,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<void>}
      */
     async softreset() {
+        await this._ready;
         const c2 = await this._readReg(_REG_CTRL_REG2, 1);
         await this._writeReg(_REG_CTRL_REG2, c2[0] | 0x02);
         _delay(_BOOT_WAIT_MS);
@@ -233,6 +242,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<void>}
      */
     async fifoConfigure(mode, wtm, stopOnWtm) {
+        await this._ready;
         // Always pass through Bypass first when switching FIFO modes (spec's
         // "FIFO reset" procedure) -- not just when the target mode IS bypass.
         await this._writeReg(0x14, 0x00);
@@ -249,6 +259,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<number[]>} Pressure values in hPa.
      */
     async fifoRead(count) {
+        await this._ready;
         if (count <= 0) return [];
         if (count > 128) count = 128;
         const raw = await this._readReg(_REG_FIFO_DATA_PRESS_XL, count * 3);
@@ -268,6 +279,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<number>}
      */
     async fifoLevel() {
+        await this._ready;
         const buf = await this._readReg(0x25, 1);
         return buf[0];
     }
@@ -280,6 +292,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<void>}
      */
     async setThreshold(thresholdHpa, high, low) {
+        await this._ready;
         const sens = this._fsMode === 0 ? 16.0 : 8.0;
         let raw = Math.trunc(thresholdHpa * sens);
         if (raw < 0) raw = 0;
@@ -298,6 +311,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<number>} Chip ID; expect 0xB4 for LPS28DFW.
      */
     async chipId() {
+        await this._ready;
         const buf = await this._readReg(_REG_WHO_AM_I, 1);
         return buf[0];
     }
@@ -308,6 +322,7 @@ class LPS28DFWFull extends LPS28DFWMinimal {
      * @returns {Promise<number>} Altitude in metres.
      */
     async altitude(seaLevelHpa = 1013.25) {
+        await this._ready;
         const p = await this.readPressure();
         return 44330 * (1 - Math.pow(p / seaLevelHpa, 1 / 5.255));
     }

@@ -1,4 +1,5 @@
 #include "MPU9255.h"
+#include <math.h>
 
 // Out-of-class definitions for ODR-used static constexpr members; required
 // before C++17 (AVR Arduino builds as C++11), redundant but valid after.
@@ -35,7 +36,8 @@ MPU9255Minimal::MPU9255Minimal(RegisterConnection& connection)
     { uint8_t v = 0x01; _connection.write(REG_PWR_MGMT_1, &v, 1); }
     uint8_t who = _read_reg(REG_WHO_AM_I);
     if (who != WHO_AM_I_VALUE) {
-        abort();
+        _initialized = false;
+        return;
     }
     { uint8_t v = 0x00; _connection.write(REG_GYRO_CONFIG, &v, 1); }
     { uint8_t v = 0x00; _connection.write(REG_ACCEL_CONFIG, &v, 1); }
@@ -58,6 +60,7 @@ int16_t MPU9255Minimal::_read_reg16_signed(uint8_t reg) {
 }
 
 void MPU9255Minimal::accel(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _connection.read(REG_ACCEL_XOUT_H, buf, 6);
     int16_t ax = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -70,6 +73,7 @@ void MPU9255Minimal::accel(float& x, float& y, float& z) {
 }
 
 void MPU9255Minimal::gyro(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     uint8_t buf[6];
     _connection.read(REG_GYRO_XOUT_H, buf, 6);
     int16_t gx = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -104,6 +108,7 @@ void MPU9255Full::configure_sample_rate(uint8_t divider) {
 }
 
 float MPU9255Full::temperature() {
+    if (!_initialized) { return NAN; }
     int16_t raw = _read_reg16_signed(REG_TEMP_OUT_H);
     return raw / 333.87f + 21.0f;
 }
@@ -148,6 +153,7 @@ void MPU9255Full::enable_mag(uint8_t bits, uint8_t mode) {
 }
 
 void MPU9255Full::mag(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     if (!_mag_enabled) {
         return;
     }
@@ -166,6 +172,7 @@ void MPU9255Full::mag(float& x, float& y, float& z) {
 }
 
 void MPU9255Full::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _connection.read(REG_ACCEL_XOUT_H, buf, 6);
     x = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -174,6 +181,7 @@ void MPU9255Full::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void MPU9255Full::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t buf[6];
     _connection.read(REG_GYRO_XOUT_H, buf, 6);
     x = static_cast<int16_t>((static_cast<uint16_t>(buf[0]) << 8) | buf[1]);
@@ -182,6 +190,7 @@ void MPU9255Full::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void MPU9255Full::mag_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     if (!_mag_enabled) {
         x = y = z = 0;
         return;
@@ -215,6 +224,7 @@ uint16_t MPU9255Full::fifo_count() {
 }
 
 uint16_t MPU9255Full::read_fifo(uint8_t* buf, uint16_t len) {
+    if (!_initialized) { return 0; }
     uint16_t count = fifo_count();
     if (count == 0) return 0;
     uint16_t to_read = (count < len) ? count : len;

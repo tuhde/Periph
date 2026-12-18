@@ -3,6 +3,7 @@ package tof
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 
 	"github.com/tuhde/Periph/go/periph/connection"
 )
@@ -127,7 +128,7 @@ var (
 	// wrong chip, wrong address, or a wiring problem.
 	ErrVL53L1XNotFound = errors.New("VL53L1X: not found (sensor ID mismatch)")
 	// ErrVL53L1XTimeout is returned when a poll loop expires (500 ms).
-	ErrVL53L1XTimeout = errors.New("VL53L1X: timeout")
+	ErrVL53L1XTimeout = periph.NewTimeoutError("VL53L1X: timeout")
 	// ErrVL53L1XInvalidArgument is returned for an argument outside its
 	// documented range (no bus transaction made).
 	ErrVL53L1XInvalidArgument = errors.New("VL53L1X: invalid argument")

@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 /**
  * MCP2515 stand-alone CAN 2.0B controller driver (SPI).
  *
@@ -174,7 +176,8 @@ class _MCP2515Base {
         this._bitrateKbps = bitrateKbps;
         this._oscMhz = oscMhz;
 
-        this._runInit(bitrateKbps, oscMhz);
+        this._ready = this._runInit(bitrateKbps, oscMhz);
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _runInit(bitrateKbps, oscMhz) {
@@ -245,7 +248,7 @@ class _MCP2515Base {
             if ((cur & CANSTAT_OPMOD_MASK) === targetMasked) return;
             await this._sleep(5);
         }
-        throw new Error(`timed out waiting for CANSTAT.OPMOD = 0x${targetMasked.toString(16)}`);
+        throw new TimeoutError(`timed out waiting for CANSTAT.OPMOD = 0x${targetMasked.toString(16)}`);
     }
 
     _packId(canId, extended) {
@@ -326,7 +329,7 @@ class _MCP2515Base {
             if (!(ctrl & TXBnCTRL_TXREQ)) return;
             await this._sleep(1);
         }
-        throw new Error(`TX buffer ${freeBuf} did not clear TXREQ within 1 s`);
+        throw new TimeoutError(`TX buffer ${freeBuf} did not clear TXREQ within 1 s`);
     }
 
     async _readRxBuffer(rxIndex) {
@@ -434,7 +437,7 @@ class _MCP2515Base {
             if (!(ctrl & 0x10)) return;
             await this._sleep(5);
         }
-        throw new Error('ABAT did not clear within 500 ms');
+        throw new TimeoutError('ABAT did not clear within 500 ms');
     }
 
     async _setOneShot(enable) {
@@ -474,7 +477,11 @@ class MCP2515Minimal extends _MCP2515Base {
         }
         this._bitrateKbps = bitrateKbps;
         this._oscMhz = oscMhz;
-        await this._runInit(bitrateKbps, oscMhz);
+        // Queue behind an init that is still running; a failed one is replaced.
+        const previous = this._ready;
+        this._ready = previous.catch(() => {}).then(() => this._runInit(bitrateKbps, oscMhz));
+        this._ready.catch(() => {});
+        await this._ready;
     }
 
     /**
@@ -489,6 +496,7 @@ class MCP2515Minimal extends _MCP2515Base {
      * @returns {Promise<void>}
      */
     async send(id, data = Buffer.alloc(0), extended = false) {
+        await this._ready;
         const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
         await this._send(id, buf, extended, false, null);
     }
@@ -503,6 +511,7 @@ class MCP2515Minimal extends _MCP2515Base {
      * @returns {Promise<CanFrame|null>} Received frame, or null on timeout.
      */
     async recv(timeoutMs = 0) {
+        await this._ready;
         return await this._pollRx(timeoutMs);
     }
 }
@@ -528,6 +537,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async sendBuffered(id, data = Buffer.alloc(0), extended = false, buf = 0) {
+        await this._ready;
         const bytes = Buffer.isBuffer(data) ? data : Buffer.from(data);
         await this._send(id, bytes, extended, false, buf);
     }
@@ -540,6 +550,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setFilter(filterNum, id, extended = false) {
+        await this._ready;
         const prevMode = await this._getMode();
         if (prevMode !== 'config') await this._setMode('config');
         try {
@@ -560,6 +571,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setMask(maskNum, mask, extended = false) {
+        await this._ready;
         const prevMode = await this._getMode();
         if (prevMode !== 'config') await this._setMode('config');
         try {
@@ -576,6 +588,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setRxMode(buf, mode) {
+        await this._ready;
         await this._setRxMode(buf, mode);
     }
 
@@ -585,6 +598,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setMode(mode) {
+        await this._ready;
         await this._setMode(mode);
     }
 
@@ -593,6 +607,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<string>} 'normal', 'sleep', 'loopback', 'listen_only', 'config', or 'unknown'.
      */
     async getMode() {
+        await this._ready;
         return await this._getMode();
     }
 
@@ -605,6 +620,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async reset() {
+        await this._ready;
         await this._reset();
         await this._sleep(5);
     }
@@ -614,6 +630,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<{tec:number, rec:number, eflg:number}>}
      */
     async readErrors() {
+        await this._ready;
         return await this._readErrors();
     }
 
@@ -623,6 +640,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async clearOverflow(buf) {
+        await this._ready;
         await this._clearOverflow(buf);
     }
 
@@ -631,6 +649,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async abortTx() {
+        await this._ready;
         await this._abortTx();
     }
 
@@ -644,6 +663,7 @@ const _MCP2515FullMixin = (Base) => class extends Base {
      * @returns {Promise<void>}
      */
     async setOneShot(enable) {
+        await this._ready;
         await this._setOneShot(enable);
     }
 };

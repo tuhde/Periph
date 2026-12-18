@@ -3,6 +3,7 @@ package imu
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -209,7 +210,7 @@ func (d *QMI8658AMinimal) waitStatus(mask byte, want bool, timeout time.Duration
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("QMI8658A timeout waiting for %s", what)
+			return periph.TimeoutErrorf("QMI8658A timeout waiting for %s", what)
 		}
 		time.Sleep(time.Millisecond)
 	}

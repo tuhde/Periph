@@ -82,7 +82,8 @@ void LSM6DSLMinimal::_reset_and_configure() {
     DELAY_MS(35);
     _soft_reset();
     if (_r1(REG_WHO_AM_I) != WHO_AM_I_VALUE) {
-        abort();
+        _initialized = false;
+        return;
     }
     _ctrl3 = 0x44;                           // BDU = 1, IF_INC = 1
     _w(REG_CTRL3_C, _ctrl3);
@@ -104,10 +105,12 @@ void LSM6DSLMinimal::_vec(uint8_t reg, float sens, float scale, float& x, float&
 }
 
 void LSM6DSLMinimal::accel(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     _vec(REG_OUTX_L_XL, _accel_sens, G_MS2, x, y, z);
 }
 
 void LSM6DSLMinimal::gyro(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     _vec(REG_OUTX_L_G, _gyro_sens, DEG2RAD, x, y, z);
 }
 
@@ -155,18 +158,21 @@ uint8_t LSM6DSLFull::_full_scale_g() const {
 }
 
 void LSM6DSLFull::accel_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t b[6];
     _connection.read(REG_OUTX_L_XL, b, 6);
     x = le16(b); y = le16(b + 2); z = le16(b + 4);
 }
 
 void LSM6DSLFull::gyro_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     uint8_t b[6];
     _connection.read(REG_OUTX_L_G, b, 6);
     x = le16(b); y = le16(b + 2); z = le16(b + 4);
 }
 
 void LSM6DSLFull::read_all(float accel[3], float gyro[3], float& temp_c) {
+    if (!_initialized) { for (int i_ = 0; i_ < 3; i_++) accel[i_] = gyro[i_] = NAN; temp_c = NAN; return; }
     uint8_t b[14];
     _connection.read(REG_OUT_TEMP_L, b, 14);
     temp_c = 25.0f + le16(b) / 256.0f;
@@ -177,6 +183,7 @@ void LSM6DSLFull::read_all(float accel[3], float gyro[3], float& temp_c) {
 }
 
 float LSM6DSLFull::temperature() {
+    if (!_initialized) { return NAN; }
     uint8_t b[2];
     _connection.read(REG_OUT_TEMP_L, b, 2);
     return 25.0f + le16(b) / 256.0f;
@@ -295,6 +302,7 @@ uint16_t LSM6DSLFull::fifo_pattern() {
 }
 
 uint16_t LSM6DSLFull::read_fifo(uint8_t* buf, uint16_t words) {
+    if (!_initialized) { return 0; }
     uint16_t n = fifo_count();
     if (n > words) n = words;
     for (uint16_t i = 0; i < n; i++) _connection.read(REG_FIFO_DATA, buf + 2 * i, 2);
@@ -465,11 +473,13 @@ bool LSM6DSLFull::_self_test(uint8_t ctrl_reg, uint8_t ctrl_val, uint8_t st_val,
 }
 
 bool LSM6DSLFull::self_test_accel(float xyz[3]) {
+    if (!_initialized) { return false; }
     return _self_test(REG_CTRL1_XL, 0x30, 0x01, REG_OUTX_L_XL, 0x01, _ctrl1,
                       90.0f, 1700.0f, 0.061f, G_MS2, xyz);
 }
 
 bool LSM6DSLFull::self_test_gyro(float xyz[3]) {
+    if (!_initialized) { return false; }
     return _self_test(REG_CTRL2_G, 0x5C, 0x04, REG_OUTX_L_G, 0x02, _ctrl2,
                       150000.0f, 700000.0f, 70.0f, DEG2RAD, xyz);
 }

@@ -38,6 +38,7 @@ int main(void) {
                                                          // converts raw temp register: raw/333.87 + 21.0
 
     imu.enable_mag(16, 6);                            // Initialize magnetometer, (bits=16, mode=6) → void
+    printf("mag enabled: %d\n", (int)imu.mag_enabled());  // Check whether the magnetometer is enabled, () → bool
                                                          // reads ASA calibration, sets 16-bit 100 Hz continuous mode
     float mx, my, mz;
     imu.mag(mx, my, mz);                              // Read 3-axis magnetic field, (float&, float&, float&) → void µT

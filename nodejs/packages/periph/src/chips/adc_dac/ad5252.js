@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _RDAC = [0x01, 0x03];
 const _EEMEM_FLAG = 0x20;
 const _TOL_INT = [0x3A, 0x3E];
@@ -148,7 +150,7 @@ class AD5252Full extends AD5252Minimal {
                 return;
             } catch (e) {
                 if (Date.now() - start >= _POLL_TIMEOUT_MS) {
-                    throw new Error(`${this.constructor.NAME} busy: EEMEM write did not finish`);
+                    throw new TimeoutError(`${this.constructor.NAME} busy: EEMEM write did not finish`);
                 }
                 await _sleep(_POLL_MS);
             }

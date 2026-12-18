@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const SIZE = 0x10000;
 const PAGE = 128;
 const WRITE_TIMEOUT_MS = 10;   // tWR = 5 ms max, plus margin
@@ -58,7 +60,7 @@ class CAT24C512Minimal {
 
     async _commit() {
         if (!(await this._waitReady(WRITE_TIMEOUT_MS))) {
-            throw new Error('CAT24C512 write cycle did not complete');
+            throw new TimeoutError('CAT24C512 write cycle did not complete');
         }
     }
 

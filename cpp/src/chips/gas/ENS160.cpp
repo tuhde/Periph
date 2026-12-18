@@ -28,7 +28,8 @@ ENS160Minimal::ENS160Minimal(RegisterConnection& connection)
     delay(1);
     uint16_t part_id = _read_reg_le16(REG_PART_ID);
     if (part_id != PART_ID_EXPECTED) {
-        abort();
+        _initialized = false;
+        return;
     }
     { uint8_t v = OPMODE_STANDARD; _connection.write(REG_OPMODE, &v, 1); }
 }
@@ -71,6 +72,7 @@ uint8_t ENS160Minimal::status() {
 }
 
 bool ENS160Minimal::read_air_quality(uint8_t& aqi, float& tvoc_ppb, float& eco2_ppm) {
+    if (!_initialized) { return false; }
     if (!_wait_for_new_data()) {
         return false;
     }
@@ -102,17 +104,35 @@ void ENS160Full::set_compensation(float temp_celsius, float rh_percent) {
     _write_reg_le16(REG_RH_IN, rh_raw);
 }
 
+bool ENS160Full::read_air_quality_with_validity(uint8_t& aqi, float& tvoc_ppb, float& eco2_ppm, uint8_t& validity) {
+    if (!_initialized) { return false; }
+    if (!_wait_for_new_data()) return false;
+    uint8_t data[6];
+    _connection.read(REG_DEVICE_STATUS, data, 6);
+    if (!_connection.ok()) return false;
+    uint8_t flag = (data[0] >> 2) & 0x03;
+    if (flag == 3) return false;
+    validity = flag;
+    aqi = data[1] & 0x07;
+    tvoc_ppb = (float)((uint16_t)data[2] | ((uint16_t)data[3] << 8));
+    eco2_ppm = (float)((uint16_t)data[4] | ((uint16_t)data[5] << 8));
+    return true;
+}
+
 float ENS160Full::read_tvoc() {
+    if (!_initialized) { return NAN; }
     _wait_for_new_data();
     return (float)_read_reg_le16(REG_DATA_TVOC);
 }
 
 float ENS160Full::read_eco2() {
+    if (!_initialized) { return NAN; }
     _wait_for_new_data();
     return (float)_read_reg_le16(REG_DATA_ECO2);
 }
 
 uint8_t ENS160Full::read_aqi() {
+    if (!_initialized) { return 0; }
     _wait_for_new_data();
     uint8_t data[1];
     _connection.read(REG_DATA_AQI, data, 1);
@@ -120,17 +140,20 @@ uint8_t ENS160Full::read_aqi() {
 }
 
 float ENS160Full::read_ethanol() {
+    if (!_initialized) { return NAN; }
     _wait_for_new_data();
     return (float)_read_reg_le16(REG_DATA_TVOC);
 }
 
 float ENS160Full::read_raw_resistance(uint8_t sensor) {
+    if (!_initialized) { return NAN; }
     uint8_t offset = (sensor == 1) ? 0 : (sensor == 4) ? 6 : 0;
     uint16_t raw = _read_reg_le16(REG_GPR_READ + offset);
     return powf(2.0f, (float)raw / 2048.0f);
 }
 
 void ENS160Full::read_compensation_actuals(float& temp_celsius, float& rh_percent) {
+    if (!_initialized) { temp_celsius = rh_percent = NAN; return; }
     uint8_t data[4];
     _connection.read(REG_DATA_T, data, 4);
     uint16_t temp_raw = (uint16_t)data[0] | ((uint16_t)data[1] << 8);

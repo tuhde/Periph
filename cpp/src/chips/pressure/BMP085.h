@@ -14,6 +14,18 @@
  */
 class BMP085Minimal {
 public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
+public:
     explicit BMP085Minimal(RegisterConnection& connection);
 
     /** @brief Read calibrated temperature.

@@ -133,12 +133,21 @@ pub enum Tmp117Error<E> {
     NotFound,
     /// An averaging count or EEPROM scratch slot outside the supported set.
     InvalidArgument,
+    /// `TEMP_RESULT` still holds `0x8000`: no conversion has completed since power-up.
+    NoData,
 }
 
 impl<E> From<E> for Tmp117Error<E> {
     fn from(e: E) -> Self {
         Tmp117Error::Bus(e)
     }
+}
+
+fn delay_ms(ms: u32) {
+    #[cfg(feature = "std")]
+    std::thread::sleep(std::time::Duration::from_millis(ms as u64));
+    #[cfg(not(feature = "std"))]
+    let _ = ms;
 }
 
 fn abs(x: f32) -> f32 {
@@ -192,10 +201,19 @@ impl<I2C: I2c> Tmp117Minimal<I2C> {
     /// Read the temperature in °C.
     ///
     /// Decodes `TEMP_RESULT`'s 16-bit two's-complement value (0.0078125 °C
-    /// per LSB). Returns −256.0 until the first conversion after power-up
-    /// completes.
-    pub fn read_temperature(&mut self) -> Result<f32, I2C::Error> {
-        Ok(decode_temperature(self.read_reg(REG_TEMP_RESULT)?))
+    /// per LSB). Until the first conversion after power-up has completed the
+    /// register holds `0x8000`; it is polled up to 120 times (10 ms apart with
+    /// the `std` feature, back to back without it) before
+    /// [`Tmp117Error::NoData`] is returned.
+    pub fn read_temperature(&mut self) -> Result<f32, Tmp117Error<I2C::Error>> {
+        for _ in 0..120 {
+            let raw = self.read_reg(REG_TEMP_RESULT)?;
+            if raw != 0x8000 {
+                return Ok(decode_temperature(raw));
+            }
+            delay_ms(10);
+        }
+        Err(Tmp117Error::NoData)
     }
 
     /// Consume the driver and return the underlying I²C bus.
@@ -220,7 +238,7 @@ impl<I2C: I2c> Tmp117Full<I2C> {
 
     /// Read the temperature in °C. Delegates to
     /// [`Tmp117Minimal::read_temperature`].
-    pub fn read_temperature(&mut self) -> Result<f32, I2C::Error> {
+    pub fn read_temperature(&mut self) -> Result<f32, Tmp117Error<I2C::Error>> {
         self.inner.read_temperature()
     }
 
@@ -461,6 +479,16 @@ mod tests {
     }
 
     #[test]
+    fn no_conversion_yet() {
+        let mut t = identity();
+        t.extend((0..120).map(|_| rd(REG_TEMP_RESULT, 0x8000)).flat_map(|x| [x]));
+        let mut i2c = I2cMock::new(&t);
+        let mut sensor = Tmp117Minimal::new(i2c.clone(), ADDR).expect("init");
+        assert!(matches!(sensor.read_temperature(), Err(Tmp117Error::NoData)));
+        i2c.done();
+    }
+
+    #[test]
     fn minimal_temperature_decoding() {
         let mut t = identity();
         t.extend([
@@ -472,7 +500,7 @@ mod tests {
         assert_eq!(sensor.read_temperature().unwrap(), 25.0);
         assert_eq!(sensor.read_temperature().unwrap(), -0.0078125);
         assert_eq!(sensor.read_temperature().unwrap(), -25.0);
-        assert_eq!(sensor.read_temperature().unwrap(), -256.0);
+        // 0x8000 is "no conversion yet": the driver polls again.
         assert_eq!(sensor.read_temperature().unwrap(), 255.9921875);
         i2c.done();
     }

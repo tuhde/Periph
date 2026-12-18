@@ -20,20 +20,21 @@ public:
     AHT21Minimal(Connection& connection);
 
     /** @brief Trigger a measurement and return temperature in degrees Celsius.
-     *  @return Temperature in °C (-50 to 150 °C).
+     *  @return Temperature in °C (-50 to 150 °C), or NAN if a transfer failed.
      */
     float temperature();
 
     /** @brief Trigger a measurement and return relative humidity.
-     *  @return Relative humidity in %RH (0 to 100 %RH).
+     *  @return Relative humidity in %RH (0 to 100 %RH), or NAN if a transfer failed.
      */
     float humidity();
 
     /** @brief Trigger a measurement and decode both values.
      *  @param[out] temperature_c  Temperature in °C.
      *  @param[out] humidity_pct   Relative humidity in %RH.
+     *  @return false if a transfer failed (outputs untouched).
      */
-    void read(float& temperature_c, float& humidity_pct);
+    bool read(float& temperature_c, float& humidity_pct);
 
 protected:
     static constexpr uint8_t CMD_TRIGGER[3]  = { 0xAC, 0x33, 0x00 };
@@ -48,7 +49,7 @@ protected:
     Connection& _connection;
 
     uint8_t _read_status();
-    void    _read_raw(uint8_t* buf, uint8_t len);
+    bool    _measure(uint8_t* buf, uint8_t len);
     void    _decode(const uint8_t* buf, float& temperature_c, float& humidity_pct);
 };
 
@@ -66,7 +67,8 @@ public:
     /** @brief Trigger a measurement, read 7 bytes, and verify CRC-8.
      *  @param[out] temperature_c  Temperature in °C.
      *  @param[out] humidity_pct   Relative humidity in %RH.
-     *  @return true if CRC-8 verification passed.
+     *  @return true if CRC-8 verification passed; false on a CRC mismatch or if a transfer
+     *          failed (outputs untouched in the latter case).
      */
     bool read_with_crc(float& temperature_c, float& humidity_pct);
 

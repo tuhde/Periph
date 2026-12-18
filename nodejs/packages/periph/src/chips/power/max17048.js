@@ -1,5 +1,7 @@
 'use strict';
 
+const { guard } = require('../../background');
+
 const _REG_VCELL   = 0x02;
 const _REG_SOC     = 0x04;
 const _REG_MODE    = 0x06;
@@ -77,7 +79,7 @@ class MAX17048Full extends MAX17048Minimal {
         this._pollTimer = null;
         this._polling = false;
         this._sleepEnabled = false;
-        this._edgeHandler = () => { this._service(); };
+        this._edgeHandler = guard(this, () => this._service());
     }
 
     async _modify(reg, clear, set) {
@@ -255,7 +257,7 @@ class MAX17048Full extends MAX17048Minimal {
         if (pin) {
             await pin.onEdge(this._edgeHandler, 'falling');
         } else {
-            this._pollTimer = setInterval(() => { this._service(); }, 1000);
+            this._pollTimer = setInterval(guard(this, () => this._service()), 1000);
             if (this._pollTimer.unref) this._pollTimer.unref();
         }
     }

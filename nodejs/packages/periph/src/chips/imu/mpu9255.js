@@ -73,7 +73,8 @@ class MPU9255Minimal {
         this._conn = connection;
         this._accelFs = 0;
         this._gyroFs = 0;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -103,6 +104,7 @@ class MPU9255Minimal {
      * @returns {Promise<number[]>} [x, y, z] acceleration in m/s².
      */
     async accel() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_ACCEL_XOUT_H, 6);
         const ax = buf.readInt16BE(0);
         const ay = buf.readInt16BE(2);
@@ -116,6 +118,7 @@ class MPU9255Minimal {
      * @returns {Promise<number[]>} [x, y, z] angular rate in rad/s.
      */
     async gyro() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_GYRO_XOUT_H, 6);
         const gx = buf.readInt16BE(0);
         const gy = buf.readInt16BE(2);
@@ -164,6 +167,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async configureGyro(fullScale = 0) {
+        await this._ready;
         this._gyroFs = fullScale & 0x03;
         await this._conn.writeReg(_REG_GYRO_CONFIG, (fullScale & 0x03) << 3);
     }
@@ -174,6 +178,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async configureAccel(fullScale = 0) {
+        await this._ready;
         this._accelFs = fullScale & 0x03;
         await this._conn.writeReg(_REG_ACCEL_CONFIG, (fullScale & 0x03) << 3);
     }
@@ -185,6 +190,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async configureDlpf(gyroDlpf = 3, accelDlpf = 3) {
+        await this._ready;
         await this._conn.writeReg(_REG_CONFIG, gyroDlpf & 0x07);
         await this._conn.writeReg(_REG_ACCEL_CONFIG2, accelDlpf & 0x07);
     }
@@ -195,6 +201,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async configureSampleRate(divider = 4) {
+        await this._ready;
         await this._conn.writeReg(_REG_SMPLRT_DIV, divider & 0xFF);
     }
 
@@ -203,8 +210,14 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<number>} Temperature in °C.
      */
     async temperature() {
+        await this._ready;
         const raw = await this._readReg16Signed(_REG_TEMP_OUT_H);
         return raw / 333.87 + 21.0;
+    }
+
+    /** Whether the magnetometer has been enabled with enableMag(). @type {boolean} */
+    get magEnabled() {
+        return this._magEnabled;
     }
 
     /**
@@ -214,6 +227,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async enableMag(bits = 16, mode = 6) {
+        await this._ready;
         await this._conn.writeReg(_REG_INT_PIN_CFG, 0x22);
         const end1 = Date.now() + 10;
         while (Date.now() < end1) {}
@@ -257,6 +271,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @throws {Error} If magnetometer has not been enabled via enableMag().
      */
     async mag() {
+        await this._ready;
         if (!this._magEnabled) {
             throw new Error('Magnetometer not enabled. Call enableMag() first.');
         }
@@ -277,6 +292,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<number[]>} [x, y, z] raw 16-bit signed values.
      */
     async accelRaw() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_ACCEL_XOUT_H, 6);
         return [buf.readInt16BE(0), buf.readInt16BE(2), buf.readInt16BE(4)];
     }
@@ -286,6 +302,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<number[]>} [x, y, z] raw 16-bit signed values.
      */
     async gyroRaw() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_GYRO_XOUT_H, 6);
         return [buf.readInt16BE(0), buf.readInt16BE(2), buf.readInt16BE(4)];
     }
@@ -296,6 +313,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @throws {Error} If magnetometer has not been enabled via enableMag().
      */
     async magRaw() {
+        await this._ready;
         if (!this._magEnabled) {
             throw new Error('Magnetometer not enabled. Call enableMag() first.');
         }
@@ -309,6 +327,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<boolean>} True when RAW_DATA_RDY_INT is set in INT_STATUS.
      */
     async dataReady() {
+        await this._ready;
         return !!((await this._conn.readReg(_REG_INT_STATUS, 1))[0] & 0x01);
     }
 
@@ -318,6 +337,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async setSleep(sleep = true) {
+        await this._ready;
         let val = (await this._conn.readReg(_REG_PWR_MGMT_1, 1))[0];
         if (sleep) {
             val |= 0x40;
@@ -332,6 +352,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<number>} FIFO byte count (0–512).
      */
     async fifoCount() {
+        await this._ready;
         const buf = await this._conn.readReg(_REG_FIFO_COUNTH, 2);
         return ((buf[0] & 0x1F) << 8) | buf[1];
     }
@@ -341,6 +362,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<Buffer>} FIFO data.
      */
     async readFifo() {
+        await this._ready;
         const count = await this.fifoCount();
         if (count === 0) return Buffer.alloc(0);
         return this._conn.readReg(_REG_FIFO_R_W, count);
@@ -354,6 +376,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async enableFifo(gyro = true, accel = true, temp = false) {
+        await this._ready;
         const fifoEn = ((accel ? 1 : 0) << 3) | ((temp ? 1 : 0) << 2) | ((gyro ? 1 : 0) << 4);
         await this._conn.writeReg(_REG_FIFO_EN, fifoEn);
         const userCtrl = (await this._conn.readReg(_REG_USER_CTRL, 1))[0];
@@ -365,6 +388,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async resetFifo() {
+        await this._ready;
         const userCtrl = (await this._conn.readReg(_REG_USER_CTRL, 1))[0];
         await this._conn.writeReg(_REG_USER_CTRL, userCtrl | 0x04);
     }
@@ -383,6 +407,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<void>}
      */
     async configureWakeOnMotion(thresholdMg = 64, odrHz = 31.25) {
+        await this._ready;
         let thresholdLsb = Math.round(thresholdMg / 4.0);
         if (thresholdLsb < 1) thresholdLsb = 1;
         if (thresholdLsb > 255) thresholdLsb = 255;
@@ -416,6 +441,7 @@ class MPU9255Full extends MPU9255Minimal {
      * @returns {Promise<boolean>} True when WOM_INT (bit 6) is set in INT_STATUS.
      */
     async motionDetected() {
+        await this._ready;
         return !!((await this._conn.readReg(_REG_INT_STATUS, 1))[0] & 0x40);
     }
 }

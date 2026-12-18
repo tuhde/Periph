@@ -140,10 +140,9 @@ MMA8451QMinimal::MMA8451QMinimal(RegisterConnection& connection)
 
     // 2. Verify WHO_AM_I.
     if (_read_reg(REG_WHO_AM_I) != WHO_AM_I_VALUE) {
-        // Identity check failed — wrong chip / wrong address / wiring problem.
-        // abort() rather than throwing: exceptions are disabled per platform
-        // convention in this repo.
-        abort();
+        // Reported through initialized(); exceptions are disabled in this repo.
+        _initialized = false;
+        return;
     }
 
     // 3. Software reset. The I²C interface is reset by it, so the write may
@@ -245,6 +244,7 @@ void MMA8451QMinimal::_read_counts(int16_t& x, int16_t& y, int16_t& z) {
 }
 
 void MMA8451QMinimal::read(float& x, float& y, float& z) {
+    if (!_initialized) { x = y = z = NAN; return; }
     int16_t rx, ry, rz;
     _read_counts(rx, ry, rz);
     float scale = _scale();
@@ -444,6 +444,7 @@ void MMA8451QFull::reset() {
 }
 
 void MMA8451QFull::read_raw(int16_t& x, int16_t& y, int16_t& z) {
+    if (!_initialized) { x = y = z = 0; return; }
     _read_counts(x, y, z);
 }
 
@@ -519,6 +520,7 @@ void MMA8451QFull::read_fifo_status(bool& overflow, bool& watermark, uint8_t& co
 }
 
 uint8_t MMA8451QFull::read_fifo(float* out, uint8_t max_in) {
+    if (!_initialized) { return 0; }
     if (!out || max_in == 0) return 0;
     uint8_t status = _read_reg(REG_STATUS);
     uint8_t available = (uint8_t)(status & 0x3F);

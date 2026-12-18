@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const SENTENCE_START = 0x24; // '$'
 const CR = 0x0D;
 const LF = 0x0A;
@@ -346,7 +348,7 @@ class NEO6Full extends NEO6Minimal {
             const byte = await this._readByte();
             if (byte === null) {
                 idle++;
-                if (idle > maxIdle) throw new Error('UBX response timeout');
+                if (idle > maxIdle) throw new TimeoutError('UBX response timeout');
                 continue;
             }
             idle = 0;
@@ -379,7 +381,7 @@ class NEO6Full extends NEO6Minimal {
             }
             if (cls === wantClass && mid === wantId) return Buffer.from(payload);
         }
-        throw new Error('UBX response timeout');
+        throw new TimeoutError('UBX response timeout');
     }
 
     /**

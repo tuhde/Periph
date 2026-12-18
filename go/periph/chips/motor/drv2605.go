@@ -3,6 +3,7 @@ package motor
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -83,7 +84,7 @@ var (
 	// (unidirectional input while open-loop, ERM closed-loop clamp in volts, OTP already programmed).
 	ErrDRV2605InvalidState = errors.New("DRV2605: operation not allowed in the current configuration")
 	// ErrDRV2605Timeout is returned when a reset or OTP operation does not finish in time.
-	ErrDRV2605Timeout = errors.New("DRV2605: timeout")
+	ErrDRV2605Timeout = periph.NewTimeoutError("DRV2605: timeout")
 )
 
 // DRV2605SequenceStep is one step of a waveform sequence for PlaySequence.

@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 // Write block bit masks (W1..W5 = index 0..4 of the shadow).
 const MUTE = 0x80;     // W1
 const SM = 0x40;       // W1
@@ -221,7 +223,7 @@ class TEA5767Minimal {
         this._setBit(0, MUTE, this._muted);
         if (r === null) {
             await this._tune(f0);
-            throw new Error('TEA5767 seek timeout');
+            throw new TimeoutError('TEA5767 seek timeout');
         }
         const pll = ((r[0] & 0x3F) << 8) | r[1];
         this._setPll(pll);

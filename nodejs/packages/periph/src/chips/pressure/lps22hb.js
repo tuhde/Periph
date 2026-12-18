@@ -1,5 +1,6 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
 const { toSigned } = require('../../connection/register');
 
 const _REG_INTERRUPT_CFG = 0x0B;
@@ -49,7 +50,8 @@ class LPS22HBMinimal {
 
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -85,6 +87,7 @@ class LPS22HBMinimal {
     }
 
     async pressure() {
+        await this._ready;
         await this._waitStatus(_STATUS_P_DA);
         const raw = await this._readReg(_REG_PRESS_XL, 5);
         const v = (raw[2] << 16) | (raw[1] << 8) | raw[0];
@@ -92,6 +95,7 @@ class LPS22HBMinimal {
     }
 
     async temperature() {
+        await this._ready;
         await this._waitStatus(_STATUS_T_DA);
         const raw = await this._readReg(_REG_PRESS_XL, 5);
         const v = (raw[4] << 8) | raw[3];
@@ -128,6 +132,7 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async configure(odr, bdu, enLpfp, lpfpCfg, lcEn, sim) {
+        await this._ready;
         const ctrl1 = ((odr & 7) << 4)
                     | (enLpfp ? (1 << 3) : 0)
                     | ((lpfpCfg & 1) << 2)
@@ -139,6 +144,7 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async oneShot() {
+        await this._ready;
         const cur = await this._readReg(_REG_CTRL_REG2, 1);
         await this._writeReg(_REG_CTRL_REG2, cur[0] | 0x01);
         for (let i = 0; i < 50; i++) {
@@ -149,15 +155,17 @@ class LPS22HBFull extends LPS22HBMinimal {
             }
             _delay(5);
         }
-        throw new Error(this.constructor.NAME + ' one-shot timeout');
+        throw new TimeoutError(this.constructor.NAME + ' one-shot timeout');
     }
 
     async status() {
+        await this._ready;
         const buf = await this._readReg(_REG_STATUS, 1);
         return buf[0];
     }
 
     async reset() {
+        await this._ready;
         await this._writeReg(_REG_CTRL_REG2, _CTRL_REG2_RESET);
         for (let i = 0; i < 50; i++) {
             const buf = await this._readReg(_REG_CTRL_REG2, 1);
@@ -169,6 +177,7 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async reboot() {
+        await this._ready;
         await this._writeReg(_REG_CTRL_REG2, 0x80);
         for (let i = 0; i < 100; i++) {
             const buf = await this._readReg(_REG_INT_SOURCE, 1);
@@ -178,6 +187,7 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async setPressureOffset(offsetHPa) {
+        await this._ready;
         let raw = Math.round(offsetHPa * 16);
         if (raw < 0) raw += 0x10000;
         await this._writeReg(_REG_RPDS_L, raw & 0xFF);
@@ -185,26 +195,31 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async setAutozero() {
+        await this._ready;
         const cur = await this._readReg(_REG_INTERRUPT_CFG, 1);
         await this._writeReg(_REG_INTERRUPT_CFG, cur[0] | 0x20);
     }
 
     async clearAutozero() {
+        await this._ready;
         const cur = await this._readReg(_REG_INTERRUPT_CFG, 1);
         await this._writeReg(_REG_INTERRUPT_CFG, cur[0] | 0x10);
     }
 
     async setAutorifp() {
+        await this._ready;
         const cur = await this._readReg(_REG_INTERRUPT_CFG, 1);
         await this._writeReg(_REG_INTERRUPT_CFG, cur[0] | 0x80);
     }
 
     async clearAutorifp() {
+        await this._ready;
         const cur = await this._readReg(_REG_INTERRUPT_CFG, 1);
         await this._writeReg(_REG_INTERRUPT_CFG, cur[0] | 0x40);
     }
 
     async configureInterrupt(drdy, fFth, fOvr, fFss5, intS, activeLow, openDrain) {
+        await this._ready;
         const ctrl3 = (activeLow ? 0x80 : 0)
                     | (openDrain ? 0x40 : 0)
                     | (fFss5 ? 0x20 : 0)
@@ -216,6 +231,7 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async configurePressureInterrupt(highEn, lowEn, thresholdHPa, latch) {
+        await this._ready;
         const rawThs = Math.round(thresholdHPa * 16) & 0xFFFF;
         await this._writeReg(_REG_THS_P_L, rawThs & 0xFF);
         await this._writeReg(_REG_THS_P_H, (rawThs >> 8) & 0xFF);
@@ -228,11 +244,13 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async interruptStatus() {
+        await this._ready;
         const buf = await this._readReg(_REG_INT_SOURCE, 1);
         return buf[0];
     }
 
     async enableFifo(mode, watermark) {
+        await this._ready;
         if (mode === 5) throw new Error('FIFO mode 5 is reserved');
         const ctrl = ((mode & 7) << 5) | (watermark & 0x1F);
         await this._writeReg(_REG_FIFO_CTRL, ctrl);
@@ -241,17 +259,20 @@ class LPS22HBFull extends LPS22HBMinimal {
     }
 
     async disableFifo() {
+        await this._ready;
         const cur = await this._readReg(_REG_CTRL_REG2, 1);
         await this._writeReg(_REG_CTRL_REG2, cur[0] & ~0x40);
         await this._writeReg(_REG_FIFO_CTRL, 0);
     }
 
     async fifoStatus() {
+        await this._ready;
         const buf = await this._readReg(_REG_FIFO_STATUS, 1);
         return buf[0];
     }
 
     async resetLpf() {
+        await this._ready;
         await this._readReg(_REG_LPFP_RES, 1);
     }
 }

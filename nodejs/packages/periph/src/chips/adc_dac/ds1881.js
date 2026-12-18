@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _CMD_CONFIG = 0x80;
 const _CFG_VOLATILE = 0x04;
 const _CFG_ZC = 0x02;
@@ -95,7 +97,7 @@ class DS1881Minimal {
                 await _sleep(1);
             }
         }
-        throw new Error('DS1881 busy: EEPROM write did not finish');
+        throw new TimeoutError('DS1881 busy: EEPROM write did not finish');
     }
 
     async _writeCommands(bytes) {

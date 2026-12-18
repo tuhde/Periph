@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const _CMD_INIT       = Buffer.from([0xE1, 0x08, 0x00]);
 const _CMD_TRIGGER    = Buffer.from([0xAC, 0x33, 0x00]);
 const _CMD_SOFT_RESET = Buffer.from([0xBA]);
@@ -75,7 +77,7 @@ class AHT10Minimal {
         for (let waited = 0; ; waited += 10) {
             const data = await this._conn.read(6);
             if (!(data[0] & _STATUS_BUSY)) return data;
-            if (waited >= 200) throw new Error('AHT10 measurement timeout');
+            if (waited >= 200) throw new TimeoutError('AHT10 measurement timeout');
             _sleep(10);
         }
     }

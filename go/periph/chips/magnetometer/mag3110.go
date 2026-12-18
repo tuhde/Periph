@@ -9,6 +9,7 @@ package magnetometer
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -49,7 +50,7 @@ var (
 	// ErrMAG3110ID means WHO_AM_I is not 0xC4.
 	ErrMAG3110ID = errors.New("mag3110: WHO_AM_I is not 0xC4")
 	// ErrMAG3110Timeout means ZYXDR (or Mag_RST clearing) did not happen in time.
-	ErrMAG3110Timeout = errors.New("mag3110: timeout")
+	ErrMAG3110Timeout = periph.NewTimeoutError("mag3110: timeout")
 	// ErrMAG3110Arg means an argument was out of range.
 	ErrMAG3110Arg = errors.New("mag3110: invalid argument")
 )

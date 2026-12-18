@@ -1,5 +1,7 @@
 'use strict';
 
+const { TimeoutError } = require('../../errors');
+
 const REG_WR = 0x00;
 const REG_CR = 0x02;
 const CR_MODE_SRAM = 0x80;    // MODE = 1: writes to 0x00 update WR only
@@ -224,7 +226,7 @@ class DS3502Full extends DS3502Minimal {
                 await sleep(POLL_MS);
             }
         }
-        throw new Error('DS3502 busy: EEPROM write did not finish');
+        throw new TimeoutError('DS3502 busy: EEPROM write did not finish');
     }
 
     /**

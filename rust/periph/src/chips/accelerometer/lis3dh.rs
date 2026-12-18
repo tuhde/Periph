@@ -47,6 +47,7 @@
 //! first, then arithmetic-shift right by 4 (12-bit high-resolution), 6
 //! (10-bit normal) or 8 (8-bit low-power).
 
+use crate::error::ChipError;
 use embedded_hal::delay::DelayNs;
 use embedded_hal::i2c::I2c;
 
@@ -173,7 +174,7 @@ impl<I2C: I2c, D: DelayNs> Lis3dhMinimal<I2C, D> {
     /// # Panics
     /// Panics if `WHO_AM_I` does not read 0x33 — wrong chip, wrong address
     /// or a wiring problem.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         let mut chip = Self {
             conn,
             delay,
@@ -228,14 +229,11 @@ impl<I2C: I2c, D: DelayNs> Lis3dhMinimal<I2C, D> {
     }
 
     /// Steps 2-6 of the datasheet Initialization Sequence.
-    fn run_init_sequence(&mut self) -> Result<(), I2C::Error> {
+    fn run_init_sequence(&mut self) -> Result<(), ChipError<I2C::Error>> {
         // Step 2: verify the device identity.
         let chip_id = self.read_reg(REG_WHO_AM_I)?;
         if chip_id != WHO_AM_I_VALUE {
-            panic!(
-                "LIS3DH WHO_AM_I: expected 0x{:02X}, got 0x{:02X}",
-                WHO_AM_I_VALUE, chip_id
-            );
+            return Err(ChipError::BadChipId { expected: (WHO_AM_I_VALUE) as u32, found: (chip_id) as u32 });
         }
 
         // Step 3: the chip has no soft reset — put the control registers in a
@@ -307,7 +305,7 @@ impl<I2C: I2c, D: DelayNs> Lis3dhFull<I2C, D> {
     ///   SA0 = VDD_IO).
     /// * `delay` — delay source used for the converter's turn-on time and
     ///   for the self-test sample delays.
-    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, I2C::Error> {
+    pub fn new(conn: Connection<I2C>, addr: u8, delay: D) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Lis3dhMinimal::new(conn, addr, delay)?;
         Ok(Self { inner, enabled1: 0, enabled2: 0 })
     }
@@ -970,7 +968,7 @@ impl<I2C: I2c, D: DelayNs> Lis3dhFull<I2C, D> {
     /// whether the control registers survive, so the Initialization Sequence
     /// runs again afterwards — the configuration returns to the minimal
     /// defaults.
-    pub fn reboot(&mut self) -> Result<(), I2C::Error> {
+    pub fn reboot(&mut self) -> Result<(), ChipError<I2C::Error>> {
         let ctrl5 = self.inner.read_reg(REG_CTRL_REG5)?;
         self.inner.write_reg(REG_CTRL_REG5, ctrl5 | 0x80)?;
         self.inner.delay.delay_ms(5);

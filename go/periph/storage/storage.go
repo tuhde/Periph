@@ -7,7 +7,10 @@
 // attach.
 package storage
 
-import "errors"
+import (
+	"errors"
+	"github.com/tuhde/Periph/go/periph"
+)
 
 // Errors returned by BlockDevice operations (compare with errors.Is).
 var (
@@ -26,7 +29,7 @@ var (
 	// ErrCRC: SD command/data CRC mismatch.
 	ErrCRC = errors.New("storage: CRC mismatch")
 	// ErrTimeout: busy never cleared.
-	ErrTimeout = errors.New("storage: timeout")
+	ErrTimeout = periph.NewTimeoutError("storage: timeout")
 )
 
 // BlockInfo describes the geometry and capabilities of a BlockDevice.

@@ -2,6 +2,7 @@ package tof
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"sync"
 	"time"
 
@@ -129,7 +130,7 @@ const (
 
 var (
 	// ErrVL6180XTimeout is returned when a poll loop expires.
-	ErrVL6180XTimeout = errors.New("VL6180X: timeout")
+	ErrVL6180XTimeout = periph.NewTimeoutError("VL6180X: timeout")
 	// ErrVL6180XInvalidArgument is returned for an argument outside its
 	// documented range (no bus transaction made).
 	ErrVL6180XInvalidArgument = errors.New("VL6180X: invalid argument")

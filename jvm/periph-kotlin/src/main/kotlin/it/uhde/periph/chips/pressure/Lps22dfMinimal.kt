@@ -79,20 +79,22 @@ open class Lps22dfMinimal(
 
     /** Poll STATUS until P_DA is set. */
     protected fun waitPDa() {
-        while (true) {
+        repeat(2000) {
             val status = readReg(REG_STATUS, 1)
             if ((status[0].toInt() and STATUS_P_DA) != 0) return
             Thread.sleep(1)
         }
+        throw java.io.IOException("LPS22DF: P_DA not set within 2 s")
     }
 
     /** Poll STATUS until T_DA is set. */
     protected fun waitTDa() {
-        while (true) {
+        repeat(2000) {
             val status = readReg(REG_STATUS, 1)
             if ((status[0].toInt() and STATUS_T_DA) != 0) return
             Thread.sleep(1)
         }
+        throw java.io.IOException("LPS22DF: T_DA not set within 2 s")
     }
 
     /**

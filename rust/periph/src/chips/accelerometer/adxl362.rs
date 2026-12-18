@@ -33,6 +33,7 @@
 //!
 //! FIFO axis codes: [`AXIS_X`], [`AXIS_Y`], [`AXIS_Z`], [`AXIS_TEMP`]
 
+use crate::error::ChipError;
 use embedded_hal::spi::{Operation, SpiDevice};
 
 // SPI command bytes.
@@ -155,7 +156,7 @@ impl<SPI: SpiDevice> Adxl362Minimal<SPI> {
     ///
     /// # Arguments
     /// * `spi` — Configured `SpiDevice` bound to the chip's CS pin.
-    pub fn new(mut spi: SPI) -> Result<Self, SPI::Error> {
+    pub fn new(mut spi: SPI) -> Result<Self, ChipError<SPI::Error>> {
         let mut s = Self {
             spi,
             range_bits: 0x00,
@@ -166,18 +167,18 @@ impl<SPI: SpiDevice> Adxl362Minimal<SPI> {
     }
 
     /// Run the chip's full power-up sequence.
-    pub fn init(&mut self) -> Result<(), SPI::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<SPI::Error>> {
         delay_ms(5);
         let mut ids = [0u8; 3];
         read_burst(&mut self.spi, REG_DEVID_AD, &mut ids)?;
         if ids[0] != DEVID_AD_VALUE {
-            panic!("ADXL362 DEVID_AD: expected 0x{:02X}, got 0x{:02X}", DEVID_AD_VALUE, ids[0]);
+            return Err(ChipError::BadChipId { expected: (DEVID_AD_VALUE) as u32, found: (ids[0]) as u32 });
         }
         if ids[1] != DEVID_MST_VALUE {
-            panic!("ADXL362 DEVID_MST: expected 0x{:02X}, got 0x{:02X}", DEVID_MST_VALUE, ids[1]);
+            return Err(ChipError::BadChipId { expected: (DEVID_MST_VALUE) as u32, found: (ids[1]) as u32 });
         }
         if ids[2] != PARTID_VALUE {
-            panic!("ADXL362 PARTID: expected 0x{:02X}, got 0x{:02X}", PARTID_VALUE, ids[2]);
+            return Err(ChipError::BadChipId { expected: (PARTID_VALUE) as u32, found: (ids[2]) as u32 });
         }
         write_reg(&mut self.spi, REG_FILTER_CTL, FILTER_CTL_DEFAULT)?;
         write_reg(&mut self.spi, REG_POWER_CTL, POWER_CTL_MEASURE)?;
@@ -274,12 +275,12 @@ pub struct Adxl362Full<SPI: SpiDevice> {
 
 impl<SPI: SpiDevice> Adxl362Full<SPI> {
     /// Create a new `Adxl362Full`.
-    pub fn new(spi: SPI) -> Result<Self, SPI::Error> {
+    pub fn new(spi: SPI) -> Result<Self, ChipError<SPI::Error>> {
         Ok(Self { inner: Adxl362Minimal::new(spi)? })
     }
 
     /// Re-run the chip's power-up sequence.
-    pub fn init(&mut self) -> Result<(), SPI::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<SPI::Error>> {
         self.inner.init()
     }
 

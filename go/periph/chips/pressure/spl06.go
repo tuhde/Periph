@@ -2,6 +2,7 @@ package pressure
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -72,7 +73,7 @@ var (
 	// ErrSPL06ChipID is returned by Init when the ID register is not 0x10.
 	ErrSPL06ChipID = errors.New("spl06: unexpected chip ID")
 	// ErrSPL06Timeout is returned when the chip does not become ready or finish a measurement in time.
-	ErrSPL06Timeout = errors.New("spl06: timeout")
+	ErrSPL06Timeout = periph.NewTimeoutError("spl06: timeout")
 	// ErrSPL06Argument is returned for an oversampling or rate other than a power of two 1-128.
 	ErrSPL06Argument = errors.New("spl06: argument out of range")
 )

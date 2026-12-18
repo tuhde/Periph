@@ -21,19 +21,19 @@ public:
     AHT20Minimal(Connection& connection);
 
     /** @brief Trigger a measurement and return temperature in degrees Celsius.
-     *  @return Temperature in °C (-50 to 150 °C).
+     *  @return Temperature in °C (-50 to 150 °C), or NAN if the measurement failed.
      */
     float temperature();
 
     /** @brief Trigger a measurement and return relative humidity.
-     *  @return Relative humidity in %RH (0 to 100 %RH).
+     *  @return Relative humidity in %RH (0 to 100 %RH), or NAN if the measurement failed.
      */
     float humidity();
 
     /** @brief Trigger a measurement and decode both values.
      *  @param[out] temperature_c  Temperature in °C.
      *  @param[out] humidity_pct   Relative humidity in %RH.
-     *  @return false if BUSY did not clear within the 200 ms guard (outputs untouched).
+     *  @return false if a transfer failed or BUSY did not clear within the 200 ms guard (outputs untouched).
      */
     bool read(float& temperature_c, float& humidity_pct);
 
@@ -66,17 +66,17 @@ public:
     AHT20Full(Connection& connection);
 
     /** @brief Trigger a measurement and return temperature only.
-     *  @return Temperature in °C. */
+     *  @return Temperature in °C, or NAN if the measurement failed. */
     float read_temperature();
 
     /** @brief Trigger a measurement and return humidity only.
-     *  @return Relative humidity in %RH. */
+     *  @return Relative humidity in %RH, or NAN if the measurement failed. */
     float read_humidity();
 
     /** @brief Trigger a measurement and return the raw 20-bit values.
      *  @param[out] raw_humidity     Raw humidity (0..1048575).
      *  @param[out] raw_temperature  Raw temperature (0..1048575).
-     *  @return false on BUSY timeout. */
+     *  @return false if a transfer failed or on BUSY timeout. */
     bool read_raw(uint32_t& raw_humidity, uint32_t& raw_temperature);
 
     /** @brief Trigger a measurement, read 7 bytes and verify the CRC-8
@@ -84,7 +84,7 @@ public:
      *  @param[out] temperature_c  Temperature in °C.
      *  @param[out] humidity_pct   Relative humidity in %RH.
      *  @param[out] crc_ok         true if the CRC matches.
-     *  @return false on BUSY timeout. */
+     *  @return false if a transfer failed or on BUSY timeout. */
     bool read_with_crc(float& temperature_c, float& humidity_pct, bool& crc_ok);
 
     /** @brief CRC-8 (polynomial 0x31, initial value 0xFF).
@@ -109,6 +109,6 @@ public:
     void soft_reset();
 
     /** @brief Trigger a measurement and return the dew point (Magnus formula).
-     *  @return Dew point in °C; -50 if humidity is 0 %RH. */
+     *  @return Dew point in °C; -50 if humidity is 0 %RH, NAN if the measurement failed. */
     float dew_point();
 };

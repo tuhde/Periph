@@ -2,6 +2,7 @@ package imu
 
 import (
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"sync"
 	"time"
@@ -233,7 +234,7 @@ func (d *LSM6DSLMinimal) softReset() error {
 			break
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("LSM6DSL soft reset did not complete")
+			return periph.TimeoutErrorf("LSM6DSL soft reset did not complete")
 		}
 		time.Sleep(time.Millisecond)
 	}
@@ -853,7 +854,7 @@ func (d *LSM6DSLFull) waitSample(mask byte) error {
 			return nil
 		}
 		if time.Now().After(deadline) {
-			return fmt.Errorf("LSM6DSL timeout waiting for data")
+			return periph.TimeoutErrorf("LSM6DSL timeout waiting for data")
 		}
 		time.Sleep(time.Millisecond)
 	}

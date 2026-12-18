@@ -116,6 +116,15 @@ public class MPU9255Full extends MPU9255Minimal {
     }
 
     /**
+     * Whether the magnetometer has been enabled with {@code enableMag}.
+     *
+     * @return true while the magnetometer is enabled
+     */
+    public boolean magEnabled() {
+        return magEnabled;
+    }
+
+    /**
      * Initialize AK8963 magnetometer via I²C bypass mode.
      *
      * @param bits Output resolution, 14 or 16.

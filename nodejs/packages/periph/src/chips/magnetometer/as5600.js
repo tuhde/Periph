@@ -45,7 +45,8 @@ class AS5600Minimal {
      */
     constructor(connection) {
         this._conn = connection;
-        this._init();
+        this._ready = this._init();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     async _init() {
@@ -69,6 +70,7 @@ class AS5600Minimal {
      * @returns {Promise<number>} Angle in degrees, 0.0–360.0 (exclusive).
      */
     async angle() {
+        await this._ready;
         return (await this.angleRaw()) * 360.0 / 4096;
     }
 
@@ -77,6 +79,7 @@ class AS5600Minimal {
      * @returns {Promise<number>} Scaled angle count, 0–4095 (respects ZPOS/MPOS if programmed).
      */
     async angleRaw() {
+        await this._ready;
         const raw = await this._readReg16(_REG_ANGLE_H);
         return raw & 0x0FFF;
     }
@@ -86,6 +89,7 @@ class AS5600Minimal {
      * @returns {Promise<boolean>} True if STATUS.MD=1 (magnetic field >= 8 mT).
      */
     async isMagnetDetected() {
+        await this._ready;
         return !!((await this._readReg8(_REG_STATUS)) & _STATUS_MD);
     }
 
@@ -94,6 +98,7 @@ class AS5600Minimal {
      * @returns {Promise<boolean>} True if STATUS.MH=1 (AGC minimum gain overflow, Bz > 90 mT).
      */
     async isMagnetTooStrong() {
+        await this._ready;
         return !!((await this._readReg8(_REG_STATUS)) & _STATUS_MH);
     }
 
@@ -102,6 +107,7 @@ class AS5600Minimal {
      * @returns {Promise<boolean>} True if STATUS.ML=1 (AGC maximum gain overflow, Bz < 30 mT).
      */
     async isMagnetTooWeak() {
+        await this._ready;
         return !!((await this._readReg8(_REG_STATUS)) & _STATUS_ML);
     }
 }
@@ -134,6 +140,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} Raw angle count, 0–4095 (unaffected by ZPOS/MPOS).
      */
     async rawAngle() {
+        await this._ready;
         const raw = await this._readReg16(_REG_RAW_ANGLE_H);
         return raw & 0x0FFF;
     }
@@ -143,6 +150,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} Raw angle in degrees, 0.0–360.0.
      */
     async rawAngleDegrees() {
+        await this._ready;
         return (await this.rawAngle()) * 360.0 / 4096;
     }
 
@@ -151,6 +159,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} AGC value (0–255 in 5 V mode; 0–127 in 3.3 V mode).
      */
     async agc() {
+        await this._ready;
         return this._readReg8(_REG_AGC);
     }
 
@@ -159,6 +168,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} 12-bit CORDIC magnitude value.
      */
     async magnitude() {
+        await this._ready;
         const raw = await this._readReg16(_REG_MAGNITUDE_H);
         return raw & 0x0FFF;
     }
@@ -168,6 +178,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} Raw STATUS register (bits MH, ML, MD in positions 5, 4, 3).
      */
     async statusByte() {
+        await this._ready;
         return this._readReg8(_REG_STATUS);
     }
 
@@ -187,6 +198,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async configure(pm = 0, hyst = 0, outs = 0, pwmf = 0, sf = 0, fth = 0, wd = false) {
+        await this._ready;
         let confH = await this._readReg8(_REG_CONF_H);
         let confL = await this._readReg8(_REG_CONF_L);
         confH = (confH & 0xC0) | ((wd ? 1 : 0) << 5) | ((fth & 0x07) << 2) | (sf & 0x03);
@@ -200,6 +212,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async setZeroPosition(pos) {
+        await this._ready;
         await this._conn.writeReg(_REG_ZPOS_H, (pos >> 8) & 0x0F);
         await this._conn.writeReg(_REG_ZPOS_L, pos & 0xFF);
     }
@@ -210,6 +223,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async setMaxPosition(pos) {
+        await this._ready;
         await this._conn.writeReg(_REG_MPOS_H, (pos >> 8) & 0x0F);
         await this._conn.writeReg(_REG_MPOS_L, pos & 0xFF);
     }
@@ -220,6 +234,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async setMaxAngle(span) {
+        await this._ready;
         await this._conn.writeReg(_REG_MANG_H, (span >> 8) & 0x0F);
         await this._conn.writeReg(_REG_MANG_L, span & 0xFF);
     }
@@ -229,6 +244,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} ZPOS value 0–4095.
      */
     async zeroPosition() {
+        await this._ready;
         const raw = await this._readReg16(_REG_ZPOS_H);
         return raw & 0x0FFF;
     }
@@ -238,6 +254,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} MPOS value 0–4095.
      */
     async maxPosition() {
+        await this._ready;
         const raw = await this._readReg16(_REG_MPOS_H);
         return raw & 0x0FFF;
     }
@@ -247,6 +264,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} MANG value 0–4095.
      */
     async maxAngle() {
+        await this._ready;
         const raw = await this._readReg16(_REG_MANG_H);
         return raw & 0x0FFF;
     }
@@ -256,6 +274,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<number>} ZMCO value 0–3. Remaining permanent writes = 3 - ZMCO.
      */
     async burnCount() {
+        await this._ready;
         return (await this._readReg8(_REG_ZMCO)) & 0x03;
     }
 
@@ -268,6 +287,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async burnAngle() {
+        await this._ready;
         const status = await this._readReg8(_REG_STATUS);
         if (!(status & _STATUS_MD)) {
             throw new Error('AS5600: cannot burn angle — magnet not detected');
@@ -288,6 +308,7 @@ class AS5600Full extends AS5600Minimal {
      * @returns {Promise<void>}
      */
     async burnSetting() {
+        await this._ready;
         const zmco = (await this._readReg8(_REG_ZMCO)) & 0x03;
         if (zmco !== 0) {
             throw new Error('AS5600: cannot burn setting — ZMCO must be 0');

@@ -34,6 +34,8 @@ int main() {
            st, valid, aqi, (double)tvoc, (double)eco2);
 
     float t2 = ens.read_tvoc();                                            // Read TVOC, () → float ppb
+    { uint8_t aqi, validity; float tvoc, eco2;  // Read values plus validity flag, () → aqi, tvoc, eco2, validity
+      if (ens.read_air_quality_with_validity(aqi, tvoc, eco2, validity)) printf("validity: %d\n", validity); }
     float e2 = ens.read_eco2();                                            // Read eCO2, () → float ppm
     uint8_t a2 = ens.read_aqi();                                           // Read AQI, () → uint8_t 1–5 (UBA scale)
     float eth = ens.read_ethanol();                                        // Read ethanol equivalent, () → float ppb

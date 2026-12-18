@@ -3,6 +3,7 @@ package adcdac
 import (
 	"errors"
 	"fmt"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"strings"
 	"time"
@@ -69,7 +70,7 @@ var (
 	// (EEPROM on a volatile part, W–A on a rheostat, no hvc pin, set_both on a single network).
 	ErrMCP4XXXUnsupported = errors.New("mcp4xxx: operation not supported by this part")
 	// ErrMCP4XXXTimeout means the EEPROM write cycle did not finish in time.
-	ErrMCP4XXXTimeout = errors.New("mcp4xxx: EEPROM write did not finish")
+	ErrMCP4XXXTimeout = periph.NewTimeoutError("mcp4xxx: EEPROM write did not finish")
 )
 
 const (

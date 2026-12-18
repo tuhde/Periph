@@ -92,5 +92,15 @@ check_true('sleep', connection.writes[-1] == bytes([ENS160Full._REG_OPMODE, ENS1
 sensor.wake()
 check_true('wake', connection.writes[-1] == bytes([ENS160Full._REG_OPMODE, ENS160Full._OPMODE_STANDARD]))
 
+# read_air_quality_with_validity (#970): warm-up data is returned with its flag, 3 is rejected
+connection.set_register(0x20, 0x06, 2, 0x96, 0x00, 0xF4, 0x01)
+check_true('with_validity_warmup', sensor.read_air_quality_with_validity() == {'aqi': 2, 'tvoc_ppb': 150.0, 'eco2_ppm': 500.0, 'validity': 1})
+connection.set_register(0x20, 0x0E)
+try:
+    sensor.read_air_quality_with_validity()
+    check_true('with_validity_invalid', False)
+except RuntimeError:
+    check_true('with_validity_invalid', True)
+
 print('===DONE: {} passed, {} failed==='.format(passed, failed))
 sys.exit(0 if failed == 0 else 1)

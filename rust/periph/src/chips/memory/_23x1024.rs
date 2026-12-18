@@ -29,6 +29,7 @@
 //! Operating modes: [`SRAM23X1024_MODE_BYTE`], [`SRAM23X1024_MODE_PAGE`],
 //! [`SRAM23X1024_MODE_SEQUENTIAL`]
 
+use crate::error::ChipError;
 use embedded_hal::spi::{Operation, SpiDevice};
 
 const CMD_READ:  u8 = 0x03;
@@ -89,18 +90,18 @@ impl<SPI: SpiDevice> Sram23x1024Minimal<SPI> {
     ///
     /// # Panics
     /// If the MODE register does not read back as 0x40.
-    pub fn new(spi: SPI) -> Result<Self, SPI::Error> {
+    pub fn new(spi: SPI) -> Result<Self, ChipError<SPI::Error>> {
         let mut s = Self { spi };
         s.init()?;
         Ok(s)
     }
 
     /// Select Sequential mode and verify it.
-    pub fn init(&mut self) -> Result<(), SPI::Error> {
+    pub fn init(&mut self) -> Result<(), ChipError<SPI::Error>> {
         write_mode(&mut self.spi, SRAM23X1024_MODE_SEQUENTIAL)?;
         let mode = read_mode(&mut self.spi)?;
         if mode != SRAM23X1024_MODE_SEQUENTIAL {
-            panic!("23X1024 MODE register: expected 0x40, got 0x{:02X} (check wiring and SPI Mode 0)", mode);
+            return Err(ChipError::VerifyFailed { expected: SRAM23X1024_MODE_SEQUENTIAL as u32, found: mode as u32 });
         }
         Ok(())
     }
@@ -138,12 +139,12 @@ impl<SPI: SpiDevice> Sram23x1024Full<SPI> {
     ///
     /// # Panics
     /// If the MODE register does not read back as 0x40.
-    pub fn new(spi: SPI) -> Result<Self, SPI::Error> {
+    pub fn new(spi: SPI) -> Result<Self, ChipError<SPI::Error>> {
         let mut s = Self { spi, mode: SRAM23X1024_MODE_SEQUENTIAL, max_chunk: MAX_CHUNK_LIMIT };
         write_mode(&mut s.spi, SRAM23X1024_MODE_SEQUENTIAL)?;
         let mode = read_mode(&mut s.spi)?;
         if mode != SRAM23X1024_MODE_SEQUENTIAL {
-            panic!("23X1024 MODE register: expected 0x40, got 0x{:02X} (check wiring and SPI Mode 0)", mode);
+            return Err(ChipError::VerifyFailed { expected: SRAM23X1024_MODE_SEQUENTIAL as u32, found: mode as u32 });
         }
         Ok(s)
     }
@@ -325,12 +326,12 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "MODE register")]
-    fn init_panics_on_mode_mismatch() {
+    fn init_rejects_mode_mismatch() {
         let mut t = wmr(0x40);
         t.extend(rdmr(0x00));
         let spi = SpiMock::new(&t);
-        let _ = Sram23x1024Minimal::new(spi);
+        assert!(matches!(Sram23x1024Minimal::new(spi.clone()), Err(ChipError::VerifyFailed { .. })));
+        spi.clone().done();
     }
 
     #[test]

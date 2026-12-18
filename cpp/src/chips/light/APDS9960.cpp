@@ -1,5 +1,4 @@
 #include "APDS9960.h"
-#include <assert.h>
 
 #ifdef __linux__
 #include <unistd.h>
@@ -26,7 +25,10 @@ APDS9960Minimal::APDS9960Minimal(RegisterConnection& connection)
     : _connection(connection) {
     DELAY_MS(6);
     uint8_t id = _read_reg(REG_ID);
-    assert(id == 0xAB);
+    if (id != 0xAB) {
+        _initialized = false;
+        return;
+    }
     { uint8_t v = 0x00; _connection.write(REG_ENABLE, &v, 1); }
     { uint8_t v = ATIME_DEFAULT; _connection.write(REG_ATIME, &v, 1); }
     { uint8_t v = CONTROL_DEFAULT; _connection.write(REG_CONTROL, &v, 1); }
@@ -48,28 +50,33 @@ uint16_t APDS9960Minimal::_read_reg16_le(uint8_t reg) {
 }
 
 uint16_t APDS9960Minimal::color_clear() {
+    if (!_initialized) { return 0; }
     return _read_reg16_le(REG_CDATAL);
 }
 
 uint16_t APDS9960Minimal::color_red() {
+    if (!_initialized) { return 0; }
     uint8_t buf[8];
     _connection.read(REG_CDATAL, buf, 8);
     return (uint16_t)buf[2] | ((uint16_t)buf[3] << 8);
 }
 
 uint16_t APDS9960Minimal::color_green() {
+    if (!_initialized) { return 0; }
     uint8_t buf[8];
     _connection.read(REG_CDATAL, buf, 8);
     return (uint16_t)buf[4] | ((uint16_t)buf[5] << 8);
 }
 
 uint16_t APDS9960Minimal::color_blue() {
+    if (!_initialized) { return 0; }
     uint8_t buf[8];
     _connection.read(REG_CDATAL, buf, 8);
     return (uint16_t)buf[6] | ((uint16_t)buf[7] << 8);
 }
 
 void APDS9960Minimal::color(uint16_t& clear, uint16_t& red, uint16_t& green, uint16_t& blue) {
+    if (!_initialized) { clear = red = green = blue = 0; return; }
     uint8_t buf[8];
     _connection.read(REG_CDATAL, buf, 8);
     clear = (uint16_t)buf[0] | ((uint16_t)buf[1] << 8);
@@ -91,6 +98,7 @@ void APDS9960Full::enable_proximity(bool enabled) {
 }
 
 uint8_t APDS9960Full::proximity() {
+    if (!_initialized) { return 0; }
     return _read_reg(REG_PDATA);
 }
 
@@ -224,6 +232,7 @@ bool APDS9960Full::gesture_available() {
 }
 
 uint8_t APDS9960Full::read_gesture_fifo(uint8_t* buf, uint8_t max_len) {
+    if (!_initialized) { return 0; }
     uint8_t level = _read_reg(REG_GFLVL);
     if (level == 0) return 0;
     if (level > max_len) level = max_len;

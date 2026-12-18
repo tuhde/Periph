@@ -2,6 +2,7 @@ package humidity
 
 import (
 	"errors"
+	"github.com/tuhde/Periph/go/periph"
 	"math"
 	"time"
 
@@ -52,7 +53,7 @@ var sht31Periodic = map[int]map[string]uint16{
 var ErrSHT31CRC = errors.New("sht31: CRC mismatch")
 
 // ErrSHT31Timeout is returned when the result is not ready within the polling window.
-var ErrSHT31Timeout = errors.New("sht31: measurement did not complete")
+var ErrSHT31Timeout = periph.NewTimeoutError("sht31: measurement did not complete")
 
 // SHT31CRC8 computes the SHT3x CRC-8 (polynomial 0x31, init 0xFF, no reflection, no final XOR).
 func SHT31CRC8(data []byte) byte { return connection.CRC8(data, 0x31, 0xFF) }

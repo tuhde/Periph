@@ -17,6 +17,18 @@
  */
 class LPS28DFWMinimal {
 public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
+public:
     explicit LPS28DFWMinimal(RegisterConnection& connection);
 
     /** @brief Read absolute pressure.

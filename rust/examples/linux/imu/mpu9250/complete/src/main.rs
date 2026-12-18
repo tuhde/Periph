@@ -25,6 +25,7 @@ fn main() {
     println!("temperature: {:.2} °C", t);
 
     imu.enable_mag(16, 6, &mut delay).expect("enable mag");
+    println!("mag enabled: {}", imu.mag_enabled());  // Check whether the magnetometer is enabled, () → bool
     let (mx, my, mz) = imu.mag().expect("read mag");
     println!("mag: {:.2} {:.2} {:.2} µT", mx, my, mz);
 

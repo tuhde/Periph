@@ -90,7 +90,19 @@ check_true('temperature_minus_lsb', sensor.read_temperature() == -0.0078125)
 mock.words[REG_TEMP] = 0xF380               # -3200
 check_true('temperature_negative', sensor.read_temperature() == -25.0)
 mock.words[REG_TEMP] = 0x8000
-check_true('temperature_power_up_sentinel', sensor.read_temperature() == -256.0)
+import time as _time
+_real_sleep = _time.sleep
+_time.sleep = lambda s: None
+try:
+    sensor.read_temperature()
+    check_true('temperature_no_data', False)
+except RuntimeError:
+    check_true('temperature_no_data', True)
+def _first_result(s):
+    mock.words[REG_TEMP] = 0x0C80
+_time.sleep = _first_result
+check_true('temperature_waits_for_first_result', sensor.read_temperature() == 25.0)
+_time.sleep = _real_sleep
 mock.words[REG_TEMP] = 0x7FFF
 check_true('temperature_max', sensor.read_temperature() == 255.9921875)
 

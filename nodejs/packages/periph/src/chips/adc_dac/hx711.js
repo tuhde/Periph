@@ -15,7 +15,9 @@ class HX711Minimal {
      */
     constructor(connection) {
         this._conn = connection;
-        this._conn.readRaw(25);
+        const discard = this._conn.readRaw(25);
+        // HX711Connection is synchronous; an async connection must not leave a rejection unhandled.
+        if (discard && typeof discard.catch === 'function') discard.catch(() => {});
     }
 
     /**

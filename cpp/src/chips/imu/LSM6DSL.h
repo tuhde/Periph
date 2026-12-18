@@ -15,7 +15,7 @@
  * - Both output data rates 104 Hz, high-performance mode
  * - FIFO bypass, all interrupt routes off, embedded functions off
  *
- * The constructor aborts if WHO_AM_I does not read 0x6A. The sensor-hub I²C
+ * initialized() is false if WHO_AM_I does not read 0x6A. The sensor-hub I²C
  * master, wrist tilt and 3-wire SPI are out of scope.
  *
  * @param connection   RegisterConnection (I²C at 0x6A with SDO/SA0 = GND /
@@ -23,6 +23,18 @@
  *                     bit 0x80 and no multi-byte bit) pointing at the device.
  */
 class LSM6DSLMinimal {
+public:
+    /** @brief Whether the chip was found and initialised.
+     *
+     *  false if the identity check or another init step failed (no chip, wrong
+     *  chip, wiring problem). Measurement reads fail while it is false: floats
+     *  are NAN, integers 0, bool results false.
+     *  @return true if the driver is usable. */
+    bool initialized() const { return _initialized; }
+
+protected:
+    bool _initialized = true;
+
 public:
     LSM6DSLMinimal(RegisterConnection& connection);
 

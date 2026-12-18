@@ -106,6 +106,13 @@ async function main() {
     const lastWrite2 = connection.writes[connection.writes.length - 1];
     checkTrue('wake', lastWrite2.length === 2 && lastWrite2[0] === _REG_OPMODE && lastWrite2[1] === _OPMODE_STANDARD);
 
+    // readAirQualityWithValidity (#970)
+    connection.setRegister(0x20, [0x06, 2, 0x96, 0x00, 0xF4, 0x01]);
+    const wv = await sensor.readAirQualityWithValidity();
+    checkTrue('with_validity_warmup', wv.aqi === 2 && wv.tvocPpb === 150 && wv.eco2Ppm === 500 && wv.validity === 1);
+    connection.setRegister(0x20, [0x0E]);
+    checkTrue('with_validity_invalid', await sensor.readAirQualityWithValidity().then(() => false, () => true));
+
     console.log(`===DONE: ${passed} passed, ${failed} failed===`);
     process.exit(failed === 0 ? 0 : 1);
 }

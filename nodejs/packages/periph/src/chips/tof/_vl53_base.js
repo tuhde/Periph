@@ -1,5 +1,8 @@
 'use strict';
 
+const { guard } = require('../../background');
+const { TimeoutError } = require('../../errors');
+
 const _TIMEOUT_MS = 500;
 // tBOOT ≤ 1.2 ms, rounded up to the timer resolution.
 const _BOOT_MS = 2;
@@ -85,7 +88,7 @@ class VL53Base {
         const start = Date.now();
         for (;;) {
             if (await predicate()) return;
-            if (Date.now() - start > _TIMEOUT_MS) throw new Error(`${this._chipName} timeout waiting for ${what}`);
+            if (Date.now() - start > _TIMEOUT_MS) throw new TimeoutError(`${this._chipName} timeout waiting for ${what}`);
         }
     }
 
@@ -111,14 +114,14 @@ class VL53Base {
     async _subscribe(callback) {
         this._callback = callback;
         if (this._conn.intPin) {
-            this._edgeHandler = async () => {
+            this._edgeHandler = guard(this, async () => {
                 const status = await this._pollInterruptStatus();
                 if (status && this._callback) this._callback(status);
-            };
+            });
             await this._conn.intPin.onEdge(this._edgeHandler, 'falling');
         } else {
             let busy = false;
-            this._pollTimer = setInterval(async () => {
+            this._pollTimer = setInterval(guard(this, async () => {
                 if (busy) return;
                 busy = true;
                 try {
@@ -127,7 +130,7 @@ class VL53Base {
                 } finally {
                     busy = false;
                 }
-            }, 5);
+            }), 5);
         }
     }
 

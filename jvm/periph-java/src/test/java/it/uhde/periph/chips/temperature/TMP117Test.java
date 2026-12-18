@@ -85,7 +85,7 @@ class TMP117Test {
         m.words.put(REG_TEMP, 0xF380);
         assertEquals(-25.0, s.readTemperature());
         m.words.put(REG_TEMP, 0x8000);
-        assertEquals(-256.0, s.readTemperature());
+        assertThrows(java.io.IOException.class, s::readTemperature);
         m.words.put(REG_TEMP, 0x7FFF);
         assertEquals(255.9921875, s.readTemperature());
     }

@@ -21,6 +21,7 @@
 //! Status register latched bits: [`STATUS_HIGH_G`], [`STATUS_LOW_G`],
 //! [`STATUS_SLOPE`], [`STATUS_TAP`]
 
+use crate::error::ChipError;
 use embedded_hal::i2c::I2c;
 
 use crate::connection::register::{read_register, write_register};
@@ -147,13 +148,12 @@ pub struct Bma180Minimal<I2C> {
 
 impl<I2C: I2c> Bma180Minimal<I2C> {
     /// Create a new `Bma180Minimal` and verify the device identity.
-    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(mut i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let mut buf = [0u8; 1];
         // First transaction must be something other than an acc LSB read.
         read_register(&mut i2c, addr, REG_CHIP_ID as u32, 1, &mut buf)?;
         if (buf[0] & CHIP_ID_MASK) != CHIP_ID_VALUE {
-            panic!("BMA180 CHIP_ID: expected 0x{:02X}, got 0x{:02X}",
-                   CHIP_ID_VALUE, buf[0] & CHIP_ID_MASK);
+            return Err(ChipError::BadChipId { expected: (CHIP_ID_VALUE) as u32, found: (buf[0] & CHIP_ID_MASK) as u32 });
         }
         // Unlock image registers (0x20-0x3B) by setting ee_w = 1.
         let ctrl0 = read_reg8(&mut i2c, addr, REG_CTRL_REG0)?;
@@ -256,7 +256,7 @@ pub struct Bma180Full<I2C> {
 
 impl<I2C: I2c> Bma180Full<I2C> {
     /// Create a new `Bma180Full`.
-    pub fn new(i2c: I2C, addr: u8) -> Result<Self, I2C::Error> {
+    pub fn new(i2c: I2C, addr: u8) -> Result<Self, ChipError<I2C::Error>> {
         let inner = Bma180Minimal::new(i2c, addr)?;
         Ok(Self { inner, enabled_sources: 0, sleeping: false })
     }
@@ -521,13 +521,12 @@ impl<I2C: I2c> Bma180Full<I2C> {
     }
 
     /// Issue a power-on-equivalent reset; restores defaults.
-    pub fn soft_reset(&mut self) -> Result<(), I2C::Error> {
+    pub fn soft_reset(&mut self) -> Result<(), ChipError<I2C::Error>> {
         write_reg(&mut self.inner.i2c, self.inner.addr, REG_RESET, SOFT_RESET_CMD)?;
         let mut buf = [0u8; 1];
         read_register(&mut self.inner.i2c, self.inner.addr, REG_CHIP_ID as u32, 1, &mut buf)?;
         if (buf[0] & CHIP_ID_MASK) != CHIP_ID_VALUE {
-            panic!("BMA180 CHIP_ID after reset: expected 0x{:02X}, got 0x{:02X}",
-                   CHIP_ID_VALUE, buf[0] & CHIP_ID_MASK);
+            return Err(ChipError::BadChipId { expected: (CHIP_ID_VALUE) as u32, found: (buf[0] & CHIP_ID_MASK) as u32 });
         }
         let ctrl0 = read_reg8(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG0)?;
         write_reg(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG0, ctrl0 | CTRL_REG0_EE_W)?;
@@ -542,7 +541,7 @@ impl<I2C: I2c> Bma180Full<I2C> {
     }
 
     /// Run the electrostatic self-test.
-    pub fn self_test(&mut self) -> Result<bool, I2C::Error> {
+    pub fn self_test(&mut self) -> Result<bool, ChipError<I2C::Error>> {
         let ctrl0 = read_reg8(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG0)?;
         write_reg(&mut self.inner.i2c, self.inner.addr, REG_CTRL_REG0, ctrl0 | CTRL_REG0_ST0)?;
         let (x, y, z) = self.read_raw()?;

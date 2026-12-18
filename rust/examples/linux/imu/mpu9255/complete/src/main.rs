@@ -35,6 +35,7 @@ fn main() {
     println!("temp:  {:.1} C", t);                       // converts raw temp register: raw/333.87 + 21.0
 
     chip.enable_mag(16, 6, &mut delay).expect("enable_mag"); // Initialize magnetometer, (bits=16, mode=6, delay) → Result
+    println!("mag enabled: {}", chip.mag_enabled());  // Check whether the magnetometer is enabled, () → bool
     let (mx, my, mz) = chip.mag().expect("mag");         // Read 3-axis magnetic field, () → (f32, f32, f32) µT
     println!("mag:   {:.1} {:.1} {:.1} µT", mx, my, mz); // applies factory ASA calibration and sensitivity scaling
 

@@ -41,7 +41,8 @@ class PCF8576Minimal {
     constructor(connection) {
         this._conn = connection;
         this._backplanes = 4;
-        this._clear();
+        this._ready = this._clear();
+        this._ready.catch(() => {}); // surfaced by the public methods
     }
 
     _cmdMode(enable, bias, mode) {
@@ -73,6 +74,7 @@ class PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async clear() {
+        await this._ready;
         await this._clear();
     }
 
@@ -84,6 +86,7 @@ class PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async writeRaw(address, data) {
+        await this._ready;
         if (address < 0 || address > 39) {
             throw new RangeError('address must be in 0..39');
         }
@@ -100,6 +103,7 @@ class PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async setDigit7seg(position, segments) {
+        await this._ready;
         if (position < 0 || position > 19) {
             throw new RangeError('position must be in 0..19');
         }
@@ -160,6 +164,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async enable() {
+        await this._ready;
         this._enabled = true;
         await this._applyMode();
     }
@@ -169,6 +174,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async disable() {
+        await this._ready;
         this._enabled = false;
         await this._applyMode();
     }
@@ -181,6 +187,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async setMode(backplanes, bias = 0) {
+        await this._ready;
         this._backplanes = backplanes;
         this._bias = bias;
         await this._applyMode();
@@ -194,6 +201,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async setBlink(frequency, alternateBank = false) {
+        await this._ready;
         if (frequency < 0 || frequency > 3) {
             throw new RangeError('frequency must be in 0..3');
         }
@@ -209,6 +217,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async setBank(inputBank, outputBank) {
+        await this._ready;
         await this._sendCommands([_CMD_BANK_SELECT | ((inputBank & 1) << 1) | (outputBank & 1)]);
     }
 
@@ -219,6 +228,7 @@ class PCF8576Full extends PCF8576Minimal {
      * @returns {Promise<void>}
      */
     async deviceSelect(subaddress) {
+        await this._ready;
         if (subaddress < 0 || subaddress > 7) {
             throw new RangeError('subaddress must be in 0..7');
         }
